@@ -28820,12 +28820,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801BDA30",
-          "end": "0x801BE068"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801BE3C0",
           "end": "0x801BE420"
         },
         {
@@ -28856,15 +28850,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "fn_801BE068",
-            "evidence": "evidence.tsv source-form 0x801BE068-0x801BE3C0"
-          },
-          {
             "function": "fn_801BE420",
             "evidence": "evidence.tsv source-form 0x801BE420-0x801BE594"
           }
         ],
-        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/cu_801BDA30.c holds out fn_801BE068, fn_801BE420."
+        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/cu_801BDA30.c holds out fn_801BE420; fn_801BE068 is exact since wave m1 lane m1d (2026-11-28; AnimWgtSet floats first)."
       }
     },
     {

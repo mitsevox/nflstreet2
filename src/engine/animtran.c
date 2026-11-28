@@ -117,7 +117,7 @@ void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t
                 if (pTransition != 0) {
                     switch (pTransition->mUnknown4) {
                     case 0:
-                        AnimWgtSet(&p->mUnknown4[i].mUnknown4C, 0, 0.0f, 0, 0.0f);
+                        AnimWgtSet(&p->mUnknown4[i].mUnknown4C, 0.0f, 0.0f, 0, 0);
                         fallback = 0;
                         break;
                     case 1: {
@@ -132,7 +132,7 @@ void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t
                         break;
                     }
                     case 2:
-                        AnimWgtSet(&p->mUnknown4[i].mUnknown4C, 0, 0.0f, 0, 0.0f);
+                        AnimWgtSet(&p->mUnknown4[i].mUnknown4C, 0.0f, 0.0f, 0, 0);
                         fallback = 0;
                         break;
                     case 3:

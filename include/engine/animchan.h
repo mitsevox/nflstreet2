@@ -29,7 +29,7 @@ int AnimSeqGrow(AnimSeq_t *p, float step);
 float AnimSeqGetLife(AnimScript_t *pScript);
 unsigned short AnimSeqGetNumFrames(AnimScript_t *pScript);
 void AnimSeqSetRate(AnimSeq_t *p, float rate);
-void AnimWgtSet(AnimWgt_t *p, int type, float a, void *pSource, float b);
+void AnimWgtSet(AnimWgt_t *p, float a, float b, int type, void *pSource);
 void AnimWgtProcess(AnimWgt_t *p, float step);
 void AnimWgtSetLinear(AnimWgt_t *p, unsigned int frames, float from, float to);
 void AnimWgtSetLinearInAndOut(AnimWgt_t *p, unsigned char frames, unsigned char hold, float from, float to);
