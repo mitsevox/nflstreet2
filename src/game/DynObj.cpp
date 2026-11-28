@@ -1153,14 +1153,14 @@ void BigObjParseSwapEvent(int handle, BigObjInst *pObject)
 
     memset(pNode, 0, sizeof(BigObjNode_t));
     pNode->mpNext = pObject->mUnknown312;
+    pNode->mId = -1;
+    pNode->mUnknown104 = -1;
     pNode->mUnknown108 = -1;
     pNode->mUnknown112 = 0.0f;
     pNode->mUnknown124 = 0;
-    pNode->mUnknown128 = 0;
-    pNode->mId = -1;
-    pNode->mUnknown104 = -1;
     pNode->mUnknown116 = 0;
     pNode->mUnknown120 = 0;
+    pNode->mUnknown128 = 0;
     strcpy(pNode->mName, "");
     pObject->mUnknown312 = pNode;
     if (ObjParseGetString(handle, "name", text, 64)) {
@@ -2503,10 +2503,10 @@ void PhysFreeShapeNames(PhysBodyOwner_t *p)
 void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
 {
     BigObjInst *pState = pObject->mUnknown472;
-    float mass = 0.0f;
-    pState->mUnknown382 = 0;
     pState->mUnknown408 = 0.0f;
     pState->mUnknown412 = 0.0f;
+    pState->mUnknown382 = 0;
+    float mass = 0.0f;
     ObjParseRewind(handle);
     if (ObjParseFindPath(handle, "physics")) mass = ObjParseGetFloat(handle, "mass");
     ObjParseRewind(handle);
@@ -2575,11 +2575,11 @@ void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
             if (!(mass <= 0.0f)) _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 3;
             else _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 4;
             _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = pObject;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown16 = objectIndex;
             _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
             pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, ObjParseGetFloat(handle, "dThres"), pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
             if (ObjParseGetVector(handle, "iVel", &initial.mX)) SetBodyLinearVelocity(pBody, &initial);
             else {
@@ -2603,11 +2603,11 @@ void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
             inertia.mZ = 0.6640654802322388f;
             _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 5;
             _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = pObject;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown16 = objectIndex;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
             pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, 2.0f, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
             velocity.mX = 0.0f;
             velocity.mY = 0.0f;

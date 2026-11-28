@@ -10320,12 +10320,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8004AD3C",
-          "end": "0x8004BD20"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004C204",
           "end": "0x8004C844"
         },
         {
@@ -10412,10 +10406,6 @@
           {
             "function": "BigObjAnimReplayBlend",
             "evidence": "evidence.tsv source-form 0x8004ABF4-0x8004AD3C"
-          },
-          {
-            "function": "BigObjParseSwapEvent",
-            "evidence": "evidence.tsv source-form 0x8004BD20-0x8004C204"
           },
           {
             "function": "BigObjHit",
