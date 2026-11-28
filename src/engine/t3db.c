@@ -688,19 +688,27 @@ void _TDbAsyncRun(TDbAsync_801F9228 *pReq)
 
 int TDbTblDefaultDbPush(int db, int *pTbls, int *pDbs)
 {
+    // FAKEMATCH: the register keyword and the db22 flag temp reproduce the target's code (found by the permuter); the logic is unchanged.
+    register int err;
     unsigned int i;
-    int err;
+    TDbDb_801F88F0 *db2;
+    int db22;
 
     i = 0;
     err = 0;
-    if (FindDb_801F88F0(db) == 0) {
+    db2 = FindDb_801F88F0(db);
+    db22 = db2 == 0;
+    if (db22) {
         err = 5;
     } else {
-        if ((unsigned int)_tDbDefaultDbStackUsed < 50) {
+        if ((unsigned int)_tDbDefaultDbStackUsed >= 50) {
+            err = 2;
+        } else {
             _tDbDefaultDbStack[_tDbDefaultDbStackUsed].mDb = db;
             _tDbDefaultDbStack[_tDbDefaultDbStackUsed].mTbl = 0;
             _tDbDefaultDbStackUsed++;
-            if (pTbls != 0 && pDbs != 0) {
+            if (pTbls != 0) {
+                if (pDbs) {
                 for (; pDbs[i] != -1 && pTbls[i] != -1; i++) {
                     if ((unsigned int)(_tDbDefaultDbStackUsed + i + 1) >= 50) {
                         err = 2;
@@ -710,8 +718,7 @@ int TDbTblDefaultDbPush(int db, int *pTbls, int *pDbs)
                     _tDbDefaultDbStack[_tDbDefaultDbStackUsed + i].mTbl = pTbls[i];
                 }
             }
-        } else {
-            err = 2;
+            }
         }
         if (err == 0) {
             _tDbDefaultDbStackUsed += i;

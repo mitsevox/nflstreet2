@@ -435,18 +435,20 @@ void StoryTournamentPlaceDrafted(int a, int *pList, int count, Object_8008044C *
 {
     int *pSlots = 0;
     int list;
-    int i;
     int id;
+    int tmp;
     int slot;
     int j;
-    int tmp;
+    int i;
 
     list = FormationGetByIndex(0, 1);
     if (list) {
         pSlots = FormationLineupFetchUser(list, a);
     }
     if (pSlots) {
-        for (i = 0; i < count; i++) {
+        int count2 = count;
+        for (i = 0; i < count2; i++) {
+            int slot2;
             id = pList[i];
             if (!PlayerDbSeekId(pObject, id, 0)) {
                 continue;
@@ -466,8 +468,11 @@ void StoryTournamentPlaceDrafted(int a, int *pList, int count, Object_8008044C *
                 }
             } else {
                 for (j = 7; j <= 13; j++) {
-                    if (id == pSlots[j]) {
-                        tmp = pSlots[slot];
+                    int j3 = pSlots[j];
+                    int j2 = j3;
+                    if (j2 == id) {
+                        slot2 = pSlots[slot];
+                        tmp = slot2;
                         pSlots[slot] = pSlots[j];
                         pSlots[j] = tmp;
                         break;
