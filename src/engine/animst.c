@@ -273,7 +273,8 @@ void fn_801BE420(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords
 {
     int i;
 
-    for (i = 0; i <= 3; i++) {
+    i = 0;
+    do {
         if (p->mUnknown4[i].mUnknown2 == 0) {
             break;
         }
@@ -296,7 +297,7 @@ void fn_801BE420(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords
                 _AnimStEndState(p, pObject, pRecords, i, pOwner);
             }
         }
-    }
+    } while (++i <= 3);
     _AnimStOrganizeInfo(p);
 }
 

@@ -28774,19 +28774,13 @@
     },
     {
       "source": "src/engine/animst.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/animst.c (0x801BDA30-0x801BE82C) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 19 of 21 functions exact, the 2 holdouts keep the original bytes. Its .bss (_AnimSt_pStatAnimList 0x8037EC7C-0x8037F860) and .sbss (_AnimSt_NumObjTypes 0x803ECEBC-0x803ECEC0) are linked from the compiled object (their data rows).",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/animst.c (0x801BDA30-0x801BE82C) and the data rows of its whole data sections; the whole file linked (its last holdouts fn_801BE068 and fn_801BE420 exact since wave m1 lane m1d, 2026-11-28). Its .bss (_AnimSt_pStatAnimList 0x8037EC7C-0x8037F860) and .sbss (_AnimSt_NumObjTypes 0x803ECEBC-0x803ECEC0) are linked from the compiled object (their data rows).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801BDA30",
-          "end": "0x801BE420"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801BE594",
           "end": "0x801BE82C"
         },
         {
@@ -28807,16 +28801,7 @@
           "start": "0x803ECEBC",
           "end": "0x803ECEC0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "fn_801BE420",
-            "evidence": "evidence.tsv source-form 0x801BE420-0x801BE594"
-          }
-        ],
-        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/cu_801BDA30.c holds out fn_801BE420; fn_801BE068 is exact since wave m1 lane m1d (2026-11-28; AnimWgtSet floats first)."
-      }
+      ]
     },
     {
       "source": "src/engine/animtran.c",
