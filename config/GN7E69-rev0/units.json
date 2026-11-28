@@ -719,10 +719,6 @@
       "address": "0x801F9E84",
       "evidence": "evidence.tsv function and name rows for 0x801F9E84 (TDbIdxCreate, a registered holdout of src/engine/t3db.c, original bytes linked); called by name from src/engine/T3DB_Compiler.c (n1e naming wave)."
     },
-    "_TDbQryUpdateExpr": {
-      "address": "0x8020AE88",
-      "evidence": "evidence.tsv function and name rows for 0x8020AE88 (_TDbQryUpdateExpr, a registered holdout of src/engine/t3db_query.c, original bytes linked); called by name from src/engine/t3db.c (n1e naming wave)."
-    },
     "DbManagerMode2Leave": {
       "address": "0x802331BC",
       "evidence": "evidence.tsv function and name rows for 0x802331BC (DbManagerMode2Leave, a registered holdout of src/engine/dbmanager.c, original bytes linked); called by name from src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbuser.c (n1e naming wave)."
@@ -22473,12 +22469,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x802069BC",
-          "end": "0x8020AE88"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8020B094",
           "end": "0x8020B564"
         },
         {
@@ -22499,13 +22489,9 @@
           {
             "function": "_TDbQryScoreIndex",
             "evidence": "evidence.tsv source-form 0x802067D4-0x802069BC"
-          },
-          {
-            "function": "_TDbQryUpdateExpr",
-            "evidence": "evidence.tsv source-form 0x8020AE88-0x8020B094"
           }
         ],
-        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db_query.c holds out fn_802067D4, fn_8020AE88."
+        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db_query.c holds out fn_802067D4 (_TDbQryScoreIndex); fn_8020AE88 (_TDbQryUpdateExpr) is exact since wave m1 lane m1d (2026-11-28)."
       }
     },
     {
