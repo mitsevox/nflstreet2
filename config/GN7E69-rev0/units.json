@@ -4356,18 +4356,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x802311C8",
-          "end": "0x80231570"
+          "end": "0x80231798"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80231A84",
-          "end": "0x80231B04"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80231DAC",
           "end": "0x80232054"
         },
         {
@@ -4398,16 +4392,8 @@
       "holdouts": {
         "functions": [
           {
-            "function": "DbOccpQueryRushing",
-            "evidence": "evidence.tsv source-form 0x80231570-0x80231798"
-          },
-          {
             "function": "DbOccpQueryReceiving",
             "evidence": "evidence.tsv source-form 0x80231798-0x80231A84"
-          },
-          {
-            "function": "DbOccpQueryDefense",
-            "evidence": "evidence.tsv source-form 0x80231B04-0x80231DAC"
           },
           {
             "function": "DbOccpQueryPunting",
@@ -4418,7 +4404,7 @@
             "evidence": "evidence.tsv source-form 0x80232340-0x80232628"
           }
         ],
-        "evidence": "w2b merge notes (PR #1488 holdouts table): src/engine/dboccp.c holds out DbOccpQueryRushing, DbOccpQueryReceiving, DbOccpQueryDefense, DbOccpQueryPunting, DbOccpQueryReturns (lane 7, 2026-11-27: DbOccpQueryPassing and DbOccpQueryBlocking exact and linked; r5 lane 4, 2026-11-27: DbOccpQueryKicking exact and linked)."
+        "evidence": "w2b merge notes (PR #1488 holdouts table): src/engine/dboccp.c holds out DbOccpQueryReceiving, DbOccpQueryPunting, DbOccpQueryReturns (lane 7, 2026-11-27: DbOccpQueryPassing and DbOccpQueryBlocking exact and linked; r5 lane 4, 2026-11-27: DbOccpQueryKicking exact and linked; wave m1 lane m1d, 2026-11-28: DbOccpQueryRushing and DbOccpQueryDefense exact and linked)."
       },
       "link_roots": {
         "discarded": [
