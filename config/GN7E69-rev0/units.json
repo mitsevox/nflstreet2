@@ -25605,13 +25605,13 @@
     },
     {
       "source": "src/engine/saemsamb.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit, function, name, data and source-form rows for saemsamb.c, with the sound_cxx compiler row. The native static initializer and wrapper, constructor word and 56 bytes of module state are linked. SNDAEMS_addmodulebank is a measured holdout and keeps its original bytes.",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit, function, name, data and source-form rows for saemsamb.c, with the sound_cxx compiler row. The whole file is linked: SNDAEMS_addmodulebank (exact since wave m1 lane m1c), the native static initializer and wrapper, the constructor word and the 56 bytes of module state.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x80269990",
+          "start": "0x802697D8",
           "end": "0x802699F4"
         },
         {
@@ -25626,16 +25626,7 @@
           "start": "0x80289B4C",
           "end": "0x80289B50"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SNDAEMS_addmodulebank",
-            "evidence": "evidence.tsv source-form 0x802697D8-0x80269990"
-          }
-        ],
-        "evidence": "evidence.tsv source-form 0x802697D8-0x80269990 records the measured branch difference."
-      }
+      ]
     },
     {
       "source": "src/engine/saemstimupdt.c",
