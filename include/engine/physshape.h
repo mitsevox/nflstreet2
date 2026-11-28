@@ -29,7 +29,7 @@ public:
 /* Capsule: the segment centre, radius and half axis in body space. */
 class CapsuleShape : public CollisionShape {
 public:
-    CapsuleShape(Vec3_801DE1E0 *pA, Vec3_801DE1E0 *pB, float friction, float bounce, float radius);
+    CapsuleShape(float friction, float bounce, Vec3_801DE1E0 *pA, Vec3_801DE1E0 *pB, float radius);
     void GetBounds(BoundingBox *pBounds);
     float TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
                     Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth, float length);

@@ -156,7 +156,7 @@ int ClosestLineParams(Vec3_801DE1E0 *pStartA, Vec3_801DE1E0 *pEndA, Vec3_801DE1E
     return 1;
 }
 
-CapsuleShape::CapsuleShape(Vec3_801DE1E0 *pA, Vec3_801DE1E0 *pB, float friction, float bounce,
+CapsuleShape::CapsuleShape(float friction, float bounce, Vec3_801DE1E0 *pA, Vec3_801DE1E0 *pB,
                            float radius)
     : CollisionShape(friction, bounce, 1)
 {

@@ -2435,7 +2435,7 @@ void PhysAddCapsule(int handle, ShapeCollection *pSet, BigObjInst *pObject,
 {
     float y = pA->mY; pA->mY = -pA->mZ; pA->mZ = y;
     y = pB->mY; pB->mY = -pB->mZ; pB->mZ = y;
-    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) CapsuleShape((Vec3_801DE1E0 *)pA, (Vec3_801DE1E0 *)pB, friction, bounce, radius);
+    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) CapsuleShape(friction, bounce, (Vec3_801DE1E0 *)pA, (Vec3_801DE1E0 *)pB, radius);
     pSet->AddShape(_Phys_apObjectShapes[_Phys_iShapeCount++]);
 }
 void PhysAddBox(int handle, ShapeCollection *pSet, BigObjInst *pObject,
@@ -2668,7 +2668,7 @@ void PhysAddPlayers(void)
             a.mY = height * 0.5f;
             b.mX = b.mZ = 0.0f;
             b.mY = -a.mY;
-            _Phys_apPlayerShapes[slot] = new (0) CapsuleShape((Vec3_801DE1E0 *)&a, (Vec3_801DE1E0 *)&b, 0.5f, 0.6f, radius);
+            _Phys_apPlayerShapes[slot] = new (0) CapsuleShape(0.5f, 0.6f, (Vec3_801DE1E0 *)&a, (Vec3_801DE1E0 *)&b, radius);
             ShapeCollection *pSet = new (0) ShapeCollection(1, 1);
             pSet->AddShape(_Phys_apPlayerShapes[slot]);
             _Phys_aBodyOwners[_Phys_iBodyCount].mpBlock = pBlock;
