@@ -264,6 +264,7 @@ extern "C" void PlayArtRenderDiagram(int a,PlayArtState_t *s,unsigned char mirro
     a=PlayArtRenderPlayerIcons(a,s,0);a=PlayArtRenderRoutes(a,s,0);a=PlayArtRenderRouteEnds(a,s,0);
     MatPop();MatStore(m);GXLoadPosMtxImm(m,0);PlayArtRenderPlayerLetters(a,s,mirror);
 }
+// Place the play diagram at the requested field position and apply its mirror state.
 extern "C" void PlayArtRenderAt(float x,float y,void *input,unsigned char mirror)
 {
     PlayArtState_t *s=(PlayArtState_t *)input;GXColor c={255,255,255,255};float pos[3];pos[0]=x;pos[1]=y;pos[2]=0.0f;Mtx44 m;FieldPoint_t point;

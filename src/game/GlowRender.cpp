@@ -125,6 +125,7 @@ static inline void _FxPosition(Vector_80039F5C *v)
     GXPosition3f32(v->mX, v->mY, v->mZ);
 }
 
+// Project the glow, test visibility, and draw its flare and ghost images.
 void GlowRender(Glow_t *p)
 {
     float projected[4];
