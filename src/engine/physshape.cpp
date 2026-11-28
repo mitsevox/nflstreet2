@@ -682,16 +682,14 @@ static inline void _SetVec(Vec3_801DE1E0 *pOut, float x, float y, float z)
     pOut->z = z;
 }
 
-#define _BOX_FACE_HITS(AXIS, U, V, PLANE, HALF_U, HALF_V, X, Y, Z)                            \
+#define _BOX_FACE_HITS(AXIS, U, V, PLANE, HALF_U, HALF_V)                                     \
     if ((pStart->AXIS < PLANE && pEnd->AXIS > PLANE)                                          \
         || (pStart->AXIS > PLANE && pEnd->AXIS < PLANE)) {                                    \
-        float t = (PLANE - pStart->AXIS) / (pEnd->AXIS - pStart->AXIS);                       \
-        float u = (pEnd->U - pStart->U) * t + pStart->U;                                      \
-        float v = (pEnd->V - pStart->V) * t + pStart->V;                                      \
-        float x = X;                                                                          \
-        float y = Y;                                                                          \
-        float z = Z;                                                                          \
-        if (fabsf(u) < HALF_U && fabsf(v) < HALF_V) {                                         \
+        t = (PLANE - pStart->AXIS) / (pEnd->AXIS - pStart->AXIS);                             \
+        U = (pEnd->U - pStart->U) * t + pStart->U;                                            \
+        V = (pEnd->V - pStart->V) * t + pStart->V;                                            \
+        AXIS = PLANE;                                                                         \
+        if (fabsf(U) < HALF_U && fabsf(V) < HALF_V) {                                         \
             pOut[count].x = x;                                                                \
             pOut[count].y = y;                                                                \
             pOut[count].z = z;                                                                \
@@ -706,6 +704,10 @@ unsigned int BoxShape::SegmentHits(Vec3_801DE1E0 *pStart, Vec3_801DE1E0 *pEnd,
                                    Vec3_801DE1E0 *pOut, unsigned int max, int withEnds)
 {
     unsigned int count = 0;
+    float t;
+    float x;
+    float y;
+    float z;
 
     if (max != 0) {
         if (withEnds) {
@@ -726,12 +728,12 @@ unsigned int BoxShape::SegmentHits(Vec3_801DE1E0 *pStart, Vec3_801DE1E0 *pEnd,
                 }
             }
         }
-        _BOX_FACE_HITS(x, y, z, mHalfSize.x, mHalfSize.y, mHalfSize.z, mHalfSize.x, u, v)
-        _BOX_FACE_HITS(x, y, z, -mHalfSize.x, mHalfSize.y, mHalfSize.z, -mHalfSize.x, u, v)
-        _BOX_FACE_HITS(y, x, z, mHalfSize.y, mHalfSize.x, mHalfSize.z, u, mHalfSize.y, v)
-        _BOX_FACE_HITS(y, x, z, -mHalfSize.y, mHalfSize.x, mHalfSize.z, u, -mHalfSize.y, v)
-        _BOX_FACE_HITS(z, x, y, mHalfSize.z, mHalfSize.x, mHalfSize.y, u, v, mHalfSize.z)
-        _BOX_FACE_HITS(z, x, y, -mHalfSize.z, mHalfSize.x, mHalfSize.y, u, v, -mHalfSize.z)
+        _BOX_FACE_HITS(x, y, z, mHalfSize.x, mHalfSize.y, mHalfSize.z)
+        _BOX_FACE_HITS(x, y, z, -mHalfSize.x, mHalfSize.y, mHalfSize.z)
+        _BOX_FACE_HITS(y, x, z, mHalfSize.y, mHalfSize.x, mHalfSize.z)
+        _BOX_FACE_HITS(y, x, z, -mHalfSize.y, mHalfSize.x, mHalfSize.z)
+        _BOX_FACE_HITS(z, x, y, mHalfSize.z, mHalfSize.x, mHalfSize.y)
+        _BOX_FACE_HITS(z, x, y, -mHalfSize.z, mHalfSize.x, mHalfSize.y)
     }
     return count;
 }

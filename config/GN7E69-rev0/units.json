@@ -22975,19 +22975,13 @@
     },
     {
       "source": "src/engine/physshape.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x801E2CB4-0x801E7034 (src/engine/physshape.cpp), its function, name and source-form rows, and the data rows 0x802B1290-0x802B1480 (.rodata: pools and the four shape vtables) and 0x802F94E4-0x802F9508 (.data: the shape-pair test table); linked with holdouts (owner ruling of 2026-11-20): 38 of 39 functions exact, the holdout BoxShape::SegmentHits keeps the original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x801E2CB4-0x801E7034 (src/engine/physshape.cpp), its function, name and source-form rows, and the data rows 0x802B1290-0x802B1480 (.rodata: pools and the four shape vtables) and 0x802F94E4-0x802F9508 (.data: the shape-pair test table); the whole file linked (its last holdout BoxShape::SegmentHits exact since wave m1 lane m1d, 2026-11-28).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801E2CB4",
-          "end": "0x801E47B8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801E4D40",
           "end": "0x801E7034"
         },
         {
@@ -23002,16 +22996,7 @@
           "start": "0x802F94E4",
           "end": "0x802F9508"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "0x801E47B8",
-            "evidence": "evidence.tsv source-form 0x801E47B8-0x801E4D40"
-          }
-        ],
-        "evidence": "w1a merge notes (swarm w1 tracking table), updated by the merge notes of the wave p1 lane p1g pull request (SphereShape::Draw now exact): src/engine/physshape.cpp holds out SphereShape::TestPoint and BoxShape::SegmentHits. SphereShape::TestPoint is exact since wave m1 lane m1d (2026-11-28; the TestPoint length parameter moved after pDelta)."
-      }
+      ]
     },
     {
       "source": "src/engine/physcollide.cpp",
@@ -29204,12 +29189,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801AF75C",
-          "end": "0x801B0050"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801B01E8",
           "end": "0x801B0EA4"
         },
         {
@@ -29234,15 +29213,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "iSPCH_ChooseSamples",
-            "evidence": "evidence.tsv source-form 0x801B0050-0x801B01E8"
-          },
-          {
             "function": "iSPCH_MakeSampleRequests",
             "evidence": "evidence.tsv source-form 0x801B0EA4-0x801B10AC"
           }
         ],
-        "evidence": "PR1447 merge notes list all12 full measured partials; existing owner holdouts ruling2026-11-20. Entire native data sections kept."
+        "evidence": "PR1447 merge notes list all12 full measured partials; existing owner holdouts ruling2026-11-20. Entire native data sections kept. iSPCH_ChooseSamples is exact since wave m1 lane m1d (2026-11-28); iSPCH_MakeSampleRequests remains."
       }
     },
     {
