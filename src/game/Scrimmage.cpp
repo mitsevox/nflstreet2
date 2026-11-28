@@ -378,23 +378,22 @@ extern "C" void ScrmSnapBall(void)
             for (i = 0; i < count; i++) {
                 Object_80039F5C *p = PlyrGet(team, i);
 
-                if (p != pCarrier && p != pPasser && p->mMotion.mUnknown28 < gPlyrMoveFwdSpeed * 0.1f) {
-                    if (p->mIdBytes[2] == defense || fabsf(pos.mY - p->mMotion.mPos.mY) < 2.0f ||
-                        fabsf(pos.mX - p->mMotion.mPos.mX) > 6.0f) {
-                        float delay = 0.025098039f;
+                if (p != pCarrier && p != pPasser && p->mMotion.mUnknown28 < gPlyrMoveFwdSpeed * 0.1f &&
+                    (p->mIdBytes[2] == defense || fabsf(pos.mY - p->mMotion.mPos.mY) < 2.0f ||
+                     fabsf(pos.mX - p->mMotion.mPos.mX) > 6.0f)) {
+                    float delay = 0.025098039f;
 
-                        delay += SyncRandGetRange(0, 8) * 0.01f;
-                        int isDefense = p->mIdBytes[2] == defense;
-                        if (isDefense != 0) {
-                            delay += 0.075f;
-                        } else {
-                            delay += 0.025f;
-                        }
-                        memset(&message, 0, 4);
-                        message.mId = 51;
-                        message.mUnknown1[0] = (int)(delay * 32.0f);
-                        fn_800F00D4(0, p->mpState, &message, p);
+                    delay += SyncRandGetRange(0, 8) * 0.01f;
+                    int isDefense = p->mIdBytes[2] == defense;
+                    if (isDefense != 0) {
+                        delay += 0.075f;
+                    } else {
+                        delay += 0.025f;
                     }
+                    memset(&message, 0, 4);
+                    message.mId = 51;
+                    message.mUnknown1[0] = (int)(delay * 32.0f);
+                    fn_800F00D4(0, p->mpState, &message, p);
                 }
             }
         }

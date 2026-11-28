@@ -26939,7 +26939,7 @@
           "ScrmDefenseIsStill",
           "ScrmDefenseIsStillNearLine"
         ],
-        "evidence": "The unit's exact target function rows identify all 24 entry points retained by the target; the evidence.tsv linker rows of the file-static functions of src/game/Scrimmage.cpp that the target linker discarded (comparisons.json discarded); only their pools remain"
+        "evidence": "The unit's exact target function rows identify all 24 entry points retained by the target; the file-static functions ScrmDefenseIsStill and ScrmDefenseIsStillNearLine have no code in the target (evidence.tsv source-form row 0x8016EADC-0x8016EB50), only their pools remain in .rodata 0x802A4E70-0x802A4E80."
       }
     },
     {

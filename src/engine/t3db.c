@@ -688,17 +688,17 @@ void _TDbAsyncRun(TDbAsync_801F9228 *pReq)
 
 int TDbTblDefaultDbPush(int db, int *pTbls, int *pDbs)
 {
-    // FAKEMATCH: the register keyword and the db22 flag temp reproduce the target's code (found by the permuter); the logic is unchanged.
-    register int err;
     unsigned int i;
-    TDbDb_801F88F0 *db2;
-    int db22;
+    int err;
+    /* FAKEMATCH: the lookup result and its null test go through two locals (pFound, notFound); this reproduces the target's branch threading of the inlined FindDb. The logic is unchanged. */
+    TDbDb_801F88F0 *pFound;
+    int notFound;
 
     i = 0;
     err = 0;
-    db2 = FindDb_801F88F0(db);
-    db22 = db2 == 0;
-    if (db22) {
+    pFound = FindDb_801F88F0(db);
+    notFound = pFound == 0;
+    if (notFound) {
         err = 5;
     } else {
         if ((unsigned int)_tDbDefaultDbStackUsed >= 50) {
@@ -707,8 +707,7 @@ int TDbTblDefaultDbPush(int db, int *pTbls, int *pDbs)
             _tDbDefaultDbStack[_tDbDefaultDbStackUsed].mDb = db;
             _tDbDefaultDbStack[_tDbDefaultDbStackUsed].mTbl = 0;
             _tDbDefaultDbStackUsed++;
-            if (pTbls != 0) {
-                if (pDbs) {
+            if (pTbls != 0 && pDbs != 0) {
                 for (; pDbs[i] != -1 && pTbls[i] != -1; i++) {
                     if ((unsigned int)(_tDbDefaultDbStackUsed + i + 1) >= 50) {
                         err = 2;
@@ -717,7 +716,6 @@ int TDbTblDefaultDbPush(int db, int *pTbls, int *pDbs)
                     _tDbDefaultDbStack[_tDbDefaultDbStackUsed + i].mDb = pDbs[i];
                     _tDbDefaultDbStack[_tDbDefaultDbStackUsed + i].mTbl = pTbls[i];
                 }
-            }
             }
         }
         if (err == 0) {

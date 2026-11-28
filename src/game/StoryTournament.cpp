@@ -113,7 +113,7 @@ static int _StoryTournament_aiGameRow[15] = {0, 0, 1, 0, 1, 2, 3, 0, 1, 2, 3, 4,
 
 extern "C" {
 void StoryTournamentGetTeamName(int id, char *pName, int size);
-int StoryTournamentFindNextRow(int team, int lvlt);
+int StoryTournamentFindFeederRow(int team, int lvlt);
 void StoryTournamentCloseDbs(void);
 void StoryTournamentOpenDbs(void);
 void StoryTournamentFetchSkill(void);
@@ -146,8 +146,8 @@ void StoryTournamentGetTeamName(int id, char *pName, int size)
     }
 }
 
-/* Row of the next round's game that the team won, or 0. */
-int StoryTournamentFindNextRow(int team, int lvlt)
+/* Row of the previous round's (LVLT + 1) game that the team won, or 0. */
+int StoryTournamentFindFeederRow(int team, int lvlt)
 {
     int dit1;
     int dit2;
@@ -374,7 +374,7 @@ int StoryTournamentIsWon(void)
     return done;
 }
 
-/* Finds the player's game in the earliest round that has games. */
+/* Finds the player's game in the current round (the lowest LVLT that has games). */
 void StoryTournamentFindUserGame(int *pDit1, int *pDit2, int *pLvlt)
 {
     int tniw;
@@ -435,20 +435,18 @@ void StoryTournamentPlaceDrafted(int a, int *pList, int count, Object_8008044C *
 {
     int *pSlots = 0;
     int list;
+    int i;
     int id;
-    int tmp;
     int slot;
     int j;
-    int i;
+    int tmp;
 
     list = FormationGetByIndex(0, 1);
     if (list) {
         pSlots = FormationLineupFetchUser(list, a);
     }
     if (pSlots) {
-        int count2 = count;
-        for (i = 0; i < count2; i++) {
-            int slot2;
+        for (i = 0; i < count; i++) {
             id = pList[i];
             if (!PlayerDbSeekId(pObject, id, 0)) {
                 continue;
@@ -468,11 +466,11 @@ void StoryTournamentPlaceDrafted(int a, int *pList, int count, Object_8008044C *
                 }
             } else {
                 for (j = 7; j <= 13; j++) {
-                    int j3 = pSlots[j];
-                    int j2 = j3;
-                    if (j2 == id) {
-                        slot2 = pSlots[slot];
-                        tmp = slot2;
+                    // FAKEMATCH: the slot value is copied through two locals; only this double copy gives the target's compare operand order (cmpw r0,r31 at 0x80061354). The logic is unchanged.
+                    int slotId = pSlots[j];
+                    int candidate = slotId;
+                    if (candidate == id) {
+                        tmp = pSlots[slot];
                         pSlots[slot] = pSlots[j];
                         pSlots[j] = tmp;
                         break;
@@ -615,7 +613,7 @@ void StoryTournamentGetGame(int game, int *pDit1, int *pUnknown5, int *pDit2, in
             }
         }
         if (found && lvlt < _StoryTournament_aiGameLevel[14]) {
-            if (StoryTournamentFindNextRow(dit1, lvlt) < StoryTournamentFindNextRow(dit2, lvlt)) {
+            if (StoryTournamentFindFeederRow(dit1, lvlt) < StoryTournamentFindFeederRow(dit2, lvlt)) {
                 *pDit2 = dit1;
                 *pDit1 = dit2;
             }
