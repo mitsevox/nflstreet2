@@ -2580,8 +2580,7 @@ void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
             _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
-            pBody = new (0) RigidBody((Vec3_801DE1E0 *)&inertia, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount], mass,
-                                      ObjParseGetFloat(handle, "dThres"));
+            pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, ObjParseGetFloat(handle, "dThres"), pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
             if (ObjParseGetVector(handle, "iVel", &initial.mX)) SetBodyLinearVelocity(pBody, &initial);
             else {
                 velocity.mX = 0.0f;
@@ -2609,7 +2608,7 @@ void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown16 = objectIndex;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
-            pBody = new (0) RigidBody((Vec3_801DE1E0 *)&inertia, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount], mass, 2.0f);
+            pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, 2.0f, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
             velocity.mX = 0.0f;
             velocity.mY = 0.0f;
             velocity.mZ = 0.0f;
@@ -2661,7 +2660,7 @@ void PhysAddPlayers(void)
             float height = PlayerDbGetHeight(&query) * 0.02631579f;
             float mass = 150.0f;
             int slot = team * 7 + index;
-            inertia.mX = mass * height * height * (1.0f / 12.0f) + mass * (radius * 0.5f) * (radius * 0.5f);
+            inertia.mX = mass * height * height * (1.0f / 12.0f) + mass * radius * radius * 0.25f;
             inertia.mY = mass * radius * radius * 0.5f;
             inertia.mZ = inertia.mX;
             a.mX = a.mZ = 0.0f;
@@ -2671,14 +2670,14 @@ void PhysAddPlayers(void)
             _Phys_apPlayerShapes[slot] = new (0) CapsuleShape(0.5f, 0.6f, (Vec3_801DE1E0 *)&a, (Vec3_801DE1E0 *)&b, radius);
             ShapeCollection *pSet = new (0) ShapeCollection(1, 1);
             pSet->AddShape(_Phys_apPlayerShapes[slot]);
-            _Phys_aBodyOwners[_Phys_iBodyCount].mpBlock = pBlock;
             _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = 0;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mpBlock = pBlock;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = slot;
-            RigidBody *pBody = new (0) RigidBody((Vec3_801DE1E0 *)&inertia, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount], mass, 0.4f);
+            RigidBody *pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, 0.4f, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
             velocity.mZ = velocity.mY = velocity.mX = 0.0f;
             force.mZ = force.mY = force.mX = 0.0f;
             QuatFromEuler(&rotation, 0, 0, 0);
@@ -2718,7 +2717,7 @@ void PhysAddBall(void)
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
-    RigidBody *pBody = new (0) RigidBody((Vec3_801DE1E0 *)&inertia, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount], mass, 0.4f);
+    RigidBody *pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, 0.4f, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
     velocity.mZ = velocity.mY = velocity.mX = 0.0f;
     force.mZ = force.mY = force.mX = 0.0f;
     SetBodyPosition(pBody, (Vec3_801DE1E0 *)&position);
@@ -2762,7 +2761,7 @@ void PhysInit(void)
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
-    RigidBody *pBody = new (0) RigidBody((Vec3_801DE1E0 *)&inertia, pShapes, &_Phys_aBodyOwners[_Phys_iBodyCount], 0.0f, 0.4f);
+    RigidBody *pBody = new (0) RigidBody(0.0f, (Vec3_801DE1E0 *)&inertia, 0.4f, pShapes, &_Phys_aBodyOwners[_Phys_iBodyCount]);
     position.mX = 0.0f;
     position.mY = 0.0f;
     position.mZ = -1.0f;
