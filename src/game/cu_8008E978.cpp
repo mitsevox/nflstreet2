@@ -32289,17 +32289,19 @@ extern "C" void GameStartSetupClock(void)
 {
     int resume = 0;
     unsigned int pnig = 60;
-    unsigned int elqg;
     unsigned int mitg;
     unsigned int rtqg;
 
-    GameModeTypeGet();
+    // FAKEMATCH: a dead conditional store keeps the resume test alive until RTL, so the never-taken queries still take &pnig
+    if (GameModeTypeGet() == 13) {
+        resume = 0;
+    }
     
 
 
     if (resume) {
         TDbCompilePerformOp(0, "select 'PNIG' into \x82 from 'FNIG'\n", &pnig);
-        TDbCompilePerformOp(0, "select 'ELQG' into \x82 from 'FNIG'\n", &elqg);
+        TDbCompilePerformOp(0, "select 'ELQG' into \x82 from 'FNIG'\n", &pnig);
     }
     TDbCompilePerformOp(0, "select 'MITG' into \x82 from 'FNIG'\n", &mitg);
     TDbCompilePerformOp(0, "select 'RTQG' into \x82 from 'FNIG'\n", &rtqg);
