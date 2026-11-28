@@ -1082,7 +1082,7 @@ extern "C" void PlayerActionGetAlignSpot(Object_80039F5C *p, FieldPoint_t *pOut,
     *pAngle = pEntry->mUnknown20;
 }
 
-extern "C" int PlayerActionFindGap(Object_80039F5C *p, int count, float *pValues, float *pOut, float direction, float target)
+extern "C" int PlayerActionFindGap(Object_80039F5C *p, int count, float *pValues, float direction, float target, float *pOut)
 {
     int result = 0;
     if (direction == -1.0f) {
@@ -1191,8 +1191,8 @@ extern "C" void PlayerActionPickLaneTarget(Object_80039F5C *p)
         }
         if (count) {
             float value;
-            int changed;
-            do {
+            int changed = 1;
+            while (changed == 1) {
                 changed = 0;
                 for (i = 0; i < count - 1; ++i) {
                     if (!(values[i + 1] >= values[i])) {
@@ -1202,20 +1202,19 @@ extern "C" void PlayerActionPickLaneTarget(Object_80039F5C *p)
                         changed = 1;
                     }
                 }
-            } while (changed == 1);
+            }
             FieldPoint_t *pGoal = &pBlock->mUnknown4;
-            FieldPoint_t goal = ScrmGetTeamSetupSpot(p->mIdBytes[2]);
-            float direction = !(pBlock->mUnknown4.mX <= goal.mX) ? -1.0f : 1.0f;
+            float direction = !(pBlock->mUnknown4.mX <= ScrmGetTeamSetupSpot(p->mIdBytes[2]).mX) ? -1.0f : 1.0f;
             int next = 0;
             pBlock->mGoalFound[0] = 0;
             pBlock->mGoalFound[1] = 0;
             pBlock->mUnknown12.mY = pBlock->mUnknown4.mY;
-            if (PlayerActionFindGap(p, count, values, &value, direction, target.mX) == 1) {
+            if (PlayerActionFindGap(p, count, values, direction, target.mX, &value) == 1) {
                 pGoal->mX = value;
                 pBlock->mGoalFound[0] = 1;
                 next = 1;
             }
-            if (PlayerActionFindGap(p, count, values, &value, -direction, target.mX) == 1) {
+            if (PlayerActionFindGap(p, count, values, -direction, target.mX, &value) == 1) {
                 pGoal[next].mX = value;
                 pBlock->mGoalFound[next] = 1;
             }

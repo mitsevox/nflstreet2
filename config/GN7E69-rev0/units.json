@@ -25891,12 +25891,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800E2550",
-          "end": "0x800E2ABC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E2F20",
           "end": "0x800E2FE4"
         },
         {
@@ -25919,10 +25913,6 @@
           {
             "function": "PlayerActionAlignDefender",
             "evidence": "evidence.tsv source-form 0x800E1954-0x800E2550"
-          },
-          {
-            "function": "PlayerActionPickLaneTarget",
-            "evidence": "evidence.tsv source-form 0x800E2ABC-0x800E2F20"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
