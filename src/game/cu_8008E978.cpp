@@ -8487,10 +8487,10 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
             if (id != -1) {
                 Actor_801C009C *pActor;
 
-                pRequest->mRequest.mUnknown8 = 1;
                 pRequest->mRequest.mUnknown0 = lbl_802D73B8[id].mUnknown0;
-                pRequest->mRequest.mUnknown4 = 3;
+                pRequest->mRequest.mUnknown8 = 1;
                 pRequest->mRequest.mUnknownC = lbl_802D73B8[id].mUnknown4;
+                pRequest->mRequest.mUnknown4 = 3;
                 pRequest->mRequest.mUnknown10 = rows[pick] != 0 ? (short)rows[pick][1] : -1;
                 pRequest->mHandle = AnmsRequestScene(&pRequest->mRequest);
                 if (pRequest->mHandle != -1) {
@@ -8498,14 +8498,14 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
                     if (pActor != 0) {
                         Object_80039F5C *p = (Object_80039F5C *)AnmsGetLeadPlayer((Object_8008FF28 *)&pRequest->mRequest, (Record_8008FF28 *)pActor);
 
+                        pRequest->mRequest.mUnknownE0.mUnknown4.mWord = -1;
                         pRequest->mRequest.mUnknownE0.mUnknown8.mWord = -1;
                         pRequest->mRequest.mUnknownE0.mUnknown0 = 0;
-                        pRequest->mRequest.mUnknownE0.mUnknown4.mWord = -1;
                         lbl_802D73B8[id].mUnknown8++;
                         if (AnimSeqCamGetFileFlag(pActor) == 0) {
+                            pRequest->mRequest.mUnknownE0.mUnknown4.mWord = 1;
                             pRequest->mRequest.mUnknownE0.mUnknown8.mWord = 0;
                             pRequest->mRequest.mUnknownE0.mUnknown0 = 1;
-                            pRequest->mRequest.mUnknownE0.mUnknown4.mWord = 1;
                         }
                         lbl_803EC924->mUnknown80.mCharacters[pRequest->mHandle].mUnknownE0 = pRequest->mRequest.mUnknownE0;
                         if (p != 0) {
