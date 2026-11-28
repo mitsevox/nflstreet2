@@ -14949,11 +14949,9 @@ extern "C" void DefCoverFlipFormation(int flag)
     }
 }
 
-static inline void GetEntryPos(PlayBookFormation_t *pTeam, PlayBookPosition_t *pEntry, FieldPoint_t *pOut)
-{
-    pOut->mX = (pTeam->mUnknown8.mUnknownF == 1 ? &pEntry->mUnknown18 : &pEntry->mUnknown10)->mX;
-    pOut->mY = (pTeam->mUnknown8.mUnknownF == 1 ? &pEntry->mUnknown18 : &pEntry->mUnknown10)->mY;
-}
+#define GET_ENTRY_POS(pTeam, pEntry, pOut)                                                         \
+    (pOut)->mX = ((pTeam)->mUnknown8.mUnknownF == 1 ? &(pEntry)->mUnknown18 : &(pEntry)->mUnknown10)->mX; \
+    (pOut)->mY = ((pTeam)->mUnknown8.mUnknownF == 1 ? &(pEntry)->mUnknown18 : &(pEntry)->mUnknown10)->mY
 
 extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p)
 {
@@ -14975,7 +14973,7 @@ extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p)
         } else {
             PlayBookPosition_t *pEntry = PlaySetGetEntry(pTeam, p->mUnknown199[i], 0);
 
-            GetEntryPos(pTeam, pEntry, &pos);
+            GET_ENTRY_POS(pTeam, pEntry, &pos);
             pos.mX += ballX;
         }
         p->mUnknown1AC[i] = pos.mX;

@@ -13187,12 +13187,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8009D1AC",
-          "end": "0x8009DBB4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8009DD10",
           "end": "0x800A0134"
         },
         {
@@ -13455,10 +13449,6 @@
           {
             "function": "PlyrTrackPickLookTarget",
             "evidence": "evidence.tsv source-form 0x8009D0AC-0x8009D1AC"
-          },
-          {
-            "function": "DefCoverComputeStrongSide",
-            "evidence": "evidence.tsv source-form 0x8009DBB4-0x8009DD10"
           },
           {
             "function": "DefPredGetRatingScale",
