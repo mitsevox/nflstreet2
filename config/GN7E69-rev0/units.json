@@ -13205,12 +13205,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800A5C04",
-          "end": "0x800A7FE0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800A8224",
           "end": "0x800A8954"
         },
         {
@@ -13461,10 +13455,6 @@
           {
             "function": "fn_800A5A8C",
             "evidence": "evidence.tsv source-form 0x800A5A8C-0x800A5C04"
-          },
-          {
-            "function": "GamebreakerUpdateCutscene",
-            "evidence": "evidence.tsv source-form 0x800A7FE0-0x800A8224"
           },
           {
             "function": "fn_800A8954",

@@ -19420,6 +19420,7 @@ extern "C" int GamebreakerUpdateCutscene(void)
         }
         lbl_803EAA4D = 0;
         PlyrObjsSetDrawFlag(1);
+        return lbl_803EAA4D;
     } else if (lbl_803EAA4F == 0) {
         lbl_803EAA4F = 1;
         PlyrObjsSetDrawFlag(0);
