@@ -18411,8 +18411,13 @@ extern "C" void fn_800A5A8C(int kind, Object_80039F5C *pTarget, Object_80039F5C 
             }
         }
     }
-    pPairs[kind].mUnknown0++;
-    pPairs[kind].mUnknown2++;
+    {
+        // FAKEMATCH: the second counter is indexed from its own base (&pPairs->mUnknown2, stride two halfwords) for the target's addi base + 2 / lhzx
+        unsigned short *pSecond = &pPairs->mUnknown2;
+
+        pPairs[kind].mUnknown0++;
+        pSecond[kind * 2]++;
+    }
 }
 
 extern "C" int fn_800A5C04(Object_80039F5C *p, int a, int b)
