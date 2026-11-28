@@ -817,6 +817,8 @@ static inline void _PlayerActionDebugSlot(Object_80039F5C *, const char *)
 {
 }
 
+#define MIN(a, b) ((a) > (b) ? (b) : (a))
+
 extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
 {
     FieldPoint_t marked;
@@ -906,17 +908,13 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
                         pBlock->mUnknown40.mX = own.mX - 3.5f;
                         pBlock->mUnknown49 = 1;
                         pBlock->mUnknown40.mY = own.mY;
-                        float y = own.mY + 2.5f;
-                        if (y > ScrmGetEndLineY() - 5.0f) y = ScrmGetEndLineY() - 5.0f;
-                        pBlock->mUnknown40.mY = y;
+                        pBlock->mUnknown40.mY = MIN(own.mY + 2.5f, ScrmGetEndLineY() - 5.0f);
                     }
                 } else if (!(marked.mX <= own.mX + 2.0f)) {
                     pBlock->mUnknown40.mX = own.mX + 3.5f;
                     pBlock->mUnknown49 = 1;
                     pBlock->mUnknown40.mY = own.mY;
-                    float y = own.mY + 2.5f;
-                    if (y > ScrmGetEndLineY() - 5.0f) y = ScrmGetEndLineY() - 5.0f;
-                    pBlock->mUnknown40.mY = y;
+                    pBlock->mUnknown40.mY = MIN(own.mY + 2.5f, ScrmGetEndLineY() - 5.0f);
                 }
             } else {
                 int slot = !(own.mX <= goal.mX) ? 1 : 5;
@@ -930,9 +928,7 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
         }
                 if ((slot == 1 && marked.mX < goal.mX + 6.0f) || (slot == 5 && !(marked.mX <= goal.mX - 6.0f))) {
                     pBlock->mUnknown40.mX = slot == 1 ? own.mX - 3.5f : own.mX + 3.5f;
-                    float y = own.mY + 2.5f;
-                    if (y > ScrmGetEndLineY() - 5.0f) y = ScrmGetEndLineY() - 5.0f;
-                    pBlock->mUnknown40.mY = y;
+                    pBlock->mUnknown40.mY = MIN(own.mY + 2.5f, ScrmGetEndLineY() - 5.0f);
                     pBlock->mUnknown49 = 1;
                 }
             }
@@ -1012,9 +1008,13 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
     }
     if (!pBlock->mUnknown0) {
         FieldPoint_t delta;
-        if (pBlock->mUnknown49) Vec2Sub(&delta, &pBlock->mUnknown40, &p->mMotion);
-        else Vec2Sub(&delta, &own, &p->mMotion);
-        if (!(Vec2Magnitude(&delta) <= 1.0f) && !pBlock->mUnknown24) pBlock->mUnknown1 = 1;
+        if (pBlock->mUnknown49) {
+            Vec2Sub(&delta, &pBlock->mUnknown40, &p->mMotion);
+            if (!(Vec2Magnitude(&delta) <= 1.0f) && !pBlock->mUnknown24) pBlock->mUnknown1 = 1;
+        } else {
+            Vec2Sub(&delta, &own, &p->mMotion);
+            if (!(Vec2Magnitude(&delta) <= 1.0f) && !pBlock->mUnknown24) pBlock->mUnknown1 = 1;
+        }
     }
     } else if (pBlock->mUnknown49 && !pBlock->mUnknown0) {
         pBlock->mUnknown49 = 0;
