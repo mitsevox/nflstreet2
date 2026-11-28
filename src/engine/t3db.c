@@ -690,14 +690,12 @@ int TDbTblDefaultDbPush(int db, int *pTbls, int *pDbs)
 {
     unsigned int i;
     int err;
-    /* FAKEMATCH: the lookup result and its null test go through two locals (pFound, notFound); this reproduces the target's branch threading of the inlined FindDb. The logic is unchanged. */
-    TDbDb_801F88F0 *pFound;
+    /* FAKEMATCH: the null test of the lookup goes through the flag notFound; this reproduces the target's branch threading of the inlined FindDb. The logic is unchanged. */
     int notFound;
 
     i = 0;
     err = 0;
-    pFound = FindDb_801F88F0(db);
-    notFound = pFound == 0;
+    notFound = FindDb_801F88F0(db) == 0;
     if (notFound) {
         err = 5;
     } else {

@@ -26619,7 +26619,7 @@
             "evidence": "evidence.tsv source-form 0x801F9E84-0x801F9FA4"
           }
         ],
-        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db.c holds out fn_801F9430, fn_801F9E84."
+        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db.c holds out fn_801F9E84 (TDbIdxCreate); fn_801F9430 (TDbTblDefaultDbPush) is exact since the permuter N1 batch (#1543)."
       },
       "storage": [
         {

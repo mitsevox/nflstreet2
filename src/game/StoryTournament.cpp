@@ -152,15 +152,15 @@ int StoryTournamentFindFeederRow(int team, int lvlt)
     int dit1;
     int dit2;
     int tniw;
-    int next;
+    int feeder;
     int count;
     int row;
 
     if (lvlt <= 3) {
-        next = lvlt + 1;
-        count = 1 << next;
+        feeder = lvlt + 1;
+        count = 1 << feeder;
         for (row = 0; row < count; row++) {
-            if (TournamentGetMatch(next, row, &dit1, &dit2, &tniw)) {
+            if (TournamentGetMatch(feeder, row, &dit1, &dit2, &tniw)) {
                 if ((dit1 == team && tniw == 1) || (dit2 == team && tniw == 2)) {
                     return row;
                 }
