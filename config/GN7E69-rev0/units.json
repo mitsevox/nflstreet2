@@ -13235,12 +13235,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800B6988",
-          "end": "0x800B7378"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B76E8",
           "end": "0x800B8028"
         },
         {
@@ -13465,10 +13459,6 @@
             "evidence": "evidence.tsv source-form 0x800B6868-0x800B6988"
           },
           {
-            "function": "PlyrCtrlIsInPursuitWindow",
-            "evidence": "evidence.tsv source-form 0x800B7378-0x800B76E8"
-          },
-          {
             "function": "fn_800B8028",
             "evidence": "evidence.tsv source-form 0x800B8028-0x800B81A4"
           },
@@ -13525,7 +13515,7 @@
             "evidence": "evidence.tsv source-form 0x800CDE50-0x800CE158"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 38 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 37 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [

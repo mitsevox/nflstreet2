@@ -26764,7 +26764,7 @@ extern "C" int PlyrCtrlDefenseExtraMove(Object_80039F5C *p, Input_800B6D34 *pInp
     return 0;
 }
 
-static inline int _AngleBetween(Vector_80039F5C *pDelta, Object_800B26B0 *pTo, Object_800B26B0 *pFrom)
+static inline int _AngleBetween(Vec2_t *pDelta, Object_800B26B0 *pTo, Object_800B26B0 *pFrom)
 {
     Vec2Sub(pDelta, pTo, pFrom);
     return MathArcTan2(pDelta->mY, pDelta->mX);
@@ -26778,7 +26778,7 @@ extern "C" int PlyrCtrlIsInPursuitWindow(Object_80039F5C *p)
     Object_80039F5C *pCarrier = BallGetCurrentHolder();
     int angleSlack;
     int rangeSlack;
-    Vector_80039F5C delta;
+    Vec2_t delta;
     int angle;
     float distance;
 
