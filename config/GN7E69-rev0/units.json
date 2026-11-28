@@ -13259,12 +13259,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800B76E8",
-          "end": "0x800B78DC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B7E60",
           "end": "0x800B8028"
         },
         {
@@ -13509,14 +13503,6 @@
           {
             "function": "PlyrCtrlIsInPursuitWindow",
             "evidence": "evidence.tsv source-form 0x800B7378-0x800B76E8"
-          },
-          {
-            "function": "PlyrCtrlDefenseInput",
-            "evidence": "evidence.tsv source-form 0x800B78DC-0x800B7CA4"
-          },
-          {
-            "function": "PlyrCtrlOffenseInput",
-            "evidence": "evidence.tsv source-form 0x800B7CA4-0x800B7E60"
           },
           {
             "function": "fn_800B8028",

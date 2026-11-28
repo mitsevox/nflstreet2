@@ -26920,6 +26920,7 @@ extern "C" int PlyrCtrlDefenseInput(Object_80039F5C *p)
     }
     if (input.mUnknown92 & 4) {
         int pass = 0;
+        int minState = 3; // FAKEMATCH: a variable bound keeps the target's cmpwi 3 / cror ge (a literal folds to > 2)
 
         state = BallStateGet(pBall, 0);
         switch (state) {
@@ -26933,16 +26934,12 @@ extern "C" int PlyrCtrlDefenseInput(Object_80039F5C *p)
         case 3:
         case 4:
         case 5:
-            pass = state >= 3;
+            pass = state >= minState;
             break;
         }
         if (pass) {
-            int fast = (input.mUnknown96 & 1) ? fn_8009A6EC(p) : (input.mUnknown96 & 0x10);
-            int mode = 1;
+            int mode = (input.mUnknown96 & 1) ? (fn_8009A6EC(p) ? 3 : 1) : ((input.mUnknown96 & 0x10) ? 3 : 1);
 
-            if (fast) {
-                mode = 3;
-            }
             if (fn_801133FC(p, mode, 0) != 0) {
                 p->mFlags |= 0x4000;
                 return 0;
@@ -27004,7 +27001,7 @@ extern "C" int PlyrCtrlOffenseInput(Object_80039F5C *p)
                 return 0;
             }
         } else {
-            int mode = ((input.mUnknown96 & 1) ? fn_8009A6EC(p) : (input.mUnknown96 & 0x10)) ? 3 : 1;
+            int mode = (input.mUnknown96 & 1) ? (fn_8009A6EC(p) ? 3 : 1) : ((input.mUnknown96 & 0x10) ? 3 : 1);
 
             if (fn_801133FC(p, mode, 0) != 0) {
                 goto handled;
