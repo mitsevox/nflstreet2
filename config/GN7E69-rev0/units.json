@@ -25867,12 +25867,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800E034C",
-          "end": "0x800E1954"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E2550",
           "end": "0x800E2FE4"
         },
         {
@@ -25891,10 +25885,6 @@
           {
             "function": "PlayerActionDropBallGetSpeed",
             "evidence": "evidence.tsv source-form 0x800E02D0-0x800E034C"
-          },
-          {
-            "function": "PlayerActionAlignDefender",
-            "evidence": "evidence.tsv source-form 0x800E1954-0x800E2550"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
