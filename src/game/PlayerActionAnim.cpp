@@ -764,8 +764,9 @@ extern "C" int PlayerActionAnimSpeedBlendPhase(Table_80089904 *pTable, unsigned 
         fn_801BE760(p->mpUnknown792, key, 1);
         pObject = AnimFileGetStateData(key, p->mpUnknown796->mUnknown2);
         index = PlayerActionAnimFindSpeedSample(pObject, p);
+        unsigned char anim = pTable->mEntries[index].mUnknown0;
         pRecord->mUnknown4 = 1.0f;
-        PlayerLocoStartBlendPair((LocoBlendSet_t *)pObject, (Block_801BE60C *)pRecord, p, (unsigned char)pTable->mEntries[index].mUnknown0, (signed char)index, key, (FEPlyrModel_t *)pA, pEntries);
+        PlayerLocoStartBlendPair((LocoBlendSet_t *)pObject, (Block_801BE60C *)pRecord, p, anim, (signed char)index, key, (FEPlyrModel_t *)pA, pEntries);
         pRecord->mUnknown12 = index;
         PlayerActionAnimUpdateSpeedBlend(pObject, p, index, pRecord, (int)pEntries);
         pRecord->mUnknown16 = 0;
@@ -780,10 +781,11 @@ extern "C" int PlayerActionAnimSpeedBlendPhase(Table_80089904 *pTable, unsigned 
         pObject = AnimFileGetStateData(key, p->mpUnknown796->mUnknown2);
         if (pRecord->mUnknown16 <= 0) {
             index = PlayerActionAnimFindSpeedSample(pObject, p);
+            unsigned char anim = pTable->mEntries[index].mUnknown0;
             if (index != pRecord->mUnknown12) {
                 pRecord->mUnknown12 = index;
                 pRecord->mUnknown16 = 8;
-                PlayerLocoSwitchBlendPair((LocoBlendSet_t *)pObject, (Block_801BE60C *)pRecord, p, (unsigned char)pTable->mEntries[index].mUnknown0, (signed char)index, key, pA, pEntries, 8);
+                PlayerLocoSwitchBlendPair((LocoBlendSet_t *)pObject, (Block_801BE60C *)pRecord, p, anim, (signed char)index, key, pA, pEntries, 8);
             }
         }
         if (pRecord->mUnknown16 > 0) {
