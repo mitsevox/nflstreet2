@@ -928,6 +928,8 @@ int fn_8022B02C(Callbacks_8022B02C *pCallbacks)
     unsigned char i;
     unsigned char j;
     unsigned char count;
+    TDbCol_801F9718 **ppCols;
+    unsigned char *pCount;
 
     for (i = 0; i < 1; i++) {
         count = lbl_803EC014[i];
@@ -942,16 +944,13 @@ int fn_8022B02C(Callbacks_8022B02C *pCallbacks)
         count = lbl_803EC014[i];
         for (j = 0; j < count; j++) {
             table = lbl_803EC010[i][j];
-            {
-                TDbCol_801F9718 **ppCols = &lbl_803EC018[i][j];
-                unsigned char *pCount = &lbl_803EC01C[i][j];
-
-                if (TDbTblExists(0, table) == 0) {
-                    status = fn_8022AD64(table, ppCols, pCount);
-                } else {
-                    *ppCols = 0;
-                    *pCount = 0;
-                }
+            ppCols = &lbl_803EC018[i][j];
+            pCount = &lbl_803EC01C[i][j];
+            if (TDbTblExists(0, table) == 0) {
+                status = fn_8022AD64(table, ppCols, pCount);
+            } else {
+                *ppCols = 0;
+                *pCount = 0;
             }
             if (status != 0) {
                 break;
@@ -963,8 +962,7 @@ int fn_8022B02C(Callbacks_8022B02C *pCallbacks)
     }
     if (status == 0) {
         for (i = 0; i < 1; i++) {
-            unsigned char *pCount = &lbl_803ED01C[i];
-
+            pCount = &lbl_803ED01C[i];
             table = lbl_803EC020[i];
             if (TDbTblExists(0, table) == 0) {
                 status = fn_8022AD64(table, &lbl_803EC024[i], pCount);
