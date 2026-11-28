@@ -28121,13 +28121,13 @@ extern "C" void fn_800BA3F0(void)
             p->mUnknown185 = 0;
             break;
         }
+        p->mUnknown18.mX = 0.0f;
+        p->mUnknown18.mY = 15.0f;
         p->mUnknown14 = 0;
         p->mpUnknown0 = 0;
         p->mpUnknown4 = 0;
         p->mpUnknown8 = 0;
         p->mpUnknownC = 0;
-        p->mUnknown18.mX = 0.0f;
-        p->mUnknown18.mY = 15.0f;
         pBall = BallGetCurrent();
         BallReleaseStill(pBall, 6, 0);
         pos.mX = p->mUnknown18.mX;

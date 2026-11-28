@@ -13271,12 +13271,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800B81A4",
-          "end": "0x800BA3F0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800BA570",
           "end": "0x800BB5DC"
         },
         {
@@ -13527,10 +13521,6 @@
           {
             "function": "fn_800B8028",
             "evidence": "evidence.tsv source-form 0x800B8028-0x800B81A4"
-          },
-          {
-            "function": "fn_800BA3F0",
-            "evidence": "evidence.tsv source-form 0x800BA3F0-0x800BA570"
           },
           {
             "function": "PreGameIntroShowPlayers",
