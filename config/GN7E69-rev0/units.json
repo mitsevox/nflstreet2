@@ -29411,7 +29411,7 @@
     {
       "source": "src/Common/UIStudio/UISUtils.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x8021C5EC-0x8021D880 (src/Common/UIStudio/UISUtils.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 22 of 24 functions exact, the holdouts _WriteFloat, UISSprintf keep the original bytes. Its .bss (the two colour vectors 0x8039F858-0x8039F878) is linked from the compiled object (data row).",
+      "evidence": "evidence.tsv unit row 0x8021C5EC-0x8021D880 (src/Common/UIStudio/UISUtils.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 23 of 24 functions exact, the holdout _WriteFloat keeps the original bytes (UISSprintf exact since wave m1 lane m1c). Its .bss (the two colour vectors 0x8039F858-0x8039F878) is linked from the compiled object (data row).",
       "sections": [
         {
           "section": ".text",
@@ -29423,12 +29423,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8021CDAC",
-          "end": "0x8021CF38"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8021D1FC",
           "end": "0x8021D880"
         },
         {
@@ -29449,13 +29443,9 @@
           {
             "function": "_WriteFloat",
             "evidence": "evidence.tsv source-form 0x8021CB68-0x8021CDAC"
-          },
-          {
-            "function": "UISSprintf",
-            "evidence": "evidence.tsv source-form 0x8021CF38-0x8021D1FC"
           }
         ],
-        "evidence": "wave w2 lane w2a merge notes (PR #1484 holdouts table): src/Common/UIStudio/UISUtils.c holds out _WriteFloat, UISSprintf (_WriteString matched in round 5)."
+        "evidence": "wave w2 lane w2a merge notes (PR #1484 holdouts table): src/Common/UIStudio/UISUtils.c holds out _WriteFloat (_WriteString matched in round 5, UISSprintf in wave m1 lane m1c)."
       }
     },
     {
