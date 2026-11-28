@@ -54,7 +54,7 @@ public:
 /* Sphere: centre and radius in body space. */
 class SphereShape : public CollisionShape {
 public:
-    SphereShape(Vec3_801DE1E0 *pCenter, float friction, float bounce, float radius);
+    SphereShape(float friction, float bounce, Vec3_801DE1E0 *pCenter, float radius);
     void GetBounds(BoundingBox *pBounds);
     float TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
                     Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth, float length);
@@ -68,7 +68,7 @@ public:
 /* Box: centre and half extents in body space. */
 class BoxShape : public CollisionShape {
 public:
-    BoxShape(Vec3_801DE1E0 *pCenter, float friction, float bounce, float halfX, float halfY,
+    BoxShape(float friction, float bounce, Vec3_801DE1E0 *pCenter, float halfX, float halfY,
              float halfZ);
     void GetBounds(BoundingBox *pBounds);
     float TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,

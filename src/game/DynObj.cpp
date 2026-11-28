@@ -2446,7 +2446,7 @@ void PhysAddBox(int handle, ShapeCollection *pSet, BigObjInst *pObject,
     Vector_80039F5C center;
     Vec3Add(&center, pA, pB);
     Vec3Scale(&center, &center, 0.5f);
-    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) BoxShape((Vec3_801DE1E0 *)&center, friction, bounce,
+    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) BoxShape(friction, bounce, (Vec3_801DE1E0 *)&center,
                                      fabsf(pA->mX - center.mX), fabsf(pA->mY - center.mY), fabsf(pA->mZ - center.mZ));
     pSet->AddShape(_Phys_apObjectShapes[_Phys_iShapeCount++]);
 }
@@ -2454,7 +2454,7 @@ void PhysAddSphere(int handle, ShapeCollection *pSet, BigObjInst *pObject,
                  Vector_80039F5C *pPoint, float friction, float bounce, float radius)
 {
     float y = pPoint->mY; pPoint->mY = -pPoint->mZ; pPoint->mZ = y;
-    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) SphereShape((Vec3_801DE1E0 *)pPoint, friction, bounce, radius);
+    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) SphereShape(friction, bounce, (Vec3_801DE1E0 *)pPoint, radius);
     pSet->AddShape(_Phys_apObjectShapes[_Phys_iShapeCount++]);
 }
 void PhysSetShapeNames(PhysBodyOwner_t *p, char (*pNames)[32], unsigned int count)
@@ -2707,7 +2707,7 @@ void PhysAddBall(void)
     inertia.mZ = mass * radius * radius * 0.5f;
     center.mX = center.mY = center.mZ = 0.0f;
     center2.mX = center2.mY = center2.mZ = 0.0f;
-    _Phys_pBallShape = new (0) SphereShape((Vec3_801DE1E0 *)&center, 0.1f, 1.0f, 0.15f);
+    _Phys_pBallShape = new (0) SphereShape(0.1f, 1.0f, (Vec3_801DE1E0 *)&center, 0.15f);
     ShapeCollection *pSet = new (0) ShapeCollection(1, 1);
     pSet->AddShape(_Phys_pBallShape);
     _Phys_aBodyOwners[_Phys_iBodyCount].mpBlock = 0;
@@ -2752,7 +2752,7 @@ void PhysInit(void)
     inertia.mX = (sizeY * sizeY + sizeZ * sizeZ) * mass * (1.0f / 12.0f);
     inertia.mY = (sizeX * sizeX + sizeZ * sizeZ) * mass * (1.0f / 12.0f);
     inertia.mZ = (sizeX * sizeX + sizeY * sizeY) * mass * (1.0f / 12.0f);
-    _Phys_pGroundShape = new (0) BoxShape((Vec3_801DE1E0 *)&center, 0.85f, 0.4f, 300.0f, 300.0f, 1.0f);
+    _Phys_pGroundShape = new (0) BoxShape(0.85f, 0.4f, (Vec3_801DE1E0 *)&center, 300.0f, 300.0f, 1.0f);
     ShapeCollection *pShapes = new (0) ShapeCollection(1, 3);
     pShapes->AddShape(_Phys_pGroundShape);
     _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = 0;

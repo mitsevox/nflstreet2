@@ -464,7 +464,7 @@ unsigned int CapsuleShape::RingPoints(Vec3_801DE1E0 *pCenter, Vec3_801DE1E0 *pNo
     return count;
 }
 
-SphereShape::SphereShape(Vec3_801DE1E0 *pCenter, float friction, float bounce, float radius)
+SphereShape::SphereShape(float friction, float bounce, Vec3_801DE1E0 *pCenter, float radius)
     : CollisionShape(friction, bounce, 0)
 {
     mCenter = *pCenter;
@@ -528,7 +528,7 @@ float SphereShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_80
     return weight;
 }
 
-BoxShape::BoxShape(Vec3_801DE1E0 *pCenter, float friction, float bounce, float halfX, float halfY,
+BoxShape::BoxShape(float friction, float bounce, Vec3_801DE1E0 *pCenter, float halfX, float halfY,
                    float halfZ)
     : CollisionShape(friction, bounce, 2)
 {
