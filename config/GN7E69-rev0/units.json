@@ -23016,18 +23016,12 @@
     {
       "source": "src/engine/physshape.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x801E2CB4-0x801E7034 (src/engine/physshape.cpp), its function, name and source-form rows, and the data rows 0x802B1290-0x802B1480 (.rodata: pools and the four shape vtables) and 0x802F94E4-0x802F9508 (.data: the shape-pair test table); linked with holdouts (owner ruling of 2026-11-20): 36 of 39 functions exact, the three holdouts keep the original bytes.",
+      "evidence": "evidence.tsv unit row 0x801E2CB4-0x801E7034 (src/engine/physshape.cpp), its function, name and source-form rows, and the data rows 0x802B1290-0x802B1480 (.rodata: pools and the four shape vtables) and 0x802F94E4-0x802F9508 (.data: the shape-pair test table); linked with holdouts (owner ruling of 2026-11-20): 38 of 39 functions exact, the holdout BoxShape::SegmentHits keeps the original bytes.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801E2CB4",
-          "end": "0x801E3EC0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801E4088",
           "end": "0x801E47B8"
         },
         {
@@ -23052,32 +23046,22 @@
       "holdouts": {
         "functions": [
           {
-            "function": "0x801E3EC0",
-            "evidence": "evidence.tsv source-form 0x801E3EC0-0x801E4088"
-          },
-          {
             "function": "0x801E47B8",
             "evidence": "evidence.tsv source-form 0x801E47B8-0x801E4D40"
           }
         ],
-        "evidence": "w1a merge notes (swarm w1 tracking table), updated by the merge notes of the wave p1 lane p1g pull request (SphereShape::Draw now exact): src/engine/physshape.cpp holds out SphereShape::TestPoint and BoxShape::SegmentHits."
+        "evidence": "w1a merge notes (swarm w1 tracking table), updated by the merge notes of the wave p1 lane p1g pull request (SphereShape::Draw now exact): src/engine/physshape.cpp holds out SphereShape::TestPoint and BoxShape::SegmentHits. SphereShape::TestPoint is exact since wave m1 lane m1d (2026-11-28; the TestPoint length parameter moved after pDelta)."
       }
     },
     {
       "source": "src/engine/physcollide.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x801E739C-0x801E8478 (src/engine/physcollide.cpp), its function, name and source-form rows and the data row 0x802B1498-0x802B1548 (.rodata: pools and the two vtables); linked with holdouts (owner ruling of 2026-11-20): 10 of 11 functions exact, ContactSystem::ResolveContact keeps the original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x801E739C-0x801E8478 (src/engine/physcollide.cpp), its function, name and source-form rows and the data row 0x802B1498-0x802B1548 (.rodata: pools and the two vtables); the whole file linked (its last holdout ContactSystem::ResolveContact exact since wave m1 lane m1d, 2026-11-28).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801E739C",
-          "end": "0x801E7E38"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801E8444",
           "end": "0x801E8478"
         },
         {
@@ -23086,16 +23070,7 @@
           "start": "0x802B1498",
           "end": "0x802B1548"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "0x801E7E38",
-            "evidence": "evidence.tsv source-form 0x801E7E38-0x801E8444"
-          }
-        ],
-        "evidence": "w1a merge notes (swarm w1 tracking table): src/engine/physcollide.cpp holds out ContactSystem::ResolveContact."
-      }
+      ]
     },
     {
       "source": "src/engine/physcollection.cpp",

@@ -190,8 +190,8 @@ void CapsuleShape::GetBounds(BoundingBox *pBounds)
 }
 
 float CapsuleShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
-                              Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth,
-                              float length)
+                              float length, Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact,
+                              float *pDepth)
 {
     Vec3_801DE1E0 closest;
     Vec3_801DE1E0 offset;
@@ -486,8 +486,8 @@ void SphereShape::GetBounds(BoundingBox *pBounds)
 }
 
 float SphereShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
-                             Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth,
-                             float length)
+                             float length, Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact,
+                             float *pDepth)
 {
     Vec3_801DE1E0 center;
     Vec3_801DE1E0 offset;
@@ -556,8 +556,8 @@ static inline float _Clamp(float value, float low, float high)
 }
 
 float BoxShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
-                          Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth,
-                          float length)
+                          float length, Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact,
+                          float *pDepth)
 {
     Vec3_801DE1E0 local;
     Vec3_801DE1E0 delta;

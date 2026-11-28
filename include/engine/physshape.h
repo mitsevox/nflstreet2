@@ -13,8 +13,8 @@ public:
     virtual ~CollisionShape();
     virtual void GetBounds(BoundingBox *pBounds) = 0;
     virtual float TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
-                            Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth,
-                            float length) = 0;
+                            float length, Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact,
+                            float *pDepth) = 0;
     virtual float GetSupportWeight(Vec3_801DE1E0 *pPoint, Vec3_801DE1E0 *pDirection,
                                    float (*pMatrix)[4]) = 0;
     virtual void Draw(const float pMatrix[4][4], int red, int green, int blue) = 0;
@@ -32,7 +32,7 @@ public:
     CapsuleShape(Vec3_801DE1E0 *pA, Vec3_801DE1E0 *pB, float friction, float bounce, float radius);
     void GetBounds(BoundingBox *pBounds);
     float TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
-                    Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth, float length);
+                    float length, Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth);
     float GetSupportWeight(Vec3_801DE1E0 *pPoint, Vec3_801DE1E0 *pDirection, float (*pMatrix)[4]);
     void Draw(const float pMatrix[4][4], int red, int green, int blue);
     void GetWorldSegment(float (*pMatrix)[4], Vec3_801DE1E0 *pEnd, Vec3_801DE1E0 *pStart,
@@ -57,7 +57,7 @@ public:
     SphereShape(Vec3_801DE1E0 *pCenter, float friction, float bounce, float radius);
     void GetBounds(BoundingBox *pBounds);
     float TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
-                    Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth, float length);
+                    float length, Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth);
     float GetSupportWeight(Vec3_801DE1E0 *, Vec3_801DE1E0 *, float (*)[4]) { return 1.0f; }
     void Draw(const float pMatrix[4][4], int red, int green, int blue);
 
@@ -72,7 +72,7 @@ public:
              float halfZ);
     void GetBounds(BoundingBox *pBounds);
     float TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
-                    Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth, float length);
+                    float length, Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact, float *pDepth);
     float GetSupportWeight(Vec3_801DE1E0 *, Vec3_801DE1E0 *, float (*)[4]) { return 0.0f; }
     void Draw(const float pMatrix[4][4], int red, int green, int blue);
     unsigned int SegmentHits(Vec3_801DE1E0 *pStart, Vec3_801DE1E0 *pEnd, Vec3_801DE1E0 *pOut,
