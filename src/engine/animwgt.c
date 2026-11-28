@@ -164,7 +164,7 @@ void AnimWgtProcess(AnimWgt_t *p, float step)
         _AnimWgt_pFunctions[p->mUnknown8](p, step);
 }
 
-void AnimWgtSetLinear(AnimWgt_t *p, unsigned int frames, float from, float to)
+void AnimWgtSetLinear(AnimWgt_t *p, float from, float to, unsigned int frames)
 {
     AnimWgtLinear_t data;
 

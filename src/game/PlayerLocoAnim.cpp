@@ -641,10 +641,10 @@ void PlayerLocoSwitchBlendPair(LocoBlendSet_t *pObject, Block_801BE60C *pBlock, 
 
     AnimChanSwitchAnim(a, pEntries, pBlock->mUnknown0, b, pObject->mUnknown24[index].mUnknown8, d, pRecord);
     AnimWgtSet(&pEntries[pBlock->mUnknown0].mUnknown30, 0.0f, 0.0f, 0, 0);
-    AnimWgtSetLinear(&pEntries[pBlock->mUnknown0].mUnknown30, flag, -1.0f, 1.0f);
+    AnimWgtSetLinear(&pEntries[pBlock->mUnknown0].mUnknown30, -1.0f, 1.0f, flag);
     AnimChanSwitchAnim(a, pEntries, pBlock->mUnknown1, b, pObject->mUnknown24[index + 1].mUnknown8, d, pRecord);
     AnimWgtSet(&pEntries[pBlock->mUnknown1].mUnknown30, 0.0f, 0.0f, 0, 0);
-    AnimWgtSetLinear(&pEntries[pBlock->mUnknown1].mUnknown30, flag, -1.0f, 1.0f);
+    AnimWgtSetLinear(&pEntries[pBlock->mUnknown1].mUnknown30, -1.0f, 1.0f, flag);
 }
 
 float PlayerLocoUpdateBlendWeights(int index, Block_801BE60C *pBlock, LocoBlendSet_t *pObject, AnimChannel_t *pEntries,

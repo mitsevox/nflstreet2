@@ -212,7 +212,7 @@ int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords,
                 i--;
                 if (p->mUnknown4[i].mUnknown0 == 0xFFFF) {
                     p->mUnknown4[i].mUnknown0 = _AnimStMakeUniqueTransitionState(p);
-                    AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, 10, -1.0f, 0.0f);
+                    AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, -1.0f, 0.0f, 10);
                     while (AnimChanGetNumActiveByState(pObject, pRecords, 0xFFFF)) {
                         pRecords[AnimChanGetStateChannelByIndex(pObject, pRecords, 0xFFFF, 0)].mUnknown8 = p->mUnknown4[i].mUnknown0;
                     }
@@ -251,7 +251,7 @@ int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords,
     p->mUnknown4[slot].mUnknown2 = 3;
     p->mUnknown4[slot].mUnknown0 = key;
     p->mUnknown4[slot].mUnknown8 = 0.0f;
-    AnimWgtSetLinear(&p->mUnknown4[slot].mUnknown4C, 10, 0.0f, frames);
+    AnimWgtSetLinear(&p->mUnknown4[slot].mUnknown4C, 0.0f, frames, 10);
     _AnimStCallSelectAnimFunc(pObject->mUnknown2, key, pOwner, 0, pObject, pRecords);
     _AnimTranDoTransition(p, pObject, pRecords, key, previous, 2, pOwner);
     return 0;
