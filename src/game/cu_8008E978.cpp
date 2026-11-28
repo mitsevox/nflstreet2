@@ -29156,12 +29156,17 @@ void PreGamePhase::Shutdown()
 
 void PreGamePhase::OnEnter(float dt)
 {
-    int practice;
+    int practice = 0;
     unsigned char i;
 
     PauseRequestCancel();
-    lbl_803EC98C->mUnknown32 = 0;
-    practice = TutorialGetLesson() <= 4;
+    lbl_803EC98C->mUnknown32 = practice;
+    {
+        // FAKEMATCH: the zero store reads practice before its real value arrives through a temporary (permuter form)
+        int newPractice = TutorialGetLesson() <= 4;
+
+        practice = newPractice;
+    }
     PracticeResetPlay();
     ClockRuleNextPeriod();
     if (fn_800C1E40() != 0) {

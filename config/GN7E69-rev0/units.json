@@ -13259,12 +13259,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800BB694",
-          "end": "0x800BC5DC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800BC83C",
           "end": "0x800BE808"
         },
         {
@@ -13493,10 +13487,6 @@
             "evidence": "evidence.tsv source-form 0x800BB5DC-0x800BB694"
           },
           {
-            "function": "OnEnter__12PreGamePhasef",
-            "evidence": "evidence.tsv source-form 0x800BC5DC-0x800BC83C"
-          },
-          {
             "function": "PreSnapEnterLookMode",
             "evidence": "evidence.tsv source-form 0x800BE808-0x800BE8E4"
           },
@@ -13549,7 +13539,7 @@
             "evidence": "evidence.tsv source-form 0x800CDE50-0x800CE158"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 41 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 40 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
