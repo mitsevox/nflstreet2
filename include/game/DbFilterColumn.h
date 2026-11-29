@@ -3,10 +3,7 @@
 
 #include "game/DbCursor.h"
 
-/* Filter comparing a table/column operand (kind) with an integer (valueKind): the operator
-   word 0x10003 is stored first, then the 64-bit key is formed from the table and column tags
-   (table in the high word). Kept out of DbCursor.h, whose inline functions renumber compiler
-   guard symbols of the files that include it. */
+/* Sets a filter comparing a table/column operand (the table tag in the key's high word) with an integer. */
 static inline void DbFilterSetColumn(DbFilter *pFilter, int kind, unsigned int table, unsigned int column,
                                      int valueKind, int value)
 {

@@ -191,7 +191,6 @@ static inline void _FilterSetNodes(DbFilter *pFilter, int kind, DbFilter *pLeft,
     pFilter->mUnknown16.mValue.mNode = pRight;
 }
 
-
 void PlaylistDbDeleteRow(DbCursor *pObject)
 {
     int info[4];
@@ -206,7 +205,7 @@ void PlaylistDbDeleteRow(DbCursor *pObject)
     pObject->Read(list);
     int value = list[0].mValue;
 
-    DbFilterSetColumn(&arg,6, pObject->mUnknown8, pObject->mUnknown12, info[0], value);
+    DbFilterSetColumn(&arg, 6, pObject->mUnknown8, pObject->mUnknown12, info[0], value);
     TDbQryDeleteRow(pObject->mUnknown4, (DbQueryTable *)pObject->mUnknown20, &arg, &result, 0);
 }
 
@@ -239,7 +238,7 @@ void TeamDbOpenByDgid(DbCursor *pObject, void *pColumns, int tag, int value)
 {
     DbFilter arg;
 
-    DbFilterSetColumn(&arg,6, 0x4D414554, 0x44494744, 3, value);
+    DbFilterSetColumn(&arg, 6, 0x4D414554, 0x44494744, 3, value);
     DbCursorOpen(pObject, 0x4D414554, 0x44494754, pColumns, &arg, tag);
 }
 
@@ -248,7 +247,7 @@ void TeamDbOpenTypeZero(DbCursor *pObject, void *pColumns, int tag)
     DbFilter arg;
     int value = 0;
 
-    DbFilterSetColumn(&arg,6, 0x4D414554, 0x50595454, 3, value);
+    DbFilterSetColumn(&arg, 6, 0x4D414554, 0x50595454, 3, value);
     DbCursorOpen(pObject, 0x4D414554, 0x44494754, pColumns, &arg, tag);
 }
 
