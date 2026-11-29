@@ -655,10 +655,6 @@
       "address": "0x8008593C",
       "evidence": "evidence.tsv function and name rows for 0x8008593C, the documented holdout of src/game/FormationLineupEdit.cpp keeping its original bytes."
     },
-    "SFILTER_remove": {
-      "address": "0x80279DF8",
-      "evidence": "evidence.tsv function/name/source-form rows for 0x80279DF8; registered holdout of src/engine/sfilter.c. Its original code stays linked; called by src/engine/smixhip.c."
-    },
     "calcFIRCoeffs": {
       "address": "0x80279E74",
       "evidence": "evidence.tsv function and name rows for 0x80279E74 (calcFIRCoeffs, sfir.c, registered in comparisons.json, original bytes linked); referenced by the linked src/engine/sfhpffir8.c (SFILTER_modifyHPFFIR8)."
@@ -1541,19 +1537,13 @@
     },
     {
       "source": "src/Common/UIStudio/UIStudio.c",
-      "profile": "uistudio_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row 0x802176E8-0x8021A068 (src/Common/UIStudio/UIStudio.c), its compiler, data, function and source-form rows; linked with holdouts (owner ruling of 2026-11-20): 38 of 39 functions exact, the holdout _DetermineVisibility keeps the original bytes. Its .rodata 0x802B1D40-0x802B1DF0, .sdata 0x803EBF28-0x803EBF2C and .sbss 0x803ECFE8-0x803ECFF0 are linked whole.",
+      "profile": "uistudio_fastmath",
+      "evidence": "evidence.tsv unit row 0x802176E8-0x8021A068 (src/Common/UIStudio/UIStudio.c), its compiler, data, function and source-form rows; all 39 functions exact (UISFindStaticObject since holdouts lane 3 of 2026-11-27; _ParseVisibility and PatchScrData since round 6 lane 6 of 2026-11-27; _DetermineVisibility since PR #1515, form supplied by @mitsevox's reviewers). Its .rodata 0x802B1D40-0x802B1DF0, .sdata 0x803EBF28-0x803EBF2C and .sbss 0x803ECFE8-0x803ECFF0 are linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x802176E8",
-          "end": "0x802178E4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80217A7C",
           "end": "0x8021A068"
         },
         {
@@ -1574,16 +1564,7 @@
           "start": "0x803ECFE8",
           "end": "0x803ECFF0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_DetermineVisibility",
-            "evidence": "evidence.tsv source-form 0x802178E4-0x80217A7C"
-          }
-        ],
-        "evidence": "wave e2 lane e2d merge notes (draft PR #1467 holdouts table): src/Common/UIStudio/UIStudio.c holds out _DetermineVisibility (UISFindStaticObject exact and linked since holdouts lane 3 of 2026-11-27; _ParseVisibility and PatchScrData since round 6 lane 6 of 2026-11-27)."
-      }
+      ]
     },
     {
       "source": "src/Common/UIStudio/UISEvent.c",
@@ -24742,25 +24723,16 @@
     },
     {
       "source": "src/engine/sfilter.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x80279D90-0x80279E74, function and name rows, and sound_cxx compiler and source-form rows. SFILTER_add links exactly; SFILTER_remove remains a measured holdout. This file emits no native data.",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv provisional unit row 0x80279D90-0x80279E74, function and name rows, and sound_cxx compiler and source-form rows. SFILTER_add and SFILTER_remove (exact since lane k1e, 2026-11-27) link from source. This file emits no native data.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80279D90",
-          "end": "0x80279DF8"
+          "end": "0x80279E74"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SFILTER_remove",
-            "evidence": "evidence.tsv source-form 0x80279DF8-0x80279E74"
-          }
-        ],
-        "evidence": "evidence.tsv source-form 0x80279DF8-0x80279E74 describes the loop shape difference."
-      }
+      ]
     },
     {
       "source": "src/engine/sfir8.c",

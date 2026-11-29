@@ -19009,16 +19009,6 @@
           "end": "0x802178E4"
         },
         {
-          "symbol": "_DetermineVisibility",
-          "start": "0x802178E4",
-          "end": "0x80217A7C"
-        },
-        {
-          "symbol": "_ParseVisibility",
-          "start": "0x80217A7C",
-          "end": "0x80217C38"
-        },
-        {
           "symbol": "_ParseObjects",
           "start": "0x80217D30",
           "end": "0x802180A0"
@@ -28122,26 +28112,6 @@
           "symbol": "SNDPKTPLAY_start",
           "start": "0x80278BF0",
           "end": "0x80279048"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/sfilter.c",
-      "profile": "sound_cxx",
-      "evidence": "Registers only SFILTER_remove, the partial whose original bytes remain linked. See the unit row and holdout source-form row in evidence.tsv. SFILTER_add links from untouched compiler instructions through the approved holdout profile.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80279D90",
-          "end": "0x80279E74"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SFILTER_remove",
-          "start": "0x80279DF8",
-          "end": "0x80279E74"
         }
       ]
     },
