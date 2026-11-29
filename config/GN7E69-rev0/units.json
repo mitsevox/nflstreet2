@@ -703,10 +703,6 @@
       "address": "0x802739F8",
       "evidence": "evidence.tsv function and name rows for 0x802739F8 (iSNDserve, a registered holdout of src/engine/snddrv.c, original bytes linked); called by name from src/engine/sserver.c (n1e naming wave)."
     },
-    "MemCAsyncPoll": {
-      "address": "0x801D5840",
-      "evidence": "evidence.tsv function and name rows for 0x801D5840 (MemCAsyncPoll, a registered holdout of src/engine/memorycard.c, original bytes linked); called by name from src/engine/memcardmgr.c (n1e naming wave)."
-    },
     "STREAM_kill": {
       "address": "0x801F7208",
       "evidence": "evidence.tsv function and name rows for 0x801F7208 (STREAM_kill, a registered holdout of src/engine/stream.c, original bytes linked); called by name from src/engine/sst.c (n1e naming wave)."
@@ -26696,7 +26692,7 @@
     },
     {
       "source": "src/engine/memorycard.c",
-      "profile": "engine_c_holdouts",
+      "profile": "engine_c_fastmath_holdouts",
       "evidence": "evidence.tsv unit row of src/engine/memorycard.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
       "sections": [
         {
@@ -26715,7 +26711,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801D56A0",
-          "end": "0x801D5840"
+          "end": "0x801D5D30"
         },
         {
           "section": ".rodata",
@@ -26745,13 +26741,9 @@
           {
             "function": "_MemCAsyncWrite",
             "evidence": "evidence.tsv source-form 0x801D546C-0x801D56A0"
-          },
-          {
-            "function": "MemCAsyncPoll",
-            "evidence": "evidence.tsv source-form 0x801D5840-0x801D5D30"
           }
         ],
-        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/memorycard.c holds out MemCAsyncGetDir, _MemCAsyncWrite and MemCAsyncPoll (MemCAsyncDelete is exact and linked; MemCAsyncOpen exact and linked in round 5 lane 3)."
+        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/memorycard.c holds out MemCAsyncGetDir, _MemCAsyncWrite and MemCAsyncPoll (MemCAsyncDelete is exact and linked; MemCAsyncOpen exact and linked in round 5 lane 3); m2 wave (lane m2c): the file compiles under engine_c_fastmath and MemCAsyncPoll is exact and linked, MemCAsyncGetDir and _MemCAsyncWrite still held out."
       }
     },
     {
