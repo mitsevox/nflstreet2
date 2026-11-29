@@ -96,8 +96,8 @@ void TutorialGetHudPosition(float *pX, float *pY, float *pZ);
 int InGamePauseIsLocked(void);
 int PortDbHasSides(void);
 int TeamLogoGetHandle(int a);
-int fn_8022E558(void);
-int fn_8022E560(void);
+int DbFnigGetHomeTeam(void);
+int DbFnigGetAwayTeam(void);
 }
 
 static int _MsgGame_iSetupState = 0;
@@ -616,9 +616,9 @@ void MsgGameGetPlayerStatus(int id, int *pStatus, int *pTeam)
                     if (team != 0 && team != 1) {
                         team = 2;
                     }
-                } else if (fn_8022E558() == id) {
+                } else if (DbFnigGetHomeTeam() == id) {
                     team = 0;
-                } else if (fn_8022E560() == id) {
+                } else if (DbFnigGetAwayTeam() == id) {
                     team = 1;
                 }
                 switch (team) {
@@ -662,7 +662,7 @@ void MsgGameGetPlayerStatus(int id, int *pStatus, int *pTeam)
             if (!result) {
                 if (TeamDbGetType(&cursor) != 5) {
                     team = 2;
-                } else if (fn_8022E558() == id) {
+                } else if (DbFnigGetHomeTeam() == id) {
                     team = 0;
                 } else {
                     team = 1;

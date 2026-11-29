@@ -24,7 +24,7 @@
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800B65A0.h"
 #include "game/PlyrStateQueueFind.h"
 #include <math.h>
@@ -92,13 +92,13 @@ extern "C" void PlayerCutStartAnim(Object_80039F5C *p)
     p->mUnknown1008.mUnknown0 = p->mpState->mUnknown1;
     p->mUnknown1008.mUnknown1 = p->mpState->mUnknown2;
     if (p->mpState->mUnknown3[0] == 1) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 198, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 198, 1.0f, p);
     } else if (p->mpState->mUnknown3[0] == 2) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 199, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 199, 1.0f, p);
     } else if (fn_800B83F4(p)) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 239, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 239, 1.0f, p);
     } else {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 153, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 153, 1.0f, p);
     }
     p->mUnknown512.mUnknown14 = 0;
     p->mFlags &= ~1;
@@ -189,7 +189,7 @@ extern "C" int PlayerCutEnter(Object_80039F5C *p)
     PlayerCutGetAnimOffset(p->mpState->mUnknown2, p->mpState->mUnknown1, state->mUnknown8 + state->mUnknown16,
                 &state->mUnknown0);
     Vec2Add(&state->mUnknown0, &state->mUnknown0, &p->mMotion.mPos);
-    if (fn_801BE648(p->mpUnknown792) == 153) {
+    if (AnimStGetCurrentState(p->mpUnknown792) == 153) {
         fn_800A5A8C(10, p, p);
     }
     return 0;
@@ -198,7 +198,7 @@ extern "C" int PlayerCutEnter(Object_80039F5C *p)
 extern "C" int PlayerCutUpdate(Object_80039F5C *p)
 {
     PlayerCutState_t *state = (PlayerCutState_t *)&p->mUnknown336;
-    int animation = fn_801BE648(p->mpUnknown792);
+    int animation = AnimStGetCurrentState(p->mpUnknown792);
     int held = (p->mFlags >> 14) & 1;
 
     if (held == 1) {

@@ -24,7 +24,7 @@
 #include "game/SyncStateRegister.h"
 #include "game/ScrmPlayResult.h"
 #include "game/State_803EB098.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/fn_800B65A0.h"
@@ -457,7 +457,7 @@ int PossCanFumble(Object_80039F5C *p)
     if (GamebreakerGetFumbleFlag(p->mId >> 8 & 0xFF) == 2) {
         allowed = 0;
     }
-    if (fn_801BE648(p->mpUnknown792) == 0xEA) {
+    if (AnimStGetCurrentState(p->mpUnknown792) == 0xEA) {
         allowed = 0;
     }
     if ((p->mId >> 8 & 0xFF) == ScrmGetOffenseTeam() && p == BallGetCurrentHolder() && p->mMotion.mPos.mY >= ScrmGetGoalLineY()) {
@@ -532,7 +532,7 @@ void PossClassifyCatch(Object_80039F5C *p, int *pFlags, int *pAngle, int move, i
     BallGetVelocity(BallGetCurrent(), &velocity);
     *pAngle = 0;
     *pFlags = 0;
-    switch (fn_801BE648(p->mpUnknown792)) {
+    switch (AnimStGetCurrentState(p->mpUnknown792)) {
     case 0x43:
     case 0xE1:
     case 0xE3:
@@ -893,7 +893,7 @@ void PossTryJarBall(Object_80039F5C *p)
     int contact;
     float ratingScale;
 
-    switch (fn_801BE648(p->mpUnknown792)) {
+    switch (AnimStGetCurrentState(p->mpUnknown792)) {
     case 0x5F:
     case 0xA4:
     case 0xAC:
@@ -931,7 +931,7 @@ void PossTryJarBall(Object_80039F5C *p)
                 hitterScale /= 127.5f;
                 hitterScale *= 0.75f;
                 chance += chance * hitterScale;
-                if (fn_801BE648(p->mpUnknown792) == 0x5F && pHitter->mUnknown1218 == 2) {
+                if (AnimStGetCurrentState(p->mpUnknown792) == 0x5F && pHitter->mUnknown1218 == 2) {
                     Vector_80039F5C toBall;
                     Point2_t toHitter;
                     int ballAngle;
@@ -1063,7 +1063,7 @@ void PossTryFumble(Object_80039F5C *p, Object_80039F5C *pTackler)
             if (!styling && p->mpState->mId == 0x10) {
                 styling = p->mUnknown360;
             }
-            if (styling && fn_801BE648(p->mpUnknown792) == 0xE3) {
+            if (styling && AnimStGetCurrentState(p->mpUnknown792) == 0xE3) {
                 styling = 0;
             }
             if (styling) {
@@ -1177,7 +1177,7 @@ void PossStartFumble(void)
     BallSetVelocity(pBall, &velocity);
     BallLaunchWithVelocity(pBall, &velocity, 1, 2.0f, 1.0f);
     CamGameSetModeAll(1);
-    anim = fn_801BE648(pForcer ? pForcer->mpUnknown792 : pCarrier->mpUnknown792);
+    anim = AnimStGetCurrentState(pForcer ? pForcer->mpUnknown792 : pCarrier->mpUnknown792);
     if (MiniGameGetType() == 0) {
         switch (anim) {
         case 0xEA:
@@ -1237,7 +1237,7 @@ void PossGiveBall(Object_80039F5C *p, void *pBall)
     result = BallStateGetPrev(pBall, &status);
     if ((p->mId >> 8 & 0xFF) == ScrmGetOffenseTeam()) {
         if (result == 4) {
-            int special = fn_801BE648(p->mpUnknown792) == 0xE1;
+            int special = AnimStGetCurrentState(p->mpUnknown792) == 0xE1;
             StyleTrackerSetCatchFlags(PlayerActionIsUserCatch(p), special, PlayerMoveGetKind(p));
             fn_800A8954(7, p->mId >> 8 & 0xFF, p);
         }
@@ -1272,7 +1272,7 @@ void PossGiveBall(Object_80039F5C *p, void *pBall)
                     }
                 }
                 fn_800A8954(9, p->mId >> 8 & 0xFF, p);
-                if (fn_801BE648(p->mpUnknown792) == 0xE1) {
+                if (AnimStGetCurrentState(p->mpUnknown792) == 0xE1) {
                     AudmonEventPostId(0x37, &p->mpUnknown4->mUnknown4, p->mId, 0, 0, 0);
                 }
                 PossLogBallResult(p);

@@ -28669,15 +28669,15 @@
           "DbFnigSetHomeDefPlaybook",
           "DbFnigSetAwayOffPlaybook",
           "DbFnigSetAwayDefPlaybook",
-          "fn_8022DD4C",
-          "fn_8022DD80",
+          "DbFnigSetCshg",
+          "DbFnigSetCsag",
           "DbFnigWriteBlock",
           "DbUpdateSettingsRecord",
           "DbFnigCopyGamePlayers",
           "DbRunUpdateChain",
           "DbRunLoadChain",
-          "fn_8022E558",
-          "fn_8022E560"
+          "DbFnigGetHomeTeam",
+          "DbFnigGetAwayTeam"
         ],
         "discarded": [
           "DbFnigSetDotg",
@@ -28780,7 +28780,7 @@
     {
       "source": "src/engine/animst.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv unit row of src/engine/animst.c (0x801BDA30-0x801BE82C) and the data rows of its whole data sections; the whole file linked (its last holdouts fn_801BE068 and fn_801BE420 exact since wave m1 lane m1d, 2026-11-28). Its .bss (_AnimSt_pStatAnimList 0x8037EC7C-0x8037F860) and .sbss (_AnimSt_NumObjTypes 0x803ECEBC-0x803ECEC0) are linked from the compiled object (their data rows).",
+      "evidence": "evidence.tsv unit row of src/engine/animst.c (0x801BDA30-0x801BE82C) and the data rows of its whole data sections; the whole file linked (its last holdouts AnimStStartState and AnimStProcess exact since wave m1 lane m1d, 2026-11-28). Its .bss (_AnimSt_pStatAnimList 0x8037EC7C-0x8037F860), .sdata (_AnimSt_pObjTypeStateDefs 0x803EBB98-0x803EBB9C) and .sbss (_AnimSt_NumObjTypes 0x803ECEBC-0x803ECEC0) are linked from the compiled object (their data rows).",
       "sections": [
         {
           "section": ".text",
@@ -28799,6 +28799,12 @@
           "placement": ".bss",
           "start": "0x8037EC7C",
           "end": "0x8037F860"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBB98",
+          "end": "0x803EBB9C"
         },
         {
           "section": ".sbss",

@@ -14,7 +14,7 @@
 #include "game/MainFEGroup.h"
 
 extern "C" {
-extern char lbl_802EBDBC[];
+extern char File_AnimdataStr[];
 extern char File_IgdataStr[];
 extern char File_StatmodStr[];
 extern char File_FEQuickloadStr[];
@@ -48,7 +48,7 @@ const char *AnimData::GetName() { return "AnimData"; }
 
 int AnimData::Init()
 {
-    mData.mp = ResOpenDevice(lbl_802EBDBC, 44);
+    mData.mp = ResOpenDevice(File_AnimdataStr, 44);
     InGameIsPlaying();
     return 1;
 }

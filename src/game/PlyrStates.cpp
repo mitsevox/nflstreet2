@@ -19,7 +19,7 @@
 #include "game/Record_800B15FC.h"
 #include "game/Input_800B6D34.h"
 #include "game/PlyrStateQueueFind.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/PlyrCollide.h"
 #include "game/Ball.h"
 
@@ -149,7 +149,7 @@ int PlyrEngageEnter(Object_80039F5C *p)
     p->mUnknown9[0] = 1;
     State_80039F5C *m = p->mpState;
     PlyrModeState_t *s = (PlyrModeState_t *)&p->mUnknown336;
-    fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800,
+    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800,
                (m->mUnknown1 << 8) | m->mUnknown2, 1.0f, p);
     p->mUnknown512.mUnknown14 = 0;
     p->mFlags &= ~4;
@@ -196,7 +196,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
     if (p->mFlags & 0x800) {
         s->mUnknown8Bytes[0] = 0;
         PlyrEngageReleaseControl(p);
-        if (!s->mUnknown8Bytes[1] && p->mIdBytes[2] == ScrmGetOffenseTeam() && fn_801BE648(p->mpUnknown792) == 56) {
+        if (!s->mUnknown8Bytes[1] && p->mIdBytes[2] == ScrmGetOffenseTeam() && AnimStGetCurrentState(p->mpUnknown792) == 56) {
             Record_800B15FC *record = fn_800B15FC();
             fn_8009BD2C(p, &record->mUnknown0);
             record->mUnknownC = p->mMotion.mPos.mX;
@@ -205,7 +205,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
             fn_800B1508();
             s->mUnknown8Bytes[1] = 1;
         }
-        if (!s->mUnknown8Bytes[2] && p->mIdBytes[2] == ScrmGetOffenseTeam() && fn_801BE648(p->mpUnknown792) != 56)
+        if (!s->mUnknown8Bytes[2] && p->mIdBytes[2] == ScrmGetOffenseTeam() && AnimStGetCurrentState(p->mpUnknown792) != 56)
             s->mUnknown8Bytes[2] = 1;
     }
     if (other && other->mpState->mId == 32 && fn_8009BCE8(&other->mUnknown336) == p) {
@@ -225,9 +225,9 @@ int PlyrEngageUpdate(Object_80039F5C *p)
     }
     if ((unsigned int)s->mUnknown10 % 5 == 0 && (unsigned int)s->mUnknown10 > 4 &&
         p->mIdBytes[2] == ScrmGetDefenseTeam() && !(p->mFlags & 0x400) && !s->mUnknownCByte &&
-        (fn_801BE648(p->mpUnknown792) == 55 || fn_801BE648(p->mpUnknown792) == 49 ||
-         fn_801BE648(p->mpUnknown792) == 52 || fn_801BE648(p->mpUnknown792) == 150 ||
-         fn_801BE648(p->mpUnknown792) == 147) && (p->mUnknown1032 == 4 || p->mUnknown1032 == 6)) {
+        (AnimStGetCurrentState(p->mpUnknown792) == 55 || AnimStGetCurrentState(p->mpUnknown792) == 49 ||
+         AnimStGetCurrentState(p->mpUnknown792) == 52 || AnimStGetCurrentState(p->mpUnknown792) == 150 ||
+         AnimStGetCurrentState(p->mpUnknown792) == 147) && (p->mUnknown1032 == 4 || p->mUnknown1032 == 6)) {
         Object_80039F5C *ball = BallGetCurrentHolder();
         if (ball) {
             int lower = ball->mMotion.mPos.mY + 2.0f > p->mMotion.mPos.mY;
@@ -261,7 +261,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
         }
     }
     if (p->mFlags & 4) {
-        if (fn_801BE648(p->mpUnknown792) == 242 && p->mIdBytes[2] == ScrmGetDefenseTeam()) {
+        if (AnimStGetCurrentState(p->mpUnknown792) == 242 && p->mIdBytes[2] == ScrmGetDefenseTeam()) {
             p->mUnknown772 = 1.0f;
             PlyrEngageReleaseControl(p);
             PlyrCollideRemoveExempt(p, other);
@@ -317,7 +317,7 @@ int PlyrEngageInput(Object_80039F5C *p)
     dir.mX = 0.0f;
     PlyrModeState_t *s = (PlyrModeState_t *)&p->mUnknown336;
     if (p->mIdBytes[2] == ScrmGetDefenseTeam() &&
-        (fn_801BE648(p->mpUnknown792) == 55 || fn_801BE648(p->mpUnknown792) == 49 || fn_801BE648(p->mpUnknown792) == 52)) {
+        (AnimStGetCurrentState(p->mpUnknown792) == 55 || AnimStGetCurrentState(p->mpUnknown792) == 49 || AnimStGetCurrentState(p->mpUnknown792) == 52)) {
         fn_800B6D34(p, &input);
         if (input.mUnknown4 != 0.0f || input.mUnknown8 != 0.0f) {
             dir.mX = input.mUnknown4;

@@ -14,7 +14,7 @@
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/Lookup_8012078C.h"
 #include "game/Message_800F01CC.h"
 #include <string.h>
@@ -305,7 +305,7 @@ extern "C" void PursueTryMoves(Object_80039F5C *p, Object_80039F5C *other, Vecto
     if (BallStateGet(ball, 0) == 4) {
         Record_8011F4F8 *record = AssignPlayInfoGetBallRelease(BallGetIndex(ball));
         int ballAngle;
-        if (other && (fn_801BE648(other->mpUnknown792) == 69 || fn_801BE648(other->mpUnknown792) == 178) &&
+        if (other && (AnimStGetCurrentState(other->mpUnknown792) == 69 || AnimStGetCurrentState(other->mpUnknown792) == 178) &&
             (record->mUnknown1D <= 1 || record->mUnknown1D == 6 || record->mUnknown1D == 7)) {
             position = other->mMotion.mPos;
             position.mZ = 6.0f;
@@ -413,8 +413,8 @@ extern "C" void PursueAvoidPlayers(Object_80039F5C *p, PursueState_t *state, flo
 
 extern "C" void PursueCloseOnTarget(Object_80039F5C *p, PursueState_t *pState, float distance, Object_80039F5C *pOther)
 {
-    if (p->mUnknown1032 != 4 && pOther != 0 && distance < 4.0f && fn_801BE648(pOther->mpUnknown792) != 69
-        && fn_801BE648(pOther->mpUnknown792) != 178
+    if (p->mUnknown1032 != 4 && pOther != 0 && distance < 4.0f && AnimStGetCurrentState(pOther->mpUnknown792) != 69
+        && AnimStGetCurrentState(pOther->mpUnknown792) != 178
         && (MathAngleDiff(p->mMotion.mFacing, pOther->mMotion.mFacing) > 0x355555 || PlayerActionAnimIsPassReady(pOther) != 0)) {
         Vec2_t delta;
         int angle;
@@ -500,8 +500,8 @@ extern "C" int PursueSteerKind0(Object_80039F5C *p, Object_80039F5C *pOther, Pur
         if (distance > 3.0f) {
             pState->mUnknown16 = 1;
         }
-        if (!(pOther->mFlags & 0x8000) || fn_801BE648(pOther->mpUnknown792) == 69
-            || fn_801BE648(pOther->mpUnknown792) == 178) {
+        if (!(pOther->mFlags & 0x8000) || AnimStGetCurrentState(pOther->mpUnknown792) == 69
+            || AnimStGetCurrentState(pOther->mpUnknown792) == 178) {
             pState->mUnknown16 = 1;
             if (((angle - target) & 0xFFFFFF) > 0x800000) {
                 angle = (angle + diff / 2) & 0xFFFFFF;
@@ -765,7 +765,7 @@ extern "C" void PursueAdjustHeading(Object_80039F5C *p, PursueState_t *pState, O
     if (pOther != 0) {
         int turn = 0;
 
-        switch (fn_801BE648(pOther->mpUnknown792)) {
+        switch (AnimStGetCurrentState(pOther->mpUnknown792)) {
         case 67:
         case 225:
         case 227:
@@ -829,7 +829,7 @@ extern "C" int PursueIsInCarrierWindow(Object_80039F5C *p, Object_80039F5C *pOth
         } else {
             reach = 0;
         }
-        anim = fn_801BE648(pCarrier->mpUnknown792);
+        anim = AnimStGetCurrentState(pCarrier->mpUnknown792);
         if (pCarrier != 0 && anim != 84 && anim != 69 && anim != 178 && anim != 77
             && (unsigned int)pCarrier->mMotion.mUnknown32 <= 0x800000) {
             Vec2_t delta;
@@ -1202,7 +1202,7 @@ extern "C" void PursueLeadTarget(Object_800B26B0 *pMotion, Vector_80039F5C targe
 extern "C" void PursueMatchTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vec2_t *pVelocity, int *pAngle,
                             float *pSpeed, Vector_80039F5C *pTarget, float distance)
 {
-    if (fn_801BE648(pOther->mpUnknown792) == 74) {
+    if (AnimStGetCurrentState(pOther->mpUnknown792) == 74) {
         if (distance < 10.0f) {
             Object_800B26B0 *pMotion = &p->mMotion;
             Vec2_t velocity;

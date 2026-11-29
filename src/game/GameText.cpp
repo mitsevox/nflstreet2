@@ -82,8 +82,8 @@ int TDbTblDefaultDbGet(void);
 int MsgGameGetPlayerPortrait(int id);
 void *UIGLibraryGetGlobal(int index);
 int UIGLibraryUnLoadItem(void *pObject, int a, int b);
-int fn_8022E558(void);
-int fn_8022E560(void);
+int DbFnigGetHomeTeam(void);
+int DbFnigGetAwayTeam(void);
 int UISLoadModalScreen(void *p, int a, int b, int c, Entry_80219044 **ppEntries);
 void fn_8021956C(void *p, int a, int b, int c);
 void FileDebugProcess(void);
@@ -198,19 +198,19 @@ int GameTextFindTeamByCity(int city)
 
 int GameTextGetAwayTeam(void)
 {
-    return fn_8022E560();
+    return DbFnigGetAwayTeam();
 }
 
 int GameTextGetHomeTeam(void)
 {
-    return fn_8022E558();
+    return DbFnigGetHomeTeam();
 }
 
 void GameTextFormatScore(int team, char *pText, int length)
 {
     int score = 0;
     char text[4];
-    if (fn_8022E560() == team) {
+    if (DbFnigGetAwayTeam() == team) {
         TDbCompilePerformOp(0, "select 'CSAG' into \x82 from 'FNIG'\n", &score);
     } else {
         TDbCompilePerformOp(0, "select 'CSHG' into \x82 from 'FNIG'\n", &score);

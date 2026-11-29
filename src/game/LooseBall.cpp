@@ -21,7 +21,7 @@
 #include "game/Vec2Add.h"
 #include "game/SyncRandGetRange.h"
 #include <math.h>
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800B65A0.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/Table_80089904.h"
@@ -92,7 +92,7 @@ int BallStateGet(Ball_t *pBall, int *pOut);
 int MiniGameGetType(void);
 int ScrmGetOffenseTeam(void);
 int ScrmIsNotReplay(void);
-int fn_801BE068(void *a, void *b, void *c, unsigned short d, float f, void *e);
+int AnimStStartState(void *a, void *b, void *c, unsigned short d, float f, void *e);
 float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
 float ScrmGetDistanceToBounds(FieldPoint_t *pPos);
@@ -149,7 +149,7 @@ extern "C" int LooseBallStartAnim(Object_80039F5C *p, int a, int b, int c) {
         p->mUnknown1008.mUnknown0 = a;
         p->mUnknown1008.mUnknown1 = b;
         p->mUnknown1008.mUnknown2 = c;
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 48, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 48, 1.0f, p);
         result = AnimChanGetStateChannelByIndex(p->mpUnknown796, p->mpUnknown800, 48, 0);
         p->mFlags &= ~4;
         p->mUnknown512.mUnknown14 = 0;
@@ -480,7 +480,7 @@ extern "C" int LooseBallUpdate(Object_80039F5C *p) {
         LooseBallPredictPos(&target, pBall, distance * _LooseBall_fLeadScale);
     }
     if (state->mUnknown40 != 0xFFFF) {
-        if (fn_801BE648(p->mpUnknown792) != 48) {
+        if (AnimStGetCurrentState(p->mpUnknown792) != 48) {
             result = 1;
             goto done;
         }
@@ -586,7 +586,7 @@ extern "C" int LooseBallUpdate(Object_80039F5C *p) {
             }
             int *pAnimation = _LooseBall_aiTrimKeys;
             for (unsigned int i = 0; i <= 3; pAnimation++, i++) {
-                if (fn_801BE648(p->mpUnknown792) == *pAnimation) {
+                if (AnimStGetCurrentState(p->mpUnknown792) == *pAnimation) {
                     found = 1;
                     break;
                 }

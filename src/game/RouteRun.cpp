@@ -14,7 +14,7 @@
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/Vec3Magnitude.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 
 #define MIN(a, b) ((a) <= (b) ? (a) : (b))
 #define MAX(a, b) ((a) >= (b) ? (a) : (b))
@@ -241,7 +241,7 @@ extern "C" int RouteRunPostTurn(Object_80039F5C *p, RouteRunBlock_t *pBlock)
 {
     int result = 0;
 
-    if (fn_801BE648(p->mpUnknown792) == 86) {
+    if (AnimStGetCurrentState(p->mpUnknown792) == 86) {
         fn_800F0BF8(p, 4, pBlock->mUnknown16);
         result = 1;
     }

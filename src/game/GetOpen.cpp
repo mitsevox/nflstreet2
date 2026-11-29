@@ -24,7 +24,7 @@
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800B65A0.h"
 #include "game/PlyrStateQueueFind.h"
 #include <math.h>
@@ -442,7 +442,7 @@ extern "C" int GetOpenUpdate(Object_80039F5C *p)
                     && !state->mUnknown40 && SyncRandGetRange(0, state->mUnknown32) < state->mUnknown36) {
                     p->mUnknown512.mUnknown14 = 0;
                     fn_8009BD60(p);
-                    fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 152, 1.0f, p);
+                    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 152, 1.0f, p);
                     state->mUnknown39 = 1;
                 }
             } else {

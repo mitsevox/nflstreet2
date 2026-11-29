@@ -30,7 +30,7 @@
 #include "game/Vec2Add.h"
 #include "game/SyncRandGetRange.h"
 #include <math.h>
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800B65A0.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/Table_80089904.h"
@@ -191,7 +191,7 @@ float AnimSeqGetOpcodeTime(void *p, int key);
 }
 
 extern "C" {
-int fn_801BE068(void *a, void *b, void *c, unsigned short d, float f, void *e);
+int AnimStStartState(void *a, void *b, void *c, unsigned short d, float f, void *e);
 }
 
 extern "C" {
@@ -737,7 +737,7 @@ extern "C" void PlyrAlignStartShuffle(Object_80039F5C *p, State_800E4120 *pState
         p->mUnknown1008.mUnknown1 = 6;
     }
     p->mFlags &= ~4;
-    fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 28, 1.0f, p);
+    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 28, 1.0f, p);
     if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 28)) {
         int index = AnimChanGetStateChannelByIndex(p->mpUnknown796, p->mpUnknown800, 28, 0);
         float rate = speed * 1.025641f;
@@ -766,7 +766,7 @@ extern "C" int PlyrAlignTurnPhase(Table_80089904 *pTable, unsigned short key, vo
         }
         int heading = pState->mUnknown56;
         if (MathAngleDiff(heading, p->mMotion.mFacing) > 46603) {
-            fn_801BE760(p->mpUnknown792, key, 1);
+            AnimStSetStateFlags(p->mpUnknown792, key, 1);
             if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 189)) {
                 pEntries = p->mpUnknown800;
                 int channel = AnimChanGetStateChannelByIndex(p->mpUnknown796, pEntries, 189, 0);
@@ -848,7 +848,7 @@ extern "C" void PlayerActionPickLaneTarget(Object_80039F5C *p);
 extern "C" void PlayerReleaseFlaggedJointCtrls(Object_80039F5C *p);
 extern "C" Object_80039F5C *AssignFindNearestAhead(Object_80039F5C *p, float *pOut, int angle, float length, float width,
                                          int facing);
-extern "C" unsigned short fn_801BE648(void *p);
+extern "C" unsigned short AnimStGetCurrentState(void *p);
 
 extern "C" int PlyrAlignUpdate(Object_80039F5C *p)
 {
@@ -874,8 +874,8 @@ extern "C" int PlyrAlignUpdate(Object_80039F5C *p)
                 p->mUnknown512.mUnknown4 = facing;
                 p->mUnknown512.mUnknown0 = 0.0f;
             } else {
-                fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 73, 1.0f, p);
-                fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 85, 1.0f, p);
+                AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 73, 1.0f, p);
+                AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 85, 1.0f, p);
             }
         } else if (pState->mUnknown77) {
             p->mUnknown512.mUnknown14 = 1;
@@ -963,9 +963,9 @@ extern "C" int PlyrAlignUpdate(Object_80039F5C *p)
                     p->mMotion.mFacing = heading;
                     fn_8009BD60(p);
                     if (pState->mUnknown32) {
-                        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 203, 1.0f, p);
+                        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 203, 1.0f, p);
                     } else {
-                        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 85, 1.0f, p);
+                        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 85, 1.0f, p);
                     }
                     pState->mUnknown32 = 0;
                     pState->mUnknown33 = 0;
@@ -976,10 +976,10 @@ extern "C" int PlyrAlignUpdate(Object_80039F5C *p)
                 if (p->mMotion.mPos.mY < limit) {
                     p->mMotion.mPos.mY = limit;
                 }
-                if (fn_801BE648(p->mpUnknown792) == 28) {
+                if (AnimStGetCurrentState(p->mpUnknown792) == 28) {
                     if (p->mFlags & 4) {
                         p->mFlags &= ~4;
-                        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 86, 1.0f, p);
+                        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 86, 1.0f, p);
                     }
                 } else if (MathAngleDiff(p->mMotion.mFacing, heading) <= 0x16C16) {
                     p->mMotion.mFacing = heading;
@@ -992,7 +992,7 @@ extern "C" int PlyrAlignUpdate(Object_80039F5C *p)
                     }
                 }
             } else if (p->mMotion.mPos.mZ == 0.0f && p->mMotion.mUnknown40 == 0.0f && p->mMotion.mUnknown44 == 0.0f) {
-                int anim = fn_801BE648(p->mpUnknown792);
+                int anim = AnimStGetCurrentState(p->mpUnknown792);
                 if (anim == 74 || anim == 203 || anim == 100) {
                     if (MathAngleDiff(p->mMotion.mFacing, heading) <= 0xAAAAA) {
                         int inside = p->mMotion.mPos.mY < ScrmGetTeamSetupSpot(p->mIdBytes[2]).mY + 2.0f &&
@@ -1001,10 +1001,10 @@ extern "C" int PlyrAlignUpdate(Object_80039F5C *p)
                                      (unsigned int)(p->mUnknown2914 - 4) <= 8;
                         if (inside) {
                             if (!(p->mFlags & 0x40000)) {
-                                if (fn_801BE648(p->mpUnknown792) == 100) {
-                                    fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
+                                if (AnimStGetCurrentState(p->mpUnknown792) == 100) {
+                                    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
                                 }
-                                fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 86, 1.0f, p);
+                                AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 86, 1.0f, p);
                             }
                         } else {
                             int near = p->mMotion.mPos.mY < ScrmGetTeamSetupSpot(p->mIdBytes[2]).mY + 2.5f &&
@@ -1013,10 +1013,10 @@ extern "C" int PlyrAlignUpdate(Object_80039F5C *p)
                                 pState->mUnknown30 = 1;
                                 PlayerPathStartSideAnim(p, 8, 1);
                             } else if (!(p->mFlags & 0x40000)) {
-                                if (fn_801BE648(p->mpUnknown792) == 100) {
-                                    fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
+                                if (AnimStGetCurrentState(p->mpUnknown792) == 100) {
+                                    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
                                 }
-                                fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 85, 1.0f, p);
+                                AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 85, 1.0f, p);
                             }
                         }
                     } else if (pState->mpUnknown36) {
@@ -1048,7 +1048,7 @@ extern "C" int PlyrAlignUpdate(Object_80039F5C *p)
             pState->mUnknown30 = 1;
         }
     }
-    if (!pState->mUnknown3 && (p->mFlags & 4) && pState->mUnknown30 == 1 && fn_801BE648(p->mpUnknown792) == 189) {
+    if (!pState->mUnknown3 && (p->mFlags & 4) && pState->mUnknown30 == 1 && AnimStGetCurrentState(p->mpUnknown792) == 189) {
         p->mFlags &= ~4;
         PlayerPathStartSideAnim(p, 8, 1);
     }
@@ -1160,7 +1160,7 @@ extern "C" int PlyrAlignInput(Object_80039F5C *p)
         p->mUnknown512.mUnknown0 = speed;
         p->mUnknown512.mUnknown4 = heading;
         if (turn >= 0x200000 && turn <= 0x600000) {
-            if (fn_801BE648(p->mpUnknown792) == 86) {
+            if (AnimStGetCurrentState(p->mpUnknown792) == 86) {
                 int side = heading >= 0x400000 && heading <= 0xC00000 ? 0x800000 : 0;
                 if (pState->mUnknown3 == 0) {
                     PlyrAlignStartShuffle(p, (State_800E4120 *)pState, side, 0.975f);
@@ -1176,11 +1176,11 @@ extern "C" int PlyrAlignInput(Object_80039F5C *p)
             p->mFlags &= ~0x40000;
             pState->mUnknown3 = 0;
         }
-    } else if (fn_801BE648(p->mpUnknown792) == 189 && (p->mFlags & 4)) {
+    } else if (AnimStGetCurrentState(p->mpUnknown792) == 189 && (p->mFlags & 4)) {
         p->mFlags &= ~4;
         if (MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xAAAAA) {
             if (pState->mUnknown3 != 0 || PlayerActionIsNearLine(p)) {
-                fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 86, 1.0f, p);
+                AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 86, 1.0f, p);
                 pState->mUnknown3 = 0;
             } else {
                 int close = 0;
@@ -1190,7 +1190,7 @@ extern "C" int PlyrAlignInput(Object_80039F5C *p)
                 if (close) {
                     PlayerPathStartSideAnim(p, 8, 1);
                 } else if (!(p->mFlags & 0x40000)) {
-                    fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 85, 1.0f, p);
+                    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 85, 1.0f, p);
                 }
             }
         } else {
@@ -2061,11 +2061,11 @@ extern "C" void PlyrTackleStartAnim(Object_80039F5C *p, Block_800E7588 *pBlock)
     }
     }
     if (pBlock->mUnknown5 == 3) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 207, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 207, 1.0f, p);
     } else if (PlayerMoveGetKind(p)) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 192, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 192, 1.0f, p);
     } else {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 70, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 70, 1.0f, p);
     }
     if (p->mUnknown776 == 1 &&
         (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 70) ||
@@ -2124,7 +2124,7 @@ extern "C" int PlyrTackleCanStart(Object_80039F5C *p) {
 
     switch (p->mpState->mId) {
     case 32:
-        if (fn_801BE648(p->mpUnknown792) != 242 || p->mIdBytes[2] != ScrmGetDefenseTeam()) {
+        if (AnimStGetCurrentState(p->mpUnknown792) != 242 || p->mIdBytes[2] != ScrmGetDefenseTeam()) {
             result = 0;
         }
         break;
@@ -2579,7 +2579,7 @@ extern "C" int PlyrTurnEnter(Object_80039F5C *p) {
         do {
         } while (0);
         p->mFlags &= ~4;
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, 1.0f, p);
         state->mUnknown8 = 1;
     }
     p->mFlags &= ~0x40000;
@@ -3052,13 +3052,13 @@ extern "C" int CarrierMomentumEnter(Object_80039F5C *p) {
         p->mUnknown1008.mUnknown0 = pState->mUnknown1;
         p->mUnknown1008.mUnknown1 = pState->mUnknown2;
         p->mUnknown1008.mUnknown2 = pState->mUnknown3[0] >> 4;
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 165, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 165, 1.0f, p);
     } else {
         p->mUnknown1008.mUnknown2 = pState->mUnknown1 & 15;
         p->mUnknown1011 = pState->mUnknown1 >> 4;
         p->mUnknown1008.mUnknown1 = pState->mUnknown3[0] & 15;
         p->mUnknown1008.mUnknown0 = pState->mUnknown2;
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 43, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 43, 1.0f, p);
     }
     p->mFlags &= ~4;
     p->mUnknown512.mUnknown14 = 0;
@@ -3224,9 +3224,9 @@ extern "C" int PlyrContactResolve(Object_80039F5C *p, int angle, int direction) 
                 p->mFlags = (p->mFlags | 0x10000) & ~0x80000;
             }
         } else {
-            unsigned short animation = fn_801BE648(p->mpUnknown792);
+            unsigned short animation = AnimStGetCurrentState(p->mpUnknown792);
             if (PlyrContactIsActionAnim(animation)) {
-                Block_801BE60C *pBlock = fn_801BE60C(p->mpUnknown792, animation);
+                Block_801BE60C *pBlock = AnimStGetStateData(p->mpUnknown792, animation);
                 if (pBlock->mUnknown1C)
                     pBlock->mUnknown1C = 0;
             }
@@ -3257,9 +3257,9 @@ extern "C" int PlyrContactResolve(Object_80039F5C *p, int angle, int direction) 
                     pOther->mFlags = (pOther->mFlags | 0x10000) & ~0x80000;
                 }
             } else {
-                unsigned short animation = fn_801BE648(pOther->mpUnknown792);
+                unsigned short animation = AnimStGetCurrentState(pOther->mpUnknown792);
                 if (PlyrContactIsActionAnim(animation)) {
-                    Block_801BE60C *pBlock = fn_801BE60C(pOther->mpUnknown792, animation);
+                    Block_801BE60C *pBlock = AnimStGetStateData(pOther->mpUnknown792, animation);
                     if (pBlock->mUnknown1C)
                         pBlock->mUnknown1C = 0;
                 }
@@ -3406,7 +3406,7 @@ extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
 
 extern "C" int PlyrContactIsBeforeImpact(Object_80039F5C *p) {
     int result = 0;
-    int animation = fn_801BE648(p->mpUnknown792);
+    int animation = AnimStGetCurrentState(p->mpUnknown792);
     int index = AnimChanGetStateChannelByIndex(p->mpUnknown796, p->mpUnknown800, animation, 0);
     if (index != 0xFFFF) {
         float start = AnimSeqGetOpcodeTime(p->mpUnknown800[index].mUnknown4C.mpUnknown0, 0xC001);

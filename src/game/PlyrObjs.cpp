@@ -80,7 +80,7 @@ void PlyrPoseReadState(Object_8003DEC4 *, BitStream_t *, BitStream_t *, BitStrea
                  BitStream_t *, float);
 void PlyrAnimInstallFrontEndHandlers();
 void PlyrAnimInstallGameHandlers();
-void fn_801BE030(int, void **);
+void AnimStSetUpObjectType(int, void **);
 void PlyrOverlayAnimRegisterCallbacks();
 void PlyrOverlayAnimLoad();
 void PlyrHandInitCallbacks();
@@ -643,12 +643,12 @@ void PlyrObjsInitStateTables(int mode) {
     PlyrAnimInstallFrontEndHandlers();
   else
     PlyrAnimInstallGameHandlers();
-  fn_801BE030(1, &lbl_803EAB3C);
+  AnimStSetUpObjectType(1, &lbl_803EAB3C);
   PlyrOverlayAnimRegisterCallbacks();
-  fn_801BE030(3, &lbl_803EA9FC);
+  AnimStSetUpObjectType(3, &lbl_803EA9FC);
   PlyrOverlayAnimLoad();
   PlyrHandInitCallbacks();
-  fn_801BE030(4, &lbl_803EAAE0);
+  AnimStSetUpObjectType(4, &lbl_803EAAE0);
   PlyrHandLoadFrames();
 }
 static inline void ZeroRoot(AnimSkeleton_t *skeleton) {

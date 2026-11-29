@@ -42,7 +42,7 @@ int SndStreamGetVol(int handle);
 void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
 
 extern void *gUISMainInfo;
-extern char lbl_802EBFCC[];
+extern char File_UisoundStr[];
 
 void OptAudioOnOptionChanged(int mode, int flag);
 }
@@ -205,7 +205,7 @@ void OptAudioOpen(void)
     _OptAudio_bMusicOn = 0;
     SndgMusicPause();
     _OptAudio_iSavedOption6 = GameOptionsGet(6);
-    _OptAudio_hSoundRes = ResOpenDevice(lbl_802EBFCC, 44);
+    _OptAudio_hSoundRes = ResOpenDevice(File_UisoundStr, 44);
     if (result != 0 || SpchIGIsChannelIdle(0) != 0) {
         _OptAudio_iStreamSet = 0;
     } else {

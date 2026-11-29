@@ -457,11 +457,11 @@ struct SndgPathfinderState {
 };
 
 extern "C" {
-extern char lbl_802EBFCC[];
-extern char lbl_802EBFE4[];
-extern char lbl_802EBFF4[];
-extern char lbl_802EC000[];
-extern char lbl_802EC00C[];
+extern char File_UisoundStr[];
+extern char File_FieldsfxStr[];
+extern char File_AmbsysStr[];
+extern char File_AmbbankStr[];
+extern char File_AmbstrmStr[];
 
 int abs(int value);
 int ReplayIsShowing(void *p);
@@ -927,23 +927,23 @@ SndgSfx_t _Sndg_aSfxTable[145] = {
 };
 
 SndgResource_t _Sndg_aIGResources[18] = {
-    { 0, lbl_802EBFCC, 0, 0, 0, 1, 0 },
-    { 2, lbl_802EBFE4, 0, -1, 0, 2, 2 },
-    { 3, lbl_802EBFE4, 0, 0, 0, 3, 2 },
-    { 4, lbl_802EBFE4, 0, 15, 0, 4, 2 },
-    { 5, lbl_802EBFE4, 0, 30, 0, 5, 2 },
-    { 6, lbl_802EBFE4, 0, 72, 0, 6, 2 },
-    { 7, lbl_802EBFE4, 0, 77, 0, 7, 2 },
-    { 8, lbl_802EBFE4, 0, -1, 0, 8, 2 },
-    { 9, lbl_802EBFE4, 0, 193, 0, 9, 2 },
-    { 10, lbl_802EBFE4, 0, 143, 0, 11, 2 },
-    { 11, lbl_802EBFE4, 0, 142, 0, 12, 2 },
-    { 12, lbl_802EBFE4, 0, 144, 0, 13, 2 },
-    { 13, lbl_802EBFE4, 0, 145, 0, 14, 2 },
-    { 14, lbl_802EBFE4, 0, 146, 0, 15, 2 },
-    { 15, lbl_802EBFE4, 0, 155, 0, 16, 2 },
-    { 16, lbl_802EBFE4, 0, -1, 0, 17, 2 },
-    { 17, lbl_802EBFE4, 0, 191, 0, 18, 2 },
+    { 0, File_UisoundStr, 0, 0, 0, 1, 0 },
+    { 2, File_FieldsfxStr, 0, -1, 0, 2, 2 },
+    { 3, File_FieldsfxStr, 0, 0, 0, 3, 2 },
+    { 4, File_FieldsfxStr, 0, 15, 0, 4, 2 },
+    { 5, File_FieldsfxStr, 0, 30, 0, 5, 2 },
+    { 6, File_FieldsfxStr, 0, 72, 0, 6, 2 },
+    { 7, File_FieldsfxStr, 0, 77, 0, 7, 2 },
+    { 8, File_FieldsfxStr, 0, -1, 0, 8, 2 },
+    { 9, File_FieldsfxStr, 0, 193, 0, 9, 2 },
+    { 10, File_FieldsfxStr, 0, 143, 0, 11, 2 },
+    { 11, File_FieldsfxStr, 0, 142, 0, 12, 2 },
+    { 12, File_FieldsfxStr, 0, 144, 0, 13, 2 },
+    { 13, File_FieldsfxStr, 0, 145, 0, 14, 2 },
+    { 14, File_FieldsfxStr, 0, 146, 0, 15, 2 },
+    { 15, File_FieldsfxStr, 0, 155, 0, 16, 2 },
+    { 16, File_FieldsfxStr, 0, -1, 0, 17, 2 },
+    { 17, File_FieldsfxStr, 0, 191, 0, 18, 2 },
     { 0, 0, 0, 0, 3, 0, 0 },
 };
 SndgAramRegion_t gSndgAramRegions[20] = {
@@ -973,8 +973,8 @@ SndgUpdateFn _Sndg_apfnIGUpdate[] = { SndgChannelsUpdate, SndgSituationUpdate, (
 SndgConfig_t gSndgIGConfig = { 18, 1, _Sndg_aSfxTable, gSndgAramRegions, _Sndg_aIGResources, _Sndg_apfnIGUpdate };
 
 SndgResource_t _Sndg_aFEResources[3] = {
-    { 0, lbl_802EBFCC, 0, 0, 0, 1, 0 },
-    { 1, lbl_802EBFCC, 0, 1, 0, 0, 0 },
+    { 0, File_UisoundStr, 0, 0, 0, 1, 0 },
+    { 1, File_UisoundStr, 0, 1, 0, 0, 0 },
     { 0, 0, 0, 0, 3, 0, 0 },
 };
 SndgUpdateFn _Sndg_apfnFEUpdate[] = { (SndgUpdateFn)SpchIGUpdateFrontEnd, OptAudioUpdate, 0 };
@@ -1574,9 +1574,9 @@ extern "C" void SndgAmbInit(void)
         _SndgAmb_pState->mpUnknown0 = (void *)-1;
         _SndgAmb_pState->mpUnknown4 = (void *)-1;
         _SndgAmb_pState->mpUnknown10 = (void *)-1;
-        _SndgAmb_pState->mpUnknown0 = ResOpenDevice(lbl_802EBFF4, 44);
-        _SndgAmb_pState->mpUnknown4 = ResOpenDevice(lbl_802EC00C, 44);
-        _SndgAmb_pState->mpUnknown10 = ResOpenDevice(lbl_802EC000, 44);
+        _SndgAmb_pState->mpUnknown0 = ResOpenDevice(File_AmbsysStr, 44);
+        _SndgAmb_pState->mpUnknown4 = ResOpenDevice(File_AmbstrmStr, 44);
+        _SndgAmb_pState->mpUnknown10 = ResOpenDevice(File_AmbbankStr, 44);
         SndAemsLoadSystem(_SndgAmb_pState->mpUnknown0, 1, 0);
         _SndgAmb_pState->mUnknown8 = SndgPathLoadMap(_SndgAmb_pState->mpUnknown4, 1);
         SndgAmbStartStadiumTrack();

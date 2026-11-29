@@ -28,7 +28,7 @@
 #include "game/Vec2Add.h"
 #include "game/SyncRandGetRange.h"
 #include <math.h>
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800B65A0.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/Record_800CE608.h"
@@ -94,7 +94,7 @@ int MiniGameGetType(void);
 void PlyrCollideRemoveExempt(Object_80039F5C *p, Object_80039F5C *pOther);
 int ScrmGetOffenseTeam(void);
 int ScrmGetDefenseTeam(void);
-int fn_801BE068(void *a, void *b, void *c, unsigned short d, float f, void *e);
+int AnimStStartState(void *a, void *b, void *c, unsigned short d, float f, void *e);
 float SyncRandGetFloat(int stream);
 void fn_8009BD60(Object_80039F5C *p);
 void TurnToPlayStartAnim(Object_80039F5C *p, int a, int b);
@@ -230,12 +230,12 @@ extern "C" void TurnToPlayStartAnim(Object_80039F5C *p, int kind, int flag) {
     int alternate = 0;
     fn_8009BD60(p);
     p->mUnknown512.mUnknown14 = mirror;
-    if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, fn_801BE648(p->mpUnknown792))) {
-        if (fn_801BE648(p->mpUnknown792) == 192) {
+    if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, AnimStGetCurrentState(p->mpUnknown792))) {
+        if (AnimStGetCurrentState(p->mpUnknown792) == 192) {
             mirror = p->mUnknown776 == 1;
         } else {
             AnimChannel_t *pEntries = p->mpUnknown800;
-            mirror = AnimChanIsMirrored(&pEntries[AnimChanGetStateChannelByIndex(p->mpUnknown796, pEntries, fn_801BE648(p->mpUnknown792), 0)]);
+            mirror = AnimChanIsMirrored(&pEntries[AnimChanGetStateChannelByIndex(p->mpUnknown796, pEntries, AnimStGetCurrentState(p->mpUnknown792), 0)]);
         }
     }
     if (kind == 3)
@@ -284,7 +284,7 @@ extern "C" void TurnToPlayStartAnim(Object_80039F5C *p, int kind, int flag) {
         p->mUnknown1008.mUnknown0 = 1;
     else
         p->mUnknown1008.mUnknown0 = 2;
-    fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, animation, 1.0f, p);
+    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, animation, 1.0f, p);
     if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, animation)) {
         AnimChannel_t *pEntries = p->mpUnknown800;
         int index = AnimChanGetStateChannelByIndex(p->mpUnknown796, pEntries, animation, 0);
@@ -529,7 +529,7 @@ extern "C" void HandoffStartAnim(Object_80039F5C *p, HandoffBlock_t *state, unsi
         else
             fn_800D7A0C(p, 2);
     }
-    fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, animation, 1.0f, p);
+    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, animation, 1.0f, p);
     unsigned char count = AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, animation);
     for (unsigned char i = 0; i < count; i++)
         p->mpUnknown800[AnimChanGetStateChannelByIndex(p->mpUnknown796, p->mpUnknown800, animation, i)].mUnknown20 = (int)(speed * 16777216.0f);
@@ -1103,8 +1103,8 @@ extern "C" void HuddleArrive(Object_80039F5C *p, HuddleBlock_t *pState) {
     message.mUnknown1[0] = 18;
     message.mUnknown1[1] = 1;
     PlyrStateQueueAppend(0, p->mpState, &message, p);
-    if (fn_801BE648(p->mpUnknown792) != 74 && fn_801BE648(p->mpUnknown792) != 203)
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
+    if (AnimStGetCurrentState(p->mpUnknown792) != 74 && AnimStGetCurrentState(p->mpUnknown792) != 203)
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
     memset(&message, 0, 4);
     message.mId = 51;
     message.mUnknown1[0] = (int)(SyncRandGetFloat(0) * 32.0f);
@@ -1157,8 +1157,8 @@ extern "C" int HuddleMoveUpdate(Object_80039F5C *p) {
     case 0: {
         if (PlayerActionRunCrossesLine(p, (Vector_80039F5C *)&state->mUnknown8)) {
             p->mUnknown1008Word = 26;
-            if (fn_801BE648(p->mpUnknown792) != 203)
-                fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 203, 1.0f, p);
+            if (AnimStGetCurrentState(p->mpUnknown792) != 203)
+                AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 203, 1.0f, p);
             state->mUnknown48 = 3;
             break;
         }
@@ -1304,8 +1304,8 @@ extern "C" int HuddleHoldUpdate(Object_80039F5C *p) {
             message.mUnknown1[0] = p->mUnknown9[0];
             PlyrStateQueuePush(0, p->mpState, &message, p);
             p->mUnknown512.mUnknown14 = 0;
-        } else if (fn_801BE648(p->mpUnknown792) != 74 && fn_801BE648(p->mpUnknown792) != 203) {
-            fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
+        } else if (AnimStGetCurrentState(p->mpUnknown792) != 74 && AnimStGetCurrentState(p->mpUnknown792) != 203) {
+            AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
         }
         return 1;
     }
@@ -1313,7 +1313,7 @@ extern "C" int HuddleHoldUpdate(Object_80039F5C *p) {
 }
 
 extern "C" int HuddleHoldExit(Object_80039F5C *p) {
-    if (fn_801BE648(p->mpUnknown792) != 74)
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
+    if (AnimStGetCurrentState(p->mpUnknown792) != 74)
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
     return 1;
 }

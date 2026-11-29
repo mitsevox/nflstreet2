@@ -250,7 +250,7 @@ int DbUserGetId(int index);
 int DbUserFindIndex(int a);
 int DbUserGetCurrent(void);
 
-extern char lbl_802EBE24[];
+extern char File_TemplateStr[];
 extern void *gUISMainInfo;
 
 int MsgMainMenuHandleMessage(unsigned int id, MenuArg_t *pArgs, int count, int *pResult);
@@ -455,7 +455,7 @@ void MsgMainMenuLeave(int mode)
         }
         if (save) {
             request.mSize = 0x96000;
-            request.mpName = lbl_802EBE24;
+            request.mpName = File_TemplateStr;
             request.mCount = 1;
             if (DbNiomIsModeActive()) {
                 SndgMusicPumpFrame(0);

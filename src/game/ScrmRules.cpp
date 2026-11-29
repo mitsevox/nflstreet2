@@ -30,7 +30,7 @@
 #include "game/GameModeType.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/SyncStateRegister.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800B65A0.h"
 #include "game/Info_ScrmState.h"
 
@@ -611,7 +611,7 @@ void ScrmRuleSet::EndPlay()
         fn_800A8954(0x16, ScrmGetOffenseTeam(), 0);
         HotspotClearQueue();
         pPlayer = BallGetCurrentHolder();
-        if (pPlayer && fn_801BE648(pPlayer->mpUnknown792) == 0xED) {
+        if (pPlayer && AnimStGetCurrentState(pPlayer->mpUnknown792) == 0xED) {
             StyleTrackerAwardDive(pPlayer, PlayerMoveGetKind(pPlayer), 0xFF);
         }
         fn_800AD910(4, 0.0f);

@@ -7,7 +7,7 @@
 #include "engine/animchan.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/AnimMomentumActor.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/Object_80039F5C.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Record_800DB60C.h"
@@ -104,9 +104,9 @@ PlayBookFormation_t *PlayBookGetFormation(int team);
 float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
 int ScrmTestPlayFlag(int bit);
 void AnimSeqSetSpeed(void *p, float value);
-int fn_801BE068(void *a, void *b, void *c, unsigned short d, float value, void *p);
+int AnimStStartState(void *a, void *b, void *c, unsigned short d, float value, void *p);
 
-void fn_801BE760(void *p, unsigned short key, unsigned short flags);
+void AnimStSetStateFlags(void *p, unsigned short key, unsigned short flags);
 float MathInverse(float value);
 int MathAngleDiff(int a, int b);
 }
@@ -129,7 +129,7 @@ int MathAngleDiff(int a, int b);
 #include "game/Vec2Add.h"
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "engine/llquat.h"
 #include "game/AnmsOutline.h"
 #include <math.h>
@@ -138,7 +138,7 @@ struct Record_800DC584 {
     int mUnknown0;
 };
 
-/* Views of the fn_801BE60C record, whose layout depends on the key. */
+/* Views of the AnimStGetStateData record, whose layout depends on the key. */
 struct Record_800DD5E4 {
     char mUnknown0[6];
     unsigned char mUnknown6;
@@ -292,7 +292,7 @@ void PlyrClearPendingMsg(Object_80039F5C *p, int a);
 void PlyrObjsSetDrawFlag(int a);
 int FELoopIsMainFEActive(void);
 int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
-void fn_801BE67C(void *pA, void *pB, void *pC, Object_80039F5C *p);
+void AnimStCutToCurrentState(void *pA, void *pB, void *pC, Object_80039F5C *p);
 void BallLaunchWithVelocity(Ball_t *pBall, Vector_80039F5C *pVelocity, int mode, float spin, float rate);
 Object_80039F5C *AssignFindNearestAhead(Object_80039F5C *p, float *pOut, int angle, float a, float b, int facing);
 void GameSkillAdjustDiveChance(Object_80039F5C *p, float *pChance, float *pAngle);
@@ -475,7 +475,7 @@ extern float gFrameTimeScale;
 
 struct Table_800DE51C { char mUnknown0[4]; unsigned short mCount; char mUnknown6[2]; Entry_800DE51C mEntries[1]; };
 extern "C" {
-Table_80089904 *fn_801BE72C(unsigned short, unsigned short);
+Table_80089904 *AnimStGetStateAnimList(unsigned short, unsigned short);
 void PlyrContactNodeToWorld(Entry_800DE51C *, Pair_802270A4 *, int *, Object_80039F5C *, int);
 void AnimMomentumInit(AnimMomentum_t *, Object_80039F5C *, int);
 void AnimMomentumUpdate(AnimMomentum_t *, Object_80039F5C *);

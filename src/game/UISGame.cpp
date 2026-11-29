@@ -31,9 +31,9 @@ struct UISGameRepeat_t {
 
 extern "C" {
 extern char gMainFEGroup[];
-extern char lbl_802EBE5C[];
-extern char lbl_802EBE78[];
-extern char lbl_802EBE98[];
+extern char File_UisAllStr[];
+extern char File_UisPopsStr[];
+extern char File_UisFontStr[];
 extern float gFrameTimeScale;
 
 double fabs(double);
@@ -161,8 +161,8 @@ void *gUISSub2Info = 0;
 void *gUISSubInfo = 0;
 }
 int gUISGameUnusedWord2 = 0;
-static char *_UISGame_pszAllFile = lbl_802EBE5C;
-char *gUISGameFontFile = lbl_802EBE98;
+static char *_UISGame_pszAllFile = File_UisAllStr;
+char *gUISGameFontFile = File_UisFontStr;
 static int _UISGame_iLastPad = -1;
 
 static char *_UISGame_apszKeyFiles[15];
@@ -598,13 +598,13 @@ void UISGameInit(void)
         for (i = 0; i < 15; i++) {
             _UISGame_apszKeyFiles[i] = 0;
         }
-        _UISGame_apszKeyFiles[1] = lbl_802EBE78;
+        _UISGame_apszKeyFiles[1] = File_UisPopsStr;
         desc.mUnknown12 = _UISGame_apszKeyFiles;
     } else if (flag) {
         for (i = 0; i < 15; i++) {
             _UISGame_apszKeyFiles[i] = 0;
         }
-        _UISGame_apszKeyFiles[1] = lbl_802EBE78;
+        _UISGame_apszKeyFiles[1] = File_UisPopsStr;
         desc.mUnknown12 = _UISGame_apszKeyFiles;
     } else {
         desc.mUnknown12 = 0;

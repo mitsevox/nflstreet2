@@ -4,7 +4,7 @@
 #include "engine/animchan.h"
 #include "game/Object_80039F5C.h"
 #include "game/PlyrStateQueueFind.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/Ball.h"
 
 extern "C" {
@@ -49,7 +49,7 @@ void PlyrMoveTurnLimited(Object_80039F5C *p)
     } else {
         limit = 0x70A3D;
     }
-    if (fn_801BE648(p->mpUnknown792) == 84) {
+    if (AnimStGetCurrentState(p->mpUnknown792) == 84) {
         limit = 0xAAAAA;
     }
     int difference = MathAngleDiff(requested, pMotion->mFacing);
@@ -109,7 +109,7 @@ void PlyrMoveTurnWithAnim(Object_80039F5C *p)
         if (p->mUnknown545 != 0) {
             AnimHeader_t *pHeader = p->mpUnknown796;
             AnimChannel_t *pEntries = p->mpUnknown800;
-            int index = AnimChanGetStateChannelByIndex(pHeader, pEntries, fn_801BE648(p->mpUnknown792), 0);
+            int index = AnimChanGetStateChannelByIndex(pHeader, pEntries, AnimStGetCurrentState(p->mpUnknown792), 0);
             if (index != 0xFFFF) {
                 p->mpUnknown800[index].mUnknownC = (p->mpUnknown800[index].mUnknownC + limit) & 0xFFFFFF;
             }
