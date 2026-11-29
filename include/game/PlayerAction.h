@@ -569,7 +569,7 @@ extern "C" int PlayerActionRollAlignChange(Object_80039F5C *p);
 extern "C" int PlayerActionIsNearLine(Object_80039F5C *p);
 extern "C" void PlayerActionAlignDefender(Object_80039F5C *p);
 extern "C" void PlayerActionGetAlignSpot(Object_80039F5C *p, FieldPoint_t *pOut, int *pAngle);
-extern "C" int PlayerActionFindGap(Object_80039F5C *p, int count, float *pValues, float *pOut, float direction, float target);
+extern "C" int PlayerActionFindGap(Object_80039F5C *p, int count, float *pValues, float direction, float target, float *pOut);
 extern "C" void PlayerActionPickLaneTarget(Object_80039F5C *p);
 extern "C" int PlayerActionIsFacingPoint(Object_80039F5C *p, FieldPoint_t *pPoint);
 

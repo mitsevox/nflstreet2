@@ -10248,7 +10248,7 @@
     {
       "source": "src/game/DynObj.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8004A2F4-0x80051E14 (src/game/DynObj.cpp), the exact .rodata (0x8028D7A0-0x8028DD70, its pools and the three class vtables), .data (0x802CFBCC-0x802D4B14, the big-object name and function tables and the skeleton cache), .sdata (0x803EA4D0-0x803EA53C), .bss (0x803084B8-0x80309CB4), .sbss (0x803EC7D0-0x803EC7E8), .ctors and .dtors words, each data object with its data row; linked with holdouts (owner ruling of 2026-11-20): 112 of 121 functions exact, the holdouts keep the original bytes.",
+      "evidence": "evidence.tsv unit row 0x8004A2F4-0x80051E14 (src/game/DynObj.cpp), the exact .rodata (0x8028D7A0-0x8028DD70, its pools and the three class vtables), .data (0x802CFBCC-0x802D4B14, the big-object name and function tables and the skeleton cache), .sdata (0x803EA4D0-0x803EA53C), .bss (0x803084B8-0x80309CB4), .sbss (0x803EC7D0-0x803EC7E8), .ctors and .dtors words, each data object with its data row; linked with holdouts (owner ruling of 2026-11-20): 115 of 121 functions exact, the holdouts keep the original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -10260,24 +10260,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8004AD3C",
-          "end": "0x8004BD20"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004C204",
           "end": "0x8004D3A8"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8004D498",
-          "end": "0x8004F2D0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004F3A4",
           "end": "0x8004F56C"
         },
         {
@@ -10285,6 +10273,12 @@
           "placement": ".text",
           "start": "0x8004F710",
           "end": "0x8004F754"
+        },
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x8004FF8C",
+          "end": "0x800502C0"
         },
         {
           "section": ".text",
@@ -10342,16 +10336,8 @@
             "evidence": "evidence.tsv source-form 0x8004ABF4-0x8004AD3C"
           },
           {
-            "function": "BigObjParseSwapEvent",
-            "evidence": "evidence.tsv source-form 0x8004BD20-0x8004C204"
-          },
-          {
             "function": "ObjParseOpen",
             "evidence": "evidence.tsv source-form 0x8004D3A8-0x8004D498"
-          },
-          {
-            "function": "PhysAddCapsule",
-            "evidence": "evidence.tsv source-form 0x8004F2D0-0x8004F3A4"
           },
           {
             "function": "PhysSetShapeNames",
@@ -10362,10 +10348,6 @@
             "evidence": "evidence.tsv source-form 0x8004F754-0x8004FF8C"
           },
           {
-            "function": "PhysAddPlayers",
-            "evidence": "evidence.tsv source-form 0x8004FF8C-0x800502C0"
-          },
-          {
             "function": "PhysAddBall",
             "evidence": "evidence.tsv source-form 0x800502C0-0x800504EC"
           },
@@ -10374,7 +10356,7 @@
             "evidence": "evidence.tsv source-form 0x800504EC-0x800508A0"
           }
         ],
-        "evidence": "fd1a merge notes (swarm fd1 tracking table) and the fd1 fix round (PR #1394): src/game/DynObj.cpp holds out the 9 functions listed here, each with its HOLDOUT: source-form row in evidence.tsv (16 until round 3 lane 2, PR #1451, made BigObjHitStatic, DynObjChildSpawn, DynObjParseRender and PhysUpdatePlayers exact and linked them; 12 until wave p1 lane b made PhysPushPlayer exact and linked it; 11 until wave k1 lane c made BigObjHit and BigObjEmitParticles exact and linked them)."
+        "evidence": "fd1a merge notes (swarm fd1 tracking table) and the fd1 fix round (PR #1394): src/game/DynObj.cpp holds out the 6 functions listed here, each with its HOLDOUT: source-form row in evidence.tsv (16 until round 3 lane 2, PR #1451, made BigObjHitStatic, DynObjChildSpawn, DynObjParseRender and PhysUpdatePlayers exact and linked them; 12 until wave p1 lane b made PhysPushPlayer exact and linked it; 11 until wave k1 lane c made BigObjHit and BigObjEmitParticles exact and linked them; 9 until wave m1 lane b made BigObjParseSwapEvent, PhysAddCapsule and PhysAddPlayers exact and linked them)."
       }
     },
     {
@@ -22961,7 +22943,7 @@
       "evidence": "evidence.tsv unit row 0x801E9538-0x801E9F70 (src/engine/rigidbody.cpp), its compiler, function, name, source-form, type and field rows, data rows 0x802B1690-0x802B1708 and linker row 0x802B16CC-0x802B16D8; all twenty functions exact, with the file .rodata (head and tail literal pools, the pool of the discarded GetBodyKineticEnergy and the body vtable) linked.",
       "link_roots": {
         "symbols": [
-          "__9RigidBodyP13Vec3_801DE1E0P15ShapeCollectionPvff",
+          "__9RigidBodyfP13Vec3_801DE1E0fP15ShapeCollectionPv",
           "GetState__9RigidBodyPf",
           "SetState__9RigidBodyPf",
           "GetDerivative__9RigidBodyPvPf",
@@ -25703,18 +25685,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800E034C",
-          "end": "0x800E1954"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E2550",
-          "end": "0x800E2ABC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E2F20",
           "end": "0x800E2FE4"
         },
         {
@@ -25733,14 +25703,6 @@
           {
             "function": "PlayerActionDropBallGetSpeed",
             "evidence": "evidence.tsv source-form 0x800E02D0-0x800E034C"
-          },
-          {
-            "function": "PlayerActionAlignDefender",
-            "evidence": "evidence.tsv source-form 0x800E1954-0x800E2550"
-          },
-          {
-            "function": "PlayerActionPickLaneTarget",
-            "evidence": "evidence.tsv source-form 0x800E2ABC-0x800E2F20"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
