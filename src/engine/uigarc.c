@@ -53,14 +53,12 @@ void _UIGArcUnrelocate(UIGNode_t *pNode);
 void _UIGArcSetMaterialColors(void);
 void MathSinCos(int angle, float *pSin, float *pCos);
 
-// FAKEMATCH: the zero-length member makes the colour a BLKmode object, so the arc colour locals get
-// the target's 8-byte frame slots and byte reads at fixed offsets (GXColor is an SImode pseudo)
+// FAKEMATCH: the colour as an rgb[3] array plus alpha is a BLKmode object (a 3-byte array has no
+// integer mode), so the arc colour locals get the target's 8-byte frame slots and byte reads at fixed
+// offsets; GXColor (four Uint8 fields) is an SImode pseudo
 typedef struct UIGArcColor_t {
-    Uint8 r;
-    Uint8 g;
-    Uint8 b;
+    Uint8 rgb[3];
     Uint8 a;
-    Uint8 z[0];
 } UIGArcColor_t;
 
 typedef struct UIGArcPalette_t {
@@ -95,18 +93,18 @@ void _UIGArcBuildFan(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors, 
     if (pNode->unk_08 != -1 && pNode->unk_0A != -1) {
         pPalette = (UIGArcPalette_t *)UIGCSGetColorStyle(pNode->unk_0A, pNode->unk_08);
         if (pPalette != 0) {
-            if (Color0.r > pPalette->mCount) Color0.r = pPalette->mCount - 1;
-            if (Color1.r > pPalette->mCount) Color1.r = pPalette->mCount - 1;
-            Color0 = pPalette->mColors[Color0.r];
-            Color1 = pPalette->mColors[Color1.r];
+            if (Color0.rgb[0] > pPalette->mCount) Color0.rgb[0] = pPalette->mCount - 1;
+            if (Color1.rgb[0] > pPalette->mCount) Color1.rgb[0] = pPalette->mCount - 1;
+            Color0 = pPalette->mColors[Color0.rgb[0]];
+            Color1 = pPalette->mColors[Color1.rgb[0]];
         }
     }
     i = 0;
     Vertex = 1;
     Batch = 1;
-    pColors->r = Color0.r;
-    pColors->g = Color0.g;
-    pColors->b = Color0.b;
+    pColors->r = Color0.rgb[0];
+    pColors->g = Color0.rgb[1];
+    pColors->b = Color0.rgb[2];
     pColors->a = Color0.a;
     pColors++;
     (*pCoords)[0] = pNode->u.t.unk_3C[0];
@@ -120,17 +118,17 @@ void _UIGArcBuildFan(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors, 
             pColors->a += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.a;
             // FAKEMATCH: the flag test reads the node's first word (lwz/rlwinm) where Flags is a halfword
             if ((*(Uint32 *)pNode & 0x60000) != 0x40000) {
-                pColors->r = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.r;
-                pColors->r += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.r;
-                pColors->g = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.g;
-                pColors->g += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.g;
-                pColors->b = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.b;
-                pColors->b += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.b;
+                pColors->r = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.rgb[0];
+                pColors->r += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.rgb[0];
+                pColors->g = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.rgb[1];
+                pColors->g += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.rgb[1];
+                pColors->b = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.rgb[2];
+                pColors->b += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.rgb[2];
             }
         } else {
-            pColors->r = Color0.r;
-            pColors->g = Color0.g;
-            pColors->b = Color0.b;
+            pColors->r = Color0.rgb[0];
+            pColors->g = Color0.rgb[1];
+            pColors->b = Color0.rgb[2];
             pColors->a = Color0.a;
         }
         pColors++;
@@ -241,10 +239,10 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
     if (pNode->unk_08 != -1 && pNode->unk_0A != -1) {
         pPalette = (UIGArcPalette_t *)UIGCSGetColorStyle(pNode->unk_0A, pNode->unk_08);
         if (pPalette != 0) {
-            if (Color0.r >= pPalette->mCount) Color0.r = pPalette->mCount - 1;
-            if (Color1.r >= pPalette->mCount) Color1.r = pPalette->mCount - 1;
-            Color0 = pPalette->mColors[Color0.r];
-            Color1 = pPalette->mColors[Color1.r];
+            if (Color0.rgb[0] >= pPalette->mCount) Color0.rgb[0] = pPalette->mCount - 1;
+            if (Color1.rgb[0] >= pPalette->mCount) Color1.rgb[0] = pPalette->mCount - 1;
+            Color0 = pPalette->mColors[Color0.rgb[0]];
+            Color1 = pPalette->mColors[Color1.rgb[0]];
         }
     }
     Step = (End - Start) / (Uint32)pNode->u.t.unk_10;
@@ -254,17 +252,17 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
                 pColors->a = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.a;
                 pColors->a += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.a;
                 if ((Flags & 6) != 4) {
-                    pColors->r = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.r;
-                    pColors->r += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.r;
-                    pColors->g = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.g;
-                    pColors->g += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.g;
-                    pColors->b = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.b;
-                    pColors->b += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.b;
+                    pColors->r = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.rgb[0];
+                    pColors->r += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.rgb[0];
+                    pColors->g = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.rgb[1];
+                    pColors->g += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.rgb[1];
+                    pColors->b = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.rgb[2];
+                    pColors->b += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.rgb[2];
                 }
             } else if (Flags & 2) {
-                pColors->r = Color0.r;
-                pColors->g = Color0.g;
-                pColors->b = Color0.b;
+                pColors->r = Color0.rgb[0];
+                pColors->g = Color0.rgb[1];
+                pColors->b = Color0.rgb[2];
                 pColors->a = Color0.a;
             } else {
                 pColors->r = 0xFF;
@@ -291,17 +289,17 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
             pColors->a = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.a;
             pColors->a += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.a;
             if ((Flags & 6) != 4) {
-                pColors->r = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.r;
-                pColors->r += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.r;
-                pColors->g = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.g;
-                pColors->g += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.g;
-                pColors->b = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.b;
-                pColors->b += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.b;
+                pColors->r = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.rgb[0];
+                pColors->r += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.rgb[0];
+                pColors->g = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.rgb[1];
+                pColors->g += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.rgb[1];
+                pColors->b = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.rgb[2];
+                pColors->b += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.rgb[2];
             }
         } else if (Flags & 2) {
-            pColors->r = Color0.r;
-            pColors->g = Color0.g;
-            pColors->b = Color0.b;
+            pColors->r = Color0.rgb[0];
+            pColors->g = Color0.rgb[1];
+            pColors->b = Color0.rgb[2];
             pColors->a = Color0.a;
         } else {
             pColors->r = 0xFF;
