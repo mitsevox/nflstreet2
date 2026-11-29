@@ -396,10 +396,11 @@ int iSPCH_ChooseSamples(SpchSentencePick_t *work, unsigned char *sentence,
                 }
             }
         }
+        unsigned char *samples = (unsigned char *)bank + 12;
         if (!chosen && fallback != -1) {
             if (iSPCH_AddSampleToValidPicks((SpchValidPicksView_t *)work, fallback)) chosen++;
             if (post) {
-                parameters = (unsigned char *)bank + 12 + fallback * stride;
+                parameters = samples + fallback * stride;
                 iSPCH_PostMatchParmValue(sentence, phrase, parameters + 2);
             }
         }

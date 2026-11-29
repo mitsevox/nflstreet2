@@ -692,7 +692,7 @@ extern "C" int PlayerActionAnimTurnPhase(Table_80089904 *pTable, unsigned short 
             }
             next = AnimChanStartCopy(pA, pEntries, &pEntries[pRecord->mUnknown0]);
             pRecord->mUnknown4 = pRecord->mUnknown0;
-            AnimWgtSetLinear(&pEntries[pRecord->mUnknown0].mUnknown30, 12, -1.0f, 0.0f);
+            AnimWgtSetLinear(&pEntries[pRecord->mUnknown0].mUnknown30, -1.0f, 0.0f, 12);
             pRecord->mUnknown0 = next;
             unsigned char value = pEntries[next].mUnknown4C.mUnknown1E;
             pRecord->mUnknown8 = direction;
@@ -701,8 +701,8 @@ extern "C" int PlayerActionAnimTurnPhase(Table_80089904 *pTable, unsigned short 
             p->mUnknown1008.mUnknown2 = pRecord->mUnknown10;
             int index = PlayerAnimTablePickBest(pTable, (unsigned char *)&p->mUnknown1008);
             AnimChanSwitchAnim(pA, pEntries, pRecord->mUnknown0, pTable->mEntries[index].mUnknown0, pTable->mEntries[index].mUnknown2, key, p);
-            AnimWgtSet(&pEntries[pRecord->mUnknown0].mUnknown30, 0, 0.0f, 0, 0.0f);
-            AnimWgtSetLinear(&pEntries[pRecord->mUnknown0].mUnknown30, 12, -1.0f, 1.0f);
+            AnimWgtSet(&pEntries[pRecord->mUnknown0].mUnknown30, 0.0f, 0.0f, 0, 0);
+            AnimWgtSetLinear(&pEntries[pRecord->mUnknown0].mUnknown30, -1.0f, 1.0f, 12);
             pEntries[pRecord->mUnknown0].mUnknown24.mUnknown4 = -pEntries[pRecord->mUnknown0].mUnknown24.mUnknown4;
             pEntries[pRecord->mUnknown0].mUnknown4C.mUnknown1E = value;
             p->mUnknown528.mUnknown0 -= p->mUnknown528.mUnknown0 * 0.2f;
@@ -723,7 +723,7 @@ extern "C" int PlayerActionAnimTurnPhase(Table_80089904 *pTable, unsigned short 
                 }
                 next = AnimChanStartCopy(pA, pEntries, &pEntries[pRecord->mUnknown0]);
                 pRecord->mUnknown4 = pRecord->mUnknown0;
-                AnimWgtSetLinear(&pEntries[pRecord->mUnknown0].mUnknown30, 16, -1.0f, 0.0f);
+                AnimWgtSetLinear(&pEntries[pRecord->mUnknown0].mUnknown30, -1.0f, 0.0f, 16);
                 pRecord->mUnknown9 = category;
                 pRecord->mUnknown0 = next;
                 p->mUnknown1008.mUnknown0 = pRecord->mUnknown8;
@@ -731,8 +731,8 @@ extern "C" int PlayerActionAnimTurnPhase(Table_80089904 *pTable, unsigned short 
                 p->mUnknown1008.mUnknown2 = pRecord->mUnknown10;
                 int index = PlayerAnimTablePickBest(pTable, (unsigned char *)&p->mUnknown1008);
                 AnimChanSwitchAnim(pA, pEntries, pRecord->mUnknown0, pTable->mEntries[index].mUnknown0, pTable->mEntries[index].mUnknown2, key, p);
-                AnimWgtSet(&pEntries[pRecord->mUnknown0].mUnknown30, 0, 0.0f, 0, 0.0f);
-                AnimWgtSetLinear(&pEntries[pRecord->mUnknown0].mUnknown30, 16, -1.0f, 1.0f);
+                AnimWgtSet(&pEntries[pRecord->mUnknown0].mUnknown30, 0.0f, 0.0f, 0, 0);
+                AnimWgtSetLinear(&pEntries[pRecord->mUnknown0].mUnknown30, -1.0f, 1.0f, 16);
             }
         }
         float rate = p->mUnknown528.mUnknown0;
@@ -975,7 +975,7 @@ extern "C" int PlayerActionAnimReactionPhase(Table_80089904 *pTable, unsigned sh
         unsigned short old = pRecord->mUnknown2;
         int blend = pRecord->mUnknown6 ? 20 : 10;
         if (old != 0xFFFF && pEntries[old].mUnknown1 == 2 && pEntries[old].mUnknown8 == key) {
-            AnimWgtSetLinear(&pEntries[old].mUnknown30, blend, -1.0f, 0.0f);
+            AnimWgtSetLinear(&pEntries[old].mUnknown30, -1.0f, 0.0f, blend);
         }
         pInfo = (unsigned char *)pTable->mEntries[chosen].mpInfo;
         if (pInfo[5] == 2) pRecord->mUnknown6 = 1; else pRecord->mUnknown6 = 0;
@@ -983,7 +983,7 @@ extern "C" int PlayerActionAnimReactionPhase(Table_80089904 *pTable, unsigned sh
         p->mFlags &= ~4;
         pRecord->mUnknown2 = AnimChanStartAnim(pA, pEntries, pTable->mEntries[chosen].mUnknown0, pTable->mEntries[chosen].mUnknown2, key, p, 1.0f);
         if (old != 0xFFFF) {
-            AnimWgtSetLinear(&pEntries[pRecord->mUnknown2].mUnknown30, blend, 0.0f, 1.0f);
+            AnimWgtSetLinear(&pEntries[pRecord->mUnknown2].mUnknown30, 0.0f, 1.0f, blend);
         }
     }
     return 0;
@@ -1166,7 +1166,7 @@ extern "C" void PlayerActionAnimStartVariant(Table_80089904 *pTable, Object_8003
     unsigned short old = pRecord->mUnknown14;
     AnimChannel_t *pEntries = (AnimChannel_t *)pB;
     if (old != 0xFFFF && !FELoopIsMainFEActive()) {
-        AnimWgtSetLinear(&pEntries[old].mUnknown30, 10, -1.0f, 0.0f);
+        AnimWgtSetLinear(&pEntries[old].mUnknown30, -1.0f, 0.0f, 10);
     }
     p->mFlags &= ~4;
     pRecord->mUnknown14 = AnimChanStartAnim(pA, pB, pTable->mEntries[chosen].mUnknown0, pTable->mEntries[chosen].mUnknown2, key, pOther, 1.0f);
@@ -1176,7 +1176,7 @@ extern "C" void PlayerActionAnimStartVariant(Table_80089904 *pTable, Object_8003
     pInfo = (unsigned char *)pTable->mEntries[chosen].mpInfo;
     pRecord->mUnknown10 = pInfo[6];
     if (old != 0xFFFF && !FELoopIsMainFEActive()) {
-        AnimWgtSetLinear(&pEntries[(unsigned short)pRecord->mUnknown14].mUnknown30, 16, 0.0f, 1.0f);
+        AnimWgtSetLinear(&pEntries[(unsigned short)pRecord->mUnknown14].mUnknown30, 0.0f, 1.0f, 16);
     }
 }
 
