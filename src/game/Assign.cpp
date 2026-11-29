@@ -3492,7 +3492,7 @@ extern "C" void AssignSteerLateralToTarget(Object_80039F5C *p, Object_80039F5C *
 extern "C" void AssignSteerDepthWithMargin(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut);
 extern "C" void AssignSteerLateralByGap(Object_80039F5C *p, Object_80039F5C *pOther, float *pX, float *pOut);
 extern "C" void AssignSteerNonLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
-extern "C" void AssignSteerLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
+extern "C" void AssignSteerFollowLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
 extern "C" void fn_800F7B64(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
 extern "C" void fn_800F7F68(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
 extern "C" void fn_800F8588(Object_80039F5C *p, Object_80039F5C *pOther);
@@ -7023,7 +7023,7 @@ extern "C" void AssignSteerNonLateralTarget(Object_80039F5C *p, Object_80039F5C 
                 speed = 1.0f;
             }
             pBlock->mUnknown12 = speed;
-            pBlock->mUnknown12 = speed > 1.0f ? 1.0f : speed;
+            pBlock->mUnknown12 = pBlock->mUnknown12 > 1.0f ? 1.0f : pBlock->mUnknown12;
             if (MathAngleDiff(pBlock->mUnknown8, p->mMotion.mUnknown32) < 0xAAAAA) {
                 pBlock->mUnknown24 = 1;
             } else {
@@ -7060,7 +7060,7 @@ extern "C" void AssignSteerNonLateralTarget(Object_80039F5C *p, Object_80039F5C 
     }
 }
 
-extern "C" void AssignSteerLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
+extern "C" void AssignSteerFollowLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
     if (p && pOther && pOut) {
         FieldPoint_t toBall;
         Block_800F7314 *pBlock = (Block_800F7314 *)&p->mUnknown336;
@@ -7113,7 +7113,7 @@ extern "C" void AssignSteerLateralTarget(Object_80039F5C *p, Object_80039F5C *pO
             pBlock->mUnknown4 = direction;
             speed = pOther->mMotion.mUnknown28
                 / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
-            // FAKEMATCH: dead store; flat takes both toSpot fields before mY is zeroed, so sched1 interleaves the copy with the speed math as the target does (see evidence.tsv).
+            // FAKEMATCH: flat.mY = toSpot.mY compiles away (the target has no trace of it); it stays only because it changes sched1's order of the copy and the speed math (see evidence.tsv).
             flat.mX = toSpot.mX;
             flat.mY = toSpot.mY;
             flat.mY = 0.0f;
@@ -7121,7 +7121,7 @@ extern "C" void AssignSteerLateralTarget(Object_80039F5C *p, Object_80039F5C *pO
                 speed = 1.0f;
             }
             pBlock->mUnknown12 = speed;
-            pBlock->mUnknown12 = speed > 1.0f ? 1.0f : speed;
+            pBlock->mUnknown12 = pBlock->mUnknown12 > 1.0f ? 1.0f : pBlock->mUnknown12;
             if (MathAngleDiff(pBlock->mUnknown8, p->mMotion.mUnknown32) < 0xAAAAA) {
                 pBlock->mUnknown24 = 1;
             } else {
@@ -7219,7 +7219,7 @@ extern "C" void fn_800F7B64(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
             }
         } else if (MathAngleDiff(pOther->mMotion.mUnknown32, 0) < 0x1C71C7
                    || MathAngleDiff(pOther->mMotion.mUnknown32, 0x800000) < 0x1C71C7) {
-            AssignSteerLateralTarget(p, pOther, pOut);
+            AssignSteerFollowLateralTarget(p, pOther, pOut);
         } else {
             AssignSteerNonLateralTarget(p, pOther, pOut);
         }
@@ -7467,7 +7467,7 @@ extern "C" void fn_800F8A88(Object_80039F5C *p, Object_80039F5C *pOther) {
             AssignSteerNonLateralTarget(p, pOther, &out);
             break;
         case 1:
-            AssignSteerLateralTarget(p, pOther, &out);
+            AssignSteerFollowLateralTarget(p, pOther, &out);
             break;
         case 2:
             fn_800F7B64(p, pOther, &out);
