@@ -208,11 +208,18 @@ extern "C" int PlayArtRenderPlayerIcons(int a,PlayArtState_t *s,int mirror)
     for (int i = 0; i < count; ++i) {
         if (s->mUnknown2134[i] <= 5) {
             PlayArtQuadPoint_t p[4];
-            float r[4];
+            // FAKEMATCH: Volatile scratch bounds retain stack accesses while cached values build the quad.
+            volatile float r[4];
             if (mirror) {r[0]=120.0f-s->mUnknown2084[i][0];r[2]=120.0f-s->mUnknown2084[i][2];}
             else {r[0]=s->mUnknown2084[i][0];r[2]=s->mUnknown2084[i][2];}
-            r[1]=s->mUnknown2084[i][1];r[3]=s->mUnknown2084[i][3];
-            p[0].mX=r[0];p[0].mY=r[1];p[1].mX=r[0];p[1].mY=r[3];p[2].mX=r[2];p[2].mY=r[1];p[3].mX=r[2];p[3].mY=r[3];
+            double bottom = s->mUnknown2084[i][3], top = s->mUnknown2084[i][1];
+            r[3] = bottom;
+            r[1] = top;
+            double left = r[0], right = r[2];
+            p[0].mX = left; p[0].mY = top;
+            p[1].mX = left; p[1].mY = bottom;
+            p[2].mX = right; p[2].mY = top;
+            p[3].mX = right; p[3].mY = bottom;
             a=PlayArtRenderTexQuad(a,p,_PlayArtRender_aaIconUVs[_PlayArtRender_aIconRows[s->mUnknown2134[i]]],&s->mUnknown204C[i],0);
         }
     }
@@ -228,7 +235,11 @@ extern "C" void PlayArtRenderPlayerLetters(int a,PlayArtState_t *s,int mirror)
             else {r[0]=s->mUnknown2178[i][0];r[2]=s->mUnknown2178[i][2];}
             int texture;switch(kind){case 0:texture=0;break;case 1:texture=1;break;case 2:texture=2;break;case 3:texture=3;break;default:texture=4;break;}
             r[3]=s->mUnknown2178[i][3];r[1]=s->mUnknown2178[i][1];
-            p[0].mX=r[0];p[0].mY=r[1];p[1].mX=r[0];p[1].mY=r[3];p[2].mX=r[2];p[2].mY=r[1];p[3].mX=r[2];p[3].mY=r[3];
+            double left = r[0], top = r[1], right = r[2], bottom = r[3];
+            p[0].mX = left; p[0].mY = top;
+            p[1].mX = left; p[1].mY = bottom;
+            p[2].mX = right; p[2].mY = top;
+            p[3].mX = right; p[3].mY = bottom;
             a=PlayArtRenderSprite(a,p,_PlayArtRender_aaLetterUVs[texture],&s->mUnknown204C[flag],1);
         }
     }
