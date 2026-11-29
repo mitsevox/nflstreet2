@@ -138,11 +138,11 @@ void GlowRender(Glow_t *p)
     float saved[7];
     Vector_80039F5C corners[4];
     Vector_80039F5C facing;
+    float angle = 1.0f;
     Vector_80039F5C axis = {0.0f, 0.0f, -1.0f};
     Vector_80039F5C position;
     Mtx44 projection;
     float screen[2], center[2];
-    float angle = 1.0f;
     float size = 0.0f;
     GXGetProjectionv(saved);
     float visibility = GlowProject(projected, &p->mUnknown18);

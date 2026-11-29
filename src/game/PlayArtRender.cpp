@@ -216,10 +216,10 @@ extern "C" int PlayArtRenderPlayerIcons(int a,PlayArtState_t *s,int mirror)
             r[3] = bottom;
             r[1] = top;
             double left = r[0], right = r[2];
-            p[0].mX = left; p[0].mY = top;
-            p[1].mX = left; p[1].mY = bottom;
-            p[2].mX = right; p[2].mY = top;
-            p[3].mX = right; p[3].mY = bottom;
+            p[0].mY = top; p[0].mX = left;
+            p[2].mY = top; p[2].mX = right;
+            p[1].mY = bottom; p[1].mX = left;
+            p[3].mY = bottom; p[3].mX = right;
             a=PlayArtRenderTexQuad(a,p,_PlayArtRender_aaIconUVs[_PlayArtRender_aIconRows[s->mUnknown2134[i]]],&s->mUnknown204C[i],0);
         }
     }
@@ -236,10 +236,11 @@ extern "C" int PlayArtRenderPlayerLetters(int a,PlayArtState_t *s,int mirror)
             int texture;switch(kind){case 0:texture=0;break;case 1:texture=1;break;case 2:texture=2;break;case 3:texture=3;break;default:texture=4;break;}
             r[3]=s->mUnknown2178[i][3];r[1]=s->mUnknown2178[i][1];
             double left = r[0], top = r[1], right = r[2], bottom = r[3];
-            p[0].mX = left; p[0].mY = top;
-            p[1].mX = left; p[1].mY = bottom;
-            p[2].mX = right; p[2].mY = top;
-            p[3].mX = right; p[3].mY = bottom;
+            // FAKEMATCH: Volatile Y stores preserve coordinate copies while filling this local quad.
+            p[0].mX = left; ((volatile float &)p[0].mY) = top;
+            p[1].mX = left; ((volatile float &)p[1].mY) = bottom;
+            p[2].mX = right; ((volatile float &)p[2].mY) = top;
+            p[3].mX = right; ((volatile float &)p[3].mY) = bottom;
             a=PlayArtRenderSprite(a,p,_PlayArtRender_aaLetterUVs[texture],&s->mUnknown204C[flag],1);
         }
     }
