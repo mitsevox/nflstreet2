@@ -1,10 +1,7 @@
 /* UIStudio.c (EA's name, from its __FILE__ string): the core of EA's UI Studio library, the
    runtime behind every front-end and in-game menu screen. It loads, activates and unloads the
    screens of the UIStudio group files, runs the scripts and events sent to them, ticks their
-   rate functions and draws their objects.
-
-   Partial source (0x802176E8-0x8021A068). Functions of this file without a body here are
-   declared only; their original bytes are not replaced. */
+   rate functions and draws their objects. */
 
 #include "UIStudio/UIStudio.h"
 
