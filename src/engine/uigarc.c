@@ -184,13 +184,13 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
     UIGArcColor_t Color1;
     Float32 Sin;
     Float32 Cos;
+    Int32 i;
     Float32 aInner[2];
     UIGArcPalette_t *pPalette;
     Float32 Start;
     Float32 End;
     Float32 Step;
     Int32 Vertex = 0;
-    Int32 i;
     Int32 bFlip;
     Int32 bSwap;
     Int32 Angle;
@@ -202,14 +202,15 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
     }
     if (Flags & 4) {
         bFlip = (pNode->u.t.unk_12 >> 1) & 1;
-        bSwap = pNode->u.t.unk_12 & 1;
+        // FAKEMATCH: the swap bit is read from the low byte of +0x12 (lbz 0x13), the flip bit from the halfword
+        bSwap = ((Uint8 *)&pNode->u.t.unk_12)[1] & 1;
         aTex[0][0] = bFlip + pNode->u.t.unk_1C[0];
         aTex[0][1] = pNode->u.t.unk_1C[1];
         if (bSwap == bFlip) {
             aTex[0][1] = pNode->u.t.unk_1C[1] + 1.0f;
         }
         aTex[1][0] = (bSwap ^ bFlip) + pNode->u.t.unk_1C[0];
-        aTex[1][1] = (bSwap ^ bFlip) + pNode->u.t.unk_1C[1];
+        aTex[1][1] = bFlip + pNode->u.t.unk_1C[1];
         aTex[2][0] = pNode->u.t.unk_1C[0];
         if (bSwap == bFlip) {
             aTex[2][0] = pNode->u.t.unk_1C[0] + 1.0f;
@@ -317,8 +318,8 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
         MathSinCos(Angle, &Sin, &Cos);
         (*pCoords)[0] = aInner[0] * Cos + pNode->u.t.unk_3C[0];
         (*pCoords)[1] = aInner[1] * Sin + pNode->u.t.unk_3C[1];
-        pVertex(pNode, Vertex++, aTex[2]);
         pCoords++;
+        pVertex(pNode, Vertex++, aTex[2]);
         *pColors = pColors[-1];
         pColors++;
         (*pCoords)[0] = pNode->u.t.unk_2C[0] * Cos + pNode->u.t.unk_3C[0];
