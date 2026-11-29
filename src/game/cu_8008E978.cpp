@@ -14952,10 +14952,6 @@ extern "C" void DefCoverFlipFormation(int flag)
     }
 }
 
-#define GET_ENTRY_POS(pTeam, pEntry, pOut)                                                         \
-    (pOut)->mX = ((pTeam)->mUnknown8.mUnknownF == 1 ? &(pEntry)->mUnknown18 : &(pEntry)->mUnknown10)->mX; \
-    (pOut)->mY = ((pTeam)->mUnknown8.mUnknownF == 1 ? &(pEntry)->mUnknown18 : &(pEntry)->mUnknown10)->mY
-
 extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p)
 {
     int result = 0;
@@ -14976,7 +14972,9 @@ extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p)
         } else {
             PlayBookPosition_t *pEntry = PlaySetGetEntry(pTeam, p->mUnknown199[i], 0);
 
-            GET_ENTRY_POS(pTeam, pEntry, &pos);
+            pos.mX = (pTeam->mUnknown8.mUnknownF == 1 ? &pEntry->mUnknown18 : &pEntry->mUnknown10)->mX;
+            // FAKEMATCH: Y is stored through &pos while X is stored directly, which places &pos after the first ternary as the target does
+            (&pos)->mY = (pTeam->mUnknown8.mUnknownF == 1 ? &pEntry->mUnknown18 : &pEntry->mUnknown10)->mY;
             pos.mX += ballX;
         }
         p->mUnknown1AC[i] = pos.mX;
@@ -29164,13 +29162,13 @@ void PreGamePhase::Shutdown()
 
 void PreGamePhase::OnEnter(float dt)
 {
+    // FAKEMATCH: practice gets a dead = 0 initializer and its real value arrives through a block temporary (permuter form)
     int practice = 0;
     unsigned char i;
 
     PauseRequestCancel();
-    lbl_803EC98C->mUnknown32 = practice;
+    lbl_803EC98C->mUnknown32 = 0;
     {
-        // FAKEMATCH: the zero store reads practice before its real value arrives through a temporary (permuter form)
         int newPractice = TutorialGetLesson() <= 4;
 
         practice = newPractice;
@@ -32300,7 +32298,8 @@ extern "C" void GameStartSetupClock(void)
     unsigned int mitg;
     unsigned int rtqg;
 
-    // FAKEMATCH: a dead conditional store keeps the resume test alive until RTL, so the never-taken queries still take &pnig
+    // FAKEMATCH: a dead conditional store (its compare constant is arbitrary; any value matches) keeps the resume test alive
+    // until RTL, so the never-taken queries still take &pnig; the ELQG query writing into &pnig is part of the same fake
     if (GameModeTypeGet() == 13) {
         resume = 0;
     }
