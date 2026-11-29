@@ -500,18 +500,6 @@
       ],
       "evidence": "evidence.tsv compiler/source-form llsystem.c: whole-file -O2 with -fno-common emits the two actual global BSS objects natively instead of COMMON; -fdata-sections emits nine initialized SDA objects separately, without assigning their intervening zero gaps. All original scalar/global access forms and retained code bytes must remain exact. No storage map or per-function option; original flags not recovered."
     },
-    "llsystem_c_holdouts": {
-      "flags": [
-        "-O2",
-        "-fno-common",
-        "-fdata-sections",
-        "-ffunction-sections"
-      ],
-      "include_dirs": [
-        "include/libc"
-      ],
-      "evidence": "evidence.tsv llsystem.c compiler row and the HOLDOUT source-form row of SysStartTimer; same whole-file flags as llsystem_c_data plus -ffunction-sections for the existing documented holdouts mechanism. Original SysStartTimer bytes remain linked; SysInitRealTimeClock links from source (lane-2 holdout PR)."
-    },
     "uigcurve_native_c": {
       "flags": [
         "-O2",
@@ -28249,19 +28237,13 @@
     },
     {
       "source": "src/engine/llsystem.c",
-      "profile": "llsystem_c_holdouts",
-      "evidence": "evidence.tsv llsystem.c complete unit, names, layouts, native storage and compiler rows. Two code runs link 23 exact functions; one complete registered partial (SysStartTimer) retains original code. Whole native readonly28B, BSS36B and nine initialized SDA objects24B link without a storage map. All24functions and owned data are named; both historical file edges remain provisional.",
+      "profile": "llsystem_c_data",
+      "evidence": "evidence.tsv llsystem.c complete unit, names, layouts, native storage and compiler rows. The whole file links from source: all 24 functions are exact (SysStartTimer since wave cl1 lane cl1d, 2026-11-29). Whole native readonly28B, BSS36B and nine initialized SDA objects24B link without a storage map. All24functions and owned data are named; both historical file edges remain provisional.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801F7DF4",
-          "end": "0x801F7EF8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F7F60",
           "end": "0x801F8878"
         },
         {
@@ -28330,16 +28312,7 @@
           "start": "0x803EBE68",
           "end": "0x803EBE69"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SysStartTimer",
-            "evidence": "evidence.tsv source-form 0x801F7EF8-0x801F7F60"
-          }
-        ],
-        "evidence": "llsystem.c timer-start holdout (SysStartTimer) is listed for tracking in the merge notes; the calendar initialization SysInitRealTimeClock is exact and linked (lane-2 holdout PR)."
-      }
+      ]
     },
     {
       "source": "src/engine/uigcurve.c",
