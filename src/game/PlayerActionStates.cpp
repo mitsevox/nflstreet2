@@ -290,7 +290,7 @@ extern "C" void PlayerActionDropBallPickVariant(Object_80039F5C *p, Block_800E02
 extern "C" float PlayerActionDropBallGetSpeed(Object_80039F5C *p)
 {
     float value;
-    if (!fn_80124C28(p, &value, 0x355555, 5.0f, 0.5f, p->mMotion.mFacing)) {
+    if (!AssignFindNearestAhead(p, &value, 0x355555, 5.0f, 0.5f, p->mMotion.mFacing)) {
         return 0.5f;
     }
     float result = 1.0f - value * 0.2f;
@@ -526,7 +526,7 @@ extern "C" int PlayerActionCatchUpdate(Object_80039F5C *p)
             memset(&message, 0, 4);
             message.mId = 11;
             message.mUnknown1[0] = p->mUnknown9[0];
-            fn_800F00D4(0, p->mpState, &message, p);
+            PlyrStateQueuePush(0, p->mpState, &message, p);
             CatchResetHeightBoost(p);
             return 1;
         }
@@ -632,7 +632,7 @@ extern "C" int PlayerActionGetInterceptHeading(Object_80039F5C *p, Object_80039F
 {
     int result = 0;
     if (p && pOther) {
-        result = fn_80120794(&p->mMotion, &pOther->mMotion, &pOther->mMotion.mUnknown40, 0.2f,
+        result = AssignGetPursuitHeading(&p->mMotion, &pOther->mMotion, &pOther->mMotion.mUnknown40, 0.2f,
                              pOther->mMotion.mUnknown28, pOther->mMotion.mUnknown32,
                              Vec2Distance(&pOther->mMotion, &p->mMotion));
     }
@@ -654,7 +654,7 @@ extern "C" int PlayerActionCanDive(Object_80039F5C *p)
         }
         break;
     }
-    if (fn_8011E188() <= 30) {
+    if (AssignEngageSysGetFrames() <= 30) {
         result = 0;
     }
     return result;
@@ -668,7 +668,7 @@ extern "C" int PlayerActionTryDive(Object_80039F5C *p)
         result = 1;
         memset(&message, 0, 4);
         message.mId = 94;
-        fn_800F00D4(0, p->mpState, &message, p);
+        PlyrStateQueuePush(0, p->mpState, &message, p);
         fn_800AE7F0(13, p->mIdBytes[2], p);
         fn_800A8954(11, p->mIdBytes[2], p);
     }
@@ -716,7 +716,7 @@ extern "C" int PlayerActionDiveUpdate(Object_80039F5C *p)
         memset(&message, 0, 4);
         message.mId = 11;
         message.mUnknown1[0] = p->mUnknown9[0];
-        fn_800F05E4(0, p->mpState, &message, p);
+        PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
         pBlock1160->mUnknown52 = 0;
         result = 1;
     }
@@ -822,7 +822,7 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
     FieldPoint_t marked;
     marked.mY = 0.0f;
     marked.mX = 0.0f;
-    Record_8011F4E0 *pTactics = fn_8011F4E0();
+    Record_8011F4E0 *pTactics = AssignPlayInfoGetCover();
     FieldPoint_t goal;
     goal = ScrmGetTeamSetupSpot(p->mIdBytes[2]);
     Object_80039F5C *pLeft = 0, *pRight = 0, *pSpecial = 0, *pMarked = 0;
@@ -1037,7 +1037,7 @@ extern "C" void PlayerActionGetAlignSpot(Object_80039F5C *p, FieldPoint_t *pOut,
     pOut->mY = !(pOut->mY >= 1.0f - ScrmGetEndLineY()) ? 1.0f - ScrmGetEndLineY()
         : (pOut->mY > ScrmGetEndLineY() - 1.0f ? ScrmGetEndLineY() - 1.0f : pOut->mY);
     if (pBlock->mpUnknown36) {
-        fn_8011F4E0();
+        AssignPlayInfoGetCover();
         Object_80039F5C *pOther = pBlock->mpUnknown36;
         if (pOther) {
             FieldPoint_t delta;

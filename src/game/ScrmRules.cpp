@@ -140,9 +140,9 @@ int fn_800C8744(int team);
 void fn_800C87CC(int team, int value);
 void fn_800C9FC0(void);
 int PlayerMoveGetKind(Object_80039F5C *p);
-void fn_8011DF90(void);
-void fn_8011F574(void);
-void fn_80120618(void);
+void AssignEngageSysReset(void);
+void AssignPlayInfoResetPitchCounts(void);
+void AssignPursueReset(void);
 void CamGameSuspendAll(void);
 void CamGameResumeAll(void);
 CollideSet_t *StatcollGetSet(void);
@@ -757,25 +757,25 @@ extern "C" void ScrmChangePossession(int a)
         _Scrm_pState->mPlayTurnovers++;
         ScrmSetOffenseTeam(_Scrm_pState->mOffenseTeam ^ 1);
         fn_800B1584(0x1E, 0);
-        fn_8011DF90();
+        AssignEngageSysReset();
         break;
     case 0:
         _Scrm_pState->mPlayTurnovers++;
         ScrmSetOffenseTeam(_Scrm_pState->mOffenseTeam ^ 1);
-        fn_8011DF90();
+        AssignEngageSysReset();
         ScrmEndPlay();
         break;
     case 1:
         break;
     default:
-        fn_80120618();
-        fn_8011F574();
+        AssignPursueReset();
+        AssignPlayInfoResetPitchCounts();
         if (++_Scrm_pState->mPlayTurnovers > 3) {
             _Scrm_pState->mPlayTurnovers = 2;
         }
         ScrmSetOffenseTeam(_Scrm_pState->mOffenseTeam ^ 1);
         ScrmFlipForDrive(a);
-        fn_8011DF90();
+        AssignEngageSysReset();
         ScrmSetPlayFlag(2, 0);
         _Scrm_pState->mDriveCount++;
         break;

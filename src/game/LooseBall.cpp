@@ -13,7 +13,7 @@
 #include "game/Object_80039F5C.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Ball.h"
-#include "game/fn_800F06F4.h"
+#include "game/PlyrStateQueueFind.h"
 #include <string.h>
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/Vec3Magnitude.h"
@@ -67,7 +67,7 @@ float Vec3Distance(Vector_80039F5C *pA, Vector_80039F5C *pB);
 int fn_80099734(Object_80039F5C *p, Ball_t *pBall, int a, int mode, void *pBlock, int b, int c, int d, int e,
                 float f);
 int fn_80099F04(Object_80039F5C *p, int a, unsigned char index);
-Object_80039F5C *fn_801244F0(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
+Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
 void BallSolveFallToHeight(Ball_t *pBall, float height, float *pTime, Vector_80039F5C *pLanding);
 int CharSkelGetJointByName(void *p, const char *pName);
 int BallStateCheckPlayerHit(Ball_t *pBall, void *pData, int value);
@@ -78,15 +78,15 @@ int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
 void fn_8009A8D4(void *p);
 int PlyrCtrlDefenseInput(Object_80039F5C *p);
-void fn_800F00D4(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 void Vec2Rotate(void *pOut, void *pIn, int angle);
 void Vec3ScaleAcc(void *pOut, void *pV, float scale);
 int fn_8009F0B8(Object_80039F5C *p, int angle);
 void PlyrFindNearest(void *pPos, float *pExtra, int team);
 void PlyrSetPendingMsg(Object_80039F5C *p, Message_800F01CC *pMessage, int value);
 int ScrmGetSnapDefense(void);
-void fn_8011E240(Object_80039F5C *p);
-void fn_8011E3EC(Object_80039F5C *p, int a);
+void AssignEngageEnd(Object_80039F5C *p);
+void AssignEngageSetMode(Object_80039F5C *p, int a);
 int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
 int BallStateGet(Ball_t *pBall, int *pOut);
 int fn_801486A0(void);
@@ -96,10 +96,10 @@ int fn_801BE068(void *a, void *b, void *c, unsigned short d, float f, void *e);
 float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
 float ScrmGetDistanceToBounds(FieldPoint_t *pPos);
-Object_80039F5C *fn_801245DC(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
+Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
 int fn_8011EAC0(Object_80039F5C *p, Object_80039F5C *pOther);
-int fn_8011E8A4(Object_80039F5C *p);
-void fn_8011E8D8(Object_80039F5C *p);
+int AssignEngageIsFree(Object_80039F5C *p);
+void AssignEngageRelease(Object_80039F5C *p);
 int LooseBallStartAnim(Object_80039F5C *p, int a, int b, int c);
 int LooseBallGetEdge(Ball_t *pBall);
 int LooseBallFindAnim(Object_80039F5C *p, LooseBallBlock_t *pState, Ball_t *pBall, int a, int b);
@@ -113,12 +113,12 @@ extern "C" int LooseBallTryEngage(Object_80039F5C *p, Ball_t *pBall) {
     BallGetPosition(pBall, &pos);
     Vec2Sub(&delta, &pos, &p->mMotion.mPos);
     if (Vec2Magnitude(&delta) > _LooseBall_fEngageMinDist) {
-        Object_80039F5C *pOther = fn_801245DC(p, p->mIdBytes[2] ^ 1, 0, ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1),
+        Object_80039F5C *pOther = AssignFindNearestInCone(p, p->mIdBytes[2] ^ 1, 0, ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1),
                                               (int)(_LooseBall_fEngageAngle * 46603.37890625f), &distance, 1);
         if (pOther && distance < _LooseBall_fEngageRange)
             result = fn_8011EAC0(p, pOther);
         if (!fn_801486A0() && !result) {
-            pOther = fn_801245DC(p, p->mIdBytes[2], 0, ScrmGetTeamPlayerCount(p->mIdBytes[2]),
+            pOther = AssignFindNearestInCone(p, p->mIdBytes[2], 0, ScrmGetTeamPlayerCount(p->mIdBytes[2]),
                                  (int)(_LooseBall_fEngageAngle * 46603.37890625f), &distance, 1);
             if (pOther && distance < _LooseBall_fEngageRange)
                 result = fn_8011EAC0(p, pOther);
@@ -144,8 +144,8 @@ extern "C" void LooseBallPredictPos(Vector_80039F5C *pOut, Ball_t *pBall, float 
 
 extern "C" int LooseBallStartAnim(Object_80039F5C *p, int a, int b, int c) {
     int result = 0xFFFF;
-    if (fn_8011E8A4(p)) {
-        fn_8011E8D8(p);
+    if (AssignEngageIsFree(p)) {
+        AssignEngageRelease(p);
         p->mUnknown1008.mUnknown0 = a;
         p->mUnknown1008.mUnknown1 = b;
         p->mUnknown1008.mUnknown2 = c;
@@ -414,7 +414,7 @@ extern "C" void LooseBallBroadcast(int id) {
                 if (LooseBallCanQueueMessage(pOther))
                     PlyrSetPendingMsg(pOther, &message, value);
                 else
-                    fn_800F01CC(0, pOther->mpState, &message, (Object_80039F5C *)&pOther);
+                    PlyrStateQueueInsertNext(0, pOther->mpState, &message, (Object_80039F5C *)&pOther);
             }
         }
     }
@@ -427,13 +427,13 @@ extern "C" int LooseBallEnter(Object_80039F5C *p) {
     state->mUnknown42 = state->mUnknown28 = 0;
     state->mUnknown43 = p->mpState->mUnknown1;
     if (p->mIdBytes[3] == 1) {
-        fn_8011E3EC(p, 0);
+        AssignEngageSetMode(p, 0);
         if (p->mIdBytes[2] == ScrmGetOffenseTeam()) {
-            fn_8011E240(p);
+            AssignEngageEnd(p);
         } else {
             Object_80039F5C *pOther = fn_8009BCE8(&p->mUnknown1036);
             if (pOther)
-                fn_8011E240(pOther);
+                AssignEngageEnd(pOther);
         }
     }
     state->mUnknown44 = -1;
@@ -517,7 +517,7 @@ extern "C" int LooseBallUpdate(Object_80039F5C *p) {
                 memset(&message, 0, 4);
                 message.mId = 11;
                 message.mUnknown1[0] = p->mUnknown9[0];
-                fn_800F00D4(0, p->mpState, &message, p);
+                PlyrStateQueuePush(0, p->mpState, &message, p);
             }
             break;
         case 1:
@@ -543,7 +543,7 @@ extern "C" int LooseBallUpdate(Object_80039F5C *p) {
             memset(&message, 0, 4);
             message.mId = 11;
             message.mUnknown1[0] = p->mUnknown9[0];
-            fn_800F00D4(0, p->mpState, &message, p);
+            PlyrStateQueuePush(0, p->mpState, &message, p);
         }
         result = 0;
         goto done;
@@ -563,7 +563,7 @@ extern "C" int LooseBallUpdate(Object_80039F5C *p) {
                 if (LooseBallGetEdge(pBall) != 5)
                     type = 5;
                 int team = p->mIdBytes[2] ^ 1;
-                Object_80039F5C *pOther = fn_801244F0(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
+                Object_80039F5C *pOther = AssignFindNearestPlayer(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
                 if (pOther) {
                     FieldPoint_t offset;
                     Vec2Sub(&offset, &ballPos, &pOther->mMotion.mPos);
@@ -608,30 +608,30 @@ extern "C" int LooseBallUpdate(Object_80039F5C *p) {
                     if (pHolder->mIdBytes[2] == p->mIdBytes[2]) {
                         memset(&message, 0, 4);
                         message.mId = 33;
-                        fn_800F053C(0, p->mpState, &message, p);
+                        PlyrStateQueueSet(0, p->mpState, &message, p);
                     } else {
                         memset(&message, 0, 4);
                         message.mId = 2;
-                        fn_800F053C(0, p->mpState, &message, p);
+                        PlyrStateQueueSet(0, p->mpState, &message, p);
                     }
                     } else {
                         memset(&message, 0, 4);
                         message.mId = 97;
-                        fn_800F053C(0, p->mpState, &message, p);
+                        PlyrStateQueueSet(0, p->mpState, &message, p);
                     }
                 } else {
                     memset(&message, 0, 4);
                     message.mId = 1;
-                    fn_800F053C(0, p->mpState, &message, p);
+                    PlyrStateQueueSet(0, p->mpState, &message, p);
                 }
             } else if (fn_801486A0()) {
                 memset(&message, 0, 4);
                 message.mId = 2;
-                fn_800F053C(0, p->mpState, &message, p);
+                PlyrStateQueueSet(0, p->mpState, &message, p);
             } else {
                 memset(&message, 0, 4);
                 message.mId = 97;
-                fn_800F053C(0, p->mpState, &message, p);
+                PlyrStateQueueSet(0, p->mpState, &message, p);
             }
         }
     }

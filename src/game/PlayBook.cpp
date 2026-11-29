@@ -757,7 +757,7 @@ PlayBookTeam_t *PlayBookGetTeam(int team)
 extern "C" {
 int fn_801486A0(void);
 void PlayBookLoadCurrentPlay(int team);
-void fn_800FBAA8(void);
+void AssignCoverReset(void);
 void fn_8011F3A8(void);
 void PlayRealignTeam(int team);
 int ScrmGetOffenseTeam(void);
@@ -795,7 +795,7 @@ void PlayCallApplyPlay(int team, int value)
 {
     if (value & 0x8000) {
         PlayBookLoadCurrentPlay(team);
-        fn_800FBAA8();
+        AssignCoverReset();
         fn_8011F3A8();
         PlayRealignTeam(team);
         if (team == ScrmGetOffenseTeam())
@@ -1896,7 +1896,7 @@ void PlayTrackWeightCandidates(int team, PlayCandidate_t *pList, unsigned int co
 }
 
 extern "C" {
-int fn_8011F1CC(void);
+int AssignPlayHasSlots(void);
 int DbFnigWriteBlock(int tag, void *data);
 unsigned char PlayTrackMatchesGainFlags(FieldPoint_t *pTo);
 float PlayTrackGetPlayIdRate(void);
@@ -2017,7 +2017,7 @@ unsigned char PlayTrackMatchesGainFlags(FieldPoint_t *pTo)
 {
     int kind = 1;
 
-    if (fn_8011F1CC())
+    if (AssignPlayHasSlots())
         kind = 2;
     return PlayTrackClassifyPlay(kind, ScrmGetBallSpot(), pTo, 1) & _PlayTrack_pData->mUnknown14;
 }
