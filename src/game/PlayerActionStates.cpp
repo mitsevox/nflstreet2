@@ -37,8 +37,8 @@ extern "C" void PlayerActionCharAnimUpdateAttachments(Object_80039F5C *p, Charac
     float time = (float)frame / AnimSequencerGetTicksPerSecond(p);
     Character_800DF7CC *pView = (Character_800DF7CC *)pCharacter;
     AnmsGetScript(pView->mUnknown0, pView->mUnknown4);
-    Vector_80039F5C position;
     QuatEulerAngles_t angles;
+    Vector_80039F5C position;
     Ball_t *pBall;
     if (pFrame->mUnknown20 && pFrame->mUnknown20 != 0x4E4F4E45) {
         Block_80170E64 *pInfo = p->mpUnknown4;
