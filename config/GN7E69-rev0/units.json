@@ -4115,7 +4115,7 @@
     {
       "source": "src/engine/dbyalp.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x802297D8-0x80229E88 (src/engine/dbyalp.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_802297D8.c). The file defines its whole native .rodata 0x802B2430-0x802B2CA0, including the literals and pool of its discarded file statics.",
+      "evidence": "evidence.tsv provisional unit row 0x802297D8-0x80229E88 (src/engine/dbyalp.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_802297D8.c). The file defines its whole native .rodata 0x802B2430-0x802B2CA0, including the literals and pool of its discarded file statics. Its two COMMON weight tables gDbYalpCropWeights 0x803A1C60-0x803A20A4 and gDbYalpRobpWeights 0x803A20A4-0x803A237C are placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
       "link_roots": {
         "symbols": [
           "DbYalpLoadWeightTable",
@@ -4159,6 +4159,18 @@
           "placement": ".data3",
           "start": "0x802B2430",
           "end": "0x802B2CA0"
+        }
+      ],
+      "storage": [
+        {
+          "symbol": "gDbYalpCropWeights",
+          "start": "0x803A1C60",
+          "end": "0x803A20A4"
+        },
+        {
+          "symbol": "gDbYalpRobpWeights",
+          "start": "0x803A20A4",
+          "end": "0x803A237C"
         }
       ]
     },
@@ -23496,6 +23508,19 @@
       ]
     },
     {
+      "source": "src/dolphin/os/OSFatal.c",
+      "profile": "dolphin_release",
+      "evidence": "evidence.tsv unit row 0x803BA898-0x803BAB70 (src/dolphin/os/OSFatal.c) and its data and name rows: the code-less file of the SDK fatal-error screen statics FatalParam and FatalContext, whose functions are not in the executable (#1528 rulings 1 and 3).",
+      "sections": [
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803BA898",
+          "end": "0x803BAB70"
+        }
+      ]
+    },
+    {
       "source": "src/engine/dbsavethread.c",
       "profile": "engine_c",
       "evidence": "evidence.tsv provisional unit row 0x80285A24-0x80285A90, the compiler, function, name and layout rows, and the local OSThread data row at 0x803BA580.",
@@ -29432,7 +29457,7 @@
     {
       "source": "src/engine/lzh.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/lzh.c (0x802821E8-0x802856D8); no data sections (its data is referenced through extern labels); linked with holdouts (owner ruling of 2026-11-20): 32 of 37 functions exact, the 5 holdouts keep the original bytes.",
+      "evidence": "evidence.tsv unit row of src/engine/lzh.c (0x802821E8-0x802856D8); linked with holdouts (owner ruling of 2026-11-20): 32 of 37 functions exact, the 5 holdouts keep the original bytes. Its data sections are linked from the compiled object (da2 wave, lane da2b): .rodata 0x802C2848-0x802C292C (the four code sets and the length/position tables), .bss 0x803B53FC-0x803BA580 (its last object _LZH_UnusedTail 0x803B7ED4-0x803BA580 placed under #1528 ruling 5), .sdata 0x803EC584-0x803EC588 and .sbss 0x803ED420-0x803ED4B8 (their data rows; NASCAR 2005 names and sizes).",
       "sections": [
         {
           "section": ".text",
@@ -29469,6 +29494,30 @@
           "placement": ".text",
           "start": "0x802851E8",
           "end": "0x802856D8"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2848",
+          "end": "0x802C292C"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803B53FC",
+          "end": "0x803BA580"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EC584",
+          "end": "0x803EC588"
+        },
+        {
+          "section": ".sbss",
+          "placement": ".sbss",
+          "start": "0x803ED420",
+          "end": "0x803ED4B8"
         }
       ],
       "holdouts": {
