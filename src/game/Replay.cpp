@@ -75,6 +75,15 @@ struct ReplayScriptConds_t {
     int mUnknown08;
 };
 
+/* Two-float field point of ReplayCamProcess (the focus clamped to the field). */
+struct ReplayPoint_t {
+    float mX;
+    float mY;
+
+    // FAKEMATCH: the empty destructor makes g++ keep the point in the frame (BLKmode), as the target does
+    ~ReplayPoint_t() {}
+};
+
 /* 0x14-byte focus block of the replay camera at 0x8030660C (cleared as a
    whole by ReplayCamStart); mPos is the focus point. */
 struct ReplayFocus_t {
@@ -1381,11 +1390,16 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
     int ok = 1;
     int needMatch = 0;
     int matched = 0;
-    int hasCall = 0;
+    int hasCall;
     unsigned char value374 = 0;
-    int flag = 0;
-    int callA = 0;
-    int callB = 0;
+    int flag;
+    int callA;
+    int callB;
+
+    hasCall = 0;
+    flag = 0;
+    callA = 0;
+    callB = 0;
 
     for (; pCond->mOp != -1; pCond++) {
         if (!ok) {
@@ -2363,13 +2377,12 @@ extern "C" void ReplayCamProcess(GameCamera_t *pCamera)
 {
     ReplayCamProcessStub();
     if (!_Replay_bFreeCam) {
-        FieldPoint_t clamped;
-        float y;
+        ReplayPoint_t clamped;
         clamped.mX = CLAMP(_Replay_Focus.mPos.mX, -ScrmGetSidelineX(), ScrmGetSidelineX());
-        clamped.mY = y = CLAMP(_Replay_Focus.mPos.mY, -ScrmGetEndLineY(), ScrmGetEndLineY());
-        if (clamped.mX != _Replay_Focus.mPos.mX || y != _Replay_Focus.mPos.mY) {
+        clamped.mY = CLAMP(_Replay_Focus.mPos.mY, -ScrmGetEndLineY(), ScrmGetEndLineY());
+        if (clamped.mX != _Replay_Focus.mPos.mX || clamped.mY != _Replay_Focus.mPos.mY) {
             _Replay_Focus.mPos.mX = clamped.mX;
-            _Replay_Focus.mPos.mY = y;
+            _Replay_Focus.mPos.mY = clamped.mY;
             _Replay_pTarget = 0;
             _Replay_bTargetIsBall = 0;
             ReplayCursorSetVisible(1);
