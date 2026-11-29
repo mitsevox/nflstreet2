@@ -690,13 +690,18 @@ int TDbTblDefaultDbPush(int db, int *pTbls, int *pDbs)
 {
     unsigned int i;
     int err;
+    /* FAKEMATCH: the null test of the lookup goes through the flag notFound; this reproduces the target's branch threading of the inlined FindDb. The logic is unchanged. */
+    int notFound;
 
     i = 0;
     err = 0;
-    if (FindDb_801F88F0(db) == 0) {
+    notFound = FindDb_801F88F0(db) == 0;
+    if (notFound) {
         err = 5;
     } else {
-        if ((unsigned int)_tDbDefaultDbStackUsed < 50) {
+        if ((unsigned int)_tDbDefaultDbStackUsed >= 50) {
+            err = 2;
+        } else {
             _tDbDefaultDbStack[_tDbDefaultDbStackUsed].mDb = db;
             _tDbDefaultDbStack[_tDbDefaultDbStackUsed].mTbl = 0;
             _tDbDefaultDbStackUsed++;
@@ -710,8 +715,6 @@ int TDbTblDefaultDbPush(int db, int *pTbls, int *pDbs)
                     _tDbDefaultDbStack[_tDbDefaultDbStackUsed + i].mTbl = pTbls[i];
                 }
             }
-        } else {
-            err = 2;
         }
         if (err == 0) {
             _tDbDefaultDbStackUsed += i;

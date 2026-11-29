@@ -384,7 +384,8 @@ extern "C" void ScrmSnapBall(void)
                     float delay = 0.025098039f;
 
                     delay += SyncRandGetRange(0, 8) * 0.01f;
-                    if (p->mIdBytes[2] == defense) {
+                    int isDefense = p->mIdBytes[2] == defense;
+                    if (isDefense != 0) {
                         delay += 0.075f;
                     } else {
                         delay += 0.025f;

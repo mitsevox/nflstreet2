@@ -522,17 +522,6 @@
         "include/libc"
       ]
     },
-    "uigcurve_holdouts_c": {
-      "flags": [
-        "-O2",
-        "-fno-common",
-        "-ffunction-sections"
-      ],
-      "evidence": "evidence.tsv compiler 0x80222EC4-0x80223B00 native uigcurve storage",
-      "include_dirs": [
-        "include/libc"
-      ]
-    },
     "rcmp_cxx": {
       "flags": [
         "-O2",
@@ -682,10 +671,6 @@
     "STREAM_kill": {
       "address": "0x801F7208",
       "evidence": "evidence.tsv function and name rows for 0x801F7208 (STREAM_kill, a registered holdout of src/engine/stream.c, original bytes linked); called by name from src/engine/sst.c (n1e naming wave)."
-    },
-    "TDbTblDefaultDbPush": {
-      "address": "0x801F9430",
-      "evidence": "evidence.tsv function and name rows for 0x801F9430 (TDbTblDefaultDbPush, a registered holdout of src/engine/t3db.c, original bytes linked); called by name from src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbmanager.c, src/engine/dbuser.c, src/game/SysModules.cpp (n1e naming wave)."
     },
     "TDbIdxCreate": {
       "address": "0x801F9E84",
@@ -10217,19 +10202,13 @@
     },
     {
       "source": "src/game/StoryTournament.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x80060948-0x80061F04 (src/game/StoryTournament.cpp) and its data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout StoryTournamentPlaceDrafted keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x80060948-0x80061F04 (src/game/StoryTournament.cpp) and its data rows; the whole file linked (its last holdout StoryTournamentPlaceDrafted exact since the permuter N1 batch, 2026-11-28).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80060948",
-          "end": "0x80061274"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80061390",
           "end": "0x80061F04"
         },
         {
@@ -10268,16 +10247,7 @@
           "start": "0x80289BD0",
           "end": "0x80289BD4"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "StoryTournamentPlaceDrafted",
-            "evidence": "evidence.tsv source-form 0x80061274-0x80061390"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (round 2 lane 2 holdout table)"
-      }
+      ]
     },
     {
       "source": "src/game/PlayerLook.cpp",
@@ -26689,12 +26659,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801F8878",
-          "end": "0x801F9430"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F9574",
           "end": "0x801F9E84"
         },
         {
@@ -26719,15 +26683,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "TDbTblDefaultDbPush",
-            "evidence": "evidence.tsv source-form 0x801F9430-0x801F9574"
-          },
-          {
             "function": "TDbIdxCreate",
             "evidence": "evidence.tsv source-form 0x801F9E84-0x801F9FA4"
           }
         ],
-        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db.c holds out fn_801F9430, fn_801F9E84."
+        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db.c holds out fn_801F9E84 (TDbIdxCreate); fn_801F9430 (TDbTblDefaultDbPush) is exact since the permuter N1 batch (#1543)."
       },
       "storage": [
         {
@@ -27000,19 +26960,13 @@
     },
     {
       "source": "src/game/Scrimmage.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8016DB94-0x8016FB10 (src/game/Scrimmage.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8016DB94-0x8016FB10 (src/game/Scrimmage.cpp), its exact function extents and data rows; the whole file linked (its last holdout ScrmSnapBall exact since the permuter N1 batch, 2026-11-28).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8016DB94",
-          "end": "0x8016E15C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8016E498",
           "end": "0x8016FB10"
         },
         {
@@ -27022,21 +26976,38 @@
           "end": "0x802A4EA8"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "ScrmSnapBall",
-            "evidence": "evidence.tsv source-form 0x8016E15C-0x8016E498"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      },
       "link_roots": {
+        "symbols": [
+          "ScrmAlignTeam",
+          "ScrmPlayerToHuddle",
+          "ScrmTeamToHuddle",
+          "ScrmIsHuddleFormed",
+          "ScrmTeamPlaceInHuddle",
+          "ScrmPlayerSendLineUp",
+          "ScrmTeamSendLineUp",
+          "ScrmLogSnap",
+          "ScrmGetSnapFlag",
+          "ScrmSnapBall",
+          "ScrmStartPlay",
+          "ScrmCanSnap",
+          "ScrmOffenseIsSet",
+          "ScrmOffenseAllPlaced",
+          "ScrmOffenseAnyPlaced",
+          "ScrmCarrierInEndZone",
+          "ScrmUpdateBallCarrier",
+          "ScrmSpotReset",
+          "ScrmSpotRecordHit",
+          "ScrmSpotCheckRetreat",
+          "ScrmSpotUpdate",
+          "ScrmSpotMark",
+          "ScrmSpotGetLine",
+          "ScrmSpotGetFirstHit"
+        ],
         "discarded": [
           "ScrmDefenseIsStill",
           "ScrmDefenseIsStillNearLine"
         ],
-        "evidence": "evidence.tsv linker rows of the file-static functions of src/game/Scrimmage.cpp that the target linker discarded (comparisons.json discarded); only their pools remain"
+        "evidence": "The unit's exact target function rows identify all 24 entry points retained by the target; the file-static functions ScrmDefenseIsStill and ScrmDefenseIsStillNearLine have no code in the target (evidence.tsv source-form row 0x8016EADC-0x8016EB50), only their pools remain in .rodata 0x802A4E70-0x802A4E80."
       }
     },
     {
@@ -28644,28 +28615,13 @@
     },
     {
       "source": "src/engine/uigcurve.c",
-      "profile": "uigcurve_holdouts_c",
-      "evidence": "evidence.tsv whole provisional UI curve-node unit, native BSS and constant pool; one complete 440-byte offset-builder holdout remains measured.",
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_UIGCurveBuildOffset",
-            "evidence": "evidence.tsv source-form 0x8022306C-0x80223224"
-          }
-        ],
-        "evidence": "Whole440-byte offset builder remains measured and tracked in the PR holdout table."
-      },
+      "profile": "uigcurve_native_c",
+      "evidence": "evidence.tsv whole provisional UI curve-node unit, native BSS and constant pool; the whole file linked (its last holdout _UIGCurveBuildOffset exact since the permuter N1 batch, 2026-11-28).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80222EC4",
-          "end": "0x8022306C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80223224",
           "end": "0x80223B00"
         },
         {
