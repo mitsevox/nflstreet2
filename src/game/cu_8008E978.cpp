@@ -8485,16 +8485,19 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
                 id = -1;
             }
             if (id != -1) {
-                Actor_801C009C *pActor;
-
                 pRequest->mRequest.mUnknown0 = lbl_802D73B8[id].mUnknown0;
                 pRequest->mRequest.mUnknown8 = 1;
                 pRequest->mRequest.mUnknownC = lbl_802D73B8[id].mUnknown4;
                 pRequest->mRequest.mUnknown4 = 3;
-                pRequest->mRequest.mUnknown10 = rows[pick] != 0 ? (short)rows[pick][1] : -1;
+                if (rows[pick] != 0) {
+                    pRequest->mRequest.mUnknown10 = (short)rows[pick][1];
+                } else {
+                    pRequest->mRequest.mUnknown10 = -1;
+                }
                 pRequest->mHandle = AnmsRequestScene(&pRequest->mRequest);
                 if (pRequest->mHandle != -1) {
-                    pActor = AnmsGetScript(pRequest->mRequest.mUnknown0, pRequest->mRequest.mUnknown4);
+                    Actor_801C009C *pActor = AnmsGetScript(pRequest->mRequest.mUnknown0, pRequest->mRequest.mUnknown4);
+
                     if (pActor != 0) {
                         Object_80039F5C *p = (Object_80039F5C *)AnmsGetLeadPlayer((Object_8008FF28 *)&pRequest->mRequest, (Record_8008FF28 *)pActor);
 
