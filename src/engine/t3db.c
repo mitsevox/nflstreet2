@@ -1115,13 +1115,15 @@ static inline TDbIdx_801F9E84 *FindIdx_801F9E84(TDbIdx_801F9E84 *p, int idx)
 
 int TDbIdxCreate(int db, int tbl, int idx, TDbIdxCol_801F9E84 *pCols, struct TDbExpr_t *a, int b)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    // FAKEMATCH: volatile makes each read of pTbl reload its stack slot, as the target does,
+    // instead of gcse keeping it in a register; on pDb it only keeps the slot order
+    TDbDb_801F88F0 *volatile pDb;
+    TDbTbl_801F88F0 *volatile pTbl;
     unsigned char i;
     int err;
 
     pTbl = 0;
-    err = _TDbTblFindDbTable(db, tbl, &pDb, &pTbl);
+    err = _TDbTblFindDbTable(db, tbl, (TDbDb_801F88F0 **)&pDb, (TDbTbl_801F88F0 **)&pTbl);
     if (idx == 0 || pCols == 0) {
         return 3;
     }

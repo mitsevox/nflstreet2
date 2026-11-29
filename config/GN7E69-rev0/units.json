@@ -668,10 +668,6 @@
       "address": "0x801F7208",
       "evidence": "evidence.tsv function and name rows for 0x801F7208 (STREAM_kill, a registered holdout of src/engine/stream.c, original bytes linked); called by name from src/engine/sst.c (n1e naming wave)."
     },
-    "TDbIdxCreate": {
-      "address": "0x801F9E84",
-      "evidence": "evidence.tsv function and name rows for 0x801F9E84 (TDbIdxCreate, a registered holdout of src/engine/t3db.c, original bytes linked); called by name from src/engine/T3DB_Compiler.c (n1e naming wave)."
-    },
     "DbManagerMode2Leave": {
       "address": "0x802331BC",
       "evidence": "evidence.tsv function and name rows for 0x802331BC (DbManagerMode2Leave, a registered holdout of src/engine/dbmanager.c, original bytes linked); called by name from src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbuser.c (n1e naming wave)."
@@ -26374,19 +26370,13 @@
     },
     {
       "source": "src/engine/t3db.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/t3db.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/t3db.c and its function, name, compiler and source-form rows; the whole file linked (its last holdout TDbIdxCreate exact since wave cl1 lane cl1d, 2026-11-29); every data section the file compiles is linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801F8878",
-          "end": "0x801F9E84"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F9FA4",
           "end": "0x801FA870"
         },
         {
@@ -26402,15 +26392,6 @@
           "end": "0x803EBE98"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "TDbIdxCreate",
-            "evidence": "evidence.tsv source-form 0x801F9E84-0x801F9FA4"
-          }
-        ],
-        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db.c holds out fn_801F9E84 (TDbIdxCreate); fn_801F9430 (TDbTblDefaultDbPush) is exact since the permuter N1 batch (#1543)."
-      },
       "storage": [
         {
           "symbol": "_tDbDefaultDbStack",
