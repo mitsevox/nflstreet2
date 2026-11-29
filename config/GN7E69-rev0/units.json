@@ -29401,25 +29401,16 @@
     },
     {
       "source": "src/Common/UIStudio/UISActionProcess.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x8021D888-0x8021DE9C (src/Common/UIStudio/UISActionProcess.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 6 of 7 functions exact, the holdouts UISAddThreadActionAt keep the original bytes.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x8021D888-0x8021DE9C (src/Common/UIStudio/UISActionProcess.c), its compiler, function and data rows; the whole file linked: all 7 functions exact (its last holdout UISAddThreadActionAt since wave cl1 lane cl1d, 2026-11-29).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x8021D904",
+          "start": "0x8021D888",
           "end": "0x8021DE9C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "UISAddThreadActionAt",
-            "evidence": "evidence.tsv source-form 0x8021D888-0x8021D904"
-          }
-        ],
-        "evidence": "wave w2 lane w2a merge notes (PR #1484 holdouts table): src/Common/UIStudio/UISActionProcess.c holds out UISAddThreadActionAt."
-      }
+      ]
     },
     {
       "source": "src/engine/sprintf.c",

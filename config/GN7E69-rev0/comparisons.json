@@ -22158,56 +22158,6 @@
       ]
     },
     {
-      "source": "src/Common/UIStudio/UISActionProcess.c",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv unit, compiler and function rows 0x8021D888-0x8021DE9C (src/Common/UIStudio/UISActionProcess.c); the file is linked with holdouts (units.json) and these comparisons register the holdouts UISAddThreadActionAt as partials (HOLDOUT source-form rows) and keep the exact functions measured.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8021D888",
-          "end": "0x8021DE9C"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "UISAddThreadActionAt",
-          "start": "0x8021D888",
-          "end": "0x8021D904"
-        },
-        {
-          "symbol": "UISAddThreadAction",
-          "start": "0x8021D904",
-          "end": "0x8021D968"
-        },
-        {
-          "symbol": "_UISCanDoUnloadAction",
-          "start": "0x8021D968",
-          "end": "0x8021D9D4"
-        },
-        {
-          "symbol": "UISThreadProcessHints",
-          "start": "0x8021D9D4",
-          "end": "0x8021DAA4"
-        },
-        {
-          "symbol": "_UISDoThreadAction",
-          "start": "0x8021DAA4",
-          "end": "0x8021DD50"
-        },
-        {
-          "symbol": "_UISDoThreadControlAction",
-          "start": "0x8021DD50",
-          "end": "0x8021DDF4"
-        },
-        {
-          "symbol": "UISProcessThreadAction",
-          "start": "0x8021DDF4",
-          "end": "0x8021DE9C"
-        }
-      ]
-    },
-    {
       "source": "src/engine/t3db_io.c",
       "profile": "engine_c_fastmath",
       "evidence": "evidence.tsv whole-file unit, function, data, type and source-form rows; complete bodies compared at full original extents under the unchanged engine_c_fastmath profile. Remaining partials stay measured and their original bytes linked.",
