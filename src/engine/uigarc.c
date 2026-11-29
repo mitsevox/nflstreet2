@@ -53,10 +53,20 @@ void _UIGArcUnrelocate(UIGNode_t *pNode);
 void _UIGArcSetMaterialColors(void);
 void MathSinCos(int angle, float *pSin, float *pCos);
 
+// FAKEMATCH: the zero-length member makes the colour a BLKmode object, so the arc colour locals get
+// the target's 8-byte frame slots and byte reads at fixed offsets (GXColor is an SImode pseudo)
+typedef struct UIGArcColor_t {
+    Uint8 r;
+    Uint8 g;
+    Uint8 b;
+    Uint8 a;
+    Uint8 z[0];
+} UIGArcColor_t;
+
 typedef struct UIGArcPalette_t {
     Uint8 mCount;
     Uint8 unk_01[3];
-    GXColor mColors[1];
+    UIGArcColor_t mColors[1];
 } UIGArcPalette_t;
 
 void _UIGArcBuildFan(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors, Int32 *pSize,
@@ -65,12 +75,12 @@ void _UIGArcBuildFan(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors, 
     Float32 Start;
     Float32 End;
     Float32 Step;
-    GXColor Color0;
-    GXColor Color1;
+    UIGArcColor_t Color0;
+    UIGArcColor_t Color1;
     UIGArcPalette_t *pPalette;
-    Int32 i;
     Int32 Vertex;
     Int32 Batch;
+    Int32 i;
     Float32 Sin;
     Float32 Cos;
     Int32 Angle;
@@ -108,7 +118,8 @@ void _UIGArcBuildFan(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors, 
         if (pNode->Flags & 0x20) {
             pColors->a = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.a;
             pColors->a += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.a;
-            if ((pNode->Flags & 6) != 4) {
+            // FAKEMATCH: the flag test reads the node's first word (lwz/rlwinm) where Flags is a halfword
+            if ((*(Uint32 *)pNode & 0x60000) != 0x40000) {
                 pColors->r = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.r;
                 pColors->r += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.r;
                 pColors->g = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.g;
@@ -169,8 +180,8 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
                  Int32 Count, UIGArcVertexFunc_t *pVertex, UIGArcVertexFunc_t *pEnd)
 {
     Float32 aTex[4][2];
-    GXColor Color0;
-    GXColor Color1;
+    UIGArcColor_t Color0;
+    UIGArcColor_t Color1;
     Float32 Sin;
     Float32 Cos;
     Float32 aInner[2];
