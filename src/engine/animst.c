@@ -196,7 +196,7 @@ void AnimStInitStructure(AnimStInfo_t *p)
 }
 
 int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, unsigned short key,
-                float frames, void *pOwner)
+                float weight, void *pOwner)
 {
     unsigned short previous = fn_801BE648(p);
     unsigned short slot;
@@ -212,7 +212,7 @@ int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords,
                 i--;
                 if (p->mUnknown4[i].mUnknown0 == 0xFFFF) {
                     p->mUnknown4[i].mUnknown0 = _AnimStMakeUniqueTransitionState(p);
-                    AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, 10, -1.0f, 0.0f);
+                    AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, -1.0f, 0.0f, 10);
                     while (AnimChanGetNumActiveByState(pObject, pRecords, 0xFFFF)) {
                         pRecords[AnimChanGetStateChannelByIndex(pObject, pRecords, 0xFFFF, 0)].mUnknown8 = p->mUnknown4[i].mUnknown0;
                     }
@@ -244,14 +244,14 @@ int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords,
         p->mUnknown4[slot].mUnknown0 = 0xFFFF;
         p->mUnknown4[slot].mUnknown2 = add;
         p->mUnknown4[slot].mUnknown8 = 0.0f;
-        AnimWgtSet(&p->mUnknown4[slot].mUnknown4C, 0, 0.0f, 0, 0.0f);
+        AnimWgtSet(&p->mUnknown4[slot].mUnknown4C, 0.0f, 0.0f, 0, 0);
     }
     slot = _AnimStGetFreeSlotIndex(p, pObject, pRecords, pOwner, key);
     memset(&p->mUnknown4[slot], 0, sizeof(AnimStSlot_t));
     p->mUnknown4[slot].mUnknown2 = 3;
     p->mUnknown4[slot].mUnknown0 = key;
     p->mUnknown4[slot].mUnknown8 = 0.0f;
-    AnimWgtSetLinear(&p->mUnknown4[slot].mUnknown4C, 10, 0.0f, frames);
+    AnimWgtSetLinear(&p->mUnknown4[slot].mUnknown4C, 0.0f, weight, 10);
     _AnimStCallSelectAnimFunc(pObject->mUnknown2, key, pOwner, 0, pObject, pRecords);
     _AnimTranDoTransition(p, pObject, pRecords, key, previous, 2, pOwner);
     return 0;
@@ -263,7 +263,7 @@ void fn_801BE3C0(AnimStInfo_t *p, float from, float to, unsigned short key, int 
 
     for (i = 0; i <= 3; i++) {
         if (p->mUnknown4[i].mUnknown0 == key && p->mUnknown4[i].mUnknown2 == 3) {
-            AnimWgtSet(&p->mUnknown4[i].mUnknown4C, type, from, pSource, to);
+            AnimWgtSet(&p->mUnknown4[i].mUnknown4C, from, to, type, pSource);
             break;
         }
     }
@@ -273,7 +273,8 @@ void fn_801BE420(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords
 {
     int i;
 
-    for (i = 0; i <= 3; i++) {
+    i = 0;
+    do {
         if (p->mUnknown4[i].mUnknown2 == 0) {
             break;
         }
@@ -296,7 +297,7 @@ void fn_801BE420(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords
                 _AnimStEndState(p, pObject, pRecords, i, pOwner);
             }
         }
-    }
+    } while (++i <= 3);
     _AnimStOrganizeInfo(p);
 }
 
@@ -361,7 +362,7 @@ void fn_801BE67C(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords
     _AnimStOrganizeInfo(p);
     if (p->mUnknown4[0].mUnknown2 == 3) {
         p->mUnknown4[0].mUnknown8 = 0.0f;
-        AnimWgtSet(&p->mUnknown4[0].mUnknown4C, 0, 1.0f, 0, 1.0f);
+        AnimWgtSet(&p->mUnknown4[0].mUnknown4C, 1.0f, 1.0f, 0, 0);
     }
 }
 

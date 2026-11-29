@@ -817,28 +817,31 @@ static inline void _PlayerActionDebugSlot(Object_80039F5C *, const char *)
 {
 }
 
+#define MIN(a, b) ((a) > (b) ? (b) : (a))
+
 extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
 {
+    Block_800E1954 *pBlock;
     FieldPoint_t marked;
     marked.mY = 0.0f;
     marked.mX = 0.0f;
     Record_8011F4E0 *pTactics = fn_8011F4E0();
     FieldPoint_t goal;
     goal = ScrmGetTeamSetupSpot(p->mIdBytes[2]);
-    Object_80039F5C *pLeft = 0, *pRight = 0, *pSpecial = 0, *pMarked = 0;
+    Object_80039F5C *pLeft = 0, *pMarked = 0, *pSpecial = 0, *pRight = 0;
     unsigned int count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
     for (unsigned char i = 0; i < count; i++) {
         Object_80039F5C *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
-        Block_800E1954 *pOtherBlock = (Block_800E1954 *)&pOther->mUnknown336;
         if (pOther->mUnknown2914 >= 17 && pOther->mUnknown2914 <= 18) {
             if (!(pOther->mMotion.mPos.mX <= goal.mX)) pRight = pOther;
             else pLeft = pOther;
             _PlayerActionDebugSlot(pOther, pOther == pLeft ? "LB_L" : "LB_R");
         }
+        pBlock = (Block_800E1954 *)&pOther->mUnknown336;
         if (fn_8009F778(pOther) && fn_8009F6B4() == 1) pSpecial = pOther;
-        if (fn_8009F778(pOther) && fn_8009F6B4() == 1 && !pOtherBlock->mpUnknown36) PlayAlignGetSetName(2);
+        if (fn_8009F778(pOther) && fn_8009F6B4() == 1 && !pBlock->mpUnknown36) PlayAlignGetSetName(2);
     }
-    Block_800E1954 *pBlock = (Block_800E1954 *)&p->mUnknown336;
+    pBlock = (Block_800E1954 *)&p->mUnknown336;
     PlayBookFormation_t *pTeam = PlayBookGetFormation(ScrmGetDefenseTeam());
     PlayBookPosition_t *pEntry = PlaySetGetEntry(pTeam, p->mIdBytes[1], 0);
     FieldPoint_t own;
@@ -904,19 +907,15 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
                 if (!(own.mX <= goal.mX)) {
                     if (!(marked.mX >= own.mX - 2.0f)) {
                         pBlock->mUnknown40.mX = own.mX - 3.5f;
-                        pBlock->mUnknown49 = 1;
                         pBlock->mUnknown40.mY = own.mY;
-                        float y = own.mY + 2.5f;
-                        if (y > ScrmGetEndLineY() - 5.0f) y = ScrmGetEndLineY() - 5.0f;
-                        pBlock->mUnknown40.mY = y;
+                        pBlock->mUnknown49 = 1;
+                        pBlock->mUnknown40.mY = MIN(own.mY + 2.5f, ScrmGetEndLineY() - 5.0f);
                     }
                 } else if (!(marked.mX <= own.mX + 2.0f)) {
                     pBlock->mUnknown40.mX = own.mX + 3.5f;
-                    pBlock->mUnknown49 = 1;
                     pBlock->mUnknown40.mY = own.mY;
-                    float y = own.mY + 2.5f;
-                    if (y > ScrmGetEndLineY() - 5.0f) y = ScrmGetEndLineY() - 5.0f;
-                    pBlock->mUnknown40.mY = y;
+                    pBlock->mUnknown49 = 1;
+                    pBlock->mUnknown40.mY = MIN(own.mY + 2.5f, ScrmGetEndLineY() - 5.0f);
                 }
             } else {
                 int slot = !(own.mX <= goal.mX) ? 1 : 5;
@@ -930,9 +929,7 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
         }
                 if ((slot == 1 && marked.mX < goal.mX + 6.0f) || (slot == 5 && !(marked.mX <= goal.mX - 6.0f))) {
                     pBlock->mUnknown40.mX = slot == 1 ? own.mX - 3.5f : own.mX + 3.5f;
-                    float y = own.mY + 2.5f;
-                    if (y > ScrmGetEndLineY() - 5.0f) y = ScrmGetEndLineY() - 5.0f;
-                    pBlock->mUnknown40.mY = y;
+                    pBlock->mUnknown40.mY = MIN(own.mY + 2.5f, ScrmGetEndLineY() - 5.0f);
                     pBlock->mUnknown49 = 1;
                 }
             }
@@ -954,8 +951,8 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
         }
                 if ((slot == 2 && marked.mX < goal.mX + 6.0f) || (slot == 4 && !(marked.mX <= goal.mX - 6.0f))) {
                     pBlock->mUnknown40.mX = slot == 2 ? own.mX - 2.0f : own.mX + 2.0f;
-                    pBlock->mUnknown49 = 1;
                     pBlock->mUnknown40.mY = own.mY;
+                    pBlock->mUnknown49 = 1;
                 }
             }
         }
@@ -1012,9 +1009,13 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
     }
     if (!pBlock->mUnknown0) {
         FieldPoint_t delta;
-        if (pBlock->mUnknown49) Vec2Sub(&delta, &pBlock->mUnknown40, &p->mMotion);
-        else Vec2Sub(&delta, &own, &p->mMotion);
-        if (!(Vec2Magnitude(&delta) <= 1.0f) && !pBlock->mUnknown24) pBlock->mUnknown1 = 1;
+        if (pBlock->mUnknown49) {
+            Vec2Sub(&delta, &pBlock->mUnknown40, &p->mMotion);
+            if (!(Vec2Magnitude(&delta) <= 1.0f) && !pBlock->mUnknown24) pBlock->mUnknown1 = 1;
+        } else {
+            Vec2Sub(&delta, &own, &p->mMotion);
+            if (!(Vec2Magnitude(&delta) <= 1.0f) && !pBlock->mUnknown24) pBlock->mUnknown1 = 1;
+        }
     }
     } else if (pBlock->mUnknown49 && !pBlock->mUnknown0) {
         pBlock->mUnknown49 = 0;
@@ -1082,7 +1083,7 @@ extern "C" void PlayerActionGetAlignSpot(Object_80039F5C *p, FieldPoint_t *pOut,
     *pAngle = pEntry->mUnknown20;
 }
 
-extern "C" int PlayerActionFindGap(Object_80039F5C *p, int count, float *pValues, float *pOut, float direction, float target)
+extern "C" int PlayerActionFindGap(Object_80039F5C *p, int count, float *pValues, float direction, float target, float *pOut)
 {
     int result = 0;
     if (direction == -1.0f) {
@@ -1191,8 +1192,8 @@ extern "C" void PlayerActionPickLaneTarget(Object_80039F5C *p)
         }
         if (count) {
             float value;
-            int changed;
-            do {
+            int changed = 1;
+            while (changed == 1) {
                 changed = 0;
                 for (i = 0; i < count - 1; ++i) {
                     if (!(values[i + 1] >= values[i])) {
@@ -1202,20 +1203,19 @@ extern "C" void PlayerActionPickLaneTarget(Object_80039F5C *p)
                         changed = 1;
                     }
                 }
-            } while (changed == 1);
+            }
             FieldPoint_t *pGoal = &pBlock->mUnknown4;
-            FieldPoint_t goal = ScrmGetTeamSetupSpot(p->mIdBytes[2]);
-            float direction = !(pBlock->mUnknown4.mX <= goal.mX) ? -1.0f : 1.0f;
+            float direction = !(pBlock->mUnknown4.mX <= ScrmGetTeamSetupSpot(p->mIdBytes[2]).mX) ? -1.0f : 1.0f;
             int next = 0;
             pBlock->mGoalFound[0] = 0;
             pBlock->mGoalFound[1] = 0;
             pBlock->mUnknown12.mY = pBlock->mUnknown4.mY;
-            if (PlayerActionFindGap(p, count, values, &value, direction, target.mX) == 1) {
+            if (PlayerActionFindGap(p, count, values, direction, target.mX, &value) == 1) {
                 pGoal->mX = value;
                 pBlock->mGoalFound[0] = 1;
                 next = 1;
             }
-            if (PlayerActionFindGap(p, count, values, &value, -direction, target.mX) == 1) {
+            if (PlayerActionFindGap(p, count, values, -direction, target.mX, &value) == 1) {
                 pGoal[next].mX = value;
                 pBlock->mGoalFound[next] = 1;
             }

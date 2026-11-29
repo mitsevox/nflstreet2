@@ -431,8 +431,7 @@ int RouteArrowAddCommand(RouteArrow_t *p, unsigned char *pCommand, Vector_80039F
         point.mY = pPoint->mY;
         if (ScrmIsFieldFlipped()) { point.mX = -point.mX; point.mY = -point.mY; }
         target.mX = fn_8011F4D4();
-        FieldPoint_t origin = ScrmGetBallSpot();
-        target.mY = origin.mY;
+        target.mY = ScrmGetBallSpot().mY;
         Vec2Sub(&target, &target, &point);
         angle = MathArcTan2(target.mY, target.mX);
         if (MathAngleDiff(angle, 0x400000) > 0x3fffff) break;

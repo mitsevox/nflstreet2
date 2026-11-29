@@ -54,7 +54,7 @@ void _AnimStEndState(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pCha
                  void *pOwner);
 unsigned short _AnimStMakeUniqueTransitionState(AnimStInfo_t *p);
 int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pChannels, unsigned short key,
-                float frames, void *pOwner);
+                float weight, void *pOwner);
 struct Block_801BE60C *fn_801BE60C(AnimStInfo_t *p, unsigned short key);
 unsigned short fn_801BE648(AnimStInfo_t *p);
 void fn_801BE760(AnimStInfo_t *p, unsigned short key, unsigned short flags);
