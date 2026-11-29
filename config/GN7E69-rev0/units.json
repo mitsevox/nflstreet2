@@ -14494,7 +14494,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F6C90",
-          "end": "0x800F7314"
+          "end": "0x800F7798"
         },
         {
           "section": ".text",
@@ -14738,10 +14738,6 @@
           {
             "function": "AssignSteerClampToField",
             "evidence": "evidence.tsv source-form 0x800F6B2C-0x800F6C90"
-          },
-          {
-            "function": "fn_800F7314",
-            "evidence": "evidence.tsv source-form 0x800F7314-0x800F7798"
           },
           {
             "function": "fn_800F7798",

@@ -3966,7 +3966,7 @@
           "end": "0x800F7314"
         },
         {
-          "symbol": "fn_800F7314",
+          "symbol": "AssignSteerNonLateralTarget",
           "start": "0x800F7314",
           "end": "0x800F7798"
         },
