@@ -707,7 +707,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Uint16 CurGroupID;
             Uint16 CurScreenID;
 
-            fn_80219650(pInfo, &CurGroupID, &CurScreenID);
+            UISGetActiveScreen(pInfo, &CurGroupID, &CurScreenID);
             (*ppTop)[-1] = (CurScreenID << 16) | CurGroupID;
             break;
         }

@@ -30,7 +30,7 @@
 #include "game/Object_8008044C.h"
 #include "game/GameOptions.h"
 #include "game/PlyrStateQueueFind.h"
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include "game/ScrmPlayResult.h"
 #include "game/GameCamera.h"
 #include "game/cammain.h"
@@ -834,7 +834,7 @@ void TutorialReleasePause(void);
 int MsgBoxIsClosed(void);
 int fn_800C1E40(void);
 void MsgBoxShow(const char *pTitle, const char *pText, const char *pButtons);
-void fn_8021956C(void *p, int a, int b, int c);
+void UISUnloadScreen(void *p, int a, int b, int c);
 void MiniGameLineUpPlayers(void);
 void MiniGameBenchPlayersFrom(int team, int begin);
 void BallResetToSpot(void);
@@ -1972,7 +1972,7 @@ void MiniGame2MinuteGameEndC::vfn_08()
 
 void MiniGame2MinuteGameEndC::vfn_09()
 {
-    fn_8021956C(gUISMainInfo, 3, 17, 1);
+    UISUnloadScreen(gUISMainInfo, 3, 17, 1);
 }
 
 void MiniGame2MinutePlayCallC::vfn_03(float dt)
@@ -2651,7 +2651,7 @@ void MiniGame4On4PreGameC::OnUpdate(float dt)
 {
     if (MsgBoxIsClosed()) {
         if (!_MiniGame_b4On4ScreenOpen && fn_800C1E40() == 0) {
-            fn_80218FC4(gUISMainInfo, 3, 8, 0, 0);
+            UISLoadScreen(gUISMainInfo, 3, 8, 0, 0);
             _MiniGame_b4On4ScreenOpen = 1;
         }
         PreGamePhase::OnUpdate(dt);
@@ -2744,7 +2744,7 @@ Object_80039F5C *_MiniGame_pCrushCarrierHolder = 0;
 void MiniGame4On4PreGameC::HideIntroScreen()
 {
     if (_MiniGame_b4On4ScreenOpen) {
-        fn_8021956C(gUISMainInfo, 3, 8, 1);
+        UISUnloadScreen(gUISMainInfo, 3, 8, 1);
         _MiniGame_b4On4ScreenOpen = 0;
     }
 }
@@ -2768,7 +2768,7 @@ void MiniGame4On4GameEndC::vfn_08()
 
 void MiniGame4On4GameEndC::vfn_09()
 {
-    fn_8021956C(gUISMainInfo, 3, 24, 1);
+    UISUnloadScreen(gUISMainInfo, 3, 24, 1);
 }
 
 void MiniGame4On4C::Stop()
@@ -3266,7 +3266,7 @@ void MiniGameCrushCarrierGameEndC::vfn_08()
 
 void MiniGameCrushCarrierGameEndC::vfn_09()
 {
-    fn_8021956C(gUISMainInfo, 3, 18, 1);
+    UISUnloadScreen(gUISMainInfo, 3, 18, 1);
 }
 
 int MiniGameCrushCarrierRulesC::GetWinner()
@@ -4705,7 +4705,7 @@ void MiniGameJumpBallGameEndC::vfn_08()
 
 void MiniGameJumpBallGameEndC::vfn_09()
 {
-    fn_8021956C(gUISMainInfo, 3, 19, 1);
+    UISUnloadScreen(gUISMainInfo, 3, 19, 1);
 }
 
 MiniGameJumpBallC::MiniGameJumpBallC()
@@ -5805,7 +5805,7 @@ void MiniGameOpenFieldGameEndC::vfn_08()
 
 void MiniGameOpenFieldGameEndC::vfn_09()
 {
-    fn_8021956C(gUISMainInfo, 3, 20, 1);
+    UISUnloadScreen(gUISMainInfo, 3, 20, 1);
 }
 
 MiniGameOpenFieldC::MiniGameOpenFieldC()
@@ -6398,7 +6398,7 @@ void MiniGameQuickStrikeGameEndC::vfn_08()
 
 void MiniGameQuickStrikeGameEndC::vfn_09()
 {
-    fn_8021956C(gUISMainInfo, 3, 25, 1);
+    UISUnloadScreen(gUISMainInfo, 3, 25, 1);
 }
 
 void MiniGameQuickStrikeC::Start()

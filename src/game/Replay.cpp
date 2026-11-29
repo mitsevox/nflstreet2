@@ -211,7 +211,7 @@ void *fn_801D2B7C(int size, int a, int b);
 int fn_801D2BD0(void *p);
 void RemapCopyTable(int a, int b);
 int SysGetSystemTime(void);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 void UISProcessEvent(void *p, int a, int b, int c, float *pD, unsigned char e);
 void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
 float Vec3Distance(Vector_80039F5C *pPos, Vector_80039F5C *pOther);
@@ -638,7 +638,7 @@ extern "C" void ReplayUpdateUserPlay(Type_803EA368 *p)
         p->mUnknownD94 |= 0x200;
     }
     if (_Replay_bSuspended == 0) {
-        fn_80219650(gUISMainInfo, &a, &b);
+        UISGetActiveScreen(gUISMainInfo, &a, &b);
         if (fn_800B81A4() != 0xFF) {
             p->mUnknownD94 |= 0x200;
         }
@@ -1046,7 +1046,7 @@ extern "C" void ReplayHandleInput(Type_803EA368 *p, int a, unsigned int id, floa
             unsigned short s1;
 
             ReplayCamHandleInput(p->mpUnknownDA0, a, id, value);
-            fn_80219650(gUISMainInfo, &s0, &s1);
+            UISGetActiveScreen(gUISMainInfo, &s0, &s1);
             UISGameHandleInput(a, id, value);
         }
         if (id == 0 && _Replay_iPlayFrames > 29) {

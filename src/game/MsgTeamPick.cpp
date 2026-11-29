@@ -145,7 +145,7 @@ int UIGLibraryLoadItem(void *pObject, int a, int b);
 void UIGLibraryUnLoadItem(void *pObject, int a, int b);
 void *UIGLibraryGetGlobal(int index);
 int DbFindUnusedPlayerIds(int handle, int table, int *pIds, unsigned short *pCount);
-int fn_8022A508(int a, int b, int c, int d, int e);
+int DbMttsSetSlotTeam(int a, int b, int c, int d, int e);
 int DbFindUnusedTeamIds(int handle, int table, int *pIds, unsigned short *pCount);
 void DbFnigSetHomeOffPlaybook(int a);
 void DbFnigSetHomeDefPlaybook(int a);
@@ -1316,8 +1316,8 @@ void MsgTeamPickShutdown(void)
             }
             GameInfoSet(0, _MsgTeamPick_aiSavedTeam[0]);
             GameInfoSet(1, _MsgTeamPick_aiSavedTeam[1]);
-            fn_8022A508(0, _MsgTeamPick_aiSavedTeam[0], _MsgTeamPick_aiSavedTeam[0], 6, -1);
-            fn_8022A508(1, _MsgTeamPick_aiSavedTeam[1], _MsgTeamPick_aiSavedTeam[1], 6, -1);
+            DbMttsSetSlotTeam(0, _MsgTeamPick_aiSavedTeam[0], _MsgTeamPick_aiSavedTeam[0], 6, -1);
+            DbMttsSetSlotTeam(1, _MsgTeamPick_aiSavedTeam[1], _MsgTeamPick_aiSavedTeam[1], 6, -1);
             DbFnigSetHomeOffPlaybook(0);
             DbFnigSetHomeDefPlaybook(0);
             DbFnigSetAwayOffPlaybook(0);

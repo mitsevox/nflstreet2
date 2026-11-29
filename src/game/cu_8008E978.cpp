@@ -90,7 +90,7 @@
 #include "game/LevelSurface.h"
 #include "game/UISProcessHint.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include "game/Vec3Magnitude.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/SyncStateRegister.h"
@@ -1559,11 +1559,11 @@ void PlayBookSaveSelection(int team);
 }
 
 extern "C" {
-void fn_802195E4(void *p, unsigned short a, unsigned short b);
+void UISActivateScreen(void *p, unsigned short a, unsigned short b);
 }
 
 extern "C" {
-void fn_8021956C(void *p, int a, int b, int c);
+void UISUnloadScreen(void *p, int a, int b, int c);
 }
 
 extern "C" {
@@ -5089,7 +5089,7 @@ void ScrmSetSnapOffense(int value);
 }
 
 extern "C" {
-int fn_8022BF68(void);
+int DbMttsClearGameTables(void);
 }
 
 extern "C" {
@@ -20722,7 +20722,7 @@ void Class_80297B90::vfn_06()
 {
     if (ChallengeIsActive() == 0) {
         SndgMusicPumpFrame(0);
-        fn_80218FC4(gUISMainInfo, 3, 5, 0, 0);
+        UISLoadScreen(gUISMainInfo, 3, 5, 0, 0);
         UISProcessHint(gUISMainInfo, 0x80000035, 0, 0);
     }
 }
@@ -20732,7 +20732,7 @@ void Class_80297B90::vfn_07()
     if (ChallengeIsActive() == 0) {
         SndgSfxPlay(119, 0);
         UISProcessHint(gUISMainInfo, 0x80000034, 0, 0);
-        fn_8021956C(gUISMainInfo, 3, 5, 1);
+        UISUnloadScreen(gUISMainInfo, 3, 5, 1);
     }
 }
 
@@ -20743,7 +20743,7 @@ void Class_80297B90::vfn_08()
 
 void Class_80297B90::vfn_09()
 {
-    fn_8021956C(gUISMainInfo, 3, 6, 1);
+    UISUnloadScreen(gUISMainInfo, 3, 6, 1);
 }
 
 int Class_80297B90::vfn_10()
@@ -20945,15 +20945,15 @@ extern "C" int GameEndShowFeatAwards(void *p, float dt)
         FeatClearAwarded();
         lbl_803EAA9A = 0;
         lbl_803EAA9C = 0;
-        fn_8021956C(gUISMainInfo, 1, 20, 1);
+        UISUnloadScreen(gUISMainInfo, 1, 20, 1);
     }
     return result;
 }
 
 extern "C" void GameEndStartLeaderScene(void *p)
 {
-    fn_80218FC4(gUISMainInfo, 3, 7, 0, 0);
-    fn_802195E4(gUISMainInfo, 3, 7);
+    UISLoadScreen(gUISMainInfo, 3, 7, 0, 0);
+    UISActivateScreen(gUISMainInfo, 3, 7);
     ScreenTransStart(1, 20, 0x808080, 0);
     GameEndSetupLeaderScene();
 }
@@ -24922,12 +24922,12 @@ extern "C" void PlayCallOpenMenu(void)
 {
     if (fn_800BA6F8() != 0) {
         PlayCallSetMenuByte(1);
-        fn_80218FC4(gUISMainInfo, _PlayCallGetMenuScreen(), _PlayCallGetMenuGroup(), 0, 0);
-        fn_802195E4(gUISMainInfo, _PlayCallGetMenuScreen(), _PlayCallGetMenuGroup());
+        UISLoadScreen(gUISMainInfo, _PlayCallGetMenuScreen(), _PlayCallGetMenuGroup(), 0, 0);
+        UISActivateScreen(gUISMainInfo, _PlayCallGetMenuScreen(), _PlayCallGetMenuGroup());
     } else if (fn_800B65A0(ScrmGetOffenseTeam()) != 255 || fn_800B65A0(ScrmGetDefenseTeam()) != 255) {
         PlayCallSetMenuByte(1);
-        fn_80218FC4(gUISMainInfo, 3, 2, 0, 0);
-        fn_802195E4(gUISMainInfo, 3, 2);
+        UISLoadScreen(gUISMainInfo, 3, 2, 0, 0);
+        UISActivateScreen(gUISMainInfo, 3, 2);
     }
     lbl_803EAB34->mUnknown8 |= 1;
     PauseUnblock();
@@ -24940,7 +24940,7 @@ extern "C" void PlayCallCloseMenu(int a)
         PlayCallCloseHook();
         PlayCallSetMenuByte(0);
         if (a != 0) {
-            fn_8021956C(gUISMainInfo, _PlayCallGetMenuScreen(), _PlayCallGetMenuGroup(), 1);
+            UISUnloadScreen(gUISMainInfo, _PlayCallGetMenuScreen(), _PlayCallGetMenuGroup(), 1);
         }
     } else {
         PlayCallLoadPlay(0, 1);
@@ -24948,7 +24948,7 @@ extern "C" void PlayCallCloseMenu(int a)
         if (fn_800B65A0(ScrmGetOffenseTeam()) != 255 || fn_800B65A0(ScrmGetDefenseTeam()) != 255) {
             PlayCallSetMenuByte(0);
             if (a != 0) {
-                fn_8021956C(gUISMainInfo, 3, 2, 1);
+                UISUnloadScreen(gUISMainInfo, 3, 2, 1);
             }
         }
     }
@@ -29121,7 +29121,7 @@ void PreGamePhase::ShowIntroScreen()
             show = (unsigned int)StoryTournamentCountRows() <= 4;
         }
         if (show) {
-            fn_80218FC4(gUISMainInfo, 3, 8, 0, 0);
+            UISLoadScreen(gUISMainInfo, 3, 8, 0, 0);
         }
     }
 }
@@ -29129,7 +29129,7 @@ void PreGamePhase::ShowIntroScreen()
 void PreGamePhase::HideIntroScreen()
 {
     if (fn_800C1E40() == 0) {
-        fn_8021956C(gUISMainInfo, 3, 8, 1);
+        UISUnloadScreen(gUISMainInfo, 3, 8, 1);
     }
 }
 
@@ -31742,7 +31742,7 @@ extern "C" void fn_800C1CA0(void)
     }
     ReplayStopAndClear(gpReplay);
     PlayTrackReset();
-    fn_8022BF68();
+    DbMttsClearGameTables();
     StyleTrackerEndPlay();
     StyleTrackerReset();
     SndgEventSetMusicHold(0);

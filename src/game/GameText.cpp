@@ -85,7 +85,7 @@ int UIGLibraryUnLoadItem(void *pObject, int a, int b);
 int DbFnigGetHomeTeam(void);
 int DbFnigGetAwayTeam(void);
 int UISLoadModalScreen(void *p, int a, int b, int c, Entry_80219044 **ppEntries);
-void fn_8021956C(void *p, int a, int b, int c);
+void UISUnloadScreen(void *p, int a, int b, int c);
 void FileDebugProcess(void);
 void SndgUpdate(int a);
 void UISGamePresentFrame(void);
@@ -582,7 +582,7 @@ void GameTextShowBusyDialog(int show, const char *pText, int a, int b)
                 return;
             }
         }
-        fn_8021956C(gUISSub2Info, 1, 3, 1);
+        UISUnloadScreen(gUISSub2Info, 1, 3, 1);
     }
 }
 
@@ -732,14 +732,14 @@ int GameTextShowRosterFill(int player, int team, int stage)
             sprintf(text, "Filling team rosters");
         }
         if (_GameText_nBusyDialogs != 0 && --_GameText_nBusyDialogs == 0) {
-            fn_8021956C(gUISSub2Info, 1, 3, 1);
+            UISUnloadScreen(gUISSub2Info, 1, 3, 1);
         }
         GameTextShowBusyDialog(1, text, _GameText_bSavedArgA, 2);
         break;
     }
     case 2:
         if (_GameText_nBusyDialogs != 0 && --_GameText_nBusyDialogs == 0) {
-            fn_8021956C(gUISSub2Info, 1, 3, 1);
+            UISUnloadScreen(gUISSub2Info, 1, 3, 1);
         }
         if (_GameText_bDialogSaved == 1) {
             GameTextShowBusyDialog(1, _GameText_szSavedDialogText, _GameText_bSavedArgA, _GameText_bSavedArgB);

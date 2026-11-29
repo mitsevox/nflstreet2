@@ -21,7 +21,7 @@ Int32 UISExecuteFnc(UISInfoT *pInfo, UISScreenT *pScreen, UISControlStateT *pCon
 Int32 PatchScrData(UISScreenDataT *pNewBase);
 static Int32 _UISInternalLoad(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, Int32 bModal, Uint8 Count,
                   Int32 *pArgs);
-void fn_8021956C(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, Int32 bProcess);
+void UISUnloadScreen(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, Int32 bProcess);
 static Int32 _UISInternalReInitScreen(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, Int32 Arg3, Int32 Arg4,
                   Int32 Count, Int32 *pArgs);
 static void _ParseObjects(UISInfoT *pInfo, UISScreenT *pScreen, Uint32 Control, Int32 FncID);
@@ -618,7 +618,7 @@ void UISShutdown(UISInfoT *pInfo)
     pInfo->bShuttingDown = 1;
     for (Screen = pInfo->NumScreens - 1; Screen >= 0; Screen--) {
         pScreen = &pInfo->Screens[Screen];
-        fn_8021956C(pInfo, pScreen->GroupID, pScreen->ScreenID, 1);
+        UISUnloadScreen(pInfo, pScreen->GroupID, pScreen->ScreenID, 1);
     }
     pInfo->unk_00 = 0;
     pInfo->bShuttingDown = 0;
@@ -812,7 +812,7 @@ static Int32 _UISInternalLoad(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, 
     return rVal;
 }
 
-Int32 fn_80218FC4(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, Uint8 Arg3, Int32 *pArg4)
+Int32 UISLoadScreen(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, Uint8 Arg3, Int32 *pArg4)
 {
     UISThreadActionT Action;
 
@@ -986,7 +986,7 @@ Int32 UISInternalUnloadScreen(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, 
     return 1;
 }
 
-void fn_8021956C(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, Int32 bProcess)
+void UISUnloadScreen(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, Int32 bProcess)
 {
     UISThreadActionT Action;
     Int32 Arg;
@@ -1000,7 +1000,7 @@ void fn_8021956C(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID, Int32 bProces
     }
 }
 
-void fn_802195E4(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID)
+void UISActivateScreen(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID)
 {
     UISThreadActionT Action;
 
@@ -1013,7 +1013,7 @@ void fn_802195E4(UISInfoT *pInfo, Uint16 GroupID, Uint16 ScreenID)
 }
 
 /* Returns the group and screen IDs of the active screen (0xFFFF when none). */
-void fn_80219650(UISInfoT *pInfo, Uint16 *pGroupID, Uint16 *pScreenID)
+void UISGetActiveScreen(UISInfoT *pInfo, Uint16 *pGroupID, Uint16 *pScreenID)
 {
     if (pGroupID != 0) {
         *pGroupID = -1;

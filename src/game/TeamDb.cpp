@@ -35,7 +35,7 @@ void *UIGLibraryGetGlobal(int index);
 int UIGLibraryLoadItem(void *pObject, int a, int b);
 int UIGLibraryUnLoadItem(void *pObject, int a, int b);
 int DbFindUnusedPlayerIds(int handle, int table, int *pIds, unsigned short *pCount);
-int fn_8022A508(int a, int b, int c, int d, int e);
+int DbMttsSetSlotTeam(int a, int b, int c, int d, int e);
 int DbFindUnusedTeamIds(int handle, int table, int *pIds, unsigned short *pCount);
 int DbUtilRandomRange(unsigned int low, unsigned int high);
 void DbFnigSetHomeOffPlaybook(int a);
@@ -685,12 +685,12 @@ void TeamDbLoadSideWithCopies(int team, int *pList, int side, int count)
     TeamDbClose(&query);
     if (side == 0) {
         GameInfoSet(0, team);
-        fn_8022A508(0, team, team, type, -1);
+        DbMttsSetSlotTeam(0, team, team, type, -1);
         DbFnigSetHomeOffPlaybook(0);
         DbFnigSetHomeDefPlaybook(0);
     } else {
         GameInfoSet(1, team);
-        fn_8022A508(1, team, team, type, -1);
+        DbMttsSetSlotTeam(1, team, team, type, -1);
         DbFnigSetAwayOffPlaybook(0);
         DbFnigSetAwayDefPlaybook(0);
     }
@@ -717,12 +717,12 @@ void TeamDbLoadSide(int team, int *pList, int side, int count)
     TeamDbClose(&query);
     if (side == 0) {
         GameInfoSet(0, team);
-        fn_8022A508(0, team, team, type, -1);
+        DbMttsSetSlotTeam(0, team, team, type, -1);
         DbFnigSetHomeOffPlaybook(0);
         DbFnigSetHomeDefPlaybook(0);
     } else {
         GameInfoSet(1, team);
-        fn_8022A508(1, team, team, type, -1);
+        DbMttsSetSlotTeam(1, team, team, type, -1);
         DbFnigSetAwayOffPlaybook(0);
         DbFnigSetAwayDefPlaybook(0);
     }

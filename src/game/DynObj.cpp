@@ -1630,9 +1630,9 @@ void ModelObjSetAmbientColor(void *, int, float, float, float, float);
 void ModelObjStoreMatrix(void *, int); void ModelObjDraw(void *, int);
 int ResLoad(void *, int, int);
 void ModelObjRelocateModelRes(int); void fn_80234DCC(int, void *, const char *, int);
-void fn_80235588(void *, int); void ModelObjReset(void *);
+void ModelObjInit(void *, int); void ModelObjReset(void *);
 void ModelObjSetModel(void *, int); void ModelObjSetTexturesDefault(void *, void *);
-void ModelObjSetModeNop(void *, int); void fn_802353D8(void *, int); void fn_802353F8(void *, int);
+void ModelObjSetModeNop(void *, int); void ModelObjSetFlags(void *, int); void ModelObjSetSwapStateFromFlags(void *, int);
 void fn_80234EA0(void *, int); void ResUnLoad(void *, int);
 void DynObjLoadSkeleton(void *, int, BigObj_t *);
 void DynObjRenderInit(void *, int, DynObj *);
@@ -1939,10 +1939,10 @@ void DynObjLoadModel(void *pData, int handle, BigObj_t *pObject)
         fn_80234DCC(pInstance->mpCache->mHandle, pInstance->mpCache->mUnknown260, "Objects", 3);
     }
     Object_80235588 *pRender = &pInstance->mRender;
-    fn_80235588(pRender, 6);
+    ModelObjInit(pRender, 6);
     ModelObjSetModel(pRender, pInstance->mpCache->mHandle);
     ModelObjSetTexturesDefault(pRender, pInstance->mpCache->mUnknown260);
-    ModelObjSetModeNop(pRender, 8); fn_802353D8(pRender, 3); fn_802353F8(pRender, 0);
+    ModelObjSetModeNop(pRender, 8); ModelObjSetFlags(pRender, 3); ModelObjSetSwapStateFromFlags(pRender, 0);
     p->mUnknownE8.mWord = 1;
     if (ObjParseGetString(handle, "tideEnvMapRef", name, 256)) p->mUnknownE8.mWord = 2;
     p->mUnknown14 = DynObjDrawModel;

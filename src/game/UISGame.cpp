@@ -113,7 +113,7 @@ void UISRegisterScreenActivatedFnc(void *p, void (*pCallback)());
 void UISRegisterPluginFnc(void *p, int index, void (*pCallback)());
 void UISSetGlobalScript(void *p, int a);
 void UISDrawObjects(void *p, int a);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 void UISProcessEvent(void *p, int a, int b, int c, float *pD, unsigned char e);
 void UISIdleProcess(void *p, int a);
 int UISFindStaticObject(void *p, int a, int b, int c);
@@ -438,7 +438,7 @@ int UISGameRepeatInput(int *pA, unsigned int *pId, float *pValue)
     }
     if (id - 12 <= 1 && result == 1) {
         result = 0;
-        fn_80219650(gUISMainInfo, &unknown0, &unknown1);
+        UISGetActiveScreen(gUISMainInfo, &unknown0, &unknown1);
         if (unknown0 == 3) {
             result = unknown1 == 2;
         }
@@ -776,7 +776,7 @@ void UISGameHandleInput(int a, unsigned int id, float value)
         }
         if (id == 8) {
             if (value == 1.0f && UISHeldObjIsEnabled()) {
-                fn_80219650(gUISMainInfo, &unknown0, &unknown1);
+                UISGetActiveScreen(gUISMainInfo, &unknown0, &unknown1);
                 if (UISAreEventsEnabled(gUISMainInfo, unknown0, unknown1) && UISIsActiveScreenEnabled(gUISMainInfo)) {
                     int result;
 

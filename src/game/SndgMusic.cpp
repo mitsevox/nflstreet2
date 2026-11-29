@@ -96,7 +96,7 @@ void *ResOpenDevice(const char *pName, int flags);
 void ResClose(void *p);
 int SndEnabled(void);
 unsigned long long SysTimeToMilliseconds(SysTime_t *p);
-void fn_80219650(void *p, unsigned short *a, unsigned short *b);
+void UISGetActiveScreen(void *p, unsigned short *a, unsigned short *b);
 
 static unsigned int _SndgMusic_uVolume = 100;
 static SndgMusicState_t *_SndgMusic_pState = 0;
@@ -404,7 +404,7 @@ void SndgMusicPublishSongText(void)
     } else {
         unsigned short a, b;
         if (gUISMainInfo) {
-            fn_80219650(gUISMainInfo, &a, &b);
+            UISGetActiveScreen(gUISMainInfo, &a, &b);
             if (a == 5 && b == 1) {
                 return;
             }

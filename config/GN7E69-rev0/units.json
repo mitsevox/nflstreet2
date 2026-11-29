@@ -550,7 +550,7 @@
     },
     "gModelObjEyePos": {
       "address": "0x802FB458",
-      "evidence": "evidence.tsv data and name rows for 0x802FB458: the eye-position vector modelobj.c writes and cu_80235010.c reads; unlinked .data whose owner is open, original bytes."
+      "evidence": "evidence.tsv data and name rows for 0x802FB458: the eye-position vector modelobj.c writes and llmodelobj.c reads; unlinked .data whose owner is open, original bytes."
     },
     "__OSBusClock": {
       "address": "0x800000F8",
@@ -4487,9 +4487,9 @@
       }
     },
     {
-      "source": "src/engine/cu_80235010.c",
+      "source": "src/engine/llmodelobj.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv provisional unit row 0x80235010-0x802355E4 (src/engine/cu_80235010.c, split from cu_802336C4.c in r1a), its function, name and source-form rows and the data row of its whole .rodata 0x802B7188-0x802B7198; every function exact.",
+      "evidence": "evidence.tsv provisional unit row 0x80235010-0x802355E4 (src/engine/llmodelobj.c, split from cu_802336C4.c in r1a), its function, name and source-form rows and the data row of its whole .rodata 0x802B7188-0x802B7198; every function exact.",
       "sections": [
         {
           "section": ".text",

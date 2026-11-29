@@ -58,8 +58,8 @@ int ObjNewInList(int handle, int type, int a, int *pDesc);
 void ObjRemoveFromList(int handle, BallMarkerObj_t *pObject);
 void ObjSetPriority(int handle, BallMarkerObj_t *pObject, int a);
 void TMRenderBindTexture(int a, int b, int c);
-void fn_802353D8(void *p, int flags);
-void fn_80235588(void *p, int a);
+void ModelObjSetFlags(void *p, int flags);
+void ModelObjInit(void *p, int a);
 void ModelObjReset(void *p);
 void ModelObjSetModel(void *p, int a);
 void ModelObjSetShader(void *p, const char *pName);
@@ -159,10 +159,10 @@ void BallMarkerObjInit(BallMarkerObj_t *pObject, int *pArgs)
     BallMarkerUpdateEntry(0);
     pObject->mUnknown10C = _BallMarker_Table.mEntries[0].mEnabled;
     ModelObjRelocateModelRes(pObject->mUnknownD8);
-    fn_80235588(pObject->mUnknown18, 6);
+    ModelObjInit(pObject->mUnknown18, 6);
     ModelObjSetModel(pObject->mUnknown18, pObject->mUnknownD8);
     ModelObjSetParamNop(pObject->mUnknown18, 3);
-    fn_802353D8(pObject->mUnknown18, 0x400008);
+    ModelObjSetFlags(pObject->mUnknown18, 0x400008);
     ModelObjSetShader(pObject->mUnknown18, "Flat");
 }
 
