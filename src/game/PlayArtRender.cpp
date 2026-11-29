@@ -225,7 +225,7 @@ extern "C" int PlayArtRenderPlayerIcons(int a,PlayArtState_t *s,int mirror)
     }
     return a;
 }
-extern "C" void PlayArtRenderPlayerLetters(int a,PlayArtState_t *s,int mirror)
+extern "C" int PlayArtRenderPlayerLetters(int a,PlayArtState_t *s,int mirror)
 {
     for (int i=0;i<s->mUnknown2160;++i) {
         int flag=s->mUnknown21C8[i]; unsigned int kind=s->mUnknown2164[i];
@@ -243,6 +243,7 @@ extern "C" void PlayArtRenderPlayerLetters(int a,PlayArtState_t *s,int mirror)
             a=PlayArtRenderSprite(a,p,_PlayArtRender_aaLetterUVs[texture],&s->mUnknown204C[flag],1);
         }
     }
+    return a;
 }
 extern "C" int PlayArtRenderRoutes(int a,PlayArtState_t *s,int)
 {
@@ -269,11 +270,11 @@ extern "C" void PlayArtRenderSetup(void)
     GXSetNumTevStages(1);GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);GXSetNumTexGens(1);GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);GXSetCullMode(0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);GXSetZCompLoc(1);GXSetZMode(0,7,0);GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_GREATER, 0);PlayArtRenderBindTextures(0);
 }
-extern "C" void PlayArtRenderDiagram(int a,PlayArtState_t *s,unsigned char mirror)
+extern "C" int PlayArtRenderDiagram(int a,PlayArtState_t *s,unsigned char mirror)
 {
     Mtx44 m;MatPush();if(mirror)MatCat(_PlayArtRender_MirrorMtx);MatStore(m);GXLoadPosMtxImm(m,0);
     a=PlayArtRenderPlayerIcons(a,s,0);a=PlayArtRenderRoutes(a,s,0);a=PlayArtRenderRouteEnds(a,s,0);
-    MatPop();MatStore(m);GXLoadPosMtxImm(m,0);PlayArtRenderPlayerLetters(a,s,mirror);
+    MatPop();MatStore(m);GXLoadPosMtxImm(m,0);return PlayArtRenderPlayerLetters(a,s,mirror);
 }
 // Place the play diagram at the requested field position and apply its mirror state.
 extern "C" void PlayArtRenderAt(float x,float y,void *input,unsigned char mirror)
