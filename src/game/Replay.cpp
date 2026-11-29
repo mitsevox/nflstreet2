@@ -74,14 +74,6 @@ struct ReplayScriptConds_t {
     int mUnknown08;
 };
 
-/* 0x14-byte focus block of the replay camera at 0x8030660C (cleared as a
-   whole by ReplayCamStart); mPos is the focus point. */
-struct ReplayFocus_t {
-    int mUnknown00;
-    Vector_80039F5C mPos;
-    int mUnknown10;
-};
-
 /* Two-float field point of ReplayCamProcess (the focus clamped to the field). */
 struct ReplayPoint_t {
     float mX;
@@ -89,6 +81,14 @@ struct ReplayPoint_t {
 
     // FAKEMATCH: the empty destructor makes g++ keep the point in the frame (BLKmode), as the target does
     ~ReplayPoint_t() {}
+};
+
+/* 0x14-byte focus block of the replay camera at 0x8030660C (cleared as a
+   whole by ReplayCamStart); mPos is the focus point. */
+struct ReplayFocus_t {
+    int mUnknown00;
+    Vector_80039F5C mPos;
+    int mUnknown10;
 };
 
 /* 16-byte bit stream opened on a frame buffer by fn_80190ED4 (buffer, mode,
