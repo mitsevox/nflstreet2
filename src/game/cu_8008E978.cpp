@@ -8485,27 +8485,30 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
                 id = -1;
             }
             if (id != -1) {
-                Actor_801C009C *pActor;
-
-                pRequest->mRequest.mUnknown8 = 1;
                 pRequest->mRequest.mUnknown0 = lbl_802D73B8[id].mUnknown0;
-                pRequest->mRequest.mUnknown4 = 3;
+                pRequest->mRequest.mUnknown8 = 1;
                 pRequest->mRequest.mUnknownC = lbl_802D73B8[id].mUnknown4;
-                pRequest->mRequest.mUnknown10 = rows[pick] != 0 ? (short)rows[pick][1] : -1;
+                pRequest->mRequest.mUnknown4 = 3;
+                if (rows[pick] != 0) {
+                    pRequest->mRequest.mUnknown10 = (short)rows[pick][1];
+                } else {
+                    pRequest->mRequest.mUnknown10 = -1;
+                }
                 pRequest->mHandle = AnmsRequestScene(&pRequest->mRequest);
                 if (pRequest->mHandle != -1) {
-                    pActor = AnmsGetScript(pRequest->mRequest.mUnknown0, pRequest->mRequest.mUnknown4);
+                    Actor_801C009C *pActor = AnmsGetScript(pRequest->mRequest.mUnknown0, pRequest->mRequest.mUnknown4);
+
                     if (pActor != 0) {
                         Object_80039F5C *p = (Object_80039F5C *)AnmsGetLeadPlayer((Object_8008FF28 *)&pRequest->mRequest, (Record_8008FF28 *)pActor);
 
+                        pRequest->mRequest.mUnknownE0.mUnknown4.mWord = -1;
                         pRequest->mRequest.mUnknownE0.mUnknown8.mWord = -1;
                         pRequest->mRequest.mUnknownE0.mUnknown0 = 0;
-                        pRequest->mRequest.mUnknownE0.mUnknown4.mWord = -1;
                         lbl_802D73B8[id].mUnknown8++;
                         if (AnimSeqCamGetFileFlag(pActor) == 0) {
+                            pRequest->mRequest.mUnknownE0.mUnknown4.mWord = 1;
                             pRequest->mRequest.mUnknownE0.mUnknown8.mWord = 0;
                             pRequest->mRequest.mUnknownE0.mUnknown0 = 1;
-                            pRequest->mRequest.mUnknownE0.mUnknown4.mWord = 1;
                         }
                         lbl_803EC924->mUnknown80.mCharacters[pRequest->mHandle].mUnknownE0 = pRequest->mRequest.mUnknownE0;
                         if (p != 0) {
@@ -14949,12 +14952,6 @@ extern "C" void DefCoverFlipFormation(int flag)
     }
 }
 
-static inline void GetEntryPos(PlayBookFormation_t *pTeam, PlayBookPosition_t *pEntry, FieldPoint_t *pOut)
-{
-    pOut->mX = (pTeam->mUnknown8.mUnknownF == 1 ? &pEntry->mUnknown18 : &pEntry->mUnknown10)->mX;
-    pOut->mY = (pTeam->mUnknown8.mUnknownF == 1 ? &pEntry->mUnknown18 : &pEntry->mUnknown10)->mY;
-}
-
 extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p)
 {
     int result = 0;
@@ -14975,7 +14972,9 @@ extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p)
         } else {
             PlayBookPosition_t *pEntry = PlaySetGetEntry(pTeam, p->mUnknown199[i], 0);
 
-            GetEntryPos(pTeam, pEntry, &pos);
+            pos.mX = (pTeam->mUnknown8.mUnknownF == 1 ? &pEntry->mUnknown18 : &pEntry->mUnknown10)->mX;
+            // FAKEMATCH: Y is stored through &pos while X is stored directly, which places &pos after the first ternary as the target does
+            (&pos)->mY = (pTeam->mUnknown8.mUnknownF == 1 ? &pEntry->mUnknown18 : &pEntry->mUnknown10)->mY;
             pos.mX += ballX;
         }
         p->mUnknown1AC[i] = pos.mX;
@@ -18413,8 +18412,13 @@ extern "C" void fn_800A5A8C(int kind, Object_80039F5C *pTarget, Object_80039F5C 
             }
         }
     }
-    pPairs[kind].mUnknown0++;
-    pPairs[kind].mUnknown2++;
+    {
+        // FAKEMATCH: the second counter is indexed from its own base (&pPairs->mUnknown2, stride two halfwords) for the target's addi base + 2 / lhzx
+        unsigned short *pSecond = &pPairs->mUnknown2;
+
+        pPairs[kind].mUnknown0++;
+        pSecond[kind * 2]++;
+    }
 }
 
 extern "C" int fn_800A5C04(Object_80039F5C *p, int a, int b)
@@ -19422,6 +19426,7 @@ extern "C" int GamebreakerUpdateCutscene(void)
         }
         lbl_803EAA4D = 0;
         PlyrObjsSetDrawFlag(1);
+        return lbl_803EAA4D;
     } else if (lbl_803EAA4F == 0) {
         lbl_803EAA4F = 1;
         PlyrObjsSetDrawFlag(0);
@@ -26760,7 +26765,7 @@ extern "C" int PlyrCtrlDefenseExtraMove(Object_80039F5C *p, Input_800B6D34 *pInp
     return 0;
 }
 
-static inline int _AngleBetween(Vector_80039F5C *pDelta, Object_800B26B0 *pTo, Object_800B26B0 *pFrom)
+static inline int _AngleBetween(Vec2_t *pDelta, Object_800B26B0 *pTo, Object_800B26B0 *pFrom)
 {
     Vec2Sub(pDelta, pTo, pFrom);
     return MathArcTan2(pDelta->mY, pDelta->mX);
@@ -26774,7 +26779,7 @@ extern "C" int PlyrCtrlIsInPursuitWindow(Object_80039F5C *p)
     Object_80039F5C *pCarrier = BallGetCurrentHolder();
     int angleSlack;
     int rangeSlack;
-    Vector_80039F5C delta;
+    Vec2_t delta;
     int angle;
     float distance;
 
@@ -26920,6 +26925,7 @@ extern "C" int PlyrCtrlDefenseInput(Object_80039F5C *p)
     }
     if (input.mUnknown92 & 4) {
         int pass = 0;
+        int minState = 3; // FAKEMATCH: a variable bound keeps the target's cmpwi 3 / cror ge (a literal folds to > 2)
 
         state = BallStateGet(pBall, 0);
         switch (state) {
@@ -26933,16 +26939,12 @@ extern "C" int PlyrCtrlDefenseInput(Object_80039F5C *p)
         case 3:
         case 4:
         case 5:
-            pass = state >= 3;
+            pass = state >= minState;
             break;
         }
         if (pass) {
-            int fast = (input.mUnknown96 & 1) ? fn_8009A6EC(p) : (input.mUnknown96 & 0x10);
-            int mode = 1;
+            int mode = (input.mUnknown96 & 1) ? (fn_8009A6EC(p) ? 3 : 1) : ((input.mUnknown96 & 0x10) ? 3 : 1);
 
-            if (fast) {
-                mode = 3;
-            }
             if (fn_801133FC(p, mode, 0) != 0) {
                 p->mFlags |= 0x4000;
                 return 0;
@@ -27004,7 +27006,7 @@ extern "C" int PlyrCtrlOffenseInput(Object_80039F5C *p)
                 return 0;
             }
         } else {
-            int mode = ((input.mUnknown96 & 1) ? fn_8009A6EC(p) : (input.mUnknown96 & 0x10)) ? 3 : 1;
+            int mode = (input.mUnknown96 & 1) ? (fn_8009A6EC(p) ? 3 : 1) : ((input.mUnknown96 & 0x10) ? 3 : 1);
 
             if (fn_801133FC(p, mode, 0) != 0) {
                 goto handled;
@@ -28121,13 +28123,13 @@ extern "C" void fn_800BA3F0(void)
             p->mUnknown185 = 0;
             break;
         }
+        p->mUnknown18.mX = 0.0f;
+        p->mUnknown18.mY = 15.0f;
         p->mUnknown14 = 0;
         p->mpUnknown0 = 0;
         p->mpUnknown4 = 0;
         p->mpUnknown8 = 0;
         p->mpUnknownC = 0;
-        p->mUnknown18.mX = 0.0f;
-        p->mUnknown18.mY = 15.0f;
         pBall = BallGetCurrent();
         BallReleaseStill(pBall, 6, 0);
         pos.mX = p->mUnknown18.mX;
@@ -29160,12 +29162,17 @@ void PreGamePhase::Shutdown()
 
 void PreGamePhase::OnEnter(float dt)
 {
-    int practice;
+    // FAKEMATCH: practice gets a dead = 0 initializer and its real value arrives through a block temporary (permuter form)
+    int practice = 0;
     unsigned char i;
 
     PauseRequestCancel();
     lbl_803EC98C->mUnknown32 = 0;
-    practice = TutorialGetLesson() <= 4;
+    {
+        int newPractice = TutorialGetLesson() <= 4;
+
+        practice = newPractice;
+    }
     PracticeResetPlay();
     ClockRuleNextPeriod();
     if (fn_800C1E40() != 0) {
@@ -32288,17 +32295,20 @@ extern "C" void GameStartSetupClock(void)
 {
     int resume = 0;
     unsigned int pnig = 60;
-    unsigned int elqg;
     unsigned int mitg;
     unsigned int rtqg;
 
-    GameModeTypeGet();
+    // FAKEMATCH: a dead conditional store (its compare constant is arbitrary; any value matches) keeps the resume test alive
+    // until RTL, so the never-taken queries still take &pnig; the ELQG query writing into &pnig is part of the same fake
+    if (GameModeTypeGet() == 13) {
+        resume = 0;
+    }
     
 
 
     if (resume) {
         TDbCompilePerformOp(0, "select 'PNIG' into \x82 from 'FNIG'\n", &pnig);
-        TDbCompilePerformOp(0, "select 'ELQG' into \x82 from 'FNIG'\n", &elqg);
+        TDbCompilePerformOp(0, "select 'ELQG' into \x82 from 'FNIG'\n", &pnig);
     }
     TDbCompilePerformOp(0, "select 'MITG' into \x82 from 'FNIG'\n", &mitg);
     TDbCompilePerformOp(0, "select 'RTQG' into \x82 from 'FNIG'\n", &rtqg);
