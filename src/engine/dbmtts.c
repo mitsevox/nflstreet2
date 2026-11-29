@@ -656,6 +656,7 @@ int fn_8022A624(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned int table
         opened = err == 0;
     }
     if (err == 0) {
+        // FAKEMATCH: the fetch output addresses in pointer locals set before the row loop, so loop.c keeps the target's hoisted addresses; the same outputs are passed.
         int *pSlot = &slot;
         int *pTeam = &team;
         int *pOldTeam = &oldTeam;
@@ -664,11 +665,10 @@ int fn_8022A624(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned int table
         int *pDigc = &digc;
         int *pDigd = &digd;
         int *pNsid = &nsid;
-        unsigned int *pApplied = &applied;
 
         do {
             err = TDbCompilePerformOp(0, lbl_802B32D8, &cursor, pSlot, pTeam, pOldTeam, pType, pRes,
-                                      pDigc, pDigd, pNsid, pApplied);
+                                      pDigc, pDigd, pNsid, &applied);
             if (err != 0) {
                 break;
             }

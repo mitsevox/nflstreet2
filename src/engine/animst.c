@@ -196,7 +196,7 @@ void AnimStInitStructure(AnimStInfo_t *p)
 }
 
 int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, unsigned short key,
-                float frames, void *pOwner)
+                float weight, void *pOwner)
 {
     unsigned short previous = fn_801BE648(p);
     unsigned short slot;
@@ -251,7 +251,7 @@ int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords,
     p->mUnknown4[slot].mUnknown2 = 3;
     p->mUnknown4[slot].mUnknown0 = key;
     p->mUnknown4[slot].mUnknown8 = 0.0f;
-    AnimWgtSetLinear(&p->mUnknown4[slot].mUnknown4C, 0.0f, frames, 10);
+    AnimWgtSetLinear(&p->mUnknown4[slot].mUnknown4C, 0.0f, weight, 10);
     _AnimStCallSelectAnimFunc(pObject->mUnknown2, key, pOwner, 0, pObject, pRecords);
     _AnimTranDoTransition(p, pObject, pRecords, key, previous, 2, pOwner);
     return 0;
