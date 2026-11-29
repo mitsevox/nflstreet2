@@ -232,7 +232,7 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
         aInner[0] = pNode->u.t.unk_24[0] * pNode->u.t.unk_2C[0];
         aInner[1] = pNode->u.t.unk_24[1] * pNode->u.t.unk_2C[1];
     } else {
-        aInner[0] = aInner[1] = 0.0f;
+        aInner[1] = aInner[0] = 0.0f;
     }
     memcpy(&Color0, pNode->u.t.unk_14, sizeof(Color0));
     memcpy(&Color1, pNode->u.t.unk_18, sizeof(Color1));
@@ -265,9 +265,9 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
                 pColors->b = Color0.rgb[2];
                 pColors->a = Color0.a;
             } else {
-                pColors->r = 0xFF;
-                pColors->g = 0xFF;
                 pColors->b = 0xFF;
+                pColors->g = 0xFF;
+                pColors->r = 0xFF;
                 pColors->a = Color0.a;
             }
             pColors++;
@@ -282,9 +282,9 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
             (*pCoords)[1] = pNode->u.t.unk_2C[1] * Sin + pNode->u.t.unk_3C[1];
             pCoords++;
         }
-        i++;
         pVertex(pNode, Vertex++, aTex[0]);
         pVertex(pNode, Vertex++, aTex[1]);
+        i++;
         if (Flags & 0x20) {
             pColors->a = (Float32)(pNode->u.t.unk_10 - i) / (Uint32)pNode->u.t.unk_10 * (Uint32)Color0.a;
             pColors->a += (Float32)i / (Uint32)pNode->u.t.unk_10 * (Uint32)Color1.a;
@@ -302,9 +302,9 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
             pColors->b = Color0.rgb[2];
             pColors->a = Color0.a;
         } else {
-            pColors->r = 0xFF;
-            pColors->g = 0xFF;
             pColors->b = 0xFF;
+            pColors->g = 0xFF;
+            pColors->r = 0xFF;
             pColors->a = Color0.a;
         }
         pColors++;
@@ -317,7 +317,8 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
         (*pCoords)[0] = aInner[0] * Cos + pNode->u.t.unk_3C[0];
         (*pCoords)[1] = aInner[1] * Sin + pNode->u.t.unk_3C[1];
         pCoords++;
-        pVertex(pNode, Vertex++, aTex[2]);
+        pVertex(pNode, Vertex, aTex[2]);
+        Vertex++;
         *pColors = pColors[-1];
         pColors++;
         (*pCoords)[0] = pNode->u.t.unk_2C[0] * Cos + pNode->u.t.unk_3C[0];
