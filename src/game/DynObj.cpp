@@ -2249,7 +2249,7 @@ void PhysPushPlayer(float step, RigidBody *pBody, unsigned int index, RigidBody 
         float length = (speed + speed) * step;
         if (!(length >= 0.002f)) length = 0.002f;
         Vec3Scale(&delta, &velocity, -(length / speed));
-        pShape->TestPoint((Vec3_801DE1E0 *)&pContacts[i].mPoint, pBody->mTransform, (Vec3_801DE1E0 *)&delta, (Vec3_801DE1E0 *)&normal, (Vec3_801DE1E0 *)&point, &distance, length);
+        pShape->TestPoint((Vec3_801DE1E0 *)&pContacts[i].mPoint, pBody->mTransform, (Vec3_801DE1E0 *)&delta, length, (Vec3_801DE1E0 *)&normal, (Vec3_801DE1E0 *)&point, &distance);
         int code = fn_801BE648(p->mpUnknown792);
         int state = p->mpState->mId;
         if ((code == 0xB5 || code == 0xBA || code == 0xC5 || code == 0xC3 || code == 0xC4 ||

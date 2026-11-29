@@ -640,11 +640,11 @@ void PlayerLocoSwitchBlendPair(LocoBlendSet_t *pObject, Block_801BE60C *pBlock, 
     pBlock->mUnknown1 = second;
 
     AnimChanSwitchAnim(a, pEntries, pBlock->mUnknown0, b, pObject->mUnknown24[index].mUnknown8, d, pRecord);
-    AnimWgtSet(&pEntries[pBlock->mUnknown0].mUnknown30, 0, 0.0f, 0, 0.0f);
-    AnimWgtSetLinear(&pEntries[pBlock->mUnknown0].mUnknown30, flag, -1.0f, 1.0f);
+    AnimWgtSet(&pEntries[pBlock->mUnknown0].mUnknown30, 0.0f, 0.0f, 0, 0);
+    AnimWgtSetLinear(&pEntries[pBlock->mUnknown0].mUnknown30, -1.0f, 1.0f, flag);
     AnimChanSwitchAnim(a, pEntries, pBlock->mUnknown1, b, pObject->mUnknown24[index + 1].mUnknown8, d, pRecord);
-    AnimWgtSet(&pEntries[pBlock->mUnknown1].mUnknown30, 0, 0.0f, 0, 0.0f);
-    AnimWgtSetLinear(&pEntries[pBlock->mUnknown1].mUnknown30, flag, -1.0f, 1.0f);
+    AnimWgtSet(&pEntries[pBlock->mUnknown1].mUnknown30, 0.0f, 0.0f, 0, 0);
+    AnimWgtSetLinear(&pEntries[pBlock->mUnknown1].mUnknown30, -1.0f, 1.0f, flag);
 }
 
 float PlayerLocoUpdateBlendWeights(int index, Block_801BE60C *pBlock, LocoBlendSet_t *pObject, AnimChannel_t *pEntries,
@@ -679,8 +679,8 @@ float PlayerLocoUpdateBlendWeights(int index, Block_801BE60C *pBlock, LocoBlendS
             second = b + (a - first);
         }
     }
-    AnimWgtSet(&pEntries[pBlock->mUnknown0].mUnknown30, 0, first, 0, first);
-    AnimWgtSet(&pEntries[pBlock->mUnknown1].mUnknown30, 0, second, 0, second);
+    AnimWgtSet(&pEntries[pBlock->mUnknown0].mUnknown30, first, first, 0, 0);
+    AnimWgtSet(&pEntries[pBlock->mUnknown1].mUnknown30, second, second, 0, 0);
     return result;
 }
 
@@ -695,8 +695,8 @@ void PlayerLocoFadeOldPair(Block_801BE60C *pBlock, void *a, AnimChannel_t *pEntr
 
     if (pBlock->mUnknown2 != 255) {
         if (weight != 0.0f) {
-            AnimWgtSet(&pEntries[pBlock->mUnknown2].mUnknown30, 0, weight * pBlock->mUnknown8, 0,
-                        weight * pBlock->mUnknown8);
+            AnimWgtSet(&pEntries[pBlock->mUnknown2].mUnknown30, weight * pBlock->mUnknown8,
+                        weight * pBlock->mUnknown8, 0, 0);
         } else {
             AnimChanStopAnim((AnimHeader_t *)a, pEntries, pBlock->mUnknown2);
             pBlock->mUnknown2 = 255;
@@ -704,8 +704,8 @@ void PlayerLocoFadeOldPair(Block_801BE60C *pBlock, void *a, AnimChannel_t *pEntr
     }
     if (pBlock->mUnknown3 != 255) {
         if (weight != 0.0f) {
-            AnimWgtSet(&pEntries[pBlock->mUnknown3].mUnknown30, 0, weight * (1.0f - pBlock->mUnknown8), 0,
-                        weight * (1.0f - pBlock->mUnknown8));
+            AnimWgtSet(&pEntries[pBlock->mUnknown3].mUnknown30, weight * (1.0f - pBlock->mUnknown8),
+                        weight * (1.0f - pBlock->mUnknown8), 0, 0);
         } else {
             AnimChanStopAnim((AnimHeader_t *)a, pEntries, pBlock->mUnknown3);
             pBlock->mUnknown3 = 255;
