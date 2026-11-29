@@ -3971,7 +3971,7 @@
           "end": "0x800F7798"
         },
         {
-          "symbol": "fn_800F7798",
+          "symbol": "AssignSteerLateralTarget",
           "start": "0x800F7798",
           "end": "0x800F7B64"
         },
