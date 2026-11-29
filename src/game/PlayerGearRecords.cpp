@@ -48,7 +48,7 @@ static inline void _PlayerGearWriteColumns(Object_8008044C *object, DbColumnValu
     key[1].SetEnd();
     TDbQryRetrieve(object->mUnknown0, 0, 0, key);
     unsigned int keyColumn = object->mUnknown12;
-    expression.Set(((unsigned long long)(unsigned int)object->mUnknown8 << 32) | keyColumn, 0x10003, key[0].mValue);
+    expression.Set(((unsigned long long)object->mUnknown8 << 32) | keyColumn, 0x10003, key[0].mValue);
     tables[0].Set(object->mUnknown8);
     tables[1].Set(-1);
     TDbQrySetFirstRow(object->mUnknown4, tables, &expression, list, &result, 0);
@@ -72,6 +72,8 @@ extern "C" void PlayerDbWriteGear(Object_8008044C *object, PlayerGear_t *info)
     DbCursorSetInt(object, 0x43444850, info->mUnknown0B);
     DbCursorSetInt(object, 0x54415250, info->mUnknown04);
     DbCursorSetInt(object, 0x4F544150, info->mUnknown05);
+    // FAKEMATCH: the two & 0xFF masks (a cast gives the same lbz) only add transient insns that set
+    // the gcse expression-hash size, which orders the tied expression/tables address pseudos.
     DbCursorSetInt(object, 0x544C5250, info->mUnknown06[0] & 0xFF);
     DbCursorSetInt(object, 0x4F544C50, info->mUnknown06[1] & 0xFF);
     DbCursorSetInt(object, 0x4F544250, info->mUnknown08);
