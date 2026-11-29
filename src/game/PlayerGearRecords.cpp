@@ -72,10 +72,10 @@ extern "C" void PlayerDbWriteGear(Object_8008044C *object, PlayerGear_t *info)
     DbCursorSetInt(object, 0x43444850, info->mUnknown0B);
     DbCursorSetInt(object, 0x54415250, info->mUnknown04);
     DbCursorSetInt(object, 0x4F544150, info->mUnknown05);
-    // FAKEMATCH: the two & 0xFF masks (a cast gives the same lbz) only add transient insns that set
+    // FAKEMATCH: this & 0xFF mask (a cast gives the same lbz) only adds transient insns that set
     // the gcse expression-hash size, which orders the tied expression/tables address pseudos.
     DbCursorSetInt(object, 0x544C5250, info->mUnknown06[0] & 0xFF);
-    DbCursorSetInt(object, 0x4F544C50, info->mUnknown06[1] & 0xFF);
+    DbCursorSetInt(object, 0x4F544C50, static_cast<unsigned char>(info->mUnknown06[1]));
     DbCursorSetInt(object, 0x4F544250, info->mUnknown08);
     DbCursorSetInt(object, 0x4D545350, info->mUnknown0C);
     DbCursorSetInt(object, 0x4D544850, info->mUnknown0D);
