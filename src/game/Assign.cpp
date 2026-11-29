@@ -8916,6 +8916,13 @@ extern "C" void AssignCoverReset(void) {
     }
 }
 
+static inline unsigned char SlotId_800FBB70(Object_80039F5C *p) {
+    if (p) {
+        return p->mIdBytes[1];
+    }
+    return 255;
+}
+
 extern "C" void fn_800FBB70(void) {
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     unsigned char i = 0;
@@ -9045,14 +9052,14 @@ extern "C" void fn_800FBB70(void) {
         }
         pp++;
     }
-    pRecord->mUnknown24[0] = pHigh1 ? pHigh1->mIdBytes[1] : 255;
-    pRecord->mUnknown24[1] = pHigh2 ? pHigh2->mIdBytes[1] : 255;
-    pRecord->mUnknown24[2] = pHigh3 ? pHigh3->mIdBytes[1] : 255;
-    pRecord->mUnknown24[3] = pSlot3 ? pSlot3->mIdBytes[1] : 255;
-    pRecord->mUnknown24[4] = pSlot4 ? pSlot4->mIdBytes[1] : 255;
-    pRecord->mUnknown24[5] = pLow3 ? pLow3->mIdBytes[1] : 255;
-    pRecord->mUnknown24[6] = pLow2 ? pLow2->mIdBytes[1] : 255;
-    pRecord->mUnknown24[7] = pLow1 ? pLow1->mIdBytes[1] : 255;
+    pRecord->mUnknown24[0] = SlotId_800FBB70(pHigh1);
+    pRecord->mUnknown24[1] = SlotId_800FBB70(pHigh2);
+    pRecord->mUnknown24[2] = SlotId_800FBB70(pHigh3);
+    pRecord->mUnknown24[3] = SlotId_800FBB70(pSlot3);
+    pRecord->mUnknown24[4] = SlotId_800FBB70(pSlot4);
+    pRecord->mUnknown24[5] = SlotId_800FBB70(pLow3);
+    pRecord->mUnknown24[6] = SlotId_800FBB70(pLow2);
+    pRecord->mUnknown24[7] = SlotId_800FBB70(pLow1);
     pRecord->mUnknown5 = 1;
 }
 
