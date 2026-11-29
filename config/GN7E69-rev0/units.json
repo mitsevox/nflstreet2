@@ -9222,8 +9222,8 @@
       },
       "folded": {
         "symbols": {
-          "_._15Record_8005CE10": "0x8005D580",
-          "_vt.15Record_8005CE10": "0x8028EAD0"
+          "_._22QuickStrikeScoreRecord": "0x8005D580",
+          "_vt.22QuickStrikeScoreRecord": "0x8028EAD0"
         },
         "evidence": "evidence.tsv linker row MiniGames Record_8005CE10 fold: under -fno-weak the inline Record_8005CE10 destructor and vtable are local to this file and to src/game/InGameScreens.cpp; the target keeps InGameScreens.cpp's destructor 0x8005D580 and vtable 0x8028EAD0 for both files' references, has no destructor in this file, and keeps this file's vtable copy 0x802A3060 unreferenced."
       },
@@ -9234,7 +9234,7 @@
             "evidence": "evidence.tsv source-form 0x80148814-0x801488D4"
           },
           {
-            "function": "fn_8014CCE8",
+            "function": "MiniGame4On4GetTeamStats",
             "evidence": "evidence.tsv source-form 0x8014CCE8-0x8014CF44"
           },
           {
@@ -9246,19 +9246,19 @@
             "evidence": "evidence.tsv source-form 0x8014DDCC-0x8014E220"
           },
           {
-            "function": "vfn_12__21MiniGameCrushCarrierC",
+            "function": "UpdateRecords__21MiniGameCrushCarrierC",
             "evidence": "evidence.tsv source-form 0x8014F19C-0x8014F36C"
           },
           {
-            "function": "vfn_31__21MiniGameCrushCarrierCiiiP15Object_80039F5Cii",
+            "function": "IsBestPlayerStat__21MiniGameCrushCarrierCiiiP15Object_80039F5Cii",
             "evidence": "evidence.tsv source-form 0x8014FDD0-0x8014FF2C"
           },
           {
-            "function": "fn_8014FF34",
+            "function": "MiniGameCrushCarrierGetUserRank",
             "evidence": "evidence.tsv source-form 0x8014FF34-0x8014FFC4"
           },
           {
-            "function": "fn_801502B4",
+            "function": "MiniGameJumpBallEndRound",
             "evidence": "evidence.tsv source-form 0x801502B4-0x8015034C"
           },
           {
@@ -9274,19 +9274,19 @@
             "evidence": "evidence.tsv source-form 0x80150AC4-0x80150DFC"
           },
           {
-            "function": "fn_80151B20",
+            "function": "MiniGameJumpBallIsTied",
             "evidence": "evidence.tsv source-form 0x80151B20-0x80151BCC"
           },
           {
-            "function": "fn_8015228C",
+            "function": "MiniGameJumpBallPickBallAhead",
             "evidence": "evidence.tsv source-form 0x8015228C-0x80152400"
           },
           {
-            "function": "vfn_12__17MiniGameJumpBallC",
+            "function": "UpdateRecords__17MiniGameJumpBallC",
             "evidence": "evidence.tsv source-form 0x8015247C-0x8015264C"
           },
           {
-            "function": "vfn_07__18MiniGameOpenFieldCii",
+            "function": "SetOption__18MiniGameOpenFieldCii",
             "evidence": "evidence.tsv source-form 0x80154528-0x80154588"
           }
         ],
@@ -26117,8 +26117,8 @@
       },
       "kept_locals": {
         "symbols": {
-          "_._15Record_8005CE10": "0x8005D580",
-          "_vt.15Record_8005CE10": "0x8028EAD0"
+          "_._22QuickStrikeScoreRecord": "0x8005D580",
+          "_vt.22QuickStrikeScoreRecord": "0x8028EAD0"
         },
         "evidence": "evidence.tsv linker row MiniGames Record_8005CE10 fold: the target keeps this file's Record_8005CE10 destructor 0x8005D580 and vtable 0x8028EAD0 for its own references and for src/game/MiniGames.cpp's (its vtable copy 0x802A3060 holds 0x8005D580 at 0x802A306C; 0x80156400 stores 0x8028EAD0 at 0x80156454); MiniGames.cpp's folded map resolves to them through __folded_<name>."
       }
