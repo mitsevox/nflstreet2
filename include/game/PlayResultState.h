@@ -1,5 +1,5 @@
-#ifndef GAME_RECORD_800A0624_H
-#define GAME_RECORD_800A0624_H
+#ifndef GAME_PLAYRESULTSTATE_H
+#define GAME_PLAYRESULTSTATE_H
 
 #include "game/ScrmPlayResult.h"
 

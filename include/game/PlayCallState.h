@@ -1,5 +1,5 @@
-#ifndef GAME_BLOCK_800B3660_H
-#define GAME_BLOCK_800B3660_H
+#ifndef GAME_PLAYCALLSTATE_H
+#define GAME_PLAYCALLSTATE_H
 
 /* 72-byte block allocated through SyncStateRegister under the id 'pcal'. */
 struct PlayCallState_t {

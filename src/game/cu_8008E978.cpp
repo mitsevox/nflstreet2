@@ -7607,7 +7607,7 @@ extern "C" void GameRestart(void);
 
 extern "C" int GameRestartGetFlag(void);
 
-extern "C" unsigned char PracticeIsSpotEditActive(void);
+extern "C" unsigned char GameRestartIsInProgress(void);
 
 extern "C" void GameRestartClearFlag(void);
 
@@ -31799,7 +31799,7 @@ extern "C" int GameRestartGetFlag(void)
     return _GameRestart_bRestarted;
 }
 
-extern "C" unsigned char PracticeIsSpotEditActive(void)
+extern "C" unsigned char GameRestartIsInProgress(void)
 {
     return _GameRestart_bInProgress;
 }

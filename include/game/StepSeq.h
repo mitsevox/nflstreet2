@@ -1,5 +1,5 @@
-#ifndef GAME_STEP_800C4460_H
-#define GAME_STEP_800C4460_H
+#ifndef GAME_STEPSEQ_H
+#define GAME_STEPSEQ_H
 
 #include "game/ScrmPlayResult.h"
 

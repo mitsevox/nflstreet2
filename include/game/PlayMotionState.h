@@ -1,5 +1,5 @@
-#ifndef GAME_BLOCK_800B0CFC_H
-#define GAME_BLOCK_800B0CFC_H
+#ifndef GAME_PLAYMOTIONSTATE_H
+#define GAME_PLAYMOTIONSTATE_H
 
 #include "game/PlayBookTeam.h"
 #include "game/PlayBookDb.h"

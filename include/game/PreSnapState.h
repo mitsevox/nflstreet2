@@ -1,5 +1,5 @@
-#ifndef GAME_BLOCK_800BFAD0_H
-#define GAME_BLOCK_800BFAD0_H
+#ifndef GAME_PRESNAPSTATE_H
+#define GAME_PRESNAPSTATE_H
 
 /* Read by PreSnapHandleStick through a pointer to +12 of PreSnapSlot_t. */
 struct Stick_800BD608 {

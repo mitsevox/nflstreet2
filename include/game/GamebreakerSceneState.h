@@ -1,5 +1,5 @@
-#ifndef GAME_BLOCK_8030F42C_H
-#define GAME_BLOCK_8030F42C_H
+#ifndef GAME_GAMEBREAKERSCENESTATE_H
+#define GAME_GAMEBREAKERSCENESTATE_H
 
 /* .bss block at 0x8030F42C; only the accessed prefix is declared. */
 struct GamebreakerSceneState_t {

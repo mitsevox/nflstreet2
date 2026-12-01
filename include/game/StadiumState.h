@@ -1,5 +1,5 @@
-#ifndef GAME_BLOCK_8030E6E8_H
-#define GAME_BLOCK_8030E6E8_H
+#ifndef GAME_STADIUMSTATE_H
+#define GAME_STADIUMSTATE_H
 
 #include "game/Object_80039F5C.h"
 #include "game/EnvFogSettings.h"

@@ -16358,7 +16358,7 @@
           "end": "0x800C1E48"
         },
         {
-          "symbol": "PracticeIsSpotEditActive",
+          "symbol": "GameRestartIsInProgress",
           "start": "0x800C1E48",
           "end": "0x800C1E50"
         },

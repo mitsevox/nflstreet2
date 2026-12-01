@@ -1,5 +1,5 @@
-#ifndef GAME_BLOCK_800AD634_H
-#define GAME_BLOCK_800AD634_H
+#ifndef GAME_GAMEPLAYSTATE_H
+#define GAME_GAMEPLAYSTATE_H
 
 /* 16-byte block allocated under the id 'gply' by GamePlayInit: the current
    and previous game mode, then a flag and a value set by GamePlayStartFreeze. */

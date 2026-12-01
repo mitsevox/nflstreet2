@@ -1,5 +1,5 @@
-#ifndef GAME_BLOCK_800B21D0_H
-#define GAME_BLOCK_800B21D0_H
+#ifndef GAME_PENALTYSTATE_H
+#define GAME_PENALTYSTATE_H
 
 #include "game/Entry_800B206C.h"
 
