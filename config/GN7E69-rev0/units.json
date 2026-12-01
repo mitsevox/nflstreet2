@@ -28826,19 +28826,13 @@
     },
     {
       "source": "src/engine/uigimagenode.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/uigimagenode.c (0x8021EFD8-0x80220B4C) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 13 of 14 functions exact, the holdout UIGImageNodeRender keeps the original bytes. The COMMON GX light LLUIGTexLightObj 0x803E9880-0x803E98C0, shared with uigcurverender.c and uigarc.c, is placed by its storage map (data row; COMMON ruling (a) of #1329).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/uigimagenode.c (0x8021EFD8-0x80220B4C) and the data rows of its whole data sections; the whole file linked (its last holdout UIGImageNodeRender exact since wave g1, 2026-12-01). The COMMON GX light LLUIGTexLightObj 0x803E9880-0x803E98C0, shared with uigcurverender.c and uigarc.c, is placed by its storage map (data row; COMMON ruling (a) of #1329).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8021EFD8",
-          "end": "0x8021F984"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8021FB30",
           "end": "0x80220B4C"
         },
         {
@@ -28860,15 +28854,6 @@
           "end": "0x803ECFFC"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "UIGImageNodeRender",
-            "evidence": "evidence.tsv source-form 0x8021F984-0x8021FB30"
-          }
-        ],
-        "evidence": "lane e1b merge notes (PR #1455 holdouts table): src/engine/uigimagenode.c holds out UIGImageNodeRender (UIGImageNodeSendTextured and UIGImageNodeSendColored matched in round 5)."
-      },
       "storage": [
         {
           "symbol": "LLUIGTexLightObj",
