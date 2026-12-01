@@ -14331,12 +14331,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80113E74",
-          "end": "0x80114EE4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80114F64",
           "end": "0x8011569C"
         },
         {
@@ -14531,10 +14525,6 @@
           {
             "function": "PlyrHitImpactEnter",
             "evidence": "evidence.tsv source-form 0x80113C20-0x80113E74"
-          },
-          {
-            "function": "PlyrHitGetPowerRatio",
-            "evidence": "evidence.tsv source-form 0x80114EE4-0x80114F64"
           },
           {
             "function": "AssignZoneComputeSpot",

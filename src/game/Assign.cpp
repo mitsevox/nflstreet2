@@ -19468,8 +19468,8 @@ extern "C" Object_80039F5C *PlyrHitGetOpponent(Object_80039F5C *p)
 
 extern "C" float PlyrHitGetPowerRatio(Object_80039F5C *pA, Object_80039F5C *pB)
 {
-    float a = pA->mUnknown2904Float * _Assign_fHitBonusScale + pA->mRatings[2];
-    float b = pB->mUnknown2904Float * _Assign_fHitBonusScale + pB->mRatings[5];
+    float a = pA->mRatings[2] + pA->mUnknown2904Float * _Assign_fHitBonusScale;
+    float b = pB->mRatings[5] + pB->mUnknown2904Float * _Assign_fHitBonusScale;
     float ratio = a / (a + b);
 
     return ratio * (_Assign_fHitPowerMax - _Assign_fHitPowerMin) + _Assign_fHitPowerMin;
