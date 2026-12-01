@@ -108,9 +108,12 @@ def survey(source_report=ROOT / 'build/source/report.json'):
     rows = []
     for index, unit in enumerate(report['units']):
         source = unit['source']
-        # Functions the build keeps at their original bytes: the unit's holdouts and registered partials.
+        # Functions the build keeps at their original bytes: the unit's holdouts, and any function
+        # comparisons.json registers for the file that the build did not link.
+        linked = {int(f['address'], 16) for f in unit['functions']}
         unlinked = [int(row['start'], 16) for row in unit.get('holdouts') or []]
-        unlinked += [int(f['start'], 16) for u in registered if u['source'] == source for f in u['functions']]
+        unlinked += [address for u in registered if u['source'] == source for f in u['functions']
+                     if (address := int(f['start'], 16)) not in linked]
         labels = unit_labels(index, unit)
         owners = None
         if included.included(ROOT, source):

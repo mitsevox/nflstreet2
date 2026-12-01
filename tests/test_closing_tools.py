@@ -447,7 +447,8 @@ class IncludedFilesTest(unittest.TestCase):
         config = self.root / f'config/{files_closed.TARGET}'
         config.mkdir(parents=True)
         (config / 'comparisons.json').write_text(json.dumps({'schema': 2, 'units': [
-            {'source': 'src/game/cu_80003100.cpp', 'functions': [{'symbol': 'Held', 'start': '0x80003128'}]}]}))
+            {'source': 'src/game/cu_80003100.cpp', 'functions': [{'symbol': 'Run__5First', 'start': '0x80003100'},
+                                                                 {'symbol': 'Held', 'start': '0x80003128'}]}]}))
         rows = ['kind\tstart\tend\tsubject\torigin\tstart_boundary\tend_boundary\tevidence',
                 'unit\t0x80003100\t0x80003120\tsrc/game/First.cpp\tinferred\tprovisional\tprovisional\tx',
                 'unit\t0x80003120\t0x80003140\tsrc/game/Second.cpp\tinferred\tprovisional\tprovisional\tx']
@@ -465,7 +466,8 @@ class IncludedFilesTest(unittest.TestCase):
     def survey(self, holdouts=()):
         report = self.root / 'report.json'
         report.write_text(json.dumps({'complete': 'identical', 'units': [
-            {'source': 'src/game/cu_80003100.cpp', 'holdouts': list(holdouts)}]}))
+            {'source': 'src/game/cu_80003100.cpp', 'holdouts': list(holdouts),
+             'functions': [{'symbol': 'Run__5First', 'address': '0x80003100'}]}]}))
         labels = [label for label in self.labels if not naming.generated(label[0])]
         with patch.object(files_closed, 'ROOT', self.root), patch.object(sb, 'ROOT', self.root), \
                 patch.object(files_closed, 'unit_labels', return_value=labels):
@@ -492,7 +494,8 @@ class IncludedFilesTest(unittest.TestCase):
         # no evidence row, so it keeps First.cpp open.
         self.assertEqual((first['labels'], first['unevidenced'], first['linked'], first['closed']),
                          (4, ['_vt.5First'], 'yes', False))
-        # The registered partial at 0x80003128 lies in Second.cpp's range; its placeholder is its own.
+        # A registered function the build links (Run, 0x80003100) holds nothing back; the registered
+        # function at 0x80003128 is not linked and lies in Second.cpp's range. Its placeholder is its own.
         self.assertEqual((second['labels'], second['placeholders'], second['linked']),
                          (2, ['SecondPlaceholder_80003130'], 'partly'))
         # The wrapper's row counts the whole object (one generated label left out), as for any unit.
