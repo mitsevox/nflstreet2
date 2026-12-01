@@ -9452,8 +9452,8 @@ extern "C" int fn_800FCE58(Object_80039F5C *p, Block_800FCC24 *pBlock) {
 
     target.mX = pBlock->mUnknown4[pBlock->mUnknown32].mX;
     target.mY = pBlock->mUnknown4[pBlock->mUnknown32].mY;
-    t = (p->mMotion.mPos.mY - (ball.mY - 4.5f)) / 3.0f;
     side = p->mMotion.mPos.mX > target.mX ? 0x800000 : 0;
+    t = (p->mMotion.mPos.mY - (ball.mY - 4.5f)) / 3.0f;
     t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
     return ((int)(t * (side * 2.1457672e-05f) * 46603.38f) + (int)((1.0f - t) * (up * 2.1457672e-05f) * 46603.38f)) & 0xFFFFFF;
 }
