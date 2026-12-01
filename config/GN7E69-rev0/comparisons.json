@@ -2635,7 +2635,7 @@
     {
       "source": "src/game/StevTable.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8018EC68-0x8018EF6C (src/game/StevTable.cpp), source-form row 0x8018EA3C-0x8018EF6C, exact function rows 0x8018EA3C-0x8018EC68 and the exact .rodata slice row 0x802AAF9C-0x802AB08C. Draft comparisons only; the full native placements are kept for relocation, only the unlinked .rodata slice is measured, and original bytes remain linked for the 3 unlinked functions until a bounded replacement range passes the matching-integrity and complete-build requirements.",
+      "evidence": "evidence.tsv unit row 0x8018EA3C-0x8018EF6C (src/game/StevTable.cpp), source-form rows 0x8018EA3C-0x8018EF6C and 0x8018EB20-0x8018EC68 (HOLDOUT). The file is linked with one holdout: SstlFetchEntry 0x8018EB20-0x8018EC68 keeps the original bytes and is compared here; everything else in these placements is linked.",
       "sections": [
         {
           "section": ".text",
@@ -5757,12 +5757,12 @@
           "end": "0x8011F25C"
         },
         {
-          "symbol": "AssignIsPlayStyle4",
+          "symbol": "AssignIsPlayType4",
           "start": "0x8011F25C",
           "end": "0x8011F290"
         },
         {
-          "symbol": "AssignIsPlayStyle18",
+          "symbol": "AssignIsPlayType18",
           "start": "0x8011F290",
           "end": "0x8011F2C4"
         },

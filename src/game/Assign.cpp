@@ -3705,8 +3705,8 @@ extern "C" int AssignPlayInfoSyncCompare(void *p, void *q);
 extern "C" int AssignIsPlayType11To18(void);
 extern "C" int AssignPlayHasSlots(void);
 extern "C" int AssignIsPlayType16(void);
-extern "C" int AssignIsPlayStyle4(void);
-extern "C" int AssignIsPlayStyle18(void);
+extern "C" int AssignIsPlayType4(void);
+extern "C" int AssignIsPlayType18(void);
 extern "C" int AssignIsPlayType5(void);
 extern "C" int AssignIsPlayType21(void);
 extern "C" unsigned char AssignPlayInfoGetSpotIndex(void);
@@ -15936,7 +15936,7 @@ extern "C" int fn_8010CE2C(Object_80039F5C *p)
     int result = 0;
 
     if (p->mpState->mId == 27 && ((State_8010CAE8 *)&p->mUnknown336)->mUnknown20 == 2) {
-        if (AssignIsPlayStyle4() || AssignIsPlayStyle18()) {
+        if (AssignIsPlayType4() || AssignIsPlayType18()) {
             result = 1;
         }
     }
@@ -23753,14 +23753,14 @@ int AssignIsPlayType16(void)
 }
 
 extern "C" {
-int AssignIsPlayStyle4(void)
+int AssignIsPlayType4(void)
 {
     return PlayBookGetPlay(ScrmGetOffenseTeam())->mUnknown14 == 4;
 }
 }
 
 extern "C" {
-int AssignIsPlayStyle18(void)
+int AssignIsPlayType18(void)
 {
     return PlayBookGetPlay(ScrmGetOffenseTeam())->mUnknown14 == 18;
 }
