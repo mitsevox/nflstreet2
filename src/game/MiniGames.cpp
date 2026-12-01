@@ -4787,27 +4787,32 @@ void MiniGameJumpBallC::Stop()
 
 extern "C" {
 
+static inline unsigned int JumpBallScore(JumpBallScoreEntry_t *pEntry)
+{
+    return pEntry->mUnknown10 + pEntry->mUnknown8 * 2;
+}
+
 int MiniGameJumpBallIsTied(MiniGameJumpBallC *p)
 {
+    int result;
     if (p->mUnknown40 == 0) {
-        JumpBallScoreEntry_t *pFirst = &p->mpUnknown1C->mpUnknown36->mEntries[0];
-        JumpBallScoreEntry_t *pSecond = pFirst + 1;
+        JumpBallScoreTable_t *pTable = p->mpUnknown1C->mpUnknown36;
 
-        return pFirst->mUnknown10 + pFirst->mUnknown8 * 2 ==
-               pSecond->mUnknown10 + pSecond->mUnknown8 * 2;
+        result = JumpBallScore(&pTable->mEntries[0]) == JumpBallScore(&pTable->mEntries[1]);
     } else {
         JumpBallScoreTable_t *pTable = p->mpUnknown1C->mpUnknown36;
+        unsigned int score = JumpBallScore(&pTable->mEntries[0]);
         int lower = 0;
-        unsigned int score = pTable->mEntries[0].mUnknown10 + pTable->mEntries[0].mUnknown8 * 2;
         unsigned int i;
 
         for (i = 1; i < pTable->mCount; i++) {
-            if (pTable->mEntries[i].mUnknown10 + pTable->mEntries[i].mUnknown8 * 2 < score) {
+            if (JumpBallScore(&pTable->mEntries[i]) < score) {
                 lower = 1;
             }
         }
-        return !lower;
+        result = !lower;
     }
+    return result;
 }
 
 void MiniGameJumpBallClampLineup(MiniGameJumpBallC *p)
