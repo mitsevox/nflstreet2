@@ -5436,53 +5436,49 @@ extern "C" void fn_800F30AC(PlyrInfo_t *p, PlyrInfo_t *pOther, Points_800F3A6C *
     Block_800F4A74 *pBlock = (Block_800F4A74 *)&p->mUnknown336;
     Vec3_t target = pInfo->mUnknown16;
     Vec3_t origin = pInfo->mUnknown4;
-    Vec3_t delta;
-    Vec3_t *pDelta = &delta;
+    FieldPoint_t delta;
     int heading;
     int angle;
     int turn;
-    int result;
 
-    Vec2Sub(pDelta, &origin, &target);
-    heading = MathArcTan2(pDelta->mY, pDelta->mX);
+    Vec2Sub(&delta, &origin, &target);
+    heading = MathArcTan2(delta.mY, delta.mX);
     if (pOther != 0) {
-        Vec2Sub(pDelta, &origin, &pOther->mMotion.mPos);
-        if (Vec2Magnitude(pDelta) > 2.0f) {
-            angle = MathArcTan2(pDelta->mY, pDelta->mX);
+        Vec2Sub(&delta, &origin, &pOther->mMotion.mPos);
+        if (Vec2Magnitude(&delta) > 2.0f) {
+            angle = MathArcTan2(delta.mY, delta.mX);
             turn = MathAngleDiff(heading, angle);
             if (turn <= 0x1FFFFF) {
-                result = 0;
+                pBlock->mUnknown24 = 0;
             } else if (turn > 0x600000) {
-                result = 1;
-            } else if (((heading - angle) & 0xFFFFFF) > 0x7FFFFF) {
-                result = 3;
+                pBlock->mUnknown24 = 1;
+            } else if (((heading - angle) & 0xFFFFFF) <= 0x7FFFFF) {
+                pBlock->mUnknown24 = 2;
             } else {
-                result = 2;
+                pBlock->mUnknown24 = 3;
             }
         } else {
-            result = 4;
+            pBlock->mUnknown24 = 4;
         }
     } else {
-        result = 1;
+        pBlock->mUnknown24 = 1;
     }
-    pBlock->mUnknown24 = result;
-    Vec2Sub(pDelta, &origin, &p->mMotion.mPos);
-    if (Vec2Magnitude(pDelta) > 2.0f) {
-        angle = MathArcTan2(pDelta->mY, pDelta->mX);
+    Vec2Sub(&delta, &origin, &p->mMotion.mPos);
+    if (Vec2Magnitude(&delta) > 2.0f) {
+        angle = MathArcTan2(delta.mY, delta.mX);
         turn = MathAngleDiff(heading, angle);
         if (turn <= 0x1FFFFF) {
-            result = 0;
+            pBlock->mUnknown20 = 0;
         } else if (turn > 0x600000) {
-            result = 1;
-        } else if (((heading - angle) & 0xFFFFFF) > 0x7FFFFF) {
-            result = 3;
+            pBlock->mUnknown20 = 1;
+        } else if (((heading - angle) & 0xFFFFFF) <= 0x7FFFFF) {
+            pBlock->mUnknown20 = 2;
         } else {
-            result = 2;
+            pBlock->mUnknown20 = 3;
         }
     } else {
-        result = 4;
+        pBlock->mUnknown20 = 4;
     }
-    pBlock->mUnknown20 = result;
 }
 
 extern "C" void JumpBallChaseResetBlock(PlyrInfo_t *p, Block_800F4A74 *pBlock, Points_800F3A6C *pInfo) {
@@ -6056,6 +6052,8 @@ extern "C" int JumpBallChaseUpdate(PlyrInfo_t *p) {
         FieldPoint_t aim;
         float value;
         PlyrInfo_t *pOther;
+        // FAKEMATCH: one flag local holds the zero the block bytes are cleared with and the 1 stored to +60 in case 0 (the target keeps both in r28)
+        int flag;
 
         if (pBlock->mUnknown63 != 0) {
             JumpBallChaseGetBallInfo(&points, pBlock->mUnknown62);
@@ -6072,6 +6070,7 @@ extern "C" int JumpBallChaseUpdate(PlyrInfo_t *p) {
         }
         if (pBlock->mUnknown63 != 0) {
             pOther = JumpBallChaseFindRival(p, &points);
+            flag = 0;
             if (--pBlock->mUnknown58 < 0) {
                 int rating;
                 int spread;
@@ -6082,23 +6081,24 @@ extern "C" int JumpBallChaseUpdate(PlyrInfo_t *p) {
                 target.mX = 0.0f;
                 aim.mY = 0.0f;
                 aim.mX = 0.0f;
-                rating = p->mRatings[3];
-                if (p->mRatings[8] > rating) {
+                if (p->mRatings[8] > p->mRatings[3]) {
                     rating = p->mRatings[8];
+                } else {
+                    rating = p->mRatings[3];
                 }
                 spread = 255 - rating;
                 if (spread < 0) {
                     spread = 0;
                 }
                 delay = SyncRandGetRange(0, spread >> 5) + GameSkillGetJumpBallDelay(p);
-                pBlock->mUnknown48 = 0;
-                pBlock->mUnknown52 = 0;
-                pBlock->mUnknown53 = 0;
-                pBlock->mUnknown54 = 0;
-                pBlock->mUnknown55 = 0;
-                pBlock->mUnknown61 = 0;
                 pBlock->mUnknown58 = delay;
+                pBlock->mUnknown52 = flag;
+                pBlock->mUnknown53 = flag;
+                pBlock->mUnknown54 = flag;
+                pBlock->mUnknown55 = flag;
+                pBlock->mUnknown61 = flag;
                 pBlock->mUnknown60 = 1;
+                pBlock->mUnknown48 = flag;
                 if (ScrmTestPlayFlag(11) == 0) {
                     ScrmTestPlayFlag(12);
                 }
@@ -6110,7 +6110,8 @@ extern "C" int JumpBallChaseUpdate(PlyrInfo_t *p) {
                 switch (pBlock->mUnknown49) {
                 case 0:
                     JumpBallChaseGetReceiverSpot(p, pOther, &target, &aim, &points);
-                    pBlock->mUnknown60 = 1;
+                    flag = 1;
+                    pBlock->mUnknown60 = flag;
                     break;
                 case 1:
                     fn_800F3D38(p, pOther, &target, &aim, &info, &points, &value);
@@ -8134,9 +8135,12 @@ extern "C" void AssignBlockRefreshTarget(PlyrInfo_t *p, int *pRef) {
 }
 
 extern "C" int fn_800FA098() {
+    // FAKEMATCH: MathArcTan2 declared const here only, so the dead heading call below survives cse1 (it puts goal into the frame) and flow then deletes it
+    extern int MathArcTan2(float y, float x) __attribute__((const));
     FieldPoint_t goal;
 
     goal = ScrmGetBallSpot();
+    MathArcTan2(goal.mY, goal.mX);
     MiniGameGetType();
     AssignEngageSysGetFrames();
     return 0;
@@ -9454,8 +9458,8 @@ extern "C" int fn_800FCE58(PlyrInfo_t *p, Block_800FCC24 *pBlock) {
 
     target.mX = pBlock->mUnknown4[pBlock->mUnknown32].mX;
     target.mY = pBlock->mUnknown4[pBlock->mUnknown32].mY;
-    t = (p->mMotion.mPos.mY - (ball.mY - 4.5f)) / 3.0f;
     side = p->mMotion.mPos.mX > target.mX ? 0x800000 : 0;
+    t = (p->mMotion.mPos.mY - (ball.mY - 4.5f)) / 3.0f;
     t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
     return ((int)(t * (side * 2.1457672e-05f) * 46603.38f) + (int)((1.0f - t) * (up * 2.1457672e-05f) * 46603.38f)) & 0xFFFFFF;
 }
@@ -15529,10 +15533,11 @@ extern "C" int fn_8010BED4(PlyrInfo_t *p)
     pState->mUnknown12 = p->mMotion.mFacing;
     pState->mUnknown4 = p->mUnknown528.mUnknown0;
     pState->mUnknown48 = 0;
-    pState->mUnknown0 = p->mMotion.mPos.mX - ScrmGetBallSpot().mX;
+    FieldPoint_t ball = ScrmGetBallSpot();
+    pState->mUnknown0 = p->mMotion.mPos.mX - ball.mX;
     pState->mUnknown52 = 0;
-    pState->mUnknown16 = lbl_803EAF30;
     pState->mUnknown56 = p->mpState->mUnknown2;
+    pState->mUnknown16 = lbl_803EAF30;
     return 0;
 }
 
@@ -16819,7 +16824,7 @@ extern "C" int PlyrTrackTargetEnter(PlyrInfo_t *p)
     int time = p->mpState->mUnknown1;
     float fraction = (time & 0x1F) / 31.0f;
 
-    pState->mUnknown16 = (time >> 5) * 60 + (int)(fraction * 60.0f);
+    pState->mUnknown16 = (int)(fraction * 60.0f) + (time >> 5) * 60;
     if (pState->mUnknown16 == 0) {
         pState->mUnknown20 = 0;
     } else {
@@ -16834,10 +16839,10 @@ extern "C" int PlyrTrackTargetEnter(PlyrInfo_t *p)
             pState->mUnknown12 = 0;
         }
         pState->mUnknown8 = p->mMotion.mFacing;
-        pState->mUnknown0 = 0.4f;
         pState->mUnknown4 = p->mMotion.mFacing;
-        pState->mUnknown21 = 0;
+        pState->mUnknown0 = 0.4f;
         pState->mUnknown22 = 0;
+        pState->mUnknown21 = 0;
         if (ScrmIsNotReplay()) {
             pState->mUnknown12 = 99999;
         }
@@ -16849,9 +16854,9 @@ extern "C" int PlyrTrackTargetEnter(PlyrInfo_t *p)
         pState->mUnknown0 = p->mUnknown528.mUnknown0;
         pState->mUnknown4 = p->mMotion.mFacing;
         pState->mUnknown8 = p->mMotion.mFacing;
+        pState->mUnknown22 = p->mUnknown528.mUnknown15;
         pState->mUnknown12 = 0;
         pState->mUnknown21 = 0;
-        pState->mUnknown22 = p->mUnknown528.mUnknown15;
         p->mUnknown512.mUnknown0 = p->mUnknown528.mUnknown0;
         p->mUnknown512.mUnknown4 = p->mUnknown512.mUnknown8 = p->mMotion.mFacing;
         p->mUnknown512.mUnknown14 = 1;

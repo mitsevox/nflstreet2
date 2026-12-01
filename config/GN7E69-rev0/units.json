@@ -14036,24 +14036,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800EFC68",
-          "end": "0x800F30AC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F3284",
           "end": "0x800F3344"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800F3838",
-          "end": "0x800F4AD4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F4E14",
           "end": "0x800F6370"
         },
         {
@@ -14072,12 +14060,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F88E4",
-          "end": "0x800FA098"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FA0DC",
           "end": "0x800FA300"
         },
         {
@@ -14258,16 +14240,8 @@
       "holdouts": {
         "functions": [
           {
-            "function": "fn_800F30AC",
-            "evidence": "evidence.tsv source-form 0x800F30AC-0x800F3284"
-          },
-          {
             "function": "fn_800F3344",
             "evidence": "evidence.tsv source-form 0x800F3344-0x800F3838"
-          },
-          {
-            "function": "JumpBallChaseUpdate",
-            "evidence": "evidence.tsv source-form 0x800F4AD4-0x800F4E14"
           },
           {
             "function": "PlyrMoveToSpotUpdate",
@@ -14280,10 +14254,6 @@
           {
             "function": "AssignBlockApplySideFlag",
             "evidence": "evidence.tsv source-form 0x800F8828-0x800F88E4"
-          },
-          {
-            "function": "fn_800FA098",
-            "evidence": "evidence.tsv source-form 0x800FA098-0x800FA0DC"
           },
           {
             "function": "AssignBlockUpdate",
