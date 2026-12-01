@@ -28844,13 +28844,13 @@
     },
     {
       "source": "src/engine/UIGColorStyle.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/UIGColorStyle.c (0x80220B4C-0x80220CDC) and the data rows of its .sdata and .sbss; linked with holdouts (owner ruling of 2026-11-20): 4 of 5 functions exact, the holdout keeps the original bytes.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/UIGColorStyle.c (0x80220B4C-0x80220CDC) and the data rows of its .sdata and .sbss; the whole file linked (its last holdout UIGCSGetColorStyle exact since wave g1, 2026-12-01).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x80220BE0",
+          "start": "0x80220B4C",
           "end": "0x80220CDC"
         },
         {
@@ -28865,16 +28865,7 @@
           "start": "0x803ECFFC",
           "end": "0x803ED00C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "UIGCSGetColorStyle",
-            "evidence": "evidence.tsv source-form 0x80220B4C-0x80220BE0"
-          }
-        ],
-        "evidence": "lane e1b merge notes (PR #1455 holdouts table): src/engine/UIGColorStyle.c holds out UIGCSGetColorStyle."
-      }
+      ]
     },
     {
       "source": "src/engine/uigrender.c",
