@@ -13146,12 +13146,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800C1C34",
-          "end": "0x800C2150"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C2788",
           "end": "0x800C3BEC"
         },
         {
@@ -13342,10 +13336,6 @@
           {
             "function": "PassLaneSolveTarget",
             "evidence": "evidence.tsv source-form 0x800C146C-0x800C1C34"
-          },
-          {
-            "function": "PlyrSwing9Update",
-            "evidence": "evidence.tsv source-form 0x800C2150-0x800C2788"
           },
           {
             "function": "PlyrAnimPickWallAnim",
