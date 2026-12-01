@@ -1,5 +1,6 @@
 // PostPlayPhase.cpp: the after-the-play phase: replays, skipping, the result
-// announcement and the game-info flags.
+// announcement and the game-info flags, with the field-effect switch and the
+// timed slots it drives.
 
 
 extern "C" void _PostPlayShotDone(int value)
@@ -133,7 +134,7 @@ extern "C" void PostPlayHandleButton(int index, unsigned int event, float value)
     }
 }
 
-extern "C" void PostPlayUpdateQueueFlag(void)
+extern "C" void PostPlayClearReplayWaitFlag(void)
 {
     if (_PostPlay_pState->mUnknown158 == 1 && (unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase) == 1) {
         _PostPlay_pState->mUnknown158 = 0;
@@ -237,7 +238,7 @@ void PostPlayPhase::ForceFinish()
     _PostPlay_pState->mUnknown148 = 1;
 }
 
-extern "C" void PostPlayTryStartReplay(void)
+extern "C" void PostPlayTryShowReplayPrompt(void)
 {
     if (_PostPlay_bReplayPrompted == 0) {
         if (gpReplay->mUnknownD90 != 0) {
@@ -253,7 +254,7 @@ extern "C" void PostPlayTryStartReplay(void)
 
 void PostPlayPhase::UpdateCue(float dt)
 {
-    PostPlayTryStartReplay();
+    PostPlayTryShowReplayPrompt();
     if (ReplayIsHalted(gpReplay) != 0 && _PostPlay_bAutoReplayStarted == 0 && _PostPlay_bAutoReplayEnabled != 0
         && _PostPlay_pState->mUnknown154 > 45) {
         CelebrationSetReplayChannel(_PostPlay_iReplayChannel);
@@ -513,7 +514,7 @@ void PostPlayPhase::OnUpdate(float dt)
     }
     _PostPlay_pState->mUnknown154++;
     finished = 0;
-    PostPlayUpdateQueueFlag();
+    PostPlayClearReplayWaitFlag();
     if (IsHeld(dt) == 0) {
         int busy = GetBusy(dt);
 
@@ -613,7 +614,7 @@ extern "C" void PostPlaySetReplayAllowed(PostPlayPhase *p)
 }
 
 // FAKEMATCH: never-called inline helper; it stands in for the .data records that this unit does not compile
-static inline const char *_StrippedDefenseNames_8029713C(int index)
+static inline const char *_StrippedDefenseNames(int index)
 {
     switch (index) {
     case 0: return "4-3";

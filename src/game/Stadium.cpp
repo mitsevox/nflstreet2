@@ -663,3 +663,4 @@ static float _StrippedScaleClampZero(float x)
         y = 0.0f;
     return y;
 }
+}

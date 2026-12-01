@@ -160,7 +160,3 @@ extern "C" int MathClampOffsetRange(int *p, int offset, int *pValue)
     *pValue = value + offset;
     return changed;
 }
-
-extern const Vector_80039F5C _PlyrSwing_vSide = { -1.0f, 0.0f, 0.0f };
-
-extern const Vector_80039F5C _PlyrSwing_vBack = { 0.0f, 0.0f, -1.0f };

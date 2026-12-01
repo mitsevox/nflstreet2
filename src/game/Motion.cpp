@@ -1,8 +1,6 @@
 // Motion.cpp: per-player motion integration: velocity, turning, friction and
 // ground clamping.
 
-}
-
 extern "C" void MotionClear(Object_800B26B0 *pMotion)
 {
     pMotion->mPos.mX = 0.0f;

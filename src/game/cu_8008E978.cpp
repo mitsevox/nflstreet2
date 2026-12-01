@@ -1,5 +1,5 @@
 // cu_8008E978.cpp: one compiled object of the game's on-field code (one static initializer,
-// 0x800CF100) that holds about 54 original source files: player animation, catching, defensive
+// 0x800CF100) split here into 54 source files by subsystem: player animation, catching, defensive
 // AI, the game phases, Gamebreaker, contact and the turbo meters. The files are #included below in
 // address order. This file keeps what they share: the declarations, the data defined before the
 // first of them, the static initializer's objects and the phase-table wrappers at the end.
@@ -2454,11 +2454,11 @@ struct CallbackListState_t {
     void *mpUnknown4;
 };
 
-typedef void (*Callback_800AFC5C)(int a, unsigned int b, float c);
+typedef void (*CallbackListFn_t)(int a, unsigned int b, float c);
 
 /* Items of the pool at CallbackListState_t +4. */
 struct CallbackListItem_t {
-    Callback_800AFC5C mpCallback0;
+    CallbackListFn_t mpCallback0;
 };
 
 /* Arguments that CallbackListDispatch passes to each item callback. */
@@ -7312,13 +7312,13 @@ extern "C" void PostPlayRequestSkip(int index);
 
 extern "C" void PostPlayHandleButton(int index, unsigned int event, float value);
 
-extern "C" void PostPlayUpdateQueueFlag(void);
+extern "C" void PostPlayClearReplayWaitFlag(void);
 
 extern "C" int _PostPlayCompare(void *p, void *q);
 
 extern "C" int _PostPlayDelayStepUpdate(void *pData);
 
-extern "C" void PostPlayTryStartReplay(void);
+extern "C" void PostPlayTryShowReplayPrompt(void);
 
 extern "C" void PostPlayAnnounceResult(void *p, char *pText);
 

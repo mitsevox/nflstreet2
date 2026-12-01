@@ -1,6 +1,11 @@
 // PassLane.cpp: rates receivers and solves the pass target for the passer.
 
 
+// FAKEMATCH: release form of an assert macro whose empty inline keeps its float literals in the pool.
+static inline void _PassLaneAssertRange(float, float, float)
+{
+}
+
 #define PASSLANE_ASSERT_RANGE(v, lo, hi) _PassLaneAssertRange(v, lo, hi)
 
 extern "C" int PassLaneRateReceiver(Object_80039F5C *p, int kind, unsigned char *pLevel)

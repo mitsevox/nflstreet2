@@ -1,5 +1,5 @@
-// CallbackList.cpp: sorted callback lists that game systems register into and that
-// are saved with the game state.
+// CallbackList.cpp: the callback list (block 'jmsg') that game systems register into
+// and that is saved with the game state.
 
 
 extern "C" int _CallbackListCreate(void *p, int value)
@@ -103,7 +103,7 @@ extern "C" void CallbackListDispatch(int a, int b, float c)
     }
 }
 
-extern "C" void CallbackListAdd(Callback_800AFC5C pCallback)
+extern "C" void CallbackListAdd(CallbackListFn_t pCallback)
 {
     CallbackListItem_t *pItem = (CallbackListItem_t *)DSNewListNode(_CallbackList_pState->mpUnknown4);
 
@@ -111,7 +111,7 @@ extern "C" void CallbackListAdd(Callback_800AFC5C pCallback)
     DSAddListNode(_CallbackList_pState->mpUnknown4, pItem, 1);
 }
 
-extern "C" void CallbackListRemove(Callback_800AFC5C pCallback)
+extern "C" void CallbackListRemove(CallbackListFn_t pCallback)
 {
     CallbackListItem_t key;
     void *pFound;

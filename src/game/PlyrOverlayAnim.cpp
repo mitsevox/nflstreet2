@@ -1,8 +1,6 @@
 // PlyrOverlayAnim.cpp: the third animation layer that overlays upper-body
 // animations on a player.
 
-}
-
 extern "C" int PlyrOverlayAnimTableCallback(Table_80089904 *table, unsigned short key, void *record,
                            AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase)
 {

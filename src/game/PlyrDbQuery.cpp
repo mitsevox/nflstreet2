@@ -1,6 +1,9 @@
 // PlyrDbQuery.cpp: player database queries for a team's roster and depth chart.
 
 
+// FAKEMATCH: release form of an assert macro (empty loop, condition discarded).
+#define GAMESETUP_ASSERT(e) do { } while (0)
+
 extern "C" unsigned short PlyrFindIdIndex(unsigned short *p, int value)
 {
     unsigned short i = 0;
@@ -100,9 +103,4 @@ static inline QueryCursor _GameSetupDeclareAglp(int id)
 static inline int _GameSetupFetchAglp(QueryCursor *pCursor, int *pSkill, int *pForm)
 {
     return TDbCompilePerformOp(0, "fetch from \x8a 'IKSP' into \x82 and 'CFRP' into \x82\n", pCursor, pSkill, pForm);
-}
-
-// FAKEMATCH: release form of an assert macro whose empty inline keeps its float literals in the pool.
-static inline void _PassLaneAssertRange(float, float, float)
-{
 }

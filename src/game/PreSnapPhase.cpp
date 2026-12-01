@@ -1457,9 +1457,6 @@ void PreSnapPhase::UnusedHook()
 {
 }
 
-// FAKEMATCH: release form of an assert macro (empty loop, condition discarded).
-#define GAMESETUP_ASSERT(e) do { } while (0)
-
 extern "C" void PreSnapCloseMenus(void *p)
 {
     if (GamePlayGetMode() == 2) {

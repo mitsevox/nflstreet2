@@ -15383,7 +15383,7 @@
           "end": "0x800B8940"
         },
         {
-          "symbol": "PostPlayUpdateQueueFlag",
+          "symbol": "PostPlayClearReplayWaitFlag",
           "start": "0x800B8940",
           "end": "0x800B898C"
         },
@@ -15418,7 +15418,7 @@
           "end": "0x800B8C9C"
         },
         {
-          "symbol": "PostPlayTryStartReplay",
+          "symbol": "PostPlayTryShowReplayPrompt",
           "start": "0x800B8C9C",
           "end": "0x800B8D28"
         },

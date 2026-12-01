@@ -1,6 +1,10 @@
 // PlyrSwing.cpp: the swinging-chain updates of player models.
 
 
+extern const Vector_80039F5C _PlyrSwing_vSide = { -1.0f, 0.0f, 0.0f };
+
+extern const Vector_80039F5C _PlyrSwing_vBack = { 0.0f, 0.0f, -1.0f };
+
 extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBlock, int a)
 {
     Vector_80039F5C pos;

@@ -1,6 +1,13 @@
 // CatchAnim.cpp: catching: the receiver's wrist reach, the catch animation tables
 // and the search for the catch animation that fits the ball.
 
+// FAKEMATCH: invented name and body; only its constant pool (the 0.0f word 0x80296158) is evidenced
+extern "C" {
+static void _ReachClearTarget(Object_80039F5C *p, Vector_80039F5C *pOut, Data_80096E74 *pData)
+{
+    pOut->mX = pOut->mY = pOut->mZ = 0.0f;
+}
+
 }
 
 /* PlyrTrackStartHand callback: puts pOut at the wrist joint of the side pData

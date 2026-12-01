@@ -412,3 +412,4 @@ static void _StrippedClearValue(float *p)
 {
     p[0] = 0.0f;
 }
+}

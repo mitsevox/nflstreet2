@@ -271,10 +271,3 @@ extern "C" void AnimPlaybackStopAll(void)
         }
     }
 }
-
-// FAKEMATCH: invented name and body; only its constant pool (the 0.0f word 0x80296158) is evidenced
-extern "C" {
-static void _ReachClearTarget(Object_80039F5C *p, Vector_80039F5C *pOut, Data_80096E74 *pData)
-{
-    pOut->mX = pOut->mY = pOut->mZ = 0.0f;
-}
