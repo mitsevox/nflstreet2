@@ -8367,19 +8367,13 @@
     },
     {
       "source": "src/game/GearDb.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8007BA48-0x8007C7E8 (src/game/GearDb.cpp), its function, name and data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout GearDbUpgradeItem keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8007BA48-0x8007C7E8 (src/game/GearDb.cpp), its function, name and data rows; the whole file linked (its last holdout GearDbUpgradeItem exact since wave cl1, 2026-11-29).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8007BA48",
-          "end": "0x8007BF60"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8007C46C",
           "end": "0x8007C7E8"
         },
         {
@@ -8394,16 +8388,7 @@
           "start": "0x802D6558",
           "end": "0x802D6690"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "GearDbUpgradeItem",
-            "evidence": "evidence.tsv source-form 0x8007BF60-0x8007C46C"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (round 2 lane 2 holdout table)"
-      }
+      ]
     },
     {
       "source": "src/game/SpchIGSystem.cpp",
