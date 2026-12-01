@@ -5,7 +5,7 @@
 #include "game/AudmonEvent.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/Vec3Magnitude.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include <math.h>
 
 struct PlyrAlignApproachState_t {
@@ -161,7 +161,7 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
     return;
   }
   {
-    int current = fn_801BE648(player->mpUnknown792);
+    int current = AnimStGetCurrentState(player->mpUnknown792);
     if (!(player->mMotion.mPos.mY >=
           ScrmGetTeamSetupSpot(player->mIdBytes[2]).mY + 0.15625f + lbl_803EAD38)) {
       if (current != 86) {
@@ -189,9 +189,9 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
         MathAngleDiff(player->mMotion.mFacing, 0xC00000) <= 0x18E38D &&
         (current == 74 || current == 160 || current == 73) &&
         !PlayerActionIsNearLine(player)) {
-      fn_801BE068(player->mpUnknown792, player->mpUnknown796,
+      AnimStStartState(player->mpUnknown792, player->mpUnknown796,
                   player->mpUnknown800, 73, 1.0f, player);
-      fn_801BE068(player->mpUnknown792, player->mpUnknown796,
+      AnimStStartState(player->mpUnknown792, player->mpUnknown796,
                   player->mpUnknown800, 85, 1.0f, player);
     }
     state->unk_0x1 = 0;
@@ -210,7 +210,7 @@ void PlyrAlignUpdateLane(Object_80039F5C *player) {
     break;
   }
   case 3: {
-    if (fn_801BE648(player->mpUnknown792) != 28) {
+    if (AnimStGetCurrentState(player->mpUnknown792) != 28) {
       PlayerPathStartSideAnim(player, 1, 1);
       break;
     }

@@ -138,7 +138,7 @@ void PlyrMoveUpdate(Object_80039F5C *p, float f);
 void ScrmSpotCheckRetreat(void);
 int AnimMotBlendRootAngle(void *a, void *b, int c, void *d, int e, int f);
 int AnimMotBlendRootOffset(void *a, void *b, int c, void *d, int e, int f);
-unsigned short fn_801BE648(void *p);
+unsigned short AnimStGetCurrentState(void *p);
 
 void PlyrPoseBlendRawEntries(void *pBlock, int a, unsigned int index);
 void PlyrPoseSetBlend(void *pBlock, int a);
@@ -154,7 +154,7 @@ void AnimChanProcess(void *a, void *b, float f, Object_80039F5C *p);
 int AnimMotCreateWeightList(void *a, void *b, void *c);
 void AnimMotRotateHalfTurn(void *a, void *b);
 void AnimStInitStructure(void *p);
-void fn_801BE420(void *a, void *b, void *c, Object_80039F5C *p, float f);
+void AnimStProcess(void *a, void *b, void *c, Object_80039F5C *p, float f);
 
 void PlyrClearPendingMsg(Object_80039F5C *p, int a);
 CollideSet_t *PlyrMgrGetCollideSet(void);
@@ -552,7 +552,7 @@ extern "C" void PlyrAnimUpdateOverlay(Object_80039F5C *p, PlyrModelView_t *pBloc
 {
     PlyrSlot_t *pPlayer = (PlyrSlot_t *)p;
 
-    fn_801BE420(pPlayer->mUnknown3604, &pPlayer->mUnknown3096, pPlayer->mUnknown3108, p, f);
+    AnimStProcess(pPlayer->mUnknown3604, &pPlayer->mUnknown3096, pPlayer->mUnknown3108, p, f);
     AnimChanProcess(&pPlayer->mUnknown3096, pPlayer->mUnknown3108, f, p);
     PlyrPoseSetBlend(pBlock, AnimMotCreateWeightList(&pPlayer->mUnknown3096, pPlayer->mUnknown3108, pPlayer->mUnknown3604));
 }
@@ -564,7 +564,7 @@ extern "C" void PlyrAnimUpdateHands(Object_80039F5C *p, PlyrModelView_t *pBlock,
 
     for (i = 0; i <= 1; i++) {
         if (pBlock->mFlags & 32) {
-            fn_801BE420(pPlayer->mUnknown4528[i], &pPlayer->mUnknown4008[i], pPlayer->mUnknown4032[i], p, f);
+            AnimStProcess(pPlayer->mUnknown4528[i], &pPlayer->mUnknown4008[i], pPlayer->mUnknown4032[i], p, f);
             AnimChanProcess(&pPlayer->mUnknown4008[i], pPlayer->mUnknown4032[i], f, p);
             PlyrPoseBlendRawEntries(pBlock, AnimMotCreateWeightList(&pPlayer->mUnknown4008[i], pPlayer->mUnknown4032[i], pPlayer->mUnknown4528[i]), i);
         } else if (PlyrHandUpdateBlend(pBlock->mUnknown116, i) != 0) {
@@ -839,7 +839,7 @@ extern "C" void PlyrMgrUpdatePoses(float dt)
     for (i = 0; i < count; i++) {
         p = &_PlyrMgr_pManager->mpPlayers[i].mObject;
 
-        fn_801BE420(p->mUnknown1244 + 1252, p->mUnknown1244, p->mUnknown1244 + 12, p, dt);
+        AnimStProcess(p->mUnknown1244 + 1252, p->mUnknown1244, p->mUnknown1244 + 12, p, dt);
     }
     for (i = 0; i < count; i++) {
         p = &_PlyrMgr_pManager->mpPlayers[i].mObject;
@@ -856,9 +856,9 @@ extern "C" void PlyrMgrUpdatePoses(float dt)
         texture = AnimMotCreateWeightList(p->mUnknown1244, p->mUnknown1244 + 12, p->mUnknown1244 + 1252);
         PlyrPoseBlendEntries(pBlock, texture);
         p->mUnknown544 = AnimMotBlendRootAngle(p->mUnknown1244, p->mUnknown1244 + 12, texture, &p->mUnknown548,
-                                     fn_801BE648(p->mpUnknown792), (p->mFlags & 0x200) == 0);
+                                     AnimStGetCurrentState(p->mpUnknown792), (p->mFlags & 0x200) == 0);
         p->mUnknown545 = AnimMotBlendRootOffset(p->mUnknown1244, p->mUnknown1244 + 12, texture, p->mUnknown552,
-                                     fn_801BE648(p->mpUnknown792), (p->mFlags & 0x200) == 0);
+                                     AnimStGetCurrentState(p->mpUnknown792), (p->mFlags & 0x200) == 0);
         PlyrPoseBlendRootAngles(pBlock, p->mUnknown1244 + 12, *(unsigned short *)(p->mUnknown1244 + 4), p->mUnknown1244 + 1252);
         PlyrAnimPostUpdate(p, pBlock);
     }
@@ -1138,7 +1138,7 @@ extern "C" void PlyrUpdateCollRecord(CollideObject_t *pRecord)
     } else {
         int single = pRecord->mUnknown2F == 1;
 
-        switch (fn_801BE648(p->mpUnknown792)) {
+        switch (AnimStGetCurrentState(p->mpUnknown792)) {
         case 0x25:
         case 0x2B:
         case 0x30:

@@ -41,7 +41,7 @@ void CarrierMoveStartAnim(Object_80039F5C *p);
 void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 float AssignDirGetTotalCostVs(Object_80039F5C *p, Object_80039F5C *a, int b);
-int fn_801BE068(void *a, void *b, void *c, unsigned short d, float f, void *e);
+int AnimStStartState(void *a, void *b, void *c, unsigned short d, float f, void *e);
 void fn_8009BD60(Object_80039F5C *p);
 void AnimSeqSetSpeed(void *p, float value);
 float MathInverse(float value);
@@ -149,7 +149,7 @@ extern "C" void CarrierMoveStartAnim(Object_80039F5C *p) {
             p->mUnknown1008.mUnknown2 = 2;
         else
             p->mUnknown1008.mUnknown2 = 3;
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 180, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 180, 1.0f, p);
         switch (p->mUnknown1008.mUnknown2) {
         case 1:
             if (p->mUnknown1008.mUnknown1 == 2)
@@ -172,7 +172,7 @@ extern "C" void CarrierMoveStartAnim(Object_80039F5C *p) {
         }
     } else {
         PlayerMoveSetResult(p, 0);
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 24, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 24, 1.0f, p);
     }
     if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 24) || AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 180)) {
         AnimChannel_t *pRecords = p->mpUnknown800;

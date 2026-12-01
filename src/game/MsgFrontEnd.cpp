@@ -230,7 +230,7 @@ int PerPollSingleDevice(int a);
 unsigned int PerGetNumDevices(void);
 int PerGetDeviceStatus(int a);
 void PerCheckConnectAll(void);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 int UIGLibraryLoadItem(void *pObject, int a, int b);
 void UIGLibraryUnLoadItem(void *pObject, int a, int b);
 void *UIGLibraryGetGlobal(int index);
@@ -239,8 +239,8 @@ void DbOcmtClear(void);
 void DbOptionsSetTpom(int tag, int a);
 int DbNiomIsModeActive(void);
 int DbNiomEndMode(void);
-void fn_8022A490(int a);
-int fn_8022A508(int a, int b, int c, int d, int e);
+void DbMttsResetSlots(int a);
+int DbMttsSetSlotTeam(int a, int b, int c, int d, int e);
 int DbUtilRandomRange(unsigned int low, unsigned int high);
 void DbFnigSetHomeOffPlaybook(int a);
 void DbFnigSetHomeDefPlaybook(int a);
@@ -250,7 +250,7 @@ int DbUserGetId(int index);
 int DbUserFindIndex(int a);
 int DbUserGetCurrent(void);
 
-extern char lbl_802EBE24[];
+extern char File_TemplateStr[];
 extern void *gUISMainInfo;
 
 int MsgMainMenuHandleMessage(unsigned int id, MenuArg_t *pArgs, int count, int *pResult);
@@ -455,7 +455,7 @@ void MsgMainMenuLeave(int mode)
         }
         if (save) {
             request.mSize = 0x96000;
-            request.mpName = lbl_802EBE24;
+            request.mpName = File_TemplateStr;
             request.mCount = 1;
             if (DbNiomIsModeActive()) {
                 SndgMusicPumpFrame(0);
@@ -471,7 +471,7 @@ void MsgMainMenuLeave(int mode)
                     TDbCompilePerformOp(0, "update 'FNIG' set 'YTPG' = \x82\n", _MsgMainMenu_iPlayType);
                 }
                 DbOptionsSetTpom(0x544E464F, 2);
-                fn_8022A490(2);
+                DbMttsResetSlots(2);
                 break;
             case 7:
             case 8:
@@ -488,7 +488,7 @@ void MsgMainMenuLeave(int mode)
                 SndgMusicPumpFrame(0);
                 DbOptionsSetTpom(0x544E464F, 2);
                 SndgMusicPumpFrame(0);
-                fn_8022A490(2);
+                DbMttsResetSlots(2);
                 break;
             }
         } else if (_MsgMainMenu_bEditOpen) {
@@ -668,7 +668,7 @@ int MsgMainMenuIsShown(void)
     unsigned short b = 0;
     int result;
 
-    fn_80219650(gUISMainInfo, &a, &b);
+    UISGetActiveScreen(gUISMainInfo, &a, &b);
     result = 0;
     if (a == 0 && b == 1 && _MsgMainMenu_bEntered) {
         result = _MsgMainMenu_iBusy == 0;
@@ -2864,8 +2864,8 @@ void MsgTeamSelectExit(void)
     if (MsgGameGetSetupState() == 1) {
         GameInfoSet(0, id0);
         GameInfoSet(1, id1);
-        fn_8022A508(0, id0, id0, 0, value0);
-        fn_8022A508(1, id1, id1, 0, value1);
+        DbMttsSetSlotTeam(0, id0, id0, 0, value0);
+        DbMttsSetSlotTeam(1, id1, id1, 0, value1);
         DbFnigSetHomeOffPlaybook(0);
         DbFnigSetHomeDefPlaybook(0);
         DbFnigSetAwayOffPlaybook(0);
@@ -3341,7 +3341,7 @@ int MsgStartScreenIsShown(void)
 {
     unsigned short a = 0;
     unsigned short b = 0;
-    fn_80219650(gUISMainInfo, &a, &b);
+    UISGetActiveScreen(gUISMainInfo, &a, &b);
     return a == 0 && b == 3 && _MsgStartScreen_bShown;
 }
 

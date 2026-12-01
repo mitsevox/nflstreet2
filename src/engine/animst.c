@@ -6,7 +6,7 @@
 #include "engine/SysSetLastErrorFunc.h"
 #include "game/fn_801D2B7C.h"
 
-extern AnimStStateDefs_t **lbl_803EBB98;
+static AnimStStateDefs_t **_AnimSt_pObjTypeStateDefs = 0;
 static AnimStateAnimList_t _AnimSt_pStatAnimList;
 static int _AnimSt_NumObjTypes;
 
@@ -17,7 +17,7 @@ int _AnimStCallSelectAnimFunc(unsigned short type, unsigned short key, void *pOw
         return 0;
     }
     AnimFileGetStateAnimList(type, key, &_AnimSt_pStatAnimList);
-    return lbl_803EBB98[type]->mpUnknown4[key](&_AnimSt_pStatAnimList, key, pObject, pRecords, pOwner, event);
+    return _AnimSt_pObjTypeStateDefs[type]->mpUnknown4[key](&_AnimSt_pStatAnimList, key, pObject, pRecords, pOwner, event);
 }
 
 void _AnimStOrganizeInfo(AnimStInfo_t *p)
@@ -157,31 +157,31 @@ unsigned short _AnimStMakeUniqueTransitionState(AnimStInfo_t *p)
     return key;
 }
 
-int fn_801BDF90(int count)
+int AnimStInit(int count)
 {
     int result;
 
-    lbl_803EBB98 = fn_801D2B7C(count * 4, 0, 0);
+    _AnimSt_pObjTypeStateDefs = fn_801D2B7C(count * 4, 0, 0);
     result = SysGetLastError();
     _AnimSt_NumObjTypes = count;
-    if (lbl_803EBB98 != 0) {
-        memset(lbl_803EBB98, 0, count * 4);
+    if (_AnimSt_pObjTypeStateDefs != 0) {
+        memset(_AnimSt_pObjTypeStateDefs, 0, count * 4);
     }
     return result;
 }
 
-int fn_801BDFF8(void)
+int AnimStShutdown(void)
 {
-    if (lbl_803EBB98 != 0) {
-        fn_801D2BD0(lbl_803EBB98);
-        lbl_803EBB98 = 0;
+    if (_AnimSt_pObjTypeStateDefs != 0) {
+        fn_801D2BD0(_AnimSt_pObjTypeStateDefs);
+        _AnimSt_pObjTypeStateDefs = 0;
     }
     return 0;
 }
 
-void fn_801BE030(int type, AnimStStateDefs_t *pHandlers)
+void AnimStSetUpObjectType(int type, AnimStStateDefs_t *pHandlers)
 {
-    lbl_803EBB98[type] = pHandlers;
+    _AnimSt_pObjTypeStateDefs[type] = pHandlers;
 }
 
 void AnimStInitStructure(AnimStInfo_t *p)
@@ -195,10 +195,10 @@ void AnimStInitStructure(AnimStInfo_t *p)
     }
 }
 
-int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, unsigned short key,
+int AnimStStartState(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, unsigned short key,
                 float weight, void *pOwner)
 {
-    unsigned short previous = fn_801BE648(p);
+    unsigned short previous = AnimStGetCurrentState(p);
     unsigned short slot;
     int add;
     int i;
@@ -257,7 +257,7 @@ int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords,
     return 0;
 }
 
-void fn_801BE3C0(AnimStInfo_t *p, float from, float to, unsigned short key, int type, void *pSource)
+void AnimStSetStateWeight(AnimStInfo_t *p, float from, float to, unsigned short key, int type, void *pSource)
 {
     int i;
 
@@ -269,7 +269,7 @@ void fn_801BE3C0(AnimStInfo_t *p, float from, float to, unsigned short key, int 
     }
 }
 
-void fn_801BE420(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, void *pOwner, float step)
+void AnimStProcess(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, void *pOwner, float step)
 {
     int i;
 
@@ -325,19 +325,19 @@ float AnimStGetStateWeight(AnimStInfo_t *p, unsigned short key)
     return 0.0f;
 }
 
-struct Block_801BE60C *fn_801BE60C(AnimStInfo_t *p, unsigned short key)
+void *AnimStGetStateData(AnimStInfo_t *p, unsigned short key)
 {
     int i;
 
     for (i = 0; i < 4; i++) {
         if (p->mUnknown4[i].mUnknown2 != 0 && p->mUnknown4[i].mUnknown0 == key) {
-            return (struct Block_801BE60C *)p->mUnknown4[i].mUnknownC;
+            return p->mUnknown4[i].mUnknownC;
         }
     }
     return 0;
 }
 
-unsigned short fn_801BE648(AnimStInfo_t *p)
+unsigned short AnimStGetCurrentState(AnimStInfo_t *p)
 {
     unsigned short key = 0xFFFF;
     int i;
@@ -350,7 +350,7 @@ unsigned short fn_801BE648(AnimStInfo_t *p)
     return key;
 }
 
-void fn_801BE67C(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, void *pOwner)
+void AnimStCutToCurrentState(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, void *pOwner)
 {
     int i;
 
@@ -366,13 +366,13 @@ void fn_801BE67C(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords
     }
 }
 
-void *fn_801BE72C(unsigned short type, unsigned short key)
+void *AnimStGetStateAnimList(unsigned short type, unsigned short key)
 {
     AnimFileGetStateAnimList(type, key, &_AnimSt_pStatAnimList);
     return &_AnimSt_pStatAnimList;
 }
 
-void fn_801BE760(AnimStInfo_t *p, unsigned short key, unsigned short flags)
+void AnimStSetStateFlags(AnimStInfo_t *p, unsigned short key, unsigned short flags)
 {
     int i;
 

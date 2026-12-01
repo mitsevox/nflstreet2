@@ -24,7 +24,7 @@
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
 #include "game/ScrmGetTeamPlayerCount.h"
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include "game/HudEvents.h"
 #include "game/LivePlayPhase.h"
 #include "game/PreGamePhase.h"
@@ -389,8 +389,8 @@ void RumbleEnable(unsigned char enabled);
 int snprintf(char *pBuffer, int size, const char *pFormat, ...);
 int sprintf(char *pBuffer, const char *pFormat, ...);
 unsigned int strlen(const char *pText);
-void fn_802195E4(void *p, short a, short b);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISActivateScreen(void *p, short a, short b);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 void TutorialPostPrompt(int index, int value);
 void TutorialSetupRosters(void);
 void TutorialSetAnnounceStep(unsigned char value);
@@ -1803,7 +1803,7 @@ void TutorialPreGame::OnUpdate(float dt)
     unsigned short other;
     int busy;
 
-    fn_80219650(gUISMainInfo, &id, &other);
+    UISGetActiveScreen(gUISMainInfo, &id, &other);
     busy = 0;
     if (id == 1) {
         busy = other == 2;
@@ -2049,17 +2049,17 @@ void TutorialPostPlay::OnUpdate(float dt)
                 args[0] = key;
                 args[1] = 1;
                 _Tutorial_bKeyPromptShown = 1;
-                fn_80218FC4(gUISMainInfo, 1, 2, 2, args);
-                fn_802195E4(gUISMainInfo, 1, 2);
+                UISLoadScreen(gUISMainInfo, 1, 2, 2, args);
+                UISActivateScreen(gUISMainInfo, 1, 2);
             } else {
                 int busy = 0;
 
-                fn_80219650(gUISMainInfo, &id, &other);
+                UISGetActiveScreen(gUISMainInfo, &id, &other);
                 if (id == 1) {
                     busy = other == 2;
                 }
                 if (!busy) {
-                    fn_802195E4(gUISMainInfo, 1, 3);
+                    UISActivateScreen(gUISMainInfo, 1, 3);
                     _Tutorial_bKeyPromptShown = 0;
                 }
             }

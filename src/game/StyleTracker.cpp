@@ -270,7 +270,7 @@ void ScrmStatAddTeamInterceptMove(unsigned short team, int value);
 void ScrmStatAddTeamStyleCatch(unsigned short team, int value);
 void ScrmStatAddTeamNinjaCatch(unsigned short team, int value);
 void ScrmStatAddTeamStrip(int team, int value);
-unsigned short fn_801BE648(void *p);
+unsigned short AnimStGetCurrentState(void *p);
 int SyncStateCompareBytes(const void *pA, const void *pB, unsigned int size);
 int Crc32Update(const void *p, int size, int seed);
 
@@ -1675,8 +1675,8 @@ extern "C" void StyleTrackerOnFailedConversion(void) {
 
 extern "C" void StyleTrackerOnFumbleRecovery(Object_80039F5C *p) {
     StyleTrackerTraceEvent(31);
-    if (p != 0 && ScrmIsNotReplay() == 0 && fn_801BE648(p->mpUnknown792) != 234 &&
-        fn_801BE648(p->mpUnknown792) != 238) {
+    if (p != 0 && ScrmIsNotReplay() == 0 && AnimStGetCurrentState(p->mpUnknown792) != 234 &&
+        AnimStGetCurrentState(p->mpUnknown792) != 238) {
         if (ScrmGetPlayTurnovers() == 0 && p->mIdBytes[2] == ScrmGetSnapDefense() && _StyleTracker_pState->mSavedRunAwardPending != 0 &&
             _StyleTracker_pState->mSavedRunAward != 0) {
             _StyleTracker_pState->mApplySavedRunBonus = 1;
@@ -2445,7 +2445,7 @@ extern "C" void StyleTrackerBeginDefensiveMove(Object_80039F5C *p, int flag) {
             _StyleTracker_pState->mpDefensiveMovePlayer = p;
             _StyleTracker_pState->mDefensiveMoveActive = 1;
             _StyleTracker_pState->mStyleDefensiveMove = flag;
-            if (flag != 0 && fn_801BE648(p->mpUnknown792) != 246 && fn_801BE648(p->mpUnknown792) != 242) {
+            if (flag != 0 && AnimStGetCurrentState(p->mpUnknown792) != 246 && AnimStGetCurrentState(p->mpUnknown792) != 242) {
                 TutorialSetMoveDone(39, 1);
             }
             StyleTrackerProcessEvent(81, p->mIdBytes[2], 1);

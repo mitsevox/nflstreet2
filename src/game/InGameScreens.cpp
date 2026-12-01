@@ -21,7 +21,7 @@
 #include "game/TDbCompilePerformOp.h"
 #include "game/fn_801D2B7C.h"
 
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include <string.h>
 #include <string.h>
 
@@ -2676,9 +2676,9 @@ int InGameOverlayOpen(int value) {
     if(_InGameScreens_iOverlayScreen==3) {
         _InGameScreens_iOverlayScreen=value;
         switch(value) {
-        case 0:fn_80218FC4(gUISMainInfo,3,9,0,0);_InGameScreens_iOverlayState=0;break;
-        case 1:fn_80218FC4(gUISMainInfo,3,12,0,0);_InGameScreens_iOverlayState=0;break;
-        case 2:fn_80218FC4(gUISMainInfo,3,23,0,0);_InGameScreens_iOverlayState=0;break;
+        case 0:UISLoadScreen(gUISMainInfo,3,9,0,0);_InGameScreens_iOverlayState=0;break;
+        case 1:UISLoadScreen(gUISMainInfo,3,12,0,0);_InGameScreens_iOverlayState=0;break;
+        case 2:UISLoadScreen(gUISMainInfo,3,23,0,0);_InGameScreens_iOverlayState=0;break;
         default:ok=0;break;
         }
     } else ok=0;

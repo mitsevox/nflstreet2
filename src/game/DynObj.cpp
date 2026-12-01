@@ -95,7 +95,7 @@ struct AnimSeqncrStatic_t {
 typedef int (*BigObjAnimHandlerFunc)(BigObjAnimVariantTable_t *pTable, unsigned short c, void *a, void *b,
                                 BigObjInst *pObject, int skip);
 
-/* Handler set registered with fn_801BE030: a count and the handler array. */
+/* Handler set registered with AnimStSetUpObjectType: a count and the handler array. */
 struct BigObjAnimHandlerSet_t {
     unsigned short mCount;
     BigObjAnimHandlerFunc *mpHandlers;
@@ -157,8 +157,8 @@ int fn_800C47C4(void);
 void ParticleSysSetEffectFile(int type, int index);
 int ResFindIndexByName(int set, const char *pName);
 void BigObjEmitParticles(void *pData, float t, BigObjInst *pObject, BigObj_t *pOwner);
-int fn_801BE068(void *pA, void *pB, void *pC, unsigned short key, float value, void *p);
-unsigned short fn_801BE648(void *p);
+int AnimStStartState(void *pA, void *pB, void *pC, unsigned short key, float value, void *p);
+unsigned short AnimStGetCurrentState(void *p);
 void BigObjUpdatePartTimers(BigObj_t *pOwner);
 void DynObjSetPartState(BigObj_t *pOwner, int a, int b);
 void PhysSetBodyPose(int id, float *pA, float *pB);
@@ -180,7 +180,7 @@ short *BigObjAnimAllocSamples(int count);
 void AnimChanInitChannels(void *p, void *q);
 int AnimFileLoadResident(int id, int a);
 int AnimFileGetSlotFromFileNum(int a, int b);
-void fn_801BE030(int type, BigObjAnimHandlerSet_t *pTable);
+void AnimStSetUpObjectType(int type, BigObjAnimHandlerSet_t *pTable);
 void AnimStInitStructure(void *p);
 AnimSeqncrStatic_t *AnimSeqncrGetStaticPtr(Actor_801C009C *pActor, int index);
 int MathArcTan2(float y, float x);
@@ -662,7 +662,7 @@ void BigObjAnimInitObject(BigObjInst *pObject, int index)
 void BigObjAnimRegisterHandlers(void)
 {
     BigObjAnimInitHandlers(_BigObjAnim_aHandlers, 102);
-    fn_801BE030(10, &_BigObjAnim_sHandlerSet);
+    AnimStSetUpObjectType(10, &_BigObjAnim_sHandlerSet);
 }
 
 void BigObjAnimWritePose(AnimPose_t *pPose, BitStream_t *pStream, unsigned int count)
@@ -788,11 +788,11 @@ void BigObjAnimLoadResident(int a)
 
 void BigObjAnimClearFlags(BigObjPhysics_t *pExtra) { pExtra->mUnknown1708 &= ~0x78; }
 
-/* Clears flag bits 0x78 of the Extra block and restarts its fn_801BE068 entry. */
+/* Clears flag bits 0x78 of the Extra block and restarts its AnimStStartState entry. */
 static inline void _BigObjAnimRestartKey(BigObjInst *pObject, unsigned short key, float value)
 {
     BigObjAnimClearFlags(pObject->mUnknown428);
-    fn_801BE068(pObject->mUnknown428->mUnknown1300, pObject->mUnknown428->mUnknown48, pObject->mUnknown428->mUnknown60,
+    AnimStStartState(pObject->mUnknown428->mUnknown1300, pObject->mUnknown428->mUnknown48, pObject->mUnknown428->mUnknown60,
                 key, value, pObject);
 }
 
@@ -981,7 +981,7 @@ int BigObjOnAnimEvent(BigObjInst *pObject, BigObj_t *pOwner, int mode)
                     continue;
                 }
                 if (!pObject->mUnknown381) {
-                    if (pNode->mId != -1 && fn_801BE648(pObject->mUnknown428->mUnknown1300) == pObject->mUnknown196) {
+                    if (pNode->mId != -1 && AnimStGetCurrentState(pObject->mUnknown428->mUnknown1300) == pObject->mUnknown196) {
                         pExtra->mUnknown1704 = pObject->mUnknown424;
                         pExtra->mUnknown1705 = _BigObj_aOctantStates[(((MathArcTan2(pObject->mUnknown352, pObject->mUnknown348) -
                                                                (pObject->mState.mUnknown24 + 0x400000)) &
@@ -1630,9 +1630,9 @@ void ModelObjSetAmbientColor(void *, int, float, float, float, float);
 void ModelObjStoreMatrix(void *, int); void ModelObjDraw(void *, int);
 int ResLoad(void *, int, int);
 void ModelObjRelocateModelRes(int); void fn_80234DCC(int, void *, const char *, int);
-void fn_80235588(void *, int); void ModelObjReset(void *);
+void ModelObjInit(void *, int); void ModelObjReset(void *);
 void ModelObjSetModel(void *, int); void ModelObjSetTexturesDefault(void *, void *);
-void ModelObjSetModeNop(void *, int); void fn_802353D8(void *, int); void fn_802353F8(void *, int);
+void ModelObjSetModeNop(void *, int); void ModelObjSetFlags(void *, int); void ModelObjSetSwapStateFromFlags(void *, int);
 void fn_80234EA0(void *, int); void ResUnLoad(void *, int);
 void DynObjLoadSkeleton(void *, int, BigObj_t *);
 void DynObjRenderInit(void *, int, DynObj *);
@@ -1939,10 +1939,10 @@ void DynObjLoadModel(void *pData, int handle, BigObj_t *pObject)
         fn_80234DCC(pInstance->mpCache->mHandle, pInstance->mpCache->mUnknown260, "Objects", 3);
     }
     Object_80235588 *pRender = &pInstance->mRender;
-    fn_80235588(pRender, 6);
+    ModelObjInit(pRender, 6);
     ModelObjSetModel(pRender, pInstance->mpCache->mHandle);
     ModelObjSetTexturesDefault(pRender, pInstance->mpCache->mUnknown260);
-    ModelObjSetModeNop(pRender, 8); fn_802353D8(pRender, 3); fn_802353F8(pRender, 0);
+    ModelObjSetModeNop(pRender, 8); ModelObjSetFlags(pRender, 3); ModelObjSetSwapStateFromFlags(pRender, 0);
     p->mUnknownE8.mWord = 1;
     if (ObjParseGetString(handle, "tideEnvMapRef", name, 256)) p->mUnknownE8.mWord = 2;
     p->mUnknown14 = DynObjDrawModel;
@@ -2254,7 +2254,7 @@ void PhysPushPlayer(float step, RigidBody *pBody, unsigned int index, RigidBody 
         if (!(length >= 0.002f)) length = 0.002f;
         Vec3Scale(&delta, &velocity, -(length / speed));
         pShape->TestPoint((Vec3_801DE1E0 *)&pContacts[i].mPoint, pBody->mTransform, (Vec3_801DE1E0 *)&delta, length, (Vec3_801DE1E0 *)&normal, (Vec3_801DE1E0 *)&point, &distance);
-        int code = fn_801BE648(p->mpUnknown792);
+        int code = AnimStGetCurrentState(p->mpUnknown792);
         int state = p->mpState->mId;
         if ((code == 0xB5 || code == 0xBA || code == 0xC5 || code == 0xC3 || code == 0xC4 ||
              code == 0xD2 || code == 0xE0 || code == 0xE5 || code == 0xE4 || code == 0xE6 ||

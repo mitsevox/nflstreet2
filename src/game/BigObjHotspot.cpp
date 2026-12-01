@@ -12,7 +12,7 @@
 #include "game/BigObjInst.h"
 #include "game/BigObjNode.h"
 #include <string.h>
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800B65A0.h"
 #include "game/Record_8011F4F8.h"
 #include "game/Ball.h"
@@ -110,7 +110,7 @@ int HotspotClassifyPlay(HotspotPlay_t *pPlay)
         return 0;
     }
     Object_80039F5C *pPlayer = fn_8009BCE8(pRef);
-    unsigned short type = fn_801BE648(pPlayer->mpUnknown792);
+    unsigned short type = AnimStGetCurrentState(pPlayer->mpUnknown792);
     if (type == 181) {
         if (pPlayer->mpState->mId == 17) {
             int *pMate = &pPlayer->mUnknown336;
@@ -394,7 +394,7 @@ int BigObjHotspotFrameUpdate(BigObjInst *pInst, BigObj_t *pOwner, int mode)
                 if (HotspotClassifyPlay(&play) && HotspotIsNewOwner(&play)) {
                     if (fn_800B65A0(_PlayerRefTeam(pInst->mUnknown376)) != 255) {
                         Object_80039F5C *pPlayer = fn_8009BCE8(&pInst->mUnknown376);
-                        if (fn_801BE648(pPlayer->mpUnknown792) == 228 || fn_801BE648(pPlayer->mpUnknown792) == 229) {
+                        if (AnimStGetCurrentState(pPlayer->mpUnknown792) == 228 || AnimStGetCurrentState(pPlayer->mpUnknown792) == 229) {
                             TutorialSetMoveDone(44, 1);
                         }
                     }
@@ -425,7 +425,7 @@ void HotspotFrameTouch(BigObj_t *pObject, Object_80039F5C *pPlayer)
     play.mpNode = pNode;
     if (HotspotClassifyPlay(&play) && HotspotIsNewOwner(&play)) {
         if (fn_800B65A0(_PlayerRefTeam(ref)) != 255) {
-            if (fn_801BE648(pPlayer->mpUnknown792) == 228 || fn_801BE648(pPlayer->mpUnknown792) == 229) {
+            if (AnimStGetCurrentState(pPlayer->mpUnknown792) == 228 || AnimStGetCurrentState(pPlayer->mpUnknown792) == 229) {
                 TutorialSetMoveDone(44, 1);
             }
         }

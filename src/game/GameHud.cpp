@@ -6,7 +6,7 @@
 #include "game/AudmonEvent.h"
 #include "game/HudEvents.h"
 #include "game/GameOptions.h"
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include "game/UISProcessHint.h"
 #include "game/fn_800B65A0.h"
 
@@ -26,7 +26,7 @@ int ScrmGetOffenseTeam(void);
 int ScrmGetConversionKind(void);
 int GameTextFindPlayerPad(int index);
 int sprintf(char *pBuffer, const char *pFormat, ...);
-void fn_8021956C(void *p, int a, int b, int c);
+void UISUnloadScreen(void *p, int a, int b, int c);
 
 unsigned char HudGetPadSlot(int id);
 void HudEnableMashCycle(unsigned char value);
@@ -216,12 +216,12 @@ void HudStart(void)
     case 0:
     case 1:
     case 2:
-        fn_80218FC4(gUISMainInfo, 3, 0x10, 0, 0);
+        UISLoadScreen(gUISMainInfo, 3, 0x10, 0, 0);
         break;
     default:
-        fn_80218FC4(gUISMainInfo, 3, 3, 0, 0);
+        UISLoadScreen(gUISMainInfo, 3, 3, 0, 0);
         if (TutorialIsActive()) {
-            fn_80218FC4(gUISMainInfo, 7, 0x10, 0, 0);
+            UISLoadScreen(gUISMainInfo, 7, 0x10, 0, 0);
         }
         break;
     }
@@ -390,12 +390,12 @@ void HudStop(void)
     case 0:
     case 1:
     case 2:
-        fn_8021956C(gUISMainInfo, 3, 0x10, 1);
+        UISUnloadScreen(gUISMainInfo, 3, 0x10, 1);
         break;
     default:
-        fn_8021956C(gUISMainInfo, 3, 3, 1);
+        UISUnloadScreen(gUISMainInfo, 3, 3, 1);
         if (TutorialIsActive()) {
-            fn_8021956C(gUISMainInfo, 7, 0x10, 1);
+            UISUnloadScreen(gUISMainInfo, 7, 0x10, 1);
         }
         break;
     }

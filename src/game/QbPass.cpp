@@ -20,7 +20,7 @@
 #include "game/Record_800B15FC.h"
 #include "game/Input_800B6D34.h"
 #include "game/PlyrStateQueueFind.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/PlyrCollide.h"
 #include "game/Ball.h"
 

@@ -31,9 +31,9 @@ struct UISGameRepeat_t {
 
 extern "C" {
 extern char gMainFEGroup[];
-extern char lbl_802EBE5C[];
-extern char lbl_802EBE78[];
-extern char lbl_802EBE98[];
+extern char File_UisAllStr[];
+extern char File_UisPopsStr[];
+extern char File_UisFontStr[];
 extern float gFrameTimeScale;
 
 double fabs(double);
@@ -113,7 +113,7 @@ void UISRegisterScreenActivatedFnc(void *p, void (*pCallback)());
 void UISRegisterPluginFnc(void *p, int index, void (*pCallback)());
 void UISSetGlobalScript(void *p, int a);
 void UISDrawObjects(void *p, int a);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 void UISProcessEvent(void *p, int a, int b, int c, float *pD, unsigned char e);
 void UISIdleProcess(void *p, int a);
 int UISFindStaticObject(void *p, int a, int b, int c);
@@ -161,8 +161,8 @@ void *gUISSub2Info = 0;
 void *gUISSubInfo = 0;
 }
 int gUISGameUnusedWord2 = 0;
-static char *_UISGame_pszAllFile = lbl_802EBE5C;
-char *gUISGameFontFile = lbl_802EBE98;
+static char *_UISGame_pszAllFile = File_UisAllStr;
+char *gUISGameFontFile = File_UisFontStr;
 static int _UISGame_iLastPad = -1;
 
 static char *_UISGame_apszKeyFiles[15];
@@ -438,7 +438,7 @@ int UISGameRepeatInput(int *pA, unsigned int *pId, float *pValue)
     }
     if (id - 12 <= 1 && result == 1) {
         result = 0;
-        fn_80219650(gUISMainInfo, &unknown0, &unknown1);
+        UISGetActiveScreen(gUISMainInfo, &unknown0, &unknown1);
         if (unknown0 == 3) {
             result = unknown1 == 2;
         }
@@ -598,13 +598,13 @@ void UISGameInit(void)
         for (i = 0; i < 15; i++) {
             _UISGame_apszKeyFiles[i] = 0;
         }
-        _UISGame_apszKeyFiles[1] = lbl_802EBE78;
+        _UISGame_apszKeyFiles[1] = File_UisPopsStr;
         desc.mUnknown12 = _UISGame_apszKeyFiles;
     } else if (flag) {
         for (i = 0; i < 15; i++) {
             _UISGame_apszKeyFiles[i] = 0;
         }
-        _UISGame_apszKeyFiles[1] = lbl_802EBE78;
+        _UISGame_apszKeyFiles[1] = File_UisPopsStr;
         desc.mUnknown12 = _UISGame_apszKeyFiles;
     } else {
         desc.mUnknown12 = 0;
@@ -776,7 +776,7 @@ void UISGameHandleInput(int a, unsigned int id, float value)
         }
         if (id == 8) {
             if (value == 1.0f && UISHeldObjIsEnabled()) {
-                fn_80219650(gUISMainInfo, &unknown0, &unknown1);
+                UISGetActiveScreen(gUISMainInfo, &unknown0, &unknown1);
                 if (UISAreEventsEnabled(gUISMainInfo, unknown0, unknown1) && UISIsActiveScreenEnabled(gUISMainInfo)) {
                     int result;
 

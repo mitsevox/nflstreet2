@@ -25,7 +25,7 @@ void *UIGLibraryGetGlobal(int index);
 
 extern char File_UisLibsStr[];
 extern char File_UisComnStr[];
-extern char lbl_802EBE98[];
+extern char File_UisFontStr[];
 extern char File_UisButtStr[];
 extern char File_UisTmloStr[];
 extern char File_UisClstStr[];
@@ -49,7 +49,7 @@ void UISResListAddCommon(void)
 
     UIGLibrarySetDevice(pList, 0, File_UisLibsStr, 1, 16);
     UIGLibrarySet(pList, 3, File_UisButtStr, 1, 0, 196);
-    UIGLibrarySet(pList, 2, lbl_802EBE98, 1, 0, 200);
+    UIGLibrarySet(pList, 2, File_UisFontStr, 1, 0, 200);
     UIGLibrarySet(pList, 5, File_UisClstStr, 1, 0, 65);
 }
 
