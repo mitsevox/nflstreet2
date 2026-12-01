@@ -8133,9 +8133,12 @@ extern "C" void AssignBlockRefreshTarget(Object_80039F5C *p, int *pRef) {
 }
 
 extern "C" int fn_800FA098() {
+    // FAKEMATCH: MathArcTan2 declared const here only, so the dead heading call below survives cse1 (it puts goal into the frame) and flow then deletes it
+    extern int MathArcTan2(float y, float x) __attribute__((const));
     FieldPoint_t goal;
 
     goal = ScrmGetBallSpot();
+    MathArcTan2(goal.mY, goal.mX);
     MiniGameGetType();
     AssignEngageSysGetFrames();
     return 0;
@@ -15521,10 +15524,11 @@ extern "C" int fn_8010BED4(Object_80039F5C *p)
     pState->mUnknown12 = p->mMotion.mFacing;
     pState->mUnknown4 = p->mUnknown528.mUnknown0;
     pState->mUnknown48 = 0;
-    pState->mUnknown0 = p->mMotion.mPos.mX - ScrmGetBallSpot().mX;
+    FieldPoint_t ball = ScrmGetBallSpot();
+    pState->mUnknown0 = p->mMotion.mPos.mX - ball.mX;
     pState->mUnknown52 = 0;
-    pState->mUnknown16 = lbl_803EAF30;
     pState->mUnknown56 = p->mpState->mUnknown2;
+    pState->mUnknown16 = lbl_803EAF30;
     return 0;
 }
 
