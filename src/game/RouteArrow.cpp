@@ -469,6 +469,8 @@ int RouteArrowAddCommand(RouteArrow_t *p, unsigned char *pCommand, Vector_80039F
         RouteArrowStartAtPlayer(p, &pPoint->mX);
         RouteArrowAddBlockPath(p, pCommand, pPoint);
         break;
+    case 6: case 18: case 21: case 25: case 48: case 50:
+        break;
     }
     return more;
 }
