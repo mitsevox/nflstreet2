@@ -4,7 +4,7 @@
 #include <string.h>
 #include "game/SyncRandGetRange.h"
 #include "game/SyncStateRegister.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 /* 0x30-byte block allocated by CoinTossAllocState under the id 'ctos'. */
 struct CoinTossState_t {
@@ -313,7 +313,7 @@ int CoinTossDecide(int mode)
             _CoinToss_pState->mUnknown43 = SyncRandGetRange(0, 2);
             break;
         }
-        if (fn_800B65A0(ScrmGetOffenseTeam()) != 0xFF || fn_800B65A0(ScrmGetDefenseTeam()) != 0xFF) {
+        if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 0xFF || PlyrCtrlGetTeamPad(ScrmGetDefenseTeam()) != 0xFF) {
             CamShotRequestStop();
         }
         _CoinToss_pState->mState = 10;
@@ -503,7 +503,7 @@ void CoinTossApplyResultSwapped(void)
 
 int CoinTossGetCallerPad(void)
 {
-    int value = fn_800B65A0(1);
+    int value = PlyrCtrlGetTeamPad(1);
 
     return value == 0xFF ? -1 : value;
 }
@@ -513,9 +513,9 @@ int CoinTossGetWinnerPad(void)
     int value;
 
     if (_CoinToss_pState->mUnknown41 == _CoinToss_pState->mUnknown40) {
-        value = fn_800B65A0(1);
+        value = PlyrCtrlGetTeamPad(1);
     } else {
-        value = fn_800B65A0(0);
+        value = PlyrCtrlGetTeamPad(0);
     }
     return value == 0xFF ? -1 : value;
 }
@@ -525,9 +525,9 @@ int CoinTossGetLoserPad(void)
     int value;
 
     if (_CoinToss_pState->mUnknown41 == _CoinToss_pState->mUnknown40) {
-        value = fn_800B65A0(0);
+        value = PlyrCtrlGetTeamPad(0);
     } else {
-        value = fn_800B65A0(1);
+        value = PlyrCtrlGetTeamPad(1);
     }
     return value == 0xFF ? -1 : value;
 }

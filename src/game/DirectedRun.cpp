@@ -10,7 +10,7 @@
 #include <string.h>
 #include "game/Vec3Magnitude.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 #define MIN(a, b) ((a) <= (b) ? (a) : (b))
 
@@ -23,7 +23,7 @@ struct DirectedRunState_t {
 };
 
 extern "C" {
-int fn_800ABDA4(int team);
+int GameSkillGetTeamLevel(int team);
 void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
 int MathArcTan2(float y, float x);
@@ -48,8 +48,8 @@ extern "C" int DirectedRunEnter(Object_80039F5C *p)
 {
     DirectedRunState_t *state = (DirectedRunState_t *)&p->mUnknown336;
 
-    if (fn_800B65A0(p->mIdBytes[2]) == 255 && AssignPlayHasSlots()
-        && fn_800ABDA4(p->mIdBytes[2]) == 0) {
+    if (PlyrCtrlGetTeamPad(p->mIdBytes[2]) == 255 && AssignPlayHasSlots()
+        && GameSkillGetTeamLevel(p->mIdBytes[2]) == 0) {
         switch (p->mUnknown2914) {
         case 10:
         case 11:
@@ -104,8 +104,8 @@ extern "C" int DirectedRunUpdate(Object_80039F5C *p)
             rating = 0;
         }
         state->mUnknown16 = state->mUnknown16 + SyncRandGetRange(0, rating >> 4) + (rating >> 5);
-        if (carrier && fn_800B65A0(p->mIdBytes[2]) != 255
-            && fn_800B65A0(carrier->mIdBytes[2]) == 255 && !ScrmGetPlayTurnovers()) {
+        if (carrier && PlyrCtrlGetTeamPad(p->mIdBytes[2]) != 255
+            && PlyrCtrlGetTeamPad(carrier->mIdBytes[2]) == 255 && !ScrmGetPlayTurnovers()) {
             state->mUnknown16 -= (int)MIN((float)state->mUnknown16,
                                           (float)state->mUnknown16 * PlayTrackGetPlayIdRate());
             if (AssignPlayHasSlots() && (carrier->mFlags & 0x8000)) {

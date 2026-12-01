@@ -15,7 +15,7 @@
 #include <string.h>
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/Vec3Magnitude.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/Record_800B15FC.h"
 #include "game/Input_800B6D34.h"
 #include "game/PlyrStateQueueFind.h"
@@ -105,7 +105,7 @@ int PlyrStateQueueRemove(int, State_80039F5C *, int);
 void PlyrStateQueueReplaceHead(int, State_80039F5C *, Message_800F01CC *, Object_80039F5C *);
 int MathArcTan2(float, float);
 int PlyrCtrlTryShedBlock(Input_800B6D34 *, Ball_t *, Object_80039F5C *, Object_80039F5C *);
-int fn_800B7F34(Object_80039F5C *);
+int PlyrCtrlSwitchInput(Object_80039F5C *);
 void PlyrClearPendingMsg(Object_80039F5C *, int);
 void PlyrEngageReleaseControl(Object_80039F5C *);
 void PlyrEngageShortenMessages(Object_80039F5C *, unsigned int);
@@ -197,12 +197,12 @@ int PlyrEngageUpdate(Object_80039F5C *p)
         s->mUnknown8Bytes[0] = 0;
         PlyrEngageReleaseControl(p);
         if (!s->mUnknown8Bytes[1] && p->mIdBytes[2] == ScrmGetOffenseTeam() && AnimStGetCurrentState(p->mpUnknown792) == 56) {
-            Record_800B15FC *record = fn_800B15FC();
+            Record_800B15FC *record = GameEventNewRecord();
             PlyrRefSetPlayer(p, &record->mUnknown0);
             record->mUnknownC = p->mMotion.mPos.mX;
             record->mUnknown10 = p->mMotion.mPos.mY;
             record->mUnknown14 = 37;
-            fn_800B1508();
+            GameEventCommit();
             s->mUnknown8Bytes[1] = 1;
         }
         if (!s->mUnknown8Bytes[2] && p->mIdBytes[2] == ScrmGetOffenseTeam() && AnimStGetCurrentState(p->mpUnknown792) != 56)
@@ -318,7 +318,7 @@ int PlyrEngageInput(Object_80039F5C *p)
     PlyrModeState_t *s = (PlyrModeState_t *)&p->mUnknown336;
     if (p->mIdBytes[2] == ScrmGetDefenseTeam() &&
         (AnimStGetCurrentState(p->mpUnknown792) == 55 || AnimStGetCurrentState(p->mpUnknown792) == 49 || AnimStGetCurrentState(p->mpUnknown792) == 52)) {
-        fn_800B6D34(p, &input);
+        PlyrCtrlReadInput(p, &input);
         if (input.mUnknown4 != 0.0f || input.mUnknown8 != 0.0f) {
             dir.mX = input.mUnknown4;
             dir.mY = input.mUnknown8;
@@ -336,7 +336,7 @@ int PlyrEngageInput(Object_80039F5C *p)
                 return 0;
         }
     }
-    return fn_800B7F34(p);
+    return PlyrCtrlSwitchInput(p);
 }
 
 int PlyrStateUpdateDefault(Object_80039F5C *p)
@@ -401,9 +401,9 @@ void TurnToPlayNotify(void);
 void TurnToPlayUpdate(void);
 void DefReactSelectInput(void);
 void DefReactSelectPursueInput(void);
-void fn_800B76E8(void);
+void PlyrCtrlRunInput(void);
 void PlyrCtrlDefenseInput(void);
-void fn_800B7E60(void);
+void PlyrCtrlStateInput(void);
 void PlyrCtrlDefenseSwitchInput(void);
 void PlayerActionCharAnimEnter(void);
 void PlayerActionCharAnimExit(void);
@@ -583,15 +583,15 @@ void PassBlockExit(void);
 void PassBlockInput(void);
 
 PlyrStateHandlers_t _PlyrStates_aHandlers[98] = {
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)CarrierRunEnter, (void *)CarrierRunExit, (void *)CarrierRunUpdate, (void *)CarrierRunInput, (void *)CarrierRunNotify, 0}},
     {{(void *)PursueEnter, (void *)PursueExit, (void *)PursueUpdate, (void *)DefReactSelectPursueInput, (void *)PursueNotify, 0}},
-    {{(void *)PlyrRunLegEnter, (void *)PlyrRunLegExit, (void *)PlyrRunLegUpdate, (void *)fn_800B7E60, (void *)PlyrRunLegNotify, (void *)PlyrRunLegMirrorMessage}},
-    {{(void *)PlyrRunLegEnter, (void *)PlyrRunLegExit, (void *)PlyrRunLegSteer, (void *)fn_800B76E8, (void *)PlyrRunLegNotify, (void *)PlyrRunLegMirrorMessage}},
-    {{(void *)fn_800F2AA0, (void *)fn_800F2C14, (void *)fn_800F2B8C, (void *)fn_800B7F34, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrRunLegEnter, (void *)PlyrRunLegExit, (void *)PlyrRunLegUpdate, (void *)PlyrCtrlStateInput, (void *)PlyrRunLegNotify, (void *)PlyrRunLegMirrorMessage}},
+    {{(void *)PlyrRunLegEnter, (void *)PlyrRunLegExit, (void *)PlyrRunLegSteer, (void *)PlyrCtrlRunInput, (void *)PlyrRunLegNotify, (void *)PlyrRunLegMirrorMessage}},
+    {{(void *)fn_800F2AA0, (void *)fn_800F2C14, (void *)fn_800F2B8C, (void *)PlyrCtrlSwitchInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrTurnEnter, (void *)PlyrStateExitDefault, (void *)PlyrTurnUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrLineUpEnter, (void *)PlyrStateExitDefault, (void *)PlyrLineUpUpdate, (void *)PlyrLineUpInput, (void *)PlyrMoveToPointNotify, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrPlayAnimEnter, (void *)PlyrStateExitDefault, (void *)PlyrPlayAnimUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)CarrierMomentumEnter, (void *)CarrierMomentumExit, (void *)CarrierMomentumUpdate, (void *)CarrierMomentumInput, (void *)CarrierMomentumNotify, 0}},
     {{(void *)TurnToPlayEnter, (void *)TurnToPlayExit, (void *)TurnToPlayUpdate, (void *)TurnToPlayInput, (void *)TurnToPlayNotify, 0}},
@@ -602,17 +602,17 @@ PlyrStateHandlers_t _PlyrStates_aHandlers[98] = {
     {{(void *)PlyrHitImpactEnter, (void *)PlyrHitImpactExit, (void *)PlyrHitImpactUpdate, (void *)PlyrHitImpactInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrHitStrikeEnter, (void *)PlyrHitStrikeExit, (void *)PlyrHitStrikeUpdate, (void *)PlyrHitStrikeInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)QbPassEnter, (void *)PlyrStateExitDefault, (void *)QbPassUpdate, (void *)QbPassInput, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)RouteRunEnter, (void *)RouteRunExit, (void *)RouteRunUpdate, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, (void *)PlyrRunLegMirrorMessage}},
-    {{(void *)PlayerCutEnter, (void *)PlayerCutExit, (void *)PlayerCutUpdate, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, (void *)PlayerCutMirrorMessage}},
-    {{(void *)GetOpenEnter, (void *)PlyrStateExitDefault, (void *)GetOpenUpdate, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)RouteRunEnter, (void *)RouteRunExit, (void *)RouteRunUpdate, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, (void *)PlyrRunLegMirrorMessage}},
+    {{(void *)PlayerCutEnter, (void *)PlayerCutExit, (void *)PlayerCutUpdate, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, (void *)PlayerCutMirrorMessage}},
+    {{(void *)GetOpenEnter, (void *)PlyrStateExitDefault, (void *)GetOpenUpdate, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)AssignBlockEnter, (void *)PlyrStateExitDefault, (void *)AssignBlockUpdate, (void *)DefReactSelectInput, (void *)PlyrStateNotifyDefault, (void *)AssignBlockMirrorMessage}},
-    {{(void *)PlyrChaseBallEnter, (void *)PlyrStateExitDefault, (void *)PlyrChaseBallUpdate, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrChaseBallEnter, (void *)PlyrStateExitDefault, (void *)PlyrChaseBallUpdate, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrPlayBallEnter, (void *)PlyrStateExitDefault, (void *)PlyrPlayBallUpdate, (void *)PlyrCtrlDefenseInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PitchEnter, (void *)PitchExit, (void *)PitchUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, (void *)PitchMirrorMessage}},
     {{(void *)HandoffEnter, (void *)HandoffExit, (void *)HandoffUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, (void *)HandoffMirrorMessage}},
     {{(void *)fn_8010CAE8, (void *)PlyrStateExitDefault, (void *)fn_8010CB58, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, (void *)PlyrRunLegMirrorMessage}},
     {{(void *)PlayerActionCatchEnter, (void *)PlayerActionCatchExit, (void *)PlayerActionCatchUpdate, (void *)PlyrCtrlDefenseSwitchInput, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)DirectedRunEnter, (void *)PlyrStateExitDefault, (void *)DirectedRunUpdate, (void *)DefReactSelectInput, (void *)PlyrStateNotifyDefault, (void *)PlyrRunLegMirrorMessage}},
     {{(void *)PassBlockEnter, (void *)PassBlockExit, (void *)PassBlockUpdate, (void *)PassBlockInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrEngageEnter, (void *)PlyrEngageExit, (void *)PlyrEngageUpdate, (void *)PlyrEngageInput, (void *)PlyrStateNotifyDefault, 0}},
@@ -620,64 +620,64 @@ PlyrStateHandlers_t _PlyrStates_aHandlers[98] = {
     {{(void *)CarrierJukeEnter, (void *)PlyrStateExitDefault, (void *)CarrierJukeUpdate, (void *)CarrierJukeInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)CarrierSpinEnter, (void *)PlyrStateExitDefault, (void *)CarrierSpinUpdate, (void *)CarrierSpinInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)CarrierMoveEnter, (void *)CarrierMoveExit, (void *)CarrierMoveUpdate, (void *)CarrierMoveInput, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)AssignZoneEnter, (void *)PlyrStateExitDefault, (void *)AssignZoneUpdate, (void *)DefReactSelectInput, (void *)PlyrStateNotifyDefault, (void *)AssignZoneMirrorMessage}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrAlignEnter, (void *)PlyrAlignExit, (void *)PlyrAlignUpdate, (void *)PlyrAlignInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)CarrierStiffArmEnter, (void *)CarrierStiffArmExit, (void *)CarrierStiffArmUpdate, (void *)CarrierStiffArmInput, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrMoveToSpotEnter, (void *)PlyrMoveToSpotExit, (void *)PlyrMoveToSpotUpdate, (void *)PlyrTrackTargetInput, (void *)PlyrStateNotifyDefault, (void *)PlyrMoveToSpotMirrorMessage}},
     {{(void *)PlyrStateExitDefault, (void *)PlyrStateExitDefault, (void *)PlyrStateExitDefault, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlayerActionDropBallEnter, (void *)PlayerActionDropBallExit, (void *)PlayerActionDropBallUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlayerActionCharAnimEnter, (void *)PlayerActionCharAnimExit, (void *)PlayerActionCharAnimUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrWaitEnter, (void *)PlyrStateExitDefault, (void *)PlyrWaitUpdate, (void *)PlyrWaitInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)fn_800F0C6C, (void *)PlyrStateExitDefault, (void *)fn_800F0CCC, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, (void *)fn_800F0E10}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrTakeSnapEnter, (void *)PlyrStateExitDefault, (void *)PlyrTakeSnapUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)LooseBallEnter, (void *)LooseBallExit, (void *)LooseBallUpdate, (void *)LooseBallInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)fn_801113DC, (void *)fn_80111580, (void *)CarrierMomentumUpdate, (void *)fn_80111528, (void *)CarrierMomentumNotify, 0}},
     {{(void *)CarrierTightropeEnter, (void *)CarrierTightropeExit, (void *)CarrierTightropeUpdate, (void *)CarrierTightropeInput, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)fn_800FCA78, (void *)PlyrStateExitDefault, (void *)fn_800FCC24, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)fn_8010A4E8, (void *)fn_8010AEA0, (void *)fn_8010A640, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrGotoPointEnter, (void *)PlyrStateExitDefault, (void *)PlyrGotoPointUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrMoveToPointNotify, 0}},
     {{(void *)PlyrStateSetFlagEnter, (void *)PlyrStateExitDefault, (void *)PlyrStateHandlerFalse, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)fn_8010D004, (void *)PlyrRunLegExit, (void *)fn_8010D090, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, (void *)PlyrRunLegMirrorMessage}},
     {{(void *)PlyrLinemanSetEnter, (void *)PlyrLinemanSetExit, (void *)PlyrLinemanSetUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrSnapperSetEnter, (void *)PlyrSnapperSetExit, (void *)PlyrSnapperSetUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrStateHandlerFalse, (void *)HuddleHoldExit, (void *)HuddleHoldUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrMoveToSpotOrBlockEnter, (void *)PlyrMoveToSpotExit, (void *)PlyrMoveToSpotUpdate, (void *)PlyrTrackTargetInput, (void *)PlyrStateNotifyDefault, (void *)PlyrMoveToSpotMirrorMessage}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateExitDefault, (void *)PlyrStateUpdateDefault, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)PlyrPointToMateEnter, (void *)PlyrStateExitDefault, (void *)PlyrPointToMateUpdate, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)fn_8010BED4, (void *)PlyrStateExitDefault, (void *)fn_8010BF5C, (void *)DefReactSelectInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)fn_80112E10, (void *)PlyrStateExitDefault, (void *)fn_80112E8C, (void *)fn_80112F8C, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)fn_8010FD94, (void *)PlyrStateExitDefault, (void *)fn_8010FE40, (void *)fn_80110078, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)fn_80113478, (void *)PlyrStateExitDefault, (void *)fn_80113498, (void *)fn_80113510, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateHandlerFalse, (void *)PlyrStateUpdateClear, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlyrEscortEnter, (void *)PlyrEscortExit, (void *)PlyrEscortUpdate, (void *)fn_800B7E60, (void *)PlyrStateNotifyDefault, (void *)PlyrEscortMirrorMessage}},
+    {{(void *)PlyrStateHandlerFalse, (void *)PlyrStateHandlerFalse, (void *)PlyrStateUpdateClear, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlyrEscortEnter, (void *)PlyrEscortExit, (void *)PlyrEscortUpdate, (void *)PlyrCtrlStateInput, (void *)PlyrStateNotifyDefault, (void *)PlyrEscortMirrorMessage}},
     {{(void *)OptionRunEnter, (void *)OptionRunExit, (void *)OptionRunUpdate, (void *)OptionRunInput, (void *)PlyrStateNotifyDefault, (void *)OptionRunMirror}},
     {{(void *)AssignZoneUpperEnter, (void *)PlyrStateExitDefault, (void *)AssignZoneUpperUpdate, (void *)DefReactSelectInput, (void *)PlyrStateNotifyDefault, (void *)AssignZoneUpperMirrorMessage}},
     {{(void *)fn_8010BA00, (void *)fn_8010BC48, (void *)fn_8010BA90, (void *)PlyrStateHandlerFalse, (void *)PlyrStateNotifyDefault, 0}},
-    {{(void *)PlayerActionDiveEnter, (void *)PlayerActionDiveExit, (void *)PlayerActionDiveUpdate, (void *)fn_800B7F34, (void *)PlyrStateNotifyDefault, 0}},
+    {{(void *)PlayerActionDiveEnter, (void *)PlayerActionDiveExit, (void *)PlayerActionDiveUpdate, (void *)PlyrCtrlSwitchInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)JumpBallChaseEnter, (void *)PlyrStateExitDefault, (void *)JumpBallChaseUpdate, (void *)DefReactSelectInput, (void *)PlyrStateNotifyDefault, 0}},
     {{(void *)fn_80125304, (void *)fn_80125494, (void *)fn_801253A8, (void *)fn_801254C8, (void *)fn_80125508, 0}},
     {{(void *)PlyrChaseCarrierEnter, (void *)PlyrStateExitDefault, (void *)PlyrChaseCarrierUpdate, (void *)PlyrCtrlDefenseInput, (void *)PlyrStateNotifyDefault, 0}},

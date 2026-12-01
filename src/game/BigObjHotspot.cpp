@@ -13,7 +13,7 @@
 #include "game/BigObjNode.h"
 #include <string.h>
 #include "game/AnimStCalls.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/Record_8011F4F8.h"
 #include "game/Ball.h"
 #include "game/ScrmGetBallSpot.h"
@@ -65,7 +65,7 @@ static int _Hotspot_iCaptureBit = 0;
 static unsigned char _Hotspot_bCaptured = 0;
 static int _Hotspot_iPendingNext = 0;
 
-int fn_800AD9B4(void);
+int GamePlayGetMode(void);
 Object_80039F5C *BallGetCurrentHolder(void);
 int MiniGameGetType(void);
 int ScrmGetPlayTurnovers(void);
@@ -105,7 +105,7 @@ int HotspotClassifyPlay(HotspotPlay_t *pPlay)
     if (state == 0 || state == 2 || state == 3 || state == 1) {
         return 0;
     }
-    int phase = fn_800AD9B4();
+    int phase = GamePlayGetMode();
     if (phase != 3) {
         return 0;
     }
@@ -392,7 +392,7 @@ int BigObjHotspotFrameUpdate(BigObjInst *pInst, BigObj_t *pOwner, int mode)
                 play.mKind = 0;
                 play.mpNode = pNode;
                 if (HotspotClassifyPlay(&play) && HotspotIsNewOwner(&play)) {
-                    if (fn_800B65A0(_PlayerRefTeam(pInst->mUnknown376)) != 255) {
+                    if (PlyrCtrlGetTeamPad(_PlayerRefTeam(pInst->mUnknown376)) != 255) {
                         Object_80039F5C *pPlayer = PlyrRefGetPlayer(&pInst->mUnknown376);
                         if (AnimStGetCurrentState(pPlayer->mpUnknown792) == 228 || AnimStGetCurrentState(pPlayer->mpUnknown792) == 229) {
                             TutorialSetMoveDone(44, 1);
@@ -424,7 +424,7 @@ void HotspotFrameTouch(BigObj_t *pObject, Object_80039F5C *pPlayer)
     play.mKind = 0;
     play.mpNode = pNode;
     if (HotspotClassifyPlay(&play) && HotspotIsNewOwner(&play)) {
-        if (fn_800B65A0(_PlayerRefTeam(ref)) != 255) {
+        if (PlyrCtrlGetTeamPad(_PlayerRefTeam(ref)) != 255) {
             if (AnimStGetCurrentState(pPlayer->mpUnknown792) == 228 || AnimStGetCurrentState(pPlayer->mpUnknown792) == 229) {
                 TutorialSetMoveDone(44, 1);
             }

@@ -211,7 +211,7 @@ struct Key_80110630 {
     unsigned char mUnknown2;
 };
 
-/* Block at +1240, reset by fn_800CE674 and fn_800CE684. Only the accessed
+/* Block at +1240, reset by PlyrContactClearHit and PlyrContactClearFoul. Only the accessed
    prefix is declared; the size is unknown. */
 struct Object_800CE674 {
     short mUnknown0;

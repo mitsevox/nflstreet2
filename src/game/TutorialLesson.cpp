@@ -31,7 +31,7 @@
 #include "game/PostPlayPhase.h"
 #include "game/PreSnapPhase.h"
 #include "game/ScrmRuleSet.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/GameClockGetTimerValue.h"
 
 /* One step of a tutorial lesson (32-byte records of the step tables). */
@@ -324,20 +324,20 @@ void LivePlayPhaseSetActive(LivePlayPhase *pObject);
 void GamebreakerDeactivate(int a);
 void GamebreakerCheckEarned(void);
 void GamebreakerSaveStates(void);
-void fn_800AD910(int a, float b);
-void fn_800AE988(void);
-void fn_800B3EFC(int team);
-void fn_800B63B0(void);
-int fn_800B81A4(void);
-void fn_800B847C(int a, int b);
-void fn_800B9598(PostPlayPhase *pObject);
-void fn_800BC51C(PreGamePhase *pObject);
-void fn_800BF658(int a);
-void fn_800BF6CC(int a);
-void fn_800BFAB4(PreSnapPhase *pObject);
-void fn_800C1CA0(void);
-void fn_800C1E50(void);
-void fn_800C87CC(int a, int b);
+void GamePlaySetMode(int a, float b);
+void GameTipClose(void);
+void PlayCallSetupTeam(int team);
+void PlyrCtrlReleaseAll(void);
+int PlyrCtrlFindUnpluggedPad(void);
+void PlyrCtrlSetPadByte(int a, int b);
+void PostPlaySetPhase(PostPlayPhase *pObject);
+void PreGameSetPhase(PreGamePhase *pObject);
+void PreSnapResumeLookMode(int a);
+void PreSnapCancelLookMode(int a);
+void PreSnapSetPhase(PreSnapPhase *pObject);
+void GameRestart(void);
+void GameRestartClearFlag(void);
+void GameInfoSetTeamScore(int a, int b);
 void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, Object_80039F5C *pObject);
 void AssignEngageSysReset(void);
 void BallPrimeKickUp(Ball_t *pBall);
@@ -810,8 +810,8 @@ void TutorialSetupPlays(void)
         PlayBookSetIndices(0, 0, 0, (unsigned char)a);
         PlayBookLoadCurrentPlay(0);
     }
-    fn_800B3EFC(0);
-    fn_800B3EFC(1);
+    PlayCallSetupTeam(0);
+    PlayCallSetupTeam(1);
 }
 
 void TutorialClearMoves(void)
@@ -961,13 +961,13 @@ int TutorialFinishCategory(void)
     if (lesson != 5) {
         int modes[5] = { 2, 3, 0, 4, 15 };
         mode = modes[lesson];
-        fn_800AD910(0, 0.0f);
+        GamePlaySetMode(0, 0.0f);
         HudStop();
         InGamePlayCallDestroy();
         TutorialLessonStop();
         TutorialSetLesson(5);
-        fn_800C1CA0();
-        fn_800C1E50();
+        GameRestart();
+        GameRestartClearFlag();
         FieldLinesEnable(1);
         RouteArrowSetEnabled(1);
         PlyrNameTagEnable(1);
@@ -988,7 +988,7 @@ int TutorialFinishCategory(void)
                 MiniGameCrushCarrierSetTime(180);
                 break;
             case 4:
-                if (fn_800B65A0(ScrmGetDefenseTeam()) == 0xFF) {
+                if (PlyrCtrlGetTeamPad(ScrmGetDefenseTeam()) == 0xFF) {
                     ScrmChangePossession(0);
                 }
                 MiniGameGetCurrent()->SetOption(0, 21);
@@ -996,9 +996,9 @@ int TutorialFinishCategory(void)
                 PlayBookSetIndices(1, 0, 0, 0);
                 PlayBookLoadCurrentPlay(1);
                 FormationLineupApplyUser(PlayBookGetTeam(1)->mUnknown40, 1);
-                fn_800B3EFC(1);
-                fn_800B63B0();
-                fn_800B847C(fn_800B65A0(1), 0);
+                PlayCallSetupTeam(1);
+                PlyrCtrlReleaseAll();
+                PlyrCtrlSetPadByte(PlyrCtrlGetTeamPad(1), 0);
                 break;
             }
             TutorialSetupRosters();
@@ -1028,12 +1028,12 @@ int TutorialFinishCategory(void)
         SpchIGSetCommentaryOn(1);
         if (next != 5) {
             done = 1;
-            fn_800AD910(0, 0.0f);
+            GamePlaySetMode(0, 0.0f);
             HudStop();
             InGamePlayCallDestroy();
             MiniGameStop();
-            fn_800C1CA0();
-            fn_800C1E50();
+            GameRestart();
+            GameRestartClearFlag();
             FieldLinesEnable(1);
             RouteArrowSetEnabled(1);
             PlyrNameTagEnable(1);
@@ -1063,7 +1063,7 @@ int TutorialFinishCategory(void)
         StyleTrackerReset();
         gPlayBook.ReopenTeamPlayBooks();
         InGamePlayCallCreate();
-        fn_800AD910(1, 0.0f);
+        GamePlaySetMode(1, 0.0f);
         PauseClearBlocks();
         SndgAmbPostCue(3);
         SndgMusicResume();
@@ -1075,7 +1075,7 @@ int TutorialFinishCategory(void)
 
 short TutorialScaleCpuRating(int team, int unused, short value)
 {
-    if (GameModeTypeGet() == 11 && fn_800B65A0(team) == 0xFF) {
+    if (GameModeTypeGet() == 11 && PlyrCtrlGetTeamPad(team) == 0xFF) {
         value = (short)(value * 0.75f);
     }
     return value;
@@ -1106,10 +1106,10 @@ unsigned char TutorialIsContinuing(void)
 void TutorialLessonDefense::Begin()
 {
     mpGame.mp = new (0) TutorialObjects;
-    fn_800BC51C(&mpGame.mp->mObject0);
-    fn_800BFAB4(&mpGame.mp->mObject8);
+    PreGameSetPhase(&mpGame.mp->mObject0);
+    PreSnapSetPhase(&mpGame.mp->mObject8);
     LivePlayPhaseSetActive(&mpGame.mp->mObject16);
-    fn_800B9598(&mpGame.mp->mObject20);
+    PostPlaySetPhase(&mpGame.mp->mObject20);
     mpGame.mp->mObject36.ResetGame(2);
     ScrmSetRuleSet(&mpGame.mp->mObject36);
     TutorialGetStep();
@@ -1117,10 +1117,10 @@ void TutorialLessonDefense::Begin()
 
 int TutorialLessonDefense::End()
 {
-    fn_800BC51C(0);
-    fn_800BFAB4(0);
+    PreGameSetPhase(0);
+    PreSnapSetPhase(0);
     LivePlayPhaseSetActive(0);
-    fn_800B9598(0);
+    PostPlaySetPhase(0);
     ScrmSetRuleSet(0);
     delete mpGame.mp;
     mpGame.mp = 0;
@@ -1145,19 +1145,19 @@ const char *TutorialLessonDefense::GetDoneText()
 void TutorialLessonNewStuff::Begin()
 {
     mpGame.mp = new (0) TutorialNewStuffObjects;
-    fn_800BC51C(&mpGame.mp->mObject0);
-    fn_800BFAB4(&mpGame.mp->mObject8);
+    PreGameSetPhase(&mpGame.mp->mObject0);
+    PreSnapSetPhase(&mpGame.mp->mObject8);
     LivePlayPhaseSetActive(&mpGame.mp->mObject20);
-    fn_800B9598(&mpGame.mp->mObject24);
+    PostPlaySetPhase(&mpGame.mp->mObject24);
     ScrmSetRuleSet(&mpGame.mp->mObject40);
 }
 
 int TutorialLessonNewStuff::End()
 {
-    fn_800BC51C(0);
-    fn_800BFAB4(0);
+    PreGameSetPhase(0);
+    PreSnapSetPhase(0);
     LivePlayPhaseSetActive(0);
-    fn_800B9598(0);
+    PostPlaySetPhase(0);
     ScrmSetRuleSet(0);
     delete mpGame.mp;
     mpGame.mp = 0;
@@ -1330,20 +1330,20 @@ void TutorialPostPlayNewStuff::OnEnter(float dt)
 void TutorialLessonPassing::Begin()
 {
     mpGame.mp = new (0) TutorialObjects;
-    fn_800BC51C(&mpGame.mp->mObject0);
-    fn_800BFAB4(&mpGame.mp->mObject8);
+    PreGameSetPhase(&mpGame.mp->mObject0);
+    PreSnapSetPhase(&mpGame.mp->mObject8);
     LivePlayPhaseSetActive(&mpGame.mp->mObject16);
-    fn_800B9598(&mpGame.mp->mObject20);
+    PostPlaySetPhase(&mpGame.mp->mObject20);
     ScrmSetRuleSet(&mpGame.mp->mObject36);
     TutorialGetStep();
 }
 
 int TutorialLessonPassing::End()
 {
-    fn_800BC51C(0);
-    fn_800BFAB4(0);
+    PreGameSetPhase(0);
+    PreSnapSetPhase(0);
     LivePlayPhaseSetActive(0);
-    fn_800B9598(0);
+    PostPlaySetPhase(0);
     ScrmSetRuleSet(0);
     delete mpGame.mp;
     mpGame.mp = 0;
@@ -1368,20 +1368,20 @@ const char *TutorialLessonPassing::GetDoneText()
 void TutorialLessonRunning::Begin()
 {
     mpGame.mp = new (0) TutorialObjects;
-    fn_800BC51C(&mpGame.mp->mObject0);
-    fn_800BFAB4(&mpGame.mp->mObject8);
+    PreGameSetPhase(&mpGame.mp->mObject0);
+    PreSnapSetPhase(&mpGame.mp->mObject8);
     LivePlayPhaseSetActive(&mpGame.mp->mObject16);
-    fn_800B9598(&mpGame.mp->mObject20);
+    PostPlaySetPhase(&mpGame.mp->mObject20);
     ScrmSetRuleSet(&mpGame.mp->mObject36);
     TutorialGetStep();
 }
 
 int TutorialLessonRunning::End()
 {
-    fn_800BC51C(0);
-    fn_800BFAB4(0);
+    PreGameSetPhase(0);
+    PreSnapSetPhase(0);
     LivePlayPhaseSetActive(0);
-    fn_800B9598(0);
+    PostPlaySetPhase(0);
     ScrmSetRuleSet(0);
     delete mpGame.mp;
     mpGame.mp = 0;
@@ -1510,20 +1510,20 @@ void TutorialLivePlayStyling::OnUpdate(float dt)
 void TutorialLessonStyling::Begin()
 {
     mpGame.mp = new (0) TutorialStylingObjects;
-    fn_800BC51C(&mpGame.mp->mObject0);
-    fn_800BFAB4(&mpGame.mp->mObject8);
+    PreGameSetPhase(&mpGame.mp->mObject0);
+    PreSnapSetPhase(&mpGame.mp->mObject8);
     LivePlayPhaseSetActive(&mpGame.mp->mObject16);
-    fn_800B9598(&mpGame.mp->mObject20);
+    PostPlaySetPhase(&mpGame.mp->mObject20);
     ScrmSetRuleSet(&mpGame.mp->mObject36);
     TutorialGetStep();
 }
 
 int TutorialLessonStyling::End()
 {
-    fn_800BC51C(0);
-    fn_800BFAB4(0);
+    PreGameSetPhase(0);
+    PreSnapSetPhase(0);
     LivePlayPhaseSetActive(0);
-    fn_800B9598(0);
+    PostPlaySetPhase(0);
     ScrmSetRuleSet(0);
     delete mpGame.mp;
     mpGame.mp = 0;
@@ -1828,7 +1828,7 @@ void TutorialPreGame::OnUpdate(float dt)
 
 void TutorialPreGame::EnterFirstPhase(float dt)
 {
-    fn_800AD910(2, dt);
+    GamePlaySetMode(2, dt);
 }
 
 void TutorialPreGame::ShowIntroScreen()
@@ -1897,7 +1897,7 @@ void TutorialPreSnap::OnEnter(float dt)
     BallPrimeKickUp(pBall);
     PreSnapPhase::OnEnter(dt);
     DefCoverRefreshStrongSide();
-    fn_800BF658(1);
+    PreSnapResumeLookMode(1);
     StyleTrackerSetMeterFraction(1, 0.0f, 0);
     StyleTrackerSetMeterFraction(0, 0.0f, 0);
     HudSetGameBreakerMeter(1, 0.0f, 0, 0);
@@ -1928,7 +1928,7 @@ void TutorialPreSnap::OnUpdate(float dt)
         TutorialStep_t *pEntry = TutorialGetLessonObject()->GetStep();
 
         if (pCamera->mUnknownA0 == 5 && _Tutorial_bAwaitCamera != 0) {
-            fn_800BF6CC(1);
+            PreSnapCancelLookMode(1);
             if (pEntry->mUnknown24 != 1) {
                 TutorialHidePrompts();
             } else {
@@ -2040,7 +2040,7 @@ void TutorialPostPlay::OnUpdate(float dt)
             mUnknown5 = 1;
         }
     } else {
-        int key = fn_800B81A4();
+        int key = PlyrCtrlFindUnpluggedPad();
 
         if (key != 0xFF || _Tutorial_bKeyPromptShown != 0) {
             if (_Tutorial_bKeyPromptShown == 0) {
@@ -2161,7 +2161,7 @@ void TutorialPostPlay::UpdateCue(float dt)
 
 int TutorialPostPlay::IsHeld(float dt)
 {
-    fn_800AE988();
+    GameTipClose();
     return 0;
 }
 
@@ -2183,7 +2183,7 @@ void TutorialPostPlay::Finish(float dt)
             InGameStop();
         }
     } else {
-        fn_800AD910(2, dt);
+        GamePlaySetMode(2, dt);
     }
 }
 
@@ -2204,8 +2204,8 @@ void TutorialRuleSet::ResetPlaySpot()
     if (ScrmGetDown() == 6) {
         ScrmSetTeamScore(1, 0);
         ScrmSetTeamScore(0, 0);
-        fn_800C87CC(1, 0);
-        fn_800C87CC(0, 0);
+        GameInfoSetTeamScore(1, 0);
+        GameInfoSetTeamScore(0, 0);
         ScrmSetDown(1);
         HudSetScore(1, 0);
         HudSetScore(0, 0);

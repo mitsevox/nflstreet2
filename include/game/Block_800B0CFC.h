@@ -15,7 +15,7 @@ struct Entry_800B0CFC {
     unsigned char mUnknown47;
 };
 
-/* 744-byte block allocated under the id 'mmot' (fn_800B0CFC). */
+/* 744-byte block allocated under the id 'mmot' (PlayMotionInit). */
 struct Block_800B0CFC {
     Entry_800B0CFC mEntries[2][5];
     int mUnknown2D0;

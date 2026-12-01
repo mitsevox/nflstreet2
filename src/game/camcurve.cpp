@@ -10,7 +10,7 @@
 #include "game/Object_80039F5C.h"
 #include "game/cu_8008E978.h"
 #include "game/Vec3Magnitude.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "engine/viewport.h"
 #include "engine/AnimSeqCamSample.h"
 
@@ -322,8 +322,8 @@ extern "C" void CamCurveSetProjection(GameCamera_t *camera)
 {
     float value=0.08f;
     if (camera->mUnknownA0!=11) {
-        if (fn_800AD9B4()==1) value=PreGameIntroGetSceneValue(lbl_803EAB90);
-        else if (fn_800AD9B4()==7) value=GameEndGetNearClip(lbl_803EAA8C);
+        if (GamePlayGetMode()==1) value=PreGameIntroGetSceneValue(lbl_803EAB90);
+        else if (GamePlayGetMode()==7) value=GameEndGetNearClip(lbl_803EAA8C);
     }
     if (camera->mUnknown28)
         VptSetPerspective(static_cast<Viewport_t *>(camera->mUnknown28),camera->mHeader.mUnknown20,camera->mHeader.mUnknown24,value,750.0f);

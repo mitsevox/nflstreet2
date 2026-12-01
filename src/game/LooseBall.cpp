@@ -22,7 +22,7 @@
 #include "game/SyncRandGetRange.h"
 #include <math.h>
 #include "game/AnimStCalls.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/Table_80089904.h"
 #include "engine/AnimStateAnimList.h"
@@ -665,7 +665,7 @@ extern "C" int LooseBallInput(Object_80039F5C *p) {
     if (((LooseBallBlock_t *)&p->mUnknown336)->mUnknown40 != 0xFFFF)
         return 0;
     Input_800B6D34 input;
-    fn_800B6D34(p, &input);
+    PlyrCtrlReadInput(p, &input);
     if (input.mBytes92[0] & 1) {
         LooseBallUserRecover(p);
         return 0;

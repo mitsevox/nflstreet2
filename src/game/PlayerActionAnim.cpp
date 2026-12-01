@@ -91,12 +91,12 @@ extern "C" void PlayerActionAnimAdjustToss(Object_80039F5C *p, Ball_t *pBall, Re
     if (PlyrBallReleasePerform(p)) {
         Object_80039F5C *pOther = PlyrRefGetPlayer(&pRecord->mUnknown12);
         if (pOther) {
-            Record_800B15FC *pMessage = fn_800B15FC();
+            Record_800B15FC *pMessage = GameEventNewRecord();
             PlyrRefSetPlayer(pOther, &pMessage->mUnknown0);
             pMessage->mUnknownC = p->mMotion.mPos.mX;
             pMessage->mUnknown10 = p->mMotion.mPos.mY;
             pMessage->mUnknown14 = 34;
-            fn_800B1508();
+            GameEventCommit();
         }
     }
 }
@@ -245,7 +245,7 @@ extern "C" void PlayerActionAnimAiConsiderPitch(Record_800DB60C *pRecord, Object
 {
     int allow = 1;
     int failed = 0;
-    if (fn_800B65A0(p->mIdBytes[2]) != 255 || pRecord->mUnknown1 == 1) {
+    if (PlyrCtrlGetTeamPad(p->mIdBytes[2]) != 255 || pRecord->mUnknown1 == 1) {
         return;
     }
     switch (p->mpState->mId) {
@@ -286,13 +286,13 @@ extern "C" void PlayerActionAnimAiConsiderPitch(Record_800DB60C *pRecord, Object
     if (!allow) {
         return;
     }
-    if (fn_800ABDA4(ScrmGetOffenseTeam()) == 0) {
+    if (GameSkillGetTeamLevel(ScrmGetOffenseTeam()) == 0) {
         int count = AssignPlayInfoGetPitchCount(0);
         count += AssignPlayInfoGetPitchCount(1);
         if (count > 0) {
             allow = 0;
         }
-    } else if (fn_800ABDA4(ScrmGetOffenseTeam()) == 1) {
+    } else if (GameSkillGetTeamLevel(ScrmGetOffenseTeam()) == 1) {
         int count = AssignPlayInfoGetPitchCount(0);
         count += AssignPlayInfoGetPitchCount(1);
         if (count > 1) {
@@ -349,7 +349,7 @@ extern "C" int PlayerActionAnimIsAiPasser(Object_80039F5C *p, unsigned char *pOu
 
     *pOut = 0;
     if (p->mUnknown8 == 255 || !(p->mFlags & 0x4000)) {
-        int mode = fn_800AD9B4();
+        int mode = GamePlayGetMode();
         result = 1;
         if (!ScrmTestPlayFlag(0)) {
             unsigned char kind = p->mUnknown2914;
@@ -443,7 +443,7 @@ extern "C" void PlayerActionAnimSteerPassReady(Object_80039F5C *p, int angle, fl
                 p->mUnknown512.mUnknown4 = angle;
                 p->mUnknown512.mUnknown0 = value;
                 if (p->mUnknown512.mUnknown15 != 1) {
-                    fn_800C89F0(p, 0x400000, 2, 0, 1.0f);
+                    PlyrTurnSetTarget(p, 0x400000, 2, 0, 1.0f);
                 }
             }
         } else if (p->mMotion.mUnknown28 <= PlyrMoveGetRatedSpeed(p, 0.0f, 1.0f)) {
@@ -475,7 +475,7 @@ extern "C" void PlayerActionAnimSteerPassReady(Object_80039F5C *p, int angle, fl
             p->mUnknown512.mUnknown4 = angle;
             p->mUnknown512.mUnknown0 = value;
             if (p->mUnknown512.mUnknown15 != 1) {
-                fn_800C89F0(p, 0x400000, 2, 0, 1.0f);
+                PlyrTurnSetTarget(p, 0x400000, 2, 0, 1.0f);
             }
         }
     } else if (p->mFlags & 4) {
@@ -493,7 +493,7 @@ extern "C" int PlayerActionAnimIsPassReady(Object_80039F5C *p)
     unsigned char flag;
 
     if (p->mIdBytes[3] == 1) {
-        int mode = fn_800AD9B4();
+        int mode = GamePlayGetMode();
         PlayBookFormation_t *pTeam = PlayBookGetFormation(p->mIdBytes[2]);
         if (!ScrmTestPlayFlag(0) && BallFindHeldBy(p)
             && (p == PlaySetGetKeyPlayer(pTeam)
@@ -529,7 +529,7 @@ extern "C" int PlayerActionAnimIsPassPending(Object_80039F5C *p)
     int result = 0;
     unsigned char flag;
     unsigned char shown;
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
     PlayBookFormation_t *pTeam = PlayBookGetFormation(p->mIdBytes[2]);
 
     if (!ScrmTestPlayFlag(0) && BallFindHeldBy(p)
@@ -656,7 +656,7 @@ extern "C" int PlayerActionAnimTurnPhase(Table_80089904 *pTable, unsigned short 
             pRecord->mUnknown10 = 2;
             pRecord->mUnknown9 = 2;
         } else if (!p->mUnknown1052) {
-            if (fn_800AD9B4() == 3) {
+            if (GamePlayGetMode() == 3) {
                 pRecord->mUnknown10 = 4;
                 pRecord->mUnknown9 = 2;
             } else {
@@ -1055,7 +1055,7 @@ extern "C" int PlayerActionAnimGetIdleMask(Object_80039F5C *p)
     int result = p->mUnknown1008Word;
     if (result == -1) {
         result = 2;
-        switch (fn_800AD9B4()) {
+        switch (GamePlayGetMode()) {
         case 5:
             result = 30;
             if (p->mIdBytes[2] == ScrmGetOffenseTeam() && p->mUnknown2914 == 0 && p->mIdBytes[1] == 0) {
@@ -1516,13 +1516,13 @@ extern "C" void PlayerActionAnimBuildAlignCommand(Object_80039F5C *p, Block_800D
     switch (active) {
     case 181: case 186:
         AnimFileGetStateAnimList(1, key, (Table_80089904 *)table);
-        fn_800CEE74(&command.command, p, PlyrRefGetPlayer(&p->mUnknown336), pData, angle, (unsigned short)key, pBlock->mUnknown1F);
+        PlyrContactCommandInit(&command.command, p, PlyrRefGetPlayer(&p->mUnknown336), pData, angle, (unsigned short)key, pBlock->mUnknown1F);
         PlyrContactCommandSetAnchor(&command.command, (Table_80089904 *)table, 0);
         PlayerActionAnimSetupAlign(pBlock, p, &command.view);
         break;
     case 195: case 196: case 197: case 210: case 224: case 228: case 229: case 230: case 235: case 237:
         AnimFileGetStateAnimList(1, key, (Table_80089904 *)table);
-        fn_800CEE74(&command.command, p, 0, 0, 0, (unsigned short)key, pBlock->mUnknown1F);
+        PlyrContactCommandInit(&command.command, p, 0, 0, 0, (unsigned short)key, pBlock->mUnknown1F);
         PlyrContactCommandSetAnchor(&command.command, (Table_80089904 *)table, pRecord->mUnknown0);
         PlayerActionAnimSetupAlign(pBlock, p, &command.view);
         break;

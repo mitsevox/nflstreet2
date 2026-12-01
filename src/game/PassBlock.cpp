@@ -34,13 +34,13 @@ int AssignIsSnapPlayType2Or17(void);
 int AssignIsPlayType2(void);
 int PlyrTryQueueMsg62(Object_80039F5C *, int, short);
 int ScrmUsesBothTeams(void);
-int fn_800BA6F8(void);
-int fn_800BAA24(void);
+int PracticeIsActive(void);
+int PracticeIsDefenseOff(void);
 void PassBlockSteer(Object_80039F5C *, Object_80039F5C *, PassBlockControl_t *, FieldPoint_t);
 int AssignEngageIsFree(Object_80039F5C *);
-int fn_800B7E60(Object_80039F5C *);
-int fn_800B7F34(Object_80039F5C *);
-void fn_800B6E68(Object_80039F5C *, Input_800B6D34 *);
+int PlyrCtrlStateInput(Object_80039F5C *);
+int PlyrCtrlSwitchInput(Object_80039F5C *);
+void PlyrCtrlSteer(Object_80039F5C *, Input_800B6D34 *);
 
 void AssignEngageEnd(Object_80039F5C *);
 float ScrmGetSidelineX(void);
@@ -55,7 +55,7 @@ Object_80039F5C *BallGetCurrentTarget(void);
 Object_80039F5C *BallGetCurrentHolder(void);
 int ScrmTestPlayFlag(int);
 int AssignIsPlayType5(void);
-void fn_800C89F0(Object_80039F5C *, int, int, int, float);
+void PlyrTurnSetTarget(Object_80039F5C *, int, int, int, float);
 int AssignIsLaneClear(Object_80039F5C *, Object_80039F5C *, Object_80039F5C **);
 int ScrmGetDefenseTeam(void);
 unsigned int SyncRandGetRange(unsigned int, unsigned int);
@@ -355,7 +355,7 @@ void PassBlockLeanIntoDefender(Object_80039F5C *p, Object_80039F5C *other)
             if (!(distance >= 0.0f)) distance = 0.0f;
             float amount = 1.0f - distance * 0.25f;
             int angle = MathArcTan2(delta[1], delta[0]);
-            fn_800C89F0(p, angle & 0xFFFFFF, 2, 0, amount);
+            PlyrTurnSetTarget(p, angle & 0xFFFFFF, 2, 0, amount);
         }
     }
 }
@@ -523,7 +523,7 @@ int PassBlockUpdate(Object_80039F5C *p)
             if (ball && (ball->mFlags & 0x8000)) s->mUnknown1A = 0;
             if (s->mUnknown1A && !(p->mMotion.mPos.mY <= s->mUnknown4))
                 PassBlockDropBack(p, other, s, point);
-            else if (!ScrmUsesBothTeams() || (fn_800BA6F8() && fn_800BAA24() == 1)) {
+            else if (!ScrmUsesBothTeams() || (PracticeIsActive() && PracticeIsDefenseOff() == 1)) {
                 s->mUnknown8 = 0.0f;
                 s->mUnknown10 = s->mUnknownC = p->mMotion.mFacing;
             } else
@@ -572,13 +572,13 @@ int PassBlockInput(Object_80039F5C *p)
 {
     int result = 0;
     if (AssignEngageIsFree(p))
-        result = fn_800B7E60(p);
+        result = PlyrCtrlStateInput(p);
     else {
         Block_8011E240 *block = &p->mBlock1032;
         if (p->mUnknown1032 == 4 || p->mUnknown1032 == 7) {
             Input_800B6D34 input;
-            fn_800B6D34(p, &input);
-            fn_800B6E68(p, &input);
+            PlyrCtrlReadInput(p, &input);
+            PlyrCtrlSteer(p, &input);
             Object_80039F5C *other = PlyrRefGetPlayer(&p->mUnknown1036);
             float delta[2];
             Vec2Sub(delta, &other->mMotion.mPos, &p->mMotion.mPos);
@@ -589,7 +589,7 @@ int PassBlockInput(Object_80039F5C *p)
             }
             if (input.mUnknown92 & 1) block->mUnknown105 = 1;
         }
-        result = fn_800B7F34(p);
+        result = PlyrCtrlSwitchInput(p);
     }
 done:
     return result;

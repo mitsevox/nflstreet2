@@ -6,7 +6,7 @@
 #include "game/FlowManagerC.h"
 #include "game/GameEndPhase.h"
 #include "game/PreGamePhase.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/GameModeType.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/InGame.h"
@@ -58,19 +58,19 @@ void GamebreakerDeactivateAll(void);
 int GamebreakerSceneIsQueued(void);
 void GamebreakerSceneEnd(int a);
 int GamebreakerSceneIsRunning(void);
-void fn_800AB944(void *p);
-void fn_800AD888(float a);
-void fn_800AD910(int a, float b);
-void fn_800AE8B4(void);
-void fn_800AFD58(int a, int b, float c);
-void fn_800B3AF4(float a);
-void fn_800B410C(void);
-void fn_800B4184(int a);
-int fn_800BA6F8(void);
+void GameEndCleanupPhase(void *p);
+void GamePlayUpdate(float a);
+void GamePlaySetMode(int a, float b);
+void GameTipReset(void);
+void CallbackListDispatch(int a, int b, float c);
+void PlayCallResume(float a);
+void PlayCallSuspend(void);
+void PlayCallRequestClose(int a);
+int PracticeIsActive(void);
 void PreGamePlaybacksStart(void *p);
-int fn_800C1E40(void);
-void fn_800C1E50(void);
-int fn_800C8704(int *pA, int *pB);
+int GameRestartGetFlag(void);
+void GameRestartClearFlag(void);
+int GameInfoGetTeamIds(int *pA, int *pB);
 void BallsPark(void);
 void CamSetupAspect(void);
 void CamGameApplyUserCamera(void);
@@ -147,7 +147,7 @@ static void _InGamePadHandler(int a, int b, float c)
     if (_InGame_bInputPaused == 0) {
         PadStateSetValue(a, b, c);
         if (b != 0x8F) {
-            fn_800AFD58(a, b, c);
+            CallbackListDispatch(a, b, c);
             PauseRequestHandleInput(a, b, c);
             if (!ReplayIsShowing(gpReplay) || ReplayIsSuspended()) {
                 UISGameHandleInput(a, b, c);
@@ -236,7 +236,7 @@ const char *InGame::GetName() { return "InGame"; }
 void InGameStop()
 {
     AudmonEventPost(0x84, 0);
-    fn_800C1E50();
+    GameRestartClearFlag();
     _InGame_bRunning = 0;
 }
 
@@ -264,11 +264,11 @@ int InGame::Init()
     MemCardUtilInit();
     PlayBookDbResetState();
     PlayResultSetSummaryFlag(1);
-    fn_800AE8B4();
+    GameTipReset();
     VptManagerMarketCamInit();
     ConSetChannelInfo(-1, 1, (void *)_InGamePadHandler);
     _InGame_bRunning = 1;
-    fn_800C8704(&a, &b);
+    GameInfoGetTeamIds(&a, &b);
     DepthChartGetSide(0, &record0);
     DepthChartGetSide(1, &record1);
     FormationLineupRemapTeams(a, &record0, b, &record1);
@@ -283,19 +283,19 @@ int InGame::Init()
     TDbCompilePerformOp(0, "select 'PNIG' into \x82 from 'FNIG'\n", &result);
     InGamePlayCallCreate();
     if (result) {
-        fn_800AD910(10, 0.0f);
+        GamePlaySetMode(10, 0.0f);
     } else {
         unsigned int value = GameModeTypeGet();
 
         if (value <= 11 || value == 13) {
-            fn_800AD910(1, 0.0f);
+            GamePlaySetMode(1, 0.0f);
         }
     }
     GameTextReset();
     InGameOverlayReset();
-    if (!fn_800BA6F8()) {
+    if (!PracticeIsActive()) {
         CamGameApplyUserCamera();
-        if (!result && !fn_800C1E40()) {
+        if (!result && !GameRestartGetFlag()) {
             PreGamePlaybacksStart(lbl_803EAB90);
         }
     } else {
@@ -355,7 +355,7 @@ unsigned char InGame::Update()
         float value = count;
 
         handled = 1;
-        fn_800AD888(value * gFrameTimeScale);
+        GamePlayUpdate(value * gFrameTimeScale);
         BannerUpdate(value);
     }
     if (!handled) {
@@ -417,7 +417,7 @@ int InGame::Shutdown()
     PauseUpdate();
     GlibSyncFrame();
     InGamePlayCallDestroy();
-    fn_800AB944(lbl_803EAA8C);
+    GameEndCleanupPhase(lbl_803EAA8C);
     PlaybookSideClearAll();
     MemCardUtilShutdown();
     ConSetChannelInfo(-1, 2, (void *)PadInputRead);
@@ -431,8 +431,8 @@ void InGamePause()
 {
     _InGame_iPauseCount++;
     InGameSetInputPaused(1);
-    if (fn_800AD9B4() == 5) {
-        fn_800B410C();
+    if (GamePlayGetMode() == 5) {
+        PlayCallSuspend();
         UISUnloadScreen(gUISMainInfo, 3, 2, 1);
     }
 }
@@ -441,10 +441,10 @@ void InGameResume()
 {
     if (--_InGame_iPauseCount == 0) {
         InGameSetInputPaused(0);
-        if (fn_800AD9B4() == 5 && _InGame_bRunning) {
-            fn_800B3AF4(0.0f);
+        if (GamePlayGetMode() == 5 && _InGame_bRunning) {
+            PlayCallResume(0.0f);
         } else {
-            fn_800B4184(1);
+            PlayCallRequestClose(1);
         }
     }
 }

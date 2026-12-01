@@ -15,7 +15,7 @@
 #include "game/AudmonEvent.h"
 #include "game/ReplayEvent.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/GameOptions.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/ScrmGetTeamPlayerCount.h"
@@ -25,7 +25,7 @@
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
 #include "game/AnimStCalls.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/PlyrStateQueueFind.h"
 #include <math.h>
 
@@ -38,7 +38,7 @@ int MathAngleDiff(int a, int b);
 float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
 void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
 void PlyrResetAnimKeys(Object_80039F5C *p);
-int fn_800B83F4(Object_80039F5C *p);
+int PlyrCtrlRollWeakMove(Object_80039F5C *p);
 int PlyrSurfaceRollSlip(Object_80039F5C *p);
 int fn_80112928(Object_80039F5C *p);
 extern float gPlyrMoveFwdSpeed;
@@ -95,7 +95,7 @@ extern "C" void PlayerCutStartAnim(Object_80039F5C *p)
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 198, 1.0f, p);
     } else if (p->mpState->mUnknown3[0] == 2) {
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 199, 1.0f, p);
-    } else if (fn_800B83F4(p)) {
+    } else if (PlyrCtrlRollWeakMove(p)) {
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 239, 1.0f, p);
     } else {
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 153, 1.0f, p);

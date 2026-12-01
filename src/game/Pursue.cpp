@@ -18,7 +18,7 @@
 #include "game/Lookup_8012078C.h"
 #include "game/Message_800F01CC.h"
 #include <string.h>
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/Record_8011F4F8.h"
 #include "game/Record_8011F518.h"
 
@@ -40,7 +40,7 @@ int DefCoverTryPlayLandingBall(Object_80039F5C *p);
 int DefReactUpdate(Object_80039F5C *p, int a, int b);
 int DefReactIsTurning(Object_80039F5C *p);
 int GameSkillScalePursueDelay(Object_80039F5C *p, int value);
-void fn_800C89F0(Object_80039F5C *p, int angle, int a, int b, float scale);
+void PlyrTurnSetTarget(Object_80039F5C *p, int angle, int a, int b, float scale);
 int PlayerMoveGetKind(Object_80039F5C *p);
 int PlayerActionAnimIsPassReady(Object_80039F5C *p);
 int PlayerActionAiConsiderDive(Object_80039F5C *p);
@@ -98,7 +98,7 @@ int GamebreakerGetPursueFlag(int team);
 int GamebreakerIsPlayer(int team, Object_80039F5C *p);
 int ScrmTestPlayFlag(int bit);
 float ScrmGetGoalLineY(void);
-int fn_800ABDA4(int team);
+int GameSkillGetTeamLevel(int team);
 int PursueGetTackleChance(Object_80039F5C *p, Object_80039F5C *other, Vector_80039F5C pos, float distance, int *pOut);
 int PlyrTackleStart(Object_80039F5C *p, int a, int b);
 int fn_8011E88C(Object_80039F5C *p);
@@ -256,7 +256,7 @@ extern "C" void PursueTryMoves(Object_80039F5C *p, Object_80039F5C *other, Vecto
         if (other && !(Vec2Distance(&motion->mPos, &position) >= 5.0f) &&
             (unsigned int)(MathAngleDiff(motion->mFacing, other->mMotion.mUnknown32) - 0x2AAAAB) <= 0x2AAAA9) {
             attempt = 1;
-            chance = !fn_800ABDA4(other->mIdBytes[2] == 0) ? 10 : 50;
+            chance = !GameSkillGetTeamLevel(other->mIdBytes[2] == 0) ? 10 : 50;
         }
         if (!attempt) {
             if (MathAngleDiff(heading, motion->mFacing) <= 0x18E38D)
@@ -1114,7 +1114,7 @@ extern "C" void PursueAimAtTarget(Object_80039F5C *p, Object_80039F5C *pOther, f
         scale = 1.0f - distance / 2.5f;
     }
     if (scale != 0.0f) {
-        fn_800C89F0(p, angle, 2, flag, scale);
+        PlyrTurnSetTarget(p, angle, 2, flag, scale);
     }
 }
 
@@ -1389,7 +1389,7 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
             if (MiniGameGetType() == 2 && ScrmGetActivePlayerCount(p->mIdBytes[2]) == 1) {
                 pState->mUnknown12 = (int)(pState->mUnknown12 * 0.1f);
             }
-            if (pOther != 0 && fn_800B65A0(p->mIdBytes[2]) != 0xFF && fn_800B65A0(pOther->mIdBytes[2]) == 0xFF
+            if (pOther != 0 && PlyrCtrlGetTeamPad(p->mIdBytes[2]) != 0xFF && PlyrCtrlGetTeamPad(pOther->mIdBytes[2]) == 0xFF
                 && ScrmGetPlayTurnovers() == 0) {
                 pState->mUnknown12 -= (signed char)MIN(pState->mUnknown12, pState->mUnknown12 * PlayTrackGetPlayIdRate());
                 if (AssignPlayHasSlots() != 0 && (pOther->mFlags & 0x8000) != 0) {

@@ -169,7 +169,7 @@ extern "C" int PlayerActionCharAnimExit(Object_80039F5C *p)
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     PlyrObjsSetDrawFlag(1);
     p->mpUnknown4->mUnknown20 &= ~0x80;
-    if (!FELoopIsMainFEActive() && fn_800AD9B4() == 7) {
+    if (!FELoopIsMainFEActive() && GamePlayGetMode() == 7) {
         return 0;
     }
     if (!(pActor->mUnknown8 & 0x40)) {
@@ -182,7 +182,7 @@ extern "C" int PlayerActionCharAnimExit(Object_80039F5C *p)
             AnimStCutToCurrentState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, p);
             break;
         case 1: {
-            int mode = fn_800AD9B4();
+            int mode = GamePlayGetMode();
             AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
             AnimStCutToCurrentState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, p);
             if (mode == 4) {
@@ -227,7 +227,7 @@ extern "C" int PlayerActionCharAnimUpdate(Object_80039F5C *p)
                 AnimStCutToCurrentState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, p);
                 break;
             case 1: {
-                int mode = fn_800AD9B4();
+                int mode = GamePlayGetMode();
                 AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
                 AnimStCutToCurrentState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, p);
                 if (mode == 4) ScrmPlayerToHuddle(p);
@@ -299,7 +299,7 @@ extern "C" float PlayerActionDropBallGetSpeed(Object_80039F5C *p)
 
 extern "C" void PlayerActionDropBallStart(Object_80039F5C *p, Block_800E0230 *pBlock)
 {
-    if (p->mMotion.mUnknown28 > gPlyrMoveFwdSpeed * 0.2f || (unsigned char)fn_800B9A90(lbl_803EAB84) != 1) {
+    if (p->mMotion.mUnknown28 > gPlyrMoveFwdSpeed * 0.2f || (unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84) != 1) {
         pBlock->mUnknown8 = 0;
         pBlock->mUnknown0 = PlayerActionDropBallGetSpeed(p);
         pBlock->mUnknown4 = p->mMotion.mFacing;
@@ -340,7 +340,7 @@ extern "C" void PlayerActionDropBallLetGo(Object_80039F5C *p, Block_800E0230 *pB
 
 extern "C" void PlayerActionDropBallWait(Object_80039F5C *p, Block_800E0230 *pBlock)
 {
-    if (!(p->mMotion.mUnknown28 / gPlyrMoveFwdSpeed > 0.2f) && (unsigned char)fn_800B9A90(lbl_803EAB84) == 1) {
+    if (!(p->mMotion.mUnknown28 / gPlyrMoveFwdSpeed > 0.2f) && (unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84) == 1) {
         p->mUnknown512.mUnknown14 = 1;
         p->mUnknown512.mUnknown8 = pBlock->mUnknown4;
         p->mUnknown512.mUnknown4 = pBlock->mUnknown4;
@@ -480,14 +480,14 @@ extern "C" int PlayerActionCatchUpdate(Object_80039F5C *p)
 {
     Block_800E0850 *pBlock = (Block_800E0850 *)&p->mUnknown336;
     ++pBlock->mUnknown0;
-    fn_800B8344(p);
+    PlyrCtrlFlagCarrierInput(p);
     if (!CatchIsInCatchAnim(p)) return 1;
     Input_800B6D34 input;
     unsigned char index;
     int handle;
     CatchAnimUnpackHandle(p->mpState->mUnknown1, p->mpState->mUnknown2, &index, &handle);
     if (p->mFlags & 0x4000) {
-        fn_800B6D34(p, &input);
+        PlyrCtrlReadInput(p, &input);
         if ((input.mUnknown96 & 1) || (input.mUnknown96 & 0x10))
             pBlock->mUnknown29 = 1;
         else
@@ -517,7 +517,7 @@ extern "C" int PlayerActionCatchUpdate(Object_80039F5C *p)
     if (BallGetHolder(pBall) && p != BallGetHolder(pBall) && !CatchIsInCatchAnim(p) && key != 70) return 1;
     if (p->mFlags & 1) {
         p->mFlags &= ~1;
-        if (fn_800C4B6C(p)) return 1;
+        if (PlyrSurfaceTrySlip(p)) return 1;
     }
     if (p->mFlags & 4) {
         p->mFlags &= ~4;
@@ -669,7 +669,7 @@ extern "C" int PlayerActionTryDive(Object_80039F5C *p)
         memset(&message, 0, 4);
         message.mId = 94;
         PlyrStateQueuePush(0, p->mpState, &message, p);
-        fn_800AE7F0(13, p->mIdBytes[2], p);
+        GameTipTrigger(13, p->mIdBytes[2], p);
         GamebreakerOnEvent(11, p->mIdBytes[2], p);
     }
     return result;
@@ -1061,7 +1061,7 @@ extern "C" void PlayerActionGetAlignSpot(Object_80039F5C *p, FieldPoint_t *pOut,
                 }
                 break;
             }
-            int ref = fn_800B0F98();
+            int ref = PlayMotionGetSelectedRef();
             if (PlayMotionIsActive() && PlyrRefGetPlayer(&ref) == pBlock->mpUnknown36) pBlock->mUnknown78 = 1;
             if (pBlock->mUnknown78) {
                 pOut->mX = pOther->mMotion.mUnknown40 * 10.0f + pOther->mMotion.mPos.mX;

@@ -13302,7 +13302,7 @@
             "evidence": "evidence.tsv source-form 0x800B1AAC-0x800B1BF8"
           },
           {
-            "function": "fn_800B4798",
+            "function": "PlyrAdjustRatings",
             "evidence": "evidence.tsv source-form 0x800B4798-0x800B4900"
           },
           {
@@ -13314,7 +13314,7 @@
             "evidence": "evidence.tsv source-form 0x800B6868-0x800B6988"
           },
           {
-            "function": "fn_800B8028",
+            "function": "PlyrCtrlLoadPadTeams",
             "evidence": "evidence.tsv source-form 0x800B8028-0x800B81A4"
           },
           {
@@ -13338,7 +13338,7 @@
             "evidence": "evidence.tsv source-form 0x800C2150-0x800C2788"
           },
           {
-            "function": "fn_800C3BEC",
+            "function": "PlyrAnimPickWallAnim",
             "evidence": "evidence.tsv source-form 0x800C3BEC-0x800C4184"
           },
           {
@@ -13354,7 +13354,7 @@
             "evidence": "evidence.tsv source-form 0x800C6DF8-0x800C7084"
           },
           {
-            "function": "fn_800C9FC0",
+            "function": "FocusSlotsResetForPlay",
             "evidence": "evidence.tsv source-form 0x800C9FC0-0x800CA14C"
           },
           {

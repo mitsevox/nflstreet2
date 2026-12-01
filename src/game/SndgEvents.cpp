@@ -206,7 +206,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         break;
     }
     case 97: {
-        Block_800C9D6C *table = fn_800CA8EC();
+        Block_800C9D6C *table = FocusSlotsGetBlock();
         value = 0;
         unsigned char index = 0;
         unsigned int side = ((unsigned int)p->mUnknown0 >> 8) & 255;

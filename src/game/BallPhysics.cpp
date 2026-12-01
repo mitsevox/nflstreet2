@@ -10,7 +10,7 @@
 #include "game/ScrmPlayResult.h"
 #include "game/Record_800B15FC.h"
 #include "game/AudmonEvent.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/AnimStCalls.h"
 #include "game/Vec2Add.h"
 #include "engine/llquat.h"
@@ -32,9 +32,9 @@ BigObjInst *BallModelGetLinkedObj(Block_80170E64 *pBlock);
 BigObj_t *BigObjGet(int index);
 float StadiumGetPrecipFactor(void);
 int StadiumGetTempLevel(void);
-void fn_800B1508(void);
-unsigned char fn_800B65A0(int team);
-void fn_800B6714(Object_80039F5C *p, int port);
+void GameEventCommit(void);
+unsigned char PlyrCtrlGetTeamPad(int team);
+void PlyrCtrlAssignPad(Object_80039F5C *p, int port);
 void PlyrBallHandUpdate(Object_80039F5C *p);
 void LooseBallBroadcast(int index);
 void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
@@ -962,7 +962,7 @@ void BallStateHeldExit(Ball_t *pBall)
 
 void BallStatePassHitGround(Ball_t *pBall, float dt)
 {
-    if (fn_800AD9B4() == 3 && (BallGetCurrent() == pBall || MiniGameGetType() == 1)) {
+    if (GamePlayGetMode() == 3 && (BallGetCurrent() == pBall || MiniGameGetType() == 1)) {
         if (!ScrmTestPlayFlag(1)) {
             BallStateChange(pBall, 5, 0);
             PossEndIncompletePass();
@@ -1005,22 +1005,22 @@ int BallStateHandoffTouch(Ball_t *pBall, void *pData, unsigned int type)
         case 0:
         case 5:
         case 7:
-            mode = fn_800AD9B4();
+            mode = GamePlayGetMode();
             BallSetTarget(pBall, 0);
             BallGiveToPlayer(pBall, p);
             PlyrBallHandUpdate(p);
             BallSetTransferKind(pBall, 0);
             if (mode == 3) {
-                pRecord = fn_800B15FC();
+                pRecord = GameEventNewRecord();
                 PlyrRefSetPlayer(p, &pRecord->mUnknown0);
                 pRecord->mUnknownC = p->mMotion.mPos.mX;
                 pRecord->mUnknown10 = p->mMotion.mPos.mY;
                 pRecord->mUnknown14 = 8;
-                fn_800B1508();
+                GameEventCommit();
                 AudmonEventPostId(0x1E, &p->mMotion.mPos, p->mId, 1, 1, 0);
-                port = fn_800B65A0(p->mIdBytes[2]);
+                port = PlyrCtrlGetTeamPad(p->mIdBytes[2]);
                 if (port != 0xFF && !(p->mFlags & 0x400) && MiniGameGetType() != 0 && MiniGameGetType() != 1) {
-                    fn_800B6714(p, port);
+                    PlyrCtrlAssignPad(p, port);
                 }
             }
             break;
@@ -1034,7 +1034,7 @@ int BallStateLooseTouch(Ball_t *pBall, void *pData, unsigned int type)
     Object_80039F5C *p = (Object_80039F5C *)pData;
     int arg;
     int result = 0;
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
 
     BallStateGet(pBall, &arg);
     if (mode == 3 && arg == 1) {

@@ -18,7 +18,7 @@
 #include "game/Record_800DB60C.h"
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/PlyrStateQueueFind.h"
 #include <string.h>
 #include "game/PlayBookDb.h"
@@ -31,7 +31,7 @@
 #include "game/SyncRandGetRange.h"
 #include <math.h>
 #include "game/AnimStCalls.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/Table_80089904.h"
 #include "game/Record_800CE608.h"
@@ -109,19 +109,19 @@ int CatchAnimGetType(int handle);
 }
 
 extern "C" {
-Object_80039F5C *fn_800B6544(int index);
+Object_80039F5C *PlyrCtrlGetPadPlayer(int index);
 }
 
 extern "C" {
-int fn_800B7FE8(Object_80039F5C *p);
+int PlyrCtrlNonCarrierSwitchInput(Object_80039F5C *p);
 }
 
 extern "C" {
-void fn_800CE674(Object_800CE674 *p);
+void PlyrContactClearHit(Object_800CE674 *p);
 }
 
 extern "C" {
-void fn_800CE684(Object_800CE674 *p);
+void PlyrContactClearFoul(Object_800CE674 *p);
 }
 
 extern "C" {
@@ -287,11 +287,11 @@ int PlyrCtrlIsStateFree(Object_80039F5C *p);
 }
 
 extern "C" {
-int fn_800B76E8(Object_80039F5C *p);
+int PlyrCtrlRunInput(Object_80039F5C *p);
 }
 
 extern "C" {
-int fn_800B7F34(Object_80039F5C *p);
+int PlyrCtrlSwitchInput(Object_80039F5C *p);
 }
 
 extern "C" {
@@ -299,7 +299,7 @@ int PlyrCtrlDefenseSwitchInput(Object_80039F5C *p);
 }
 
 extern "C" {
-int fn_800B83A0(Object_80039F5C *p);
+int PlyrCtrlRollMovesRating(Object_80039F5C *p);
 }
 
 extern "C" {
@@ -365,7 +365,7 @@ void PlayerActionGetAlignSpot(Object_80039F5C *p, FieldPoint_t *pOut, int *pAngl
 #define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
 extern "C" {
-Message_800F01CC *fn_800AEE20(Object_80039F5C *p);
+Message_800F01CC *HotRtGetPlayerMessages(Object_80039F5C *p);
 }
 
 /* Player block at +336 as PlyrAlignStartShuffle sets it. */
@@ -494,7 +494,7 @@ float MathSin(int angle);
 }
 
 extern "C" {
-int fn_800CA5CC(Object_80039F5C *p, int a, int b);
+int FocusSlotsTrySpend(Object_80039F5C *p, int a, int b);
 }
 
 extern "C" {
@@ -669,7 +669,7 @@ extern "C" void PlyrAlignGetCallTarget(Object_80039F5C *p, FieldPoint_t *pOut)
     Message_800F01CC *pMessage;
 
     target.mX = target.mY = 0.0f;
-    pMessage = fn_800AEE20(p);
+    pMessage = HotRtGetPlayerMessages(p);
     if (pMessage) {
         if (pMessage->mId == 40) {
             goal = ScrmGetTeamSetupSpot(p->mIdBytes[2]);
@@ -1061,7 +1061,7 @@ extern "C" int PlyrAlignExit(Object_80039F5C *p)
     Record_800E4EE4 *pRecord =
         (Record_800E4EE4 *)PlayAlignGetRoute(PlayBookGetPlay(p->mIdBytes[2]), p->mId >> 8 & 0xFF, p->mId >> 16 & 0xFF);
 
-    if ((pRecord->mUnknown0 & ~0x80) == 48 && fn_800AD9B4() == 3 && (pRecord->mUnknown4 & ~0x80) == 30) {
+    if ((pRecord->mUnknown0 & ~0x80) == 48 && GamePlayGetMode() == 3 && (pRecord->mUnknown4 & ~0x80) == 30) {
         FieldPoint_t delta;
         Vec2Sub(&delta, (FieldPoint_t *)&p->mMotion.mPos, (FieldPoint_t *)&p->mUnknown403[1]);
         float yards = pRecord->mUnknown5 >> 3;
@@ -1103,14 +1103,14 @@ extern "C" int PlyrAlignInput(Object_80039F5C *p)
     if (PreSnapIsPredictCooling() != 0) {
         return 0;
     }
-    if (fn_800AD9B4() == 8) {
+    if (GamePlayGetMode() == 8) {
         return 0;
     }
-    if ((unsigned char)lbl_803EABA4->fn_800C043C(p->mIdBytes[2]) && p->mIdBytes[2] == ScrmGetDefenseTeam() &&
-        p == fn_800B6544(fn_800B65A0(p->mIdBytes[2]))) {
+    if ((unsigned char)lbl_803EABA4->IsSlotLocked(p->mIdBytes[2]) && p->mIdBytes[2] == ScrmGetDefenseTeam() &&
+        p == PlyrCtrlGetPadPlayer(PlyrCtrlGetTeamPad(p->mIdBytes[2]))) {
         return 0;
     }
-    fn_800B6D34(p, &input);
+    PlyrCtrlReadInput(p, &input);
     dir.mX = dir.mY = 0.0f;
     if (input.mUnknown4 != 0.0f || input.mUnknown8 != 0.0f) {
         dir.mX = input.mUnknown4;
@@ -1222,7 +1222,7 @@ void PlyrAlignReset(Object_80039F5C *p)
     }
     // FAKEMATCH: one pointer local is reused for the formation record so its register is shared with the info record's (r28), as the target allocates them; logic unchanged.
     pInfo = (Record_8011F4E0 *)PlayBookGetFormation(p->mIdBytes[2]);
-    pMessage = fn_800AEE20(p);
+    pMessage = HotRtGetPlayerMessages(p);
     if (pMessage == 0) {
         if (((PlayBookFormation_t *)pInfo)->mUnknown8.mUnknownF == 0) {
             pMessage = (Message_800F01CC *)PlayAlignGetRoute(PlayBookGetPlay(p->mIdBytes[2]),
@@ -1324,7 +1324,7 @@ extern "C" int PlyrEngageTryAnims(Object_80039F5C *pOther, Object_80039F5C *p, i
     if (BallFindHeldBy(pOther) == 0) {
         Query_800CE770 query;
 
-        fn_800CE770(&query);
+        PlyrContactQueryInit(&query);
         query.mpUnknown0 = pOther;
         query.mpUnknown4 = p;
         if (GamebreakerIsActive(p->mIdBytes[2]) != 0) {
@@ -1472,7 +1472,7 @@ int PlyrEngageAiWinsShed(Object_80039F5C *p, Object_80039F5C *pOther, Record_800
         }
     }
     offense = GameSkillScaleEngageOffense(p->mIdBytes[2], offense);
-    if (fn_800B65A0(p->mIdBytes[2]) == 255) {
+    if (PlyrCtrlGetTeamPad(p->mIdBytes[2]) == 255) {
         float scale = PlayTrackGetPlayIdRate() * 0.5f;
         offense += (int)(offense * scale);
     }
@@ -1482,7 +1482,7 @@ int PlyrEngageAiWinsShed(Object_80039F5C *p, Object_80039F5C *pOther, Record_800
     if (defense < 0) {
         defense = 0;
     }
-    if (fn_800CA5CC(p, 4, 1)) {
+    if (FocusSlotsTrySpend(p, 4, 1)) {
         offense = (int)(offense * PlayerGetActionScale(6, p));
     }
     if (p->mFlags & 0x400) {
@@ -1502,7 +1502,7 @@ extern "C" int PlyrEngagePickMove(Object_80039F5C *p, Object_80039F5C *pOther, B
     Input_800B6D34 input;
     int result = 8;
     float rating = 0.0f;
-    fn_800B6D34(p, &input);
+    PlyrCtrlReadInput(p, &input);
     int kind;
     // FAKEMATCH: identical arms on the human-player test reproduce the target's dead lbz/cmpwi 255/andi. 0x4000 (cross-jumped in jump2); kind is the block word either way.
     if (p->mUnknown8 != 255 && (p->mFlags & 0x4000)) {
@@ -1634,7 +1634,7 @@ extern "C" int PlyrEngageCanShed(Object_80039F5C *p, Object_80039F5C *pOther) {
         if (p->mIdBytes[2] != ScrmGetDefenseTeam()) {
             result = 0;
         }
-        if (fn_800AD9B4() != 3) {
+        if (GamePlayGetMode() != 3) {
             result = 0;
         }
         if (p->mUnknown1032 != 4 && p->mUnknown1032 != 6) {
@@ -1715,7 +1715,7 @@ extern "C" int PlyrEngageTryShed(Object_80039F5C *p, int mode)
     Object_80039F5C *pCarrier = BallGetCurrentHolder();
     Input_800B6D34 input;
     Vector_80039F5C target;
-    fn_800B6D34(p, &input);
+    PlyrCtrlReadInput(p, &input);
     // FAKEMATCH: human is only 0 or 1; testing its low bit keeps this first test a separate compare from the two later human tests, which gcse would otherwise merge into one condition register held across the calls.
     if ((human & 1) && (input.mUnknown4 != 0.0f || input.mUnknown8 != 0.0f || (input.mUnknown0 & 0xF))) {
 
@@ -1885,13 +1885,13 @@ int PlyrWaitUpdate(Object_80039F5C *p)
 }
 
 extern "C" int PlyrWaitInput(Object_80039F5C *p) {
-    if (fn_800AD9B4() != 2) {
+    if (GamePlayGetMode() != 2) {
         if (ScrmGetDown() != 0) {
             if (PlyrCtrlIsStateFree(p) != 0 && PreSnapIsPredictCooling() == 0 && MiniGameGetType() != 0) {
-                fn_800B76E8(p);
+                PlyrCtrlRunInput(p);
             }
         } else if (p->mUnknown2914 != 19 && p->mUnknown2914 != 20 && p->mUnknown2914 != 23) {
-            fn_800B7F34(p);
+            PlyrCtrlSwitchInput(p);
             p->mFlags &= ~0x4000;
         }
     }
@@ -2099,17 +2099,17 @@ extern "C" void PlyrTackleStartMove(Object_80039F5C *p, Block_800E7588 *pBlock) 
     int flag;
     int index;
 
-    if (fn_800B83A0(p) != 0) {
+    if (PlyrCtrlRollMovesRating(p) != 0) {
         p->mUnknown1008.mUnknown0 = 1;
         pBlock->mUnknown19 = 1;
     } else {
         p->mUnknown1008.mUnknown0 = 2;
     }
     flag = p->mUnknown776 == 1;
-    fn_800CEE74(&command, p, 0, 0, 0, 237, flag);
-    index = fn_800C3BEC(p, &command, &value, &unused);
+    PlyrContactCommandInit(&command, p, 0, 0, 0, 237, flag);
+    index = PlyrAnimPickWallAnim(p, &command, &value, &unused);
     if (index != -1) {
-        fn_800C39E0(p, 237, index, value, flag);
+        PlyrAnimStartStateWithArgs(p, 237, index, value, flag);
         PlayerMoveSetResult(p, 0);
         p->mFlags |= 8;
     } else {
@@ -2342,7 +2342,7 @@ extern "C" int PlyrTackleEnter(Object_80039F5C *p)
     } else {
         pState->mUnknown18 = 1;
     }
-    fn_800B6D34(p, &input);
+    PlyrCtrlReadInput(p, &input);
     PlyrTackleAimAtCarrier(p, (State_800D7A4C *)pState);
     pState->mUnknown4 = 0;
     if (mode == 4) {
@@ -2435,7 +2435,7 @@ extern "C" int PlyrTackleInput(Object_80039F5C *p) {
         if (PlayerMoveGetKind(p) != 0) {
             Input_800B6D34 input;
 
-            fn_800B6D34(p, &input);
+            PlyrCtrlReadInput(p, &input);
             if (input.mBytes92[5] & 0x40) {
                 done = 1;
                 p->mpState->mUnknown3[0] = _PlyrTackle_aButtonKinds[1];
@@ -2733,8 +2733,8 @@ extern "C" void PlyrContactSendHit(Object_80039F5C *p, int id) {
             PlyrStateQueueSet(0, p->mpState, &message, p);
             p->mFlags &= ~0x2000;
             p->mFlags &= ~0x8;
-            fn_800CE674(&p->mUnknown1240);
-            fn_800CE684(&p->mUnknown1240);
+            PlyrContactClearHit(&p->mUnknown1240);
+            PlyrContactClearFoul(&p->mUnknown1240);
             if (previous == 0xFFFF) {
                 memset(&message, 0, 4);
                 message.mId = 1;
@@ -3149,16 +3149,16 @@ extern "C" int CarrierMomentumNotify() {
 }
 
 extern "C" int CarrierMomentumInput(Object_80039F5C *p) {
-    int index = fn_800B65A0(p->mIdBytes[2]);
+    int index = PlyrCtrlGetTeamPad(p->mIdBytes[2]);
     Input_800B6D34 input;
-    fn_800B6D34(p, &input);
+    PlyrCtrlReadInput(p, &input);
     if (input.mUnknown95 & 0x40) {
         PlayerActionAnimPitchTryStart((Record_800DB60C *)((State_800E9E18 *)&p->mUnknown336)->mUnknown20, p);
     } else {
-        int mode = fn_800AD9B4();
+        int mode = GamePlayGetMode();
         if (p->mIdBytes[2] == ScrmGetDefenseTeam() || mode == 3
-            || (mode == 2 && index != 255 && fn_800B6544(index) != p))
-            return fn_800B7FE8(p);
+            || (mode == 2 && index != 255 && PlyrCtrlGetPadPlayer(index) != p))
+            return PlyrCtrlNonCarrierSwitchInput(p);
     }
     return 0;
 }
@@ -3335,7 +3335,7 @@ extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
         }
     }
     message.mId = id;
-    fn_800CEE74(&command, p, 0, 0, 0, kind, flag);
+    PlyrContactCommandInit(&command, p, 0, 0, 0, kind, flag);
     p->mUnknown1008.mUnknown0 = 8;
     if (kind == 196) {
         if (nearX) {
@@ -3369,16 +3369,16 @@ extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
         }
     }
     int value;
-    index = fn_800C3BEC(p, &command, &value, 0);
+    index = PlyrAnimPickWallAnim(p, &command, &value, 0);
     if (index == -1) {
         if (p != BallGetCurrentHolder()) {
             if (p->mUnknown1008.mUnknown0 == 3)
                 p->mUnknown1008.mUnknown0 = 6;
             else if (p->mUnknown1008.mUnknown0 == 6)
                 p->mUnknown1008.mUnknown0 = 3;
-            fn_800CEE74(&command, p, 0, 0, 0, kind, flag);
+            PlyrContactCommandInit(&command, p, 0, 0, 0, kind, flag);
             command.mUnknown62 = !command.mUnknown62;
-            index = fn_800C3BEC(p, &command, &value, 0);
+            index = PlyrAnimPickWallAnim(p, &command, &value, 0);
         }
         if (index == -1)
             return;
@@ -3389,8 +3389,8 @@ extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
         PlyrStateQueueSet(0, p->mpState, &message, p);
         p->mFlags &= ~0x2000;
         p->mFlags &= ~0x8;
-        fn_800CE674(&p->mUnknown1240);
-        fn_800CE684(&p->mUnknown1240);
+        PlyrContactClearHit(&p->mUnknown1240);
+        PlyrContactClearFoul(&p->mUnknown1240);
         StyleTrackerOnActionThree();
         if (previous == 0xFFFF) {
             memset(&message, 0, 4);
@@ -3406,7 +3406,7 @@ extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
         PlyrStateQueuePush(0, p->mpState, &message, p);
     }
     p->mFlags |= 8;
-    fn_800C39E0(p, kind, index, value, command.mUnknown62);
+    PlyrAnimStartStateWithArgs(p, kind, index, value, command.mUnknown62);
 }
 
 extern "C" int PlyrContactIsBeforeImpact(Object_80039F5C *p) {

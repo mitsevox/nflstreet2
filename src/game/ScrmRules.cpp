@@ -24,14 +24,14 @@
 #include "game/Ball.h"
 #include "game/ReplayEvent.h"
 #include "game/GameOptions.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/PlayBookGetPlay.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/GameModeType.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/SyncStateRegister.h"
 #include "game/AnimStCalls.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/Info_ScrmState.h"
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -129,16 +129,16 @@ float StadiumGetSpotLimitX(void);
 float StadiumGetFirstDownInterval(void);
 int StadiumGetVenue(void);
 void GamebreakerOnEvent(int event, int team, Object_80039F5C *p);
-void fn_800AD910(int a, float b);
-void fn_800B1584(int a, const float *pPos);
-int fn_800B2314(void);
-int fn_800BA6F8(void);
-FieldPoint_t fn_800BA7A0(void);
-int fn_800BAAB8(void);
-int fn_800C8704(int *pA, int *pB);
-int fn_800C8744(int team);
-void fn_800C87CC(int team, int value);
-void fn_800C9FC0(void);
+void GamePlaySetMode(int a, float b);
+void GameEventPost(int a, const float *pPos);
+int PenaltyCallGetFlags(void);
+int PracticeIsActive(void);
+FieldPoint_t PracticeGetSpot(void);
+int PracticeGetDown(void);
+int GameInfoGetTeamIds(int *pA, int *pB);
+int GameInfoGetTeamId(int team);
+void GameInfoSetTeamScore(int team, int value);
+void FocusSlotsResetForPlay(void);
 int PlayerMoveGetKind(Object_80039F5C *p);
 void AssignEngageSysReset(void);
 void AssignPlayInfoResetPitchCounts(void);
@@ -434,8 +434,8 @@ extern "C" FieldPoint_t ScrmClampSpot(FieldPoint_t point)
 {
     FieldPoint_t result;
 
-    if (fn_800BA6F8()) {
-        result = fn_800BA7A0();
+    if (PracticeIsActive()) {
+        result = PracticeGetSpot();
     } else {
         result = point;
     }
@@ -477,7 +477,7 @@ void ScrmRuleSet::AwardWin(int team)
         switch (ScrmGetScoreGoal(&value)) {
         case 0:
             ScrmSetTeamScore(team, (short)value);
-            fn_800C87CC(team, value);
+            GameInfoSetTeamScore(team, value);
             break;
         case 1:
             StyleTrackerSetTotal(team, value);
@@ -593,7 +593,7 @@ int ScrmRuleSet::UsesBothTeams()
 
 void ScrmRuleSet::EndPlay()
 {
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
 
     if (mode == 4 || mode == 7) {
         return;
@@ -602,19 +602,19 @@ void ScrmRuleSet::EndPlay()
         return;
     }
     if (MiniGameGetType() || ScrmGetPlayTurnovers() || ScrmTestPlayFlag(3)) {
-        Record_800B15FC *p = fn_800B15FC();
+        Record_800B15FC *p = GameEventNewRecord();
         Object_80039F5C *pPlayer;
 
         p->mUnknown14 = 2;
         p->mUnknown10 = p->mUnknownC = 0.0f;
-        fn_800B1508();
+        GameEventCommit();
         GamebreakerOnEvent(0x16, ScrmGetOffenseTeam(), 0);
         HotspotClearQueue();
         pPlayer = BallGetCurrentHolder();
         if (pPlayer && AnimStGetCurrentState(pPlayer->mpUnknown792) == 0xED) {
             StyleTrackerAwardDive(pPlayer, PlayerMoveGetKind(pPlayer), 0xFF);
         }
-        fn_800AD910(4, 0.0f);
+        GamePlaySetMode(4, 0.0f);
     }
 }
 
@@ -713,7 +713,7 @@ extern "C" void ScrmShutdown(void)
 
 extern "C" void ScrmResetGame(int a)
 {
-    fn_800C9FC0();
+    FocusSlotsResetForPlay();
     _Scrm_pState->mpRuleSet->ResetGame(a);
 }
 
@@ -756,7 +756,7 @@ extern "C" void ScrmChangePossession(int a)
     case 3:
         _Scrm_pState->mPlayTurnovers++;
         ScrmSetOffenseTeam(_Scrm_pState->mOffenseTeam ^ 1);
-        fn_800B1584(0x1E, 0);
+        GameEventPost(0x1E, 0);
         AssignEngageSysReset();
         break;
     case 0:
@@ -794,7 +794,7 @@ extern "C" void ScrmRestoreFieldFlip(void)
 
 extern "C" void ScrmFlipForDrive(int a)
 {
-    if (_Scrm_pState->mDriveBallPlaced == 0 || (fn_800B65A0(0) == 0xFF && fn_800B65A0(1) == 0xFF)) {
+    if (_Scrm_pState->mDriveBallPlaced == 0 || (PlyrCtrlGetTeamPad(0) == 0xFF && PlyrCtrlGetTeamPad(1) == 0xFF)) {
         ScrmMirrorField(a, 1);
     } else {
         FlipSides();
@@ -817,7 +817,7 @@ extern "C" void ScrmMirrorField(int a, int flip)
     } else {
         _Scrm_pState->mFieldFlipped = 0;
     }
-    fn_800B1584(0x1E, 0);
+    GameEventPost(0x1E, 0);
     if (a) {
         CamGameResumeAll();
     }
@@ -835,8 +835,8 @@ extern "C" int ScrmGetPlayDown(void)
 
 extern "C" void ScrmSetDown(int value)
 {
-    if (fn_800BA6F8()) {
-        _Scrm_pState->mDown = fn_800BAAB8();
+    if (PracticeIsActive()) {
+        _Scrm_pState->mDown = PracticeGetDown();
     } else {
         _Scrm_pState->mDown = value;
     }
@@ -1110,7 +1110,7 @@ extern "C" unsigned char ScrmGetTacklerInfo(void)
 
 extern "C" int ScrmIsNotReplay(void)
 {
-    if (fn_800AD9B4() == 3) {
+    if (GamePlayGetMode() == 3) {
         return 0;
     }
     return 1;
@@ -1491,7 +1491,7 @@ extern "C" int ScrmStatGetPlayerHandle(int id)
 
 extern "C" int ScrmStatGetPlayerTeamHandle(int id)
 {
-    return fn_800C8744(id >> 8 & 0xFF);
+    return GameInfoGetTeamId(id >> 8 & 0xFF);
 }
 
 extern "C" void ScrmStatAddPlayer(int id, int tag, int value)
@@ -1535,7 +1535,7 @@ extern "C" void ScrmStatAddPlayerTeam(int id, int tag, int value)
 
 extern "C" void ScrmStatAddTeam(int team, int tag, int value)
 {
-    ScrmStatAddHandle(fn_800C8744(team), tag, value);
+    ScrmStatAddHandle(GameInfoGetTeamId(team), tag, value);
 }
 
 extern "C" void ScrmStatAddTeamPass(int id, int a, float b, float c)
@@ -1777,12 +1777,12 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
     caught = 0;
     zeroFlagA = 0;
     zeroFlagB = 0;
-    count = fn_800B15D4();
+    count = GameEventGetCount();
     turnovers = 0;
     kickTeam = 0xFF;
 
     for (i = 0; i < count; i++) {
-        Record_800B15FC *pRecord = fn_800B1648(i);
+        Record_800B15FC *pRecord = GameEventGetRecord(i);
 
         switch (pRecord->mUnknown14) {
         case 3: {
@@ -2180,7 +2180,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
             ScrmStatAddPlayerTeam(pRecord->mUnknown0, 0x64707374, 1);
             break;
         case 36: {
-            Record_800B15FC *pNext = fn_800B1648(i + 1);
+            Record_800B15FC *pNext = GameEventGetRecord(i + 1);
 
             if (!((pNext->mUnknown14 == 6 || pNext->mUnknown14 == 36) && pNext->mUnknown0 == pRecord->mUnknown0) &&
                 !rdFlag) {
@@ -2370,11 +2370,11 @@ extern "C" int ScrmStatTallyConversion(void)
     result = 0;
     yards = 0.0f;
     kind = 0;
-    count = fn_800B15D4();
+    count = GameEventGetCount();
     tackler = 0;
 
     for (i = 0; i < count; i++) {
-        Record_800B15FC *pRecord = fn_800B1648(i);
+        Record_800B15FC *pRecord = GameEventGetRecord(i);
 
         switch (pRecord->mUnknown14) {
         case 3:
@@ -2523,7 +2523,7 @@ extern "C" void ScrmStatTallyTeamPlay(ScrmPlayResult_t *pResult, int kind, unsig
     int toGo;
     int gained;
 
-    fn_800B2314();
+    PenaltyCallGetFlags();
     offense = ScrmGetSnapOffense();
     defense = ScrmGetSnapDefense();
     if (pResult->mUnknown04 != 6) {
@@ -2729,7 +2729,7 @@ extern "C" void ScrmStatBeginTally(void)
         int home;
         int away;
 
-        fn_800C8704(&home, &away);
+        GameInfoGetTeamIds(&home, &away);
         _ScrmStat_aTeamBaseline[0].mTp = 0;
         _ScrmStat_aTeamBaseline[0].mSp = 0;
         _ScrmStat_aTeamBaseline[0].mFs = 0;

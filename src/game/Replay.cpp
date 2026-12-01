@@ -20,7 +20,7 @@
 #include "game/cammain.h"
 #include "game/Replay.h"
 #include "game/ReplayEvent.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/PlayBookGetPlay.h"
 #include "game/MemCardUtil.h"
 #include <string.h>
@@ -151,8 +151,8 @@ float StadiumGetSidelineX(void);
 int StadiumGetVenue(void);
 void GamebreakerOnReplayEnter(void);
 void GamebreakerOnReplayExit(void);
-void fn_800B50E8(int a);
-int fn_800B81A4(void);
+void PlyrAttachTeamModelsAndTags(int a);
+int PlyrCtrlFindUnpluggedPad(void);
 void BallsSetVisible(int on);
 void CamReplayNextRecord(void);
 void CamGameResumeAll(void);
@@ -582,7 +582,7 @@ extern "C" void ReplayUpdateAutoPlay(Type_803EA368 *p)
     unsigned int i;
 
     p->mUnknownD80 = p->mUnknownD80 > p->mUnknownD7C ? p->mUnknownD7C : p->mUnknownD80;
-    if (fn_800B81A4() != 0xFF && _Replay_iPlayFrames > 0x1D) {
+    if (PlyrCtrlFindUnpluggedPad() != 0xFF && _Replay_iPlayFrames > 0x1D) {
         p->mUnknownD94 |= 0x200;
     }
     BallsSetVisible(1);
@@ -639,7 +639,7 @@ extern "C" void ReplayUpdateUserPlay(Type_803EA368 *p)
     }
     if (_Replay_bSuspended == 0) {
         UISGetActiveScreen(gUISMainInfo, &a, &b);
-        if (fn_800B81A4() != 0xFF) {
+        if (PlyrCtrlFindUnpluggedPad() != 0xFF) {
             p->mUnknownD94 |= 0x200;
         }
         FieldLinesUpdate();
@@ -691,8 +691,8 @@ extern "C" int ReplayEnterPlayback(Type_803EA368 *p, ReplayCamDesc_t *pDesc)
             if ((p->mUnknownD94 & 0x2000000) && ScrmIsFieldFlipped()) {
                 ScrmMirrorField(0, 0);
             }
-            fn_800B50E8(0);
-            fn_800B50E8(1);
+            PlyrAttachTeamModelsAndTags(0);
+            PlyrAttachTeamModelsAndTags(1);
             PlyrMgrSetLeadFlags();
             DivotSaveState();
             p->mUnknownD78 = 0;
@@ -749,8 +749,8 @@ extern "C" int ReplayExitPlayback(Type_803EA368 *p)
                 PauseSetPollDelay(4);
             }
             if (PauseIsOpen() == 0) {
-                fn_800B50E8(0);
-                fn_800B50E8(1);
+                PlyrAttachTeamModelsAndTags(0);
+                PlyrAttachTeamModelsAndTags(1);
             }
             PlyrMgrClearLeadFlags();
             PlyrMgrRefreshModels();
@@ -1107,7 +1107,7 @@ extern "C" void ReplayUpdate(Type_803EA368 *p)
             ReplayUpdateUserPlay(p);
         }
     } else {
-        if (state == 1 && fn_800AD9B4() != 3 && ReplayIsBufferFull(p)) {
+        if (state == 1 && GamePlayGetMode() != 3 && ReplayIsBufferFull(p)) {
             ReplayStopRecording(p);
         }
         ReplayRecordUpdate(p);
@@ -2773,7 +2773,7 @@ extern "C" void ReplayHideGameIcons(Type_803EA368 *pGame)
 
 extern "C" void ReplayShowGameIcons(Type_803EA368 *p)
 {
-    if (fn_800AD9B4() == 4 || PauseIsOpen()) {
+    if (GamePlayGetMode() == 4 || PauseIsOpen()) {
         PlyrStarSetShown(0, 0);
     } else {
         PlyrStarSetShown(1, 1);

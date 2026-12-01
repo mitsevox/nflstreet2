@@ -203,13 +203,13 @@ extern "C" void BallHitPlayerPart(Ball_t *pBall, Object_80039F5C *p, CollideCont
         if (BallStateGet(pBall, 0) == 4 && flag && p->mpState->mId == 28) {
             BallKickUp(pBall, 1);
             if (ScrmGetSnapOffense() == p->mIdBytes[2]) {
-                Record_800B15FC *pRecord = fn_800B15FC();
+                Record_800B15FC *pRecord = GameEventNewRecord();
 
                 PlyrRefSetPlayer(p, &pRecord->mUnknown0);
                 pRecord->mUnknownC = p->mMotion.mPos.mX;
                 pRecord->mUnknown10 = p->mMotion.mPos.mY;
                 pRecord->mUnknown14 = 36;
-                fn_800B1508();
+                GameEventCommit();
             }
         }
         if (BallStateGet(pBall, 0) == 4) {

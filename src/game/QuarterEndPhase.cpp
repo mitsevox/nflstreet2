@@ -11,7 +11,7 @@
 #include "game/AnimPlayback.h"
 #include <string.h>
 #include "game/UISLoadScreen.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 #include "game/QuarterEndPhase.h"
 #include "game/GameEventFlags.h"
@@ -63,10 +63,10 @@ void AnmsEndScene(int handle);
 void AnmsStopCastAnims(int handle);
 int GameClockGetPeriod(void);
 int StadiumGetVenue(void);
-void fn_800AD910(int a, float b);
+void GamePlaySetMode(int a, float b);
 void CallbackListAdd(void (*pCallback)(int, unsigned int));
 void CallbackListRemove(void (*pCallback)(int, unsigned int));
-void fn_800B14E4(void);
+void GameEventClear(void);
 void PlayCallStopHuddleScene(void);
 void PlyrLineUpReset(int a);
 void BallsSetVisible(int a);
@@ -352,7 +352,7 @@ void QuarterEndPhase::InitState()
 
 void QuarterEndPhase::OnEnter()
 {
-    fn_800B14E4();
+    GameEventClear();
     _QuarterEnd_pState->mState = 0;
     ScrmMirrorField(1, 0);
     _QuarterEnd_pState->mUnknown0 = GameClockGetPeriod();
@@ -394,7 +394,7 @@ void QuarterEndPhase::OnUpdate(float f)
             _QuarterEnd_pState->mUnknown11 = 0;
             break;
         }
-        if (fn_800B65A0(ScrmGetOffenseTeam()) == 0xFF && fn_800B65A0(ScrmGetDefenseTeam()) == 0xFF) {
+        if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 0xFF && PlyrCtrlGetTeamPad(ScrmGetDefenseTeam()) == 0xFF) {
             _QuarterEnd_pState->mUnknown11 = 0;
         }
         if (_QuarterEnd_pState->mUnknown11 == 1) {
@@ -462,16 +462,16 @@ void QuarterEndPhase::OnUpdate(float f)
         if (GameClockGetPeriod() != 6) {
             switch (GameClockGetPeriod()) {
             case 5:
-                fn_800AD910(9, f);
+                GamePlaySetMode(9, f);
                 break;
             case 3:
                 CoinTossApplyResultSwapped();
-                fn_800AD910(5, f);
+                GamePlaySetMode(5, f);
                 BallResetToSpot();
                 break;
             default:
                 BallResetToSpot();
-                fn_800AD910(5, f);
+                GamePlaySetMode(5, f);
                 break;
             }
         } else {
@@ -479,7 +479,7 @@ void QuarterEndPhase::OnUpdate(float f)
                 UISUnloadScreen(gUISMainInfo, 3, 5, 1);
                 _QuarterEnd_bElementShown = 0;
             }
-            fn_800AD910(7, 0.0f);
+            GamePlaySetMode(7, 0.0f);
         }
         break;
     }
@@ -487,7 +487,7 @@ void QuarterEndPhase::OnUpdate(float f)
 
 void QuarterEndPhase::OnExit()
 {
-    fn_800B14E4();
+    GameEventClear();
     if (_QuarterEnd_pState->mUnknown10) {
         _QuarterEnd_pState->mUnknown10 = 0;
         CallbackListRemove(QuarterEndOnEvent);

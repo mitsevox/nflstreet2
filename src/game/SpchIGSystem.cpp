@@ -4,7 +4,7 @@
 
 #include "game/AudmonEvent.h"
 #include "game/GameOptions.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/GameModeType.h"
 #include "game/ResOpenDevice.h"
@@ -231,7 +231,7 @@ extern "C" int SpchIGGetEventSpeaker(int side, unsigned int id)
         break;
     case 0x201E:
     case 0x401E:
-        if (fn_800AD9B4() == 1) {
+        if (GamePlayGetMode() == 1) {
             if (id == 0x401E) {
                 result = SpchIGGetTeamSceneSpeaker(0);
             } else {
@@ -392,7 +392,7 @@ extern "C" void SpchIGUpdate(void)
     }
     first = 0;
     second = 0;
-    if (fn_800AD9B4() == 1) {
+    if (GamePlayGetMode() == 1) {
         first = SpchIGGetTeamSceneSpeaker(0);
         second = SpchIGGetTeamSceneSpeaker(1);
     } else if (SpchIGIsSceneLineActive() != 0) {

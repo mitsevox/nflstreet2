@@ -13628,7 +13628,7 @@
           "end": "0x800AACB8"
         },
         {
-          "symbol": "fn_800AACB8",
+          "symbol": "GameEndSetPhase",
           "start": "0x800AACB8",
           "end": "0x800AACD4"
         },
@@ -13708,7 +13708,7 @@
           "end": "0x800AB944"
         },
         {
-          "symbol": "fn_800AB944",
+          "symbol": "GameEndCleanupPhase",
           "start": "0x800AB944",
           "end": "0x800AB948"
         },
@@ -13743,7 +13743,7 @@
           "end": "0x800ABCC0"
         },
         {
-          "symbol": "fn_800ABCC0",
+          "symbol": "GameEndIsOutsideSummary",
           "start": "0x800ABCC0",
           "end": "0x800ABCDC"
         },
@@ -13758,12 +13758,12 @@
           "end": "0x800ABD1C"
         },
         {
-          "symbol": "fn_800ABD1C",
+          "symbol": "GameSkillInit",
           "start": "0x800ABD1C",
           "end": "0x800ABD7C"
         },
         {
-          "symbol": "fn_800ABD7C",
+          "symbol": "GameSkillShutdown",
           "start": "0x800ABD7C",
           "end": "0x800ABD80"
         },
@@ -13773,7 +13773,7 @@
           "end": "0x800ABDA4"
         },
         {
-          "symbol": "fn_800ABDA4",
+          "symbol": "GameSkillGetTeamLevel",
           "start": "0x800ABDA4",
           "end": "0x800ABE00"
         },
@@ -13788,12 +13788,12 @@
           "end": "0x800ABF00"
         },
         {
-          "symbol": "fn_800ABF00",
+          "symbol": "GameSkillBoostEngageStrengths",
           "start": "0x800ABF00",
           "end": "0x800AC004"
         },
         {
-          "symbol": "fn_800AC004",
+          "symbol": "GameSkillScaleEngageFade",
           "start": "0x800AC004",
           "end": "0x800AC074"
         },
@@ -13813,22 +13813,22 @@
           "end": "0x800AC2C0"
         },
         {
-          "symbol": "fn_800AC2C0",
+          "symbol": "GameSkillGetRethinkFrames",
           "start": "0x800AC2C0",
           "end": "0x800AC324"
         },
         {
-          "symbol": "fn_800AC324",
+          "symbol": "GameSkillGetPlayBallDelay",
           "start": "0x800AC324",
           "end": "0x800AC3A0"
         },
         {
-          "symbol": "fn_800AC3A0",
+          "symbol": "GameSkillGetJumpBallDelay",
           "start": "0x800AC3A0",
           "end": "0x800AC3FC"
         },
         {
-          "symbol": "fn_800AC3FC",
+          "symbol": "GameSkillPassesCoverRoll",
           "start": "0x800AC3FC",
           "end": "0x800AC44C"
         },
@@ -13883,7 +13883,7 @@
           "end": "0x800ACB8C"
         },
         {
-          "symbol": "fn_800ACB8C",
+          "symbol": "GameSkillGetPlayBallThreshold",
           "start": "0x800ACB8C",
           "end": "0x800ACBFC"
         },
@@ -13923,12 +13923,12 @@
           "end": "0x800ACFFC"
         },
         {
-          "symbol": "fn_800ACFFC",
+          "symbol": "GameSkillScaleBlockRating",
           "start": "0x800ACFFC",
           "end": "0x800AD0E4"
         },
         {
-          "symbol": "fn_800AD0E4",
+          "symbol": "GameSkillRollEngageGain",
           "start": "0x800AD0E4",
           "end": "0x800AD168"
         },
@@ -13938,7 +13938,7 @@
           "end": "0x800AD204"
         },
         {
-          "symbol": "fn_800AD204",
+          "symbol": "GameSkillGetWideBlockScale",
           "start": "0x800AD204",
           "end": "0x800AD2CC"
         },
@@ -13988,27 +13988,27 @@
           "end": "0x800AD634"
         },
         {
-          "symbol": "fn_800AD634",
+          "symbol": "GamePlayInit",
           "start": "0x800AD634",
           "end": "0x800AD774"
         },
         {
-          "symbol": "fn_800AD774",
+          "symbol": "GamePlayShutdown",
           "start": "0x800AD774",
           "end": "0x800AD888"
         },
         {
-          "symbol": "fn_800AD888",
+          "symbol": "GamePlayUpdate",
           "start": "0x800AD888",
           "end": "0x800AD910"
         },
         {
-          "symbol": "fn_800AD910",
+          "symbol": "GamePlaySetMode",
           "start": "0x800AD910",
           "end": "0x800AD9B4"
         },
         {
-          "symbol": "fn_800AD9B4",
+          "symbol": "GamePlayGetMode",
           "start": "0x800AD9B4",
           "end": "0x800AD9C0"
         },
@@ -14123,12 +14123,12 @@
           "end": "0x800AE7F0"
         },
         {
-          "symbol": "fn_800AE7F0",
+          "symbol": "GameTipTrigger",
           "start": "0x800AE7F0",
           "end": "0x800AE8B4"
         },
         {
-          "symbol": "fn_800AE8B4",
+          "symbol": "GameTipReset",
           "start": "0x800AE8B4",
           "end": "0x800AE904"
         },
@@ -14153,7 +14153,7 @@
           "end": "0x800AE988"
         },
         {
-          "symbol": "fn_800AE988",
+          "symbol": "GameTipClose",
           "start": "0x800AE988",
           "end": "0x800AE998"
         },
@@ -14183,17 +14183,17 @@
           "end": "0x800AEB1C"
         },
         {
-          "symbol": "fn_800AEB1C",
+          "symbol": "HotRtInit",
           "start": "0x800AEB1C",
           "end": "0x800AEB9C"
         },
         {
-          "symbol": "fn_800AEB9C",
+          "symbol": "HotRtShutdown",
           "start": "0x800AEB9C",
           "end": "0x800AEBA0"
         },
         {
-          "symbol": "fn_800AEBA0",
+          "symbol": "HotRtFindReceiver",
           "start": "0x800AEBA0",
           "end": "0x800AED9C"
         },
@@ -14203,7 +14203,7 @@
           "end": "0x800AEE20"
         },
         {
-          "symbol": "fn_800AEE20",
+          "symbol": "HotRtGetPlayerMessages",
           "start": "0x800AEE20",
           "end": "0x800AEEDC"
         },
@@ -14218,12 +14218,12 @@
           "end": "0x800AEF74"
         },
         {
-          "symbol": "fn_800AEF74",
+          "symbol": "HotRtApplyMessages",
           "start": "0x800AEF74",
           "end": "0x800AF078"
         },
         {
-          "symbol": "fn_800AF078",
+          "symbol": "HotRtIsCalled",
           "start": "0x800AF078",
           "end": "0x800AF088"
         },
@@ -14243,12 +14243,12 @@
           "end": "0x800AF1BC"
         },
         {
-          "symbol": "fn_800AF1BC",
+          "symbol": "ResHoldInit",
           "start": "0x800AF1BC",
           "end": "0x800AF1FC"
         },
         {
-          "symbol": "fn_800AF1FC",
+          "symbol": "ResHoldShutdown",
           "start": "0x800AF1FC",
           "end": "0x800AF264"
         },
@@ -14368,17 +14368,17 @@
           "end": "0x800AFCB8"
         },
         {
-          "symbol": "fn_800AFCB8",
+          "symbol": "CallbackListInit",
           "start": "0x800AFCB8",
           "end": "0x800AFD54"
         },
         {
-          "symbol": "fn_800AFD54",
+          "symbol": "CallbackListShutdown",
           "start": "0x800AFD54",
           "end": "0x800AFD58"
         },
         {
-          "symbol": "fn_800AFD58",
+          "symbol": "CallbackListDispatch",
           "start": "0x800AFD58",
           "end": "0x800AFDD4"
         },
@@ -14463,12 +14463,12 @@
           "end": "0x800B0CFC"
         },
         {
-          "symbol": "fn_800B0CFC",
+          "symbol": "PlayMotionInit",
           "start": "0x800B0CFC",
           "end": "0x800B0DA0"
         },
         {
-          "symbol": "fn_800B0DA0",
+          "symbol": "PlayMotionShutdown",
           "start": "0x800B0DA0",
           "end": "0x800B0DA4"
         },
@@ -14498,7 +14498,7 @@
           "end": "0x800B0F98"
         },
         {
-          "symbol": "fn_800B0F98",
+          "symbol": "PlayMotionGetSelectedRef",
           "start": "0x800B0F98",
           "end": "0x800B0FA4"
         },
@@ -14523,42 +14523,42 @@
           "end": "0x800B1478"
         },
         {
-          "symbol": "fn_800B1478",
+          "symbol": "GameEventInit",
           "start": "0x800B1478",
           "end": "0x800B14B8"
         },
         {
-          "symbol": "fn_800B14B8",
+          "symbol": "GameEventShutdown",
           "start": "0x800B14B8",
           "end": "0x800B14E4"
         },
         {
-          "symbol": "fn_800B14E4",
+          "symbol": "GameEventClear",
           "start": "0x800B14E4",
           "end": "0x800B1508"
         },
         {
-          "symbol": "fn_800B1508",
+          "symbol": "GameEventCommit",
           "start": "0x800B1508",
           "end": "0x800B1584"
         },
         {
-          "symbol": "fn_800B1584",
+          "symbol": "GameEventPost",
           "start": "0x800B1584",
           "end": "0x800B15D4"
         },
         {
-          "symbol": "fn_800B15D4",
+          "symbol": "GameEventGetCount",
           "start": "0x800B15D4",
           "end": "0x800B15FC"
         },
         {
-          "symbol": "fn_800B15FC",
+          "symbol": "GameEventNewRecord",
           "start": "0x800B15FC",
           "end": "0x800B1648"
         },
         {
-          "symbol": "fn_800B1648",
+          "symbol": "GameEventGetRecord",
           "start": "0x800B1648",
           "end": "0x800B1670"
         },
@@ -14653,12 +14653,12 @@
           "end": "0x800B21D0"
         },
         {
-          "symbol": "fn_800B21D0",
+          "symbol": "PenaltyCallInit",
           "start": "0x800B21D0",
           "end": "0x800B22D4"
         },
         {
-          "symbol": "fn_800B22D4",
+          "symbol": "PenaltyCallShutdown",
           "start": "0x800B22D4",
           "end": "0x800B22E0"
         },
@@ -14673,7 +14673,7 @@
           "end": "0x800B2314"
         },
         {
-          "symbol": "fn_800B2314",
+          "symbol": "PenaltyCallGetFlags",
           "start": "0x800B2314",
           "end": "0x800B2320"
         },
@@ -14693,7 +14693,7 @@
           "end": "0x800B2370"
         },
         {
-          "symbol": "fn_800B2370",
+          "symbol": "PenaltyCallReportFoul",
           "start": "0x800B2370",
           "end": "0x800B24C8"
         },
@@ -14713,12 +14713,12 @@
           "end": "0x800B260C"
         },
         {
-          "symbol": "fn_800B260C",
+          "symbol": "PenaltyCallSetChance",
           "start": "0x800B260C",
           "end": "0x800B2618"
         },
         {
-          "symbol": "fn_800B2618",
+          "symbol": "PenaltyCallGetFrequency",
           "start": "0x800B2618",
           "end": "0x800B2624"
         },
@@ -14873,7 +14873,7 @@
           "end": "0x800B3644"
         },
         {
-          "symbol": "fn_800B3644",
+          "symbol": "PlayCallSetPhase",
           "start": "0x800B3644",
           "end": "0x800B3660"
         },
@@ -14893,12 +14893,12 @@
           "end": "0x800B3AF4"
         },
         {
-          "symbol": "fn_800B3AF4",
+          "symbol": "PlayCallResume",
           "start": "0x800B3AF4",
           "end": "0x800B3C54"
         },
         {
-          "symbol": "fn_800B3C54",
+          "symbol": "PlayCallRequestClockStart",
           "start": "0x800B3C54",
           "end": "0x800B3C68"
         },
@@ -14913,7 +14913,7 @@
           "end": "0x800B3EFC"
         },
         {
-          "symbol": "fn_800B3EFC",
+          "symbol": "PlayCallSetupTeam",
           "start": "0x800B3EFC",
           "end": "0x800B4020"
         },
@@ -14928,17 +14928,17 @@
           "end": "0x800B410C"
         },
         {
-          "symbol": "fn_800B410C",
+          "symbol": "PlayCallSuspend",
           "start": "0x800B410C",
           "end": "0x800B4184"
         },
         {
-          "symbol": "fn_800B4184",
+          "symbol": "PlayCallRequestClose",
           "start": "0x800B4184",
           "end": "0x800B41BC"
         },
         {
-          "symbol": "fn_800B41BC",
+          "symbol": "PlayCallSetTeamPicked",
           "start": "0x800B41BC",
           "end": "0x800B4250"
         },
@@ -14983,7 +14983,7 @@
           "end": "0x800B4434"
         },
         {
-          "symbol": "fn_800B4434",
+          "symbol": "PlayCallClearTeamPicked",
           "start": "0x800B4434",
           "end": "0x800B4448"
         },
@@ -15003,12 +15003,12 @@
           "end": "0x800B4798"
         },
         {
-          "symbol": "fn_800B4798",
+          "symbol": "PlyrAdjustRatings",
           "start": "0x800B4798",
           "end": "0x800B4900"
         },
         {
-          "symbol": "fn_800B4900",
+          "symbol": "PlyrFetchDbRatings",
           "start": "0x800B4900",
           "end": "0x800B49EC"
         },
@@ -15018,12 +15018,12 @@
           "end": "0x800B4A18"
         },
         {
-          "symbol": "fn_800B4A18",
+          "symbol": "PlyrGetAbilityName",
           "start": "0x800B4A18",
           "end": "0x800B4A4C"
         },
         {
-          "symbol": "fn_800B4A4C",
+          "symbol": "PlyrRegisterRatingsChannel",
           "start": "0x800B4A4C",
           "end": "0x800B4A88"
         },
@@ -15048,12 +15048,12 @@
           "end": "0x800B50E8"
         },
         {
-          "symbol": "fn_800B50E8",
+          "symbol": "PlyrAttachTeamModelsAndTags",
           "start": "0x800B50E8",
           "end": "0x800B5150"
         },
         {
-          "symbol": "fn_800B5150",
+          "symbol": "PlyrSetNameTagAndScale",
           "start": "0x800B5150",
           "end": "0x800B51D0"
         },
@@ -15143,17 +15143,17 @@
           "end": "0x800B62D8"
         },
         {
-          "symbol": "fn_800B62D8",
+          "symbol": "PlyrCtrlInit",
           "start": "0x800B62D8",
           "end": "0x800B63A4"
         },
         {
-          "symbol": "fn_800B63A4",
+          "symbol": "PlyrCtrlShutdown",
           "start": "0x800B63A4",
           "end": "0x800B63B0"
         },
         {
-          "symbol": "fn_800B63B0",
+          "symbol": "PlyrCtrlReleaseAll",
           "start": "0x800B63B0",
           "end": "0x800B6408"
         },
@@ -15163,7 +15163,7 @@
           "end": "0x800B6474"
         },
         {
-          "symbol": "fn_800B6474",
+          "symbol": "PlyrCtrlSetPadTeam",
           "start": "0x800B6474",
           "end": "0x800B64C4"
         },
@@ -15173,37 +15173,37 @@
           "end": "0x800B6544"
         },
         {
-          "symbol": "fn_800B6544",
+          "symbol": "PlyrCtrlGetPadPlayer",
           "start": "0x800B6544",
           "end": "0x800B65A0"
         },
         {
-          "symbol": "fn_800B65A0",
+          "symbol": "PlyrCtrlGetTeamPad",
           "start": "0x800B65A0",
           "end": "0x800B65C0"
         },
         {
-          "symbol": "fn_800B65C0",
+          "symbol": "PlyrCtrlSetTeamPad",
           "start": "0x800B65C0",
           "end": "0x800B65D0"
         },
         {
-          "symbol": "fn_800B65D0",
+          "symbol": "PlyrCtrlFindOtherTeamPad",
           "start": "0x800B65D0",
           "end": "0x800B6644"
         },
         {
-          "symbol": "fn_800B6644",
+          "symbol": "PlyrCtrlGetPadTeam",
           "start": "0x800B6644",
           "end": "0x800B6658"
         },
         {
-          "symbol": "fn_800B6658",
+          "symbol": "PlyrCtrlReleasePlayer",
           "start": "0x800B6658",
           "end": "0x800B6714"
         },
         {
-          "symbol": "fn_800B6714",
+          "symbol": "PlyrCtrlAssignPad",
           "start": "0x800B6714",
           "end": "0x800B67FC"
         },
@@ -15233,12 +15233,12 @@
           "end": "0x800B6D34"
         },
         {
-          "symbol": "fn_800B6D34",
+          "symbol": "PlyrCtrlReadInput",
           "start": "0x800B6D34",
           "end": "0x800B6E68"
         },
         {
-          "symbol": "fn_800B6E68",
+          "symbol": "PlyrCtrlSteer",
           "start": "0x800B6E68",
           "end": "0x800B7248"
         },
@@ -15263,7 +15263,7 @@
           "end": "0x800B76E8"
         },
         {
-          "symbol": "fn_800B76E8",
+          "symbol": "PlyrCtrlRunInput",
           "start": "0x800B76E8",
           "end": "0x800B78DC"
         },
@@ -15278,12 +15278,12 @@
           "end": "0x800B7E60"
         },
         {
-          "symbol": "fn_800B7E60",
+          "symbol": "PlyrCtrlStateInput",
           "start": "0x800B7E60",
           "end": "0x800B7F34"
         },
         {
-          "symbol": "fn_800B7F34",
+          "symbol": "PlyrCtrlSwitchInput",
           "start": "0x800B7F34",
           "end": "0x800B7F88"
         },
@@ -15293,22 +15293,22 @@
           "end": "0x800B7FE8"
         },
         {
-          "symbol": "fn_800B7FE8",
+          "symbol": "PlyrCtrlNonCarrierSwitchInput",
           "start": "0x800B7FE8",
           "end": "0x800B8028"
         },
         {
-          "symbol": "fn_800B8028",
+          "symbol": "PlyrCtrlLoadPadTeams",
           "start": "0x800B8028",
           "end": "0x800B81A4"
         },
         {
-          "symbol": "fn_800B81A4",
+          "symbol": "PlyrCtrlFindUnpluggedPad",
           "start": "0x800B81A4",
           "end": "0x800B823C"
         },
         {
-          "symbol": "fn_800B823C",
+          "symbol": "PlyrCtrlCountTeamPads",
           "start": "0x800B823C",
           "end": "0x800B82AC"
         },
@@ -15318,22 +15318,22 @@
           "end": "0x800B8344"
         },
         {
-          "symbol": "fn_800B8344",
+          "symbol": "PlyrCtrlFlagCarrierInput",
           "start": "0x800B8344",
           "end": "0x800B83A0"
         },
         {
-          "symbol": "fn_800B83A0",
+          "symbol": "PlyrCtrlRollMovesRating",
           "start": "0x800B83A0",
           "end": "0x800B83F4"
         },
         {
-          "symbol": "fn_800B83F4",
+          "symbol": "PlyrCtrlRollWeakMove",
           "start": "0x800B83F4",
           "end": "0x800B847C"
         },
         {
-          "symbol": "fn_800B847C",
+          "symbol": "PlyrCtrlSetPadByte",
           "start": "0x800B847C",
           "end": "0x800B8494"
         },
@@ -15353,12 +15353,12 @@
           "end": "0x800B8544"
         },
         {
-          "symbol": "fn_800B8544",
+          "symbol": "TimedSlotsInit",
           "start": "0x800B8544",
           "end": "0x800B85C8"
         },
         {
-          "symbol": "fn_800B85C8",
+          "symbol": "TimedSlotsShutdown",
           "start": "0x800B85C8",
           "end": "0x800B8608"
         },
@@ -15368,7 +15368,7 @@
           "end": "0x800B8694"
         },
         {
-          "symbol": "fn_800B8694",
+          "symbol": "TimedSlotsGet",
           "start": "0x800B8694",
           "end": "0x800B86A4"
         },
@@ -15443,7 +15443,7 @@
           "end": "0x800B925C"
         },
         {
-          "symbol": "fn_800B925C",
+          "symbol": "PostPlayAnnounceResult",
           "start": "0x800B925C",
           "end": "0x800B9540"
         },
@@ -15453,7 +15453,7 @@
           "end": "0x800B9598"
         },
         {
-          "symbol": "fn_800B9598",
+          "symbol": "PostPlaySetPhase",
           "start": "0x800B9598",
           "end": "0x800B95B4"
         },
@@ -15498,7 +15498,7 @@
           "end": "0x800B9A90"
         },
         {
-          "symbol": "fn_800B9A90",
+          "symbol": "PostPlayIsReplayAllowed",
           "start": "0x800B9A90",
           "end": "0x800B9A9C"
         },
@@ -15583,7 +15583,7 @@
           "end": "0x800BA570"
         },
         {
-          "symbol": "fn_800BA570",
+          "symbol": "PracticeStateShutdown",
           "start": "0x800BA570",
           "end": "0x800BA574"
         },
@@ -15608,7 +15608,7 @@
           "end": "0x800BA6F8"
         },
         {
-          "symbol": "fn_800BA6F8",
+          "symbol": "PracticeIsActive",
           "start": "0x800BA6F8",
           "end": "0x800BA71C"
         },
@@ -15628,7 +15628,7 @@
           "end": "0x800BA7A0"
         },
         {
-          "symbol": "fn_800BA7A0",
+          "symbol": "PracticeGetSpot",
           "start": "0x800BA7A0",
           "end": "0x800BA7E8"
         },
@@ -15678,7 +15678,7 @@
           "end": "0x800BAA24"
         },
         {
-          "symbol": "fn_800BAA24",
+          "symbol": "PracticeIsDefenseOff",
           "start": "0x800BAA24",
           "end": "0x800BAA30"
         },
@@ -15688,7 +15688,7 @@
           "end": "0x800BAAB8"
         },
         {
-          "symbol": "fn_800BAAB8",
+          "symbol": "PracticeGetDown",
           "start": "0x800BAAB8",
           "end": "0x800BAAC4"
         },
@@ -15888,7 +15888,7 @@
           "end": "0x800BC51C"
         },
         {
-          "symbol": "fn_800BC51C",
+          "symbol": "PreGameSetPhase",
           "start": "0x800BC51C",
           "end": "0x800BC538"
         },
@@ -16148,12 +16148,12 @@
           "end": "0x800BF658"
         },
         {
-          "symbol": "fn_800BF658",
+          "symbol": "PreSnapResumeLookMode",
           "start": "0x800BF658",
           "end": "0x800BF6CC"
         },
         {
-          "symbol": "fn_800BF6CC",
+          "symbol": "PreSnapCancelLookMode",
           "start": "0x800BF6CC",
           "end": "0x800BF718"
         },
@@ -16183,7 +16183,7 @@
           "end": "0x800BFAB4"
         },
         {
-          "symbol": "fn_800BFAB4",
+          "symbol": "PreSnapSetPhase",
           "start": "0x800BFAB4",
           "end": "0x800BFAD0"
         },
@@ -16218,27 +16218,27 @@
           "end": "0x800C02C8"
         },
         {
-          "symbol": "fn_800C02C8__12PreSnapPhase",
+          "symbol": "GetPickTime__12PreSnapPhase",
           "start": "0x800C02C8",
           "end": "0x800C02D4"
         },
         {
-          "symbol": "fn_800C02D4__12PreSnapPhases",
+          "symbol": "SetPickTime__12PreSnapPhases",
           "start": "0x800C02D4",
           "end": "0x800C02E0"
         },
         {
-          "symbol": "fn_800C02E0__12PreSnapPhase",
+          "symbol": "GetSnapTime__12PreSnapPhase",
           "start": "0x800C02E0",
           "end": "0x800C02EC"
         },
         {
-          "symbol": "fn_800C02EC__12PreSnapPhases",
+          "symbol": "SetSnapTime__12PreSnapPhases",
           "start": "0x800C02EC",
           "end": "0x800C02F8"
         },
         {
-          "symbol": "fn_800C02F8__12PreSnapPhasei",
+          "symbol": "SetTempo__12PreSnapPhasei",
           "start": "0x800C02F8",
           "end": "0x800C032C"
         },
@@ -16253,22 +16253,22 @@
           "end": "0x800C0414"
         },
         {
-          "symbol": "fn_800C0414__12PreSnapPhase",
+          "symbol": "GetTempo__12PreSnapPhase",
           "start": "0x800C0414",
           "end": "0x800C0420"
         },
         {
-          "symbol": "fn_800C0420__12PreSnapPhasei",
+          "symbol": "IsSlotInLookMode__12PreSnapPhasei",
           "start": "0x800C0420",
           "end": "0x800C043C"
         },
         {
-          "symbol": "fn_800C043C__12PreSnapPhasei",
+          "symbol": "IsSlotLocked__12PreSnapPhasei",
           "start": "0x800C043C",
           "end": "0x800C0458"
         },
         {
-          "symbol": "fn_800C0458__12PreSnapPhase",
+          "symbol": "IsSkipRequested__12PreSnapPhase",
           "start": "0x800C0458",
           "end": "0x800C0464"
         },
@@ -16288,7 +16288,7 @@
           "end": "0x800C0658"
         },
         {
-          "symbol": "fn_800C0658",
+          "symbol": "PreSnapIsAudibleCalled",
           "start": "0x800C0658",
           "end": "0x800C0660"
         },
@@ -16323,7 +16323,7 @@
           "end": "0x800C1180"
         },
         {
-          "symbol": "fn_800C1180",
+          "symbol": "PlyrGetZoneIndex",
           "start": "0x800C1180",
           "end": "0x800C11B8"
         },
@@ -16348,12 +16348,12 @@
           "end": "0x800C1CA0"
         },
         {
-          "symbol": "fn_800C1CA0",
+          "symbol": "GameRestart",
           "start": "0x800C1CA0",
           "end": "0x800C1E40"
         },
         {
-          "symbol": "fn_800C1E40",
+          "symbol": "GameRestartGetFlag",
           "start": "0x800C1E40",
           "end": "0x800C1E48"
         },
@@ -16363,7 +16363,7 @@
           "end": "0x800C1E50"
         },
         {
-          "symbol": "fn_800C1E50",
+          "symbol": "GameRestartClearFlag",
           "start": "0x800C1E50",
           "end": "0x800C1E5C"
         },
@@ -16428,7 +16428,7 @@
           "end": "0x800C310C"
         },
         {
-          "symbol": "fn_800C310C",
+          "symbol": "SortListReset",
           "start": "0x800C310C",
           "end": "0x800C3130"
         },
@@ -16478,7 +16478,7 @@
           "end": "0x800C39E0"
         },
         {
-          "symbol": "fn_800C39E0",
+          "symbol": "PlyrAnimStartStateWithArgs",
           "start": "0x800C39E0",
           "end": "0x800C3A4C"
         },
@@ -16488,7 +16488,7 @@
           "end": "0x800C3BEC"
         },
         {
-          "symbol": "fn_800C3BEC",
+          "symbol": "PlyrAnimPickWallAnim",
           "start": "0x800C3BEC",
           "end": "0x800C4184"
         },
@@ -16548,12 +16548,12 @@
           "end": "0x800C46B0"
         },
         {
-          "symbol": "fn_800C46B0",
+          "symbol": "FieldCreateObjects",
           "start": "0x800C46B0",
           "end": "0x800C471C"
         },
         {
-          "symbol": "fn_800C471C",
+          "symbol": "FieldDestroyObjects",
           "start": "0x800C471C",
           "end": "0x800C478C"
         },
@@ -16563,12 +16563,12 @@
           "end": "0x800C47C4"
         },
         {
-          "symbol": "fn_800C47C4",
+          "symbol": "FieldGetStaticsArchive",
           "start": "0x800C47C4",
           "end": "0x800C47EC"
         },
         {
-          "symbol": "fn_800C47EC",
+          "symbol": "SurfaceComputeFractions",
           "start": "0x800C47EC",
           "end": "0x800C48CC"
         },
@@ -16598,12 +16598,12 @@
           "end": "0x800C49A4"
         },
         {
-          "symbol": "fn_800C49A4",
+          "symbol": "PlyrSurfaceScaleAccel",
           "start": "0x800C49A4",
           "end": "0x800C49EC"
         },
         {
-          "symbol": "fn_800C49EC",
+          "symbol": "SurfaceScaleAverageSpeed",
           "start": "0x800C49EC",
           "end": "0x800C4A2C"
         },
@@ -16618,7 +16618,7 @@
           "end": "0x800C4B6C"
         },
         {
-          "symbol": "fn_800C4B6C",
+          "symbol": "PlyrSurfaceTrySlip",
           "start": "0x800C4B6C",
           "end": "0x800C4D54"
         },
@@ -16658,7 +16658,7 @@
           "end": "0x800C53D8"
         },
         {
-          "symbol": "fn_800C53D8",
+          "symbol": "PlyrContactIsGamebreakerOffense",
           "start": "0x800C53D8",
           "end": "0x800C5418"
         },
@@ -16838,12 +16838,12 @@
           "end": "0x800C8704"
         },
         {
-          "symbol": "fn_800C8704",
+          "symbol": "GameInfoGetTeamIds",
           "start": "0x800C8704",
           "end": "0x800C8744"
         },
         {
-          "symbol": "fn_800C8744",
+          "symbol": "GameInfoGetTeamId",
           "start": "0x800C8744",
           "end": "0x800C8774"
         },
@@ -16853,12 +16853,12 @@
           "end": "0x800C87CC"
         },
         {
-          "symbol": "fn_800C87CC",
+          "symbol": "GameInfoSetTeamScore",
           "start": "0x800C87CC",
           "end": "0x800C8818"
         },
         {
-          "symbol": "fn_800C8818",
+          "symbol": "GameInfoGetTeamToid",
           "start": "0x800C8818",
           "end": "0x800C8860"
         },
@@ -16878,7 +16878,7 @@
           "end": "0x800C89F0"
         },
         {
-          "symbol": "fn_800C89F0",
+          "symbol": "PlyrTurnSetTarget",
           "start": "0x800C89F0",
           "end": "0x800C8A98"
         },
@@ -16893,7 +16893,7 @@
           "end": "0x800C8BAC"
         },
         {
-          "symbol": "fn_800C8BAC",
+          "symbol": "PlyrTurnGetAngle",
           "start": "0x800C8BAC",
           "end": "0x800C8BBC"
         },
@@ -16998,27 +16998,27 @@
           "end": "0x800C9CF0"
         },
         {
-          "symbol": "fn_800C9CF0",
+          "symbol": "FocusSlotsGetMeterFraction",
           "start": "0x800C9CF0",
           "end": "0x800C9D6C"
         },
         {
-          "symbol": "fn_800C9D6C",
+          "symbol": "FocusSlotsInit",
           "start": "0x800C9D6C",
           "end": "0x800C9E40"
         },
         {
-          "symbol": "fn_800C9E40",
+          "symbol": "FocusSlotsShutdown",
           "start": "0x800C9E40",
           "end": "0x800C9E4C"
         },
         {
-          "symbol": "fn_800C9E4C",
+          "symbol": "FocusSlotsResetMeters",
           "start": "0x800C9E4C",
           "end": "0x800C9FC0"
         },
         {
-          "symbol": "fn_800C9FC0",
+          "symbol": "FocusSlotsResetForPlay",
           "start": "0x800C9FC0",
           "end": "0x800CA14C"
         },
@@ -17053,12 +17053,12 @@
           "end": "0x800CA5CC"
         },
         {
-          "symbol": "fn_800CA5CC",
+          "symbol": "FocusSlotsTrySpend",
           "start": "0x800CA5CC",
           "end": "0x800CA8EC"
         },
         {
-          "symbol": "fn_800CA8EC",
+          "symbol": "FocusSlotsGetBlock",
           "start": "0x800CA8EC",
           "end": "0x800CA8F4"
         },
@@ -17083,12 +17083,12 @@
           "end": "0x800CAAC4"
         },
         {
-          "symbol": "fn_800CAAC4",
+          "symbol": "FocusSlotsGetSlotPad",
           "start": "0x800CAAC4",
           "end": "0x800CAAFC"
         },
         {
-          "symbol": "fn_800CAAFC",
+          "symbol": "FocusSlotsGetMovesLeft",
           "start": "0x800CAAFC",
           "end": "0x800CABF4"
         },
@@ -17143,17 +17143,17 @@
           "end": "0x800CB580"
         },
         {
-          "symbol": "fn_800CB580",
+          "symbol": "PlyrTurnAnimFindStart",
           "start": "0x800CB580",
           "end": "0x800CB708"
         },
         {
-          "symbol": "fn_800CB708",
+          "symbol": "PlyrTurnAnimFindArrive",
           "start": "0x800CB708",
           "end": "0x800CBB00"
         },
         {
-          "symbol": "fn_800CBB00",
+          "symbol": "PlyrTurnAnimBegin",
           "start": "0x800CBB00",
           "end": "0x800CBBAC"
         },
@@ -17188,7 +17188,7 @@
           "end": "0x800CC388"
         },
         {
-          "symbol": "fn_800CC388",
+          "symbol": "PlyrLineUpSendToSideline",
           "start": "0x800CC388",
           "end": "0x800CC404"
         },
@@ -17293,12 +17293,12 @@
           "end": "0x800CD2B4"
         },
         {
-          "symbol": "fn_800CD2B4",
+          "symbol": "PlyrContactIsShallowPath",
           "start": "0x800CD2B4",
           "end": "0x800CD35C"
         },
         {
-          "symbol": "fn_800CD35C",
+          "symbol": "PlyrContactRatePath",
           "start": "0x800CD35C",
           "end": "0x800CD3C0"
         },
@@ -17358,7 +17358,7 @@
           "end": "0x800CE4A8"
         },
         {
-          "symbol": "fn_800CE4A8",
+          "symbol": "PlyrContactRunEngageQuery",
           "start": "0x800CE4A8",
           "end": "0x800CE510"
         },
@@ -17368,37 +17368,37 @@
           "end": "0x800CE590"
         },
         {
-          "symbol": "fn_800CE590",
+          "symbol": "PlyrContactQueryPairRecords",
           "start": "0x800CE590",
           "end": "0x800CE608"
         },
         {
-          "symbol": "fn_800CE608",
+          "symbol": "PlyrContactApplyRecord",
           "start": "0x800CE608",
           "end": "0x800CE674"
         },
         {
-          "symbol": "fn_800CE674",
+          "symbol": "PlyrContactClearHit",
           "start": "0x800CE674",
           "end": "0x800CE684"
         },
         {
-          "symbol": "fn_800CE684",
+          "symbol": "PlyrContactClearFoul",
           "start": "0x800CE684",
           "end": "0x800CE690"
         },
         {
-          "symbol": "fn_800CE690",
+          "symbol": "PlyrContactGetHitIndex",
           "start": "0x800CE690",
           "end": "0x800CE73C"
         },
         {
-          "symbol": "fn_800CE73C",
+          "symbol": "PlyrContactGetHitSpeed",
           "start": "0x800CE73C",
           "end": "0x800CE770"
         },
         {
-          "symbol": "fn_800CE770",
+          "symbol": "PlyrContactQueryInit",
           "start": "0x800CE770",
           "end": "0x800CE804"
         },
@@ -17418,7 +17418,7 @@
           "end": "0x800CEE74"
         },
         {
-          "symbol": "fn_800CEE74",
+          "symbol": "PlyrContactCommandInit",
           "start": "0x800CEE74",
           "end": "0x800CEED8"
         },

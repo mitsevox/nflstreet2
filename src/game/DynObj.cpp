@@ -153,7 +153,7 @@ unsigned char ObjParseGetFloats(int handle, const char *pKey, float *pValues, in
 int ObjParseGetVector(int handle, const char *pKey, float *pValues);
 int ObjParseGetCursor(int handle);
 void ObjParseSetCursor(int handle, int position);
-int fn_800C47C4(void);
+int FieldGetStaticsArchive(void);
 void ParticleSysSetEffectFile(int type, int index);
 int ResFindIndexByName(int set, const char *pName);
 void BigObjEmitParticles(void *pData, float t, BigObjInst *pObject, BigObj_t *pOwner);
@@ -1202,7 +1202,7 @@ void BigObjParseSwapEvent(int handle, BigObjInst *pObject)
                 pEmitter->mUnknown40 = 1;
             }
             if (ObjParseGetString(handle, "psf", text, 64)) {
-                int index = ResFindIndexByName(fn_800C47C4(), text);
+                int index = ResFindIndexByName(FieldGetStaticsArchive(), text);
 
                 if (index == -1) {
                     pEmitter->mUnknown0 = 21;
@@ -2813,7 +2813,7 @@ void Vec3Normalize(void *, void *);
 float Vec3Distance(void *, void *);
 void ScrmEndPlay(void);
 void PhysDebugLine(Vec3_801DE1E0 *, Vec3_801DE1E0 *, int, int, int);
-int fn_800AD9B4(void);
+int GamePlayGetMode(void);
 unsigned char _Phys_bFrozen = 0;
 unsigned int _Phys_uDebugDraw = 0;
 
@@ -2821,7 +2821,7 @@ void PhysUpdateBallRest(void)
 {
     if (_Phys_uBallHitTimer) {
         Ball_t *pBall = BallGetCurrent();
-        if (fn_800AD9B4() == 3 && ScrmClassifyPosition(&pBall->mState.mPos, 0, 1) > 2) {
+        if (GamePlayGetMode() == 3 && ScrmClassifyPosition(&pBall->mState.mPos, 0, 1) > 2) {
             if (!((float)_Phys_uBallHitTimer++ <= gFrameTimeScale * 45.0f)) {
                 _Phys_uBallHitTimer = 0;
                 ScrmEndPlay();

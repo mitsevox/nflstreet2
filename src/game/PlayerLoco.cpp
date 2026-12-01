@@ -13,7 +13,7 @@
 #include "game/Ball.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/AnimStCalls.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/Vec3Magnitude.h"
 
 extern "C" {
@@ -265,7 +265,7 @@ extern "C" int PlayerLocoIsEngaged(Object_80039F5C *p, int a)
 
 extern "C" int PlayerLocoUseAltCategory(Object_80039F5C *, Object_80039F5C *, int, int)
 {
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
 
     if (mode == 3 || (mode == 2 && (unsigned char)PreSnapIsReady(lbl_803EABA4))) {
         return 1;

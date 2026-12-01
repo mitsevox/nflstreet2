@@ -4,7 +4,7 @@
 #include "game/StyleTracker.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/PlyrStateQueueFind.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/GameModeType.h"
 #include "game/AudmonEvent.h"
@@ -27,7 +27,7 @@
 #include "game/AnimStCalls.h"
 #include <stdio.h>
 #include <string.h>
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/GameClockGetTimerValue.h"
 #include "game/Possession.h"
 
@@ -92,7 +92,7 @@ int GamebreakerGetCatchFlag(int team);
 int GamebreakerGetPickFlag(int team);
 int GamebreakerIsPlayer(int team, Object_80039F5C *p);
 void GamebreakerOnEvent(int event, int team, Object_80039F5C *p);
-unsigned int fn_800ABDA4(int team);
+unsigned int GameSkillGetTeamLevel(int team);
 float GameSkillScaleCatchChance(Object_80039F5C *p, float value);
 float GameSkillScaleJarChance(int team, float value);
 float GameSkillBoostCatchChance(int team, float value);
@@ -100,7 +100,7 @@ float GameSkillOffsetCatchChance(Object_80039F5C *p, float value);
 float GameSkillAdjustJarChance(int team, float value);
 void GameSkillScaleFumbleChance(Object_80039F5C *p, unsigned int *pValue);
 void GameEventPostTackle(Object_80039F5C *p, Object_80039F5C *pOther);
-void fn_800B6714(Object_80039F5C *p, int port);
+void PlyrCtrlAssignPad(Object_80039F5C *p, int port);
 int PlayerMoveGetKind(Object_80039F5C *p);
 void PlyrBallHandUpdate(Object_80039F5C *p);
 int PlayerActionIsUserCatch(Object_80039F5C *p);
@@ -200,12 +200,12 @@ void GameClockStopTimer(int index);
 void GameClockSetTimer(int index, int value);
 int GameClockGetTimerStart(int index);
 int GameClockIsTimerRunning(int index);
-void fn_800AD910(int a, float b);
+void GamePlaySetMode(int a, float b);
 int PenaltyCallGetKind(int a);
 int PenaltyCallHasDefenseFoul(void);
-int fn_800B9A90(void *pHandle);
+int PostPlayIsReplayAllowed(void *pHandle);
 void PostPlaySetShortDelay(void *pHandle);
-int fn_800BA6F8(void);
+int PracticeIsActive(void);
 void ScrmStartPlay(void);
 int ScrmCanSnap(void);
 int ScrmGetTeamScore(int team);
@@ -713,7 +713,7 @@ float PossCalcCatchChance(Object_80039F5C *p, Object_80039F5C *pReceiver, int fl
     } else {
         chance = GameSkillScaleCatchChance(p, chance);
     }
-    if (fn_800B65A0(p->mId >> 8 & 0xFF) != 0xFF && TutorialIsActive() && !MiniGameIsEnabled()) {
+    if (PlyrCtrlGetTeamPad(p->mId >> 8 & 0xFF) != 0xFF && TutorialIsActive() && !MiniGameIsEnabled()) {
         chance = 1.0f;
     }
     chance = chance < 0.0f ? 0.0f : (chance > 1.0f ? 1.0f : chance);
@@ -742,7 +742,7 @@ int PossIsWristNearJoint(void *pUnused, Object_80039F5C *p, int right)
 
 void PossEndIncompletePass(void)
 {
-    if (fn_800AD9B4() == 3) {
+    if (GamePlayGetMode() == 3) {
         void *pBall = BallGetCurrent();
         Vector_80039F5C pos;
         Object_80039F5C *pReceiver;
@@ -750,7 +750,7 @@ void PossEndIncompletePass(void)
 
         BallGetPosition(pBall, &pos);
         pReceiver = BallGetTarget(pBall);
-        pRecord = fn_800B15FC();
+        pRecord = GameEventNewRecord();
         pRecord->mUnknown14 = 0x15;
         pRecord->mUnknownC = pos.mX;
         pRecord->mUnknown10 = pos.mY;
@@ -765,7 +765,7 @@ void PossEndIncompletePass(void)
             pRecord->mUnknown8 = pos.mY;
         }
         pRecord->mUnknown0 = BallGetLastToucher(pBall);
-        fn_800B1508();
+        GameEventCommit();
         BallSetCurrentTarget(0);
         ScrmEndPlay();
     }
@@ -967,13 +967,13 @@ void PossTryJarBall(Object_80039F5C *p)
             Record_800B15FC *pRecord;
 
             ScrmSetPlayFlag(0xC, 1);
-            pRecord = fn_800B15FC();
+            pRecord = GameEventNewRecord();
             PlyrRefSetPlayer(p, &pRecord->mUnknown0);
             pRecord->mUnknownC = p->mMotion.mPos.mX;
             pRecord->mUnknown10 = p->mMotion.mPos.mY;
             pRecord->mUnknown14 = 0x24;
             pRecord->mUnknown4 = 1;
-            fn_800B1508();
+            GameEventCommit();
         }
         BallStateChange(pBall, state, unknown);
         BallKickUp(pBall, 1);
@@ -1067,7 +1067,7 @@ void PossTryFumble(Object_80039F5C *p, Object_80039F5C *pTackler)
                 styling = 0;
             }
             if (styling) {
-                if (fn_800ABDA4(!(p->mId >> 8 & 0xFF)) == 0) {
+                if (GameSkillGetTeamLevel(!(p->mId >> 8 & 0xFF)) == 0) {
                     chance += 5;
                 } else {
                     chance += 65;
@@ -1118,12 +1118,12 @@ void PossTryFumble(Object_80039F5C *p, Object_80039F5C *pTackler)
                     Record_800B15FC *pRecord;
 
                     ScrmSetPlayFlag(0xC, 1);
-                    pRecord = fn_800B15FC();
+                    pRecord = GameEventNewRecord();
                     PlyrRefSetPlayer(p, &pRecord->mUnknown0);
                     pRecord->mUnknownC = p->mMotion.mPos.mX;
                     pRecord->mUnknown10 = p->mMotion.mPos.mY;
                     pRecord->mUnknown14 = 0x24;
-                    fn_800B1508();
+                    GameEventCommit();
                 }
                 BallStateChange(pBall, state, unknown);
             }
@@ -1155,7 +1155,7 @@ void PossStartFumble(void)
     int anim;
 
     BallGetPosition(pBall, &pos);
-    pRecord = fn_800B15FC();
+    pRecord = GameEventNewRecord();
     pRecord->mUnknown14 = 0x12;
     pRecord->mUnknownC = pos.mX;
     pRecord->mUnknown10 = pos.mY;
@@ -1165,7 +1165,7 @@ void PossStartFumble(void)
         pRecord->mUnknown4 = (pForcer->mFlags & 0x400) != 0;
         GamebreakerOnEvent(0x10, pForcer->mId >> 8 & 0xFF, pForcer);
     }
-    fn_800B1508();
+    GameEventCommit();
     AudmonEventPostId(0x68, &pos, pCarrier->mId, 0, 0, 0);
     GamebreakerOnEvent(0xE, pCarrier->mId >> 8 & 0xFF, pCarrier);
     ScrmSetPlayFlag(0x14, 1);
@@ -1366,9 +1366,9 @@ void PossGiveBall(Object_80039F5C *p, void *pBall)
         }
     }
     if (!(p->mFlags & 0x400) && MiniGameGetType() && MiniGameGetType() != 1) {
-        int port = fn_800B65A0(p->mId >> 8 & 0xFF);
+        int port = PlyrCtrlGetTeamPad(p->mId >> 8 & 0xFF);
         if (port != 0xFF) {
-            fn_800B6714(p, port);
+            PlyrCtrlAssignPad(p, port);
         }
     }
     CamGameResumeAll();
@@ -1379,7 +1379,7 @@ void PossGiveBall(Object_80039F5C *p, void *pBall)
 
 void PossLogBallResult(Object_80039F5C *p)
 {
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
     void *pBall;
     int unknown;
     int handle = 0xFFFF;
@@ -1397,7 +1397,7 @@ void PossLogBallResult(Object_80039F5C *p)
         }
         team = ScrmGetOffenseTeam();
         BallGetPosition(pBall, &pos);
-        pRecord = fn_800B15FC();
+        pRecord = GameEventNewRecord();
         PlyrRefSetPlayer(p, &pRecord->mUnknown0);
         pRecord->mUnknownC = pos.mX;
         pRecord->mUnknown10 = pos.mY;
@@ -1453,7 +1453,7 @@ void PossLogBallResult(Object_80039F5C *p)
             unsigned short kind = pRecord->mUnknown14;
             if (kind == 0x14 && handle != 0xFFFF && CatchAnimIsSpecialRecord(handle)) {
                 ScrmGetBallSpot();
-                pRecord = fn_800B15FC();
+                pRecord = GameEventNewRecord();
                 PlyrRefSetPlayer(p, &pRecord->mUnknown0);
                 pRecord->mUnknownC = pos.mX;
                 pRecord->mUnknown10 = pos.mY;
@@ -1461,7 +1461,7 @@ void PossLogBallResult(Object_80039F5C *p)
             }
         }
         if (pRecord->mUnknown14 != 2) {
-            fn_800B1508();
+            GameEventCommit();
             if (pRecord->mUnknown14 == 6) {
                 StyleTrackerAwardCatch(p);
                 TutorialSetMoveDone(0x2B, 1);
@@ -1499,7 +1499,7 @@ int PossCheckBallOut(void *pBall, Point2_t *pPos)
                 }
                 break;
             case 1: {
-                int mode = fn_800AD9B4();
+                int mode = GamePlayGetMode();
                 pCarrier = BallGetHolder(pBall);
                 if (mode == 3) {
                     if (BallGetTransferKind(pBall) == 4) {
@@ -1510,7 +1510,7 @@ int PossCheckBallOut(void *pBall, Point2_t *pPos)
                     } else if (BallGetTransferKind(pBall)) {
                         if (BallStateGetPrev(pBall, 0) == 4) {
                             BallGetPosition(pBall, &pos);
-                            pRecord = fn_800B15FC();
+                            pRecord = GameEventNewRecord();
                             pRecord->mUnknown14 = 0x36;
                             pRecord->mUnknownC = pos.mX;
                             pRecord->mUnknown10 = pos.mY;
@@ -1522,8 +1522,8 @@ int PossCheckBallOut(void *pBall, Point2_t *pPos)
                                 pRecord->mUnknown8 = pos.mY;
                             }
                             pRecord->mUnknown0 = BallGetLastToucher(pBall);
-                            fn_800B1508();
-                            pRecord = fn_800B15FC();
+                            GameEventCommit();
+                            pRecord = GameEventNewRecord();
                             pRecord->mUnknown14 = 0x15;
                             pRecord->mUnknownC = pos.mX;
                             pRecord->mUnknown10 = pos.mY;
@@ -1535,7 +1535,7 @@ int PossCheckBallOut(void *pBall, Point2_t *pPos)
                                 pRecord->mUnknown8 = pos.mY;
                             }
                             pRecord->mUnknown0 = BallGetLastToucher(pBall);
-                            fn_800B1508();
+                            GameEventCommit();
                         }
                     } else {
                         if (pPos->mY < ScrmGetGoalLineY() && fabs(pPos->mX) >= ScrmGetSidelineX()) {
@@ -1552,7 +1552,7 @@ int PossCheckBallOut(void *pBall, Point2_t *pPos)
                                 int other;
                                 float dist;
 
-                                pEntry = fn_800B15FC();
+                                pEntry = GameEventNewRecord();
                                 pEntry->mUnknown14 = 0x3C;
                                 other = (pCarrier->mId >> 8 & 0xFF) ^ 1;
                                 pOpponent = AssignFindNearestPlayer(pCarrier, other, 0, ScrmGetTeamPlayerCount(other), &dist, 0);
@@ -1561,7 +1561,7 @@ int PossCheckBallOut(void *pBall, Point2_t *pPos)
                                     pEntry->mUnknown4 = pOpponent->mUnknown8 != 0xFF;
                                 }
                                 PlyrRefSetPlayer(pCarrier, &pEntry->mUnknown8);
-                                fn_800B1508();
+                                GameEventCommit();
                             }
                         }
                     }
@@ -1577,7 +1577,7 @@ int PossCheckBallOut(void *pBall, Point2_t *pPos)
                 ScrmSetDeadBallSpot(*pPos);
             }
             if (done) {
-                pRecord = fn_800B15FC();
+                pRecord = GameEventNewRecord();
                 if (pCarrier && !BallGetTransferKind(pBall)) {
                     PlyrRefSetPlayer(pCarrier, &pRecord->mUnknown0);
                     if (pCarrier->mMotion.mPos.mY > -ScrmGetGoalLineY() && pCarrier->mMotion.mPos.mY < ScrmGetGoalLineY()) {
@@ -1590,7 +1590,7 @@ int PossCheckBallOut(void *pBall, Point2_t *pPos)
                 pRecord->mUnknown10 = ScrmGetDeadBallSpot().mY;
                 pRecord->mUnknown14 = 0x16;
                 PlyrRefSetPlayer(pCarrier, &pRecord->mUnknown4);
-                fn_800B1508();
+                GameEventCommit();
                 if (pCarrier) {
                     StyleTrackerOnCarrierStopped(ScrmGetDeadBallSpot().mY);
                 }
@@ -1646,24 +1646,24 @@ void PossUpdateMissedCatch(PossBallView_t *pEvent)
                 ScrmSetPlayFlag(0xC, 1);
                 ScrmSetPlayFlag(0xB, 1);
                 AnmsSetContextValue(1, 0xA, pTackler);
-                pRecord = fn_800B15FC();
+                pRecord = GameEventNewRecord();
                 PlyrRefSetPlayer(pTackler, &pRecord->mUnknown0);
                 pRecord->mUnknownC = pTackler->mMotion.mPos.mX;
                 pRecord->mUnknown10 = pTackler->mMotion.mPos.mY;
                 pRecord->mUnknown14 = 0x24;
-                fn_800B1508();
+                GameEventCommit();
             }
             AudmonEventPostId(0x2F, &pEvent->mUnknownC, pEvent->mUnknownCC, 0, 0, pEvent->mUnknownF4);
             GamebreakerOnEvent(8, pEvent->mUnknownCC >> 8 & 0xFF, PlyrRefGetPlayer(&pEvent->mUnknownCC));
         } else {
             if (!ScrmTestPlayFlag(0xB) && !ScrmTestPlayFlag(0xC)) {
                 ScrmSetPlayFlag(0xB, 1);
-                pRecord = fn_800B15FC();
+                pRecord = GameEventNewRecord();
                 PlyrRefSetPlayer(pTackler, &pRecord->mUnknown0);
                 pRecord->mUnknownC = pTackler->mMotion.mPos.mX;
                 pRecord->mUnknown10 = pTackler->mMotion.mPos.mY;
                 pRecord->mUnknown14 = 0x23;
-                fn_800B1508();
+                GameEventCommit();
                 ReplayEventAdd(gpReplay, 0x26, pTackler, &pTackler->mMotion.mPos, &pTackler->mMotion.mFacing);
             }
             AudmonEventPostId(0x2F, &pEvent->mUnknownC, pEvent->mUnknownCC, 0, 0, pEvent->mUnknownF4);
@@ -1739,7 +1739,7 @@ void ClockRuleUpdate(unsigned int a)
         }
     }
     if (flags & 1) {
-        if (!ClockRuleTestFlags(0x10) && ClockRuleCanEndPeriod() && !ClockRuleIsEndHeld() && fn_800AD9B4() != 3) {
+        if (!ClockRuleTestFlags(0x10) && ClockRuleCanEndPeriod() && !ClockRuleIsEndHeld() && GamePlayGetMode() != 3) {
             GameClockStopTimer(1);
             GameClockStopTimer(0);
             ClockRuleSetFlags(1);
@@ -1772,7 +1772,7 @@ void ClockRuleNextPeriod(void)
     case 1:
     case 3:
         state++;
-        fn_800AD910(6, 0.0f);
+        GamePlaySetMode(6, 0.0f);
         break;
     case 4:
         GameModeTypeGet();
@@ -1784,11 +1784,11 @@ void ClockRuleNextPeriod(void)
         } else {
             state = 6;
         }
-        fn_800AD910(7, 0.0f);
+        GamePlaySetMode(7, 0.0f);
         break;
     case 5:
         state = 6;
-        fn_800AD910(6, 0.0f);
+        GamePlaySetMode(6, 0.0f);
         break;
     }
     if (state != 6) {
@@ -1800,7 +1800,7 @@ void ClockRuleNextPeriod(void)
     GameClockSetPeriod(state);
     ClockRuleClearFlags(4);
     ClockRuleClearFlags(0x80);
-    if (GameClockGetTimerValue(1) <= 120 && !fn_800BA6F8()) {
+    if (GameClockGetTimerValue(1) <= 120 && !PracticeIsActive()) {
         ClockRuleSetFlags(4);
         ClockRuleSetFlags(0x80);
     }
@@ -1883,14 +1883,14 @@ void ClockRuleRestartOnReady(void)
 
 void ClockRuleApplyPlayEvents(void)
 {
-    unsigned int count = fn_800B15D4();
+    unsigned int count = GameEventGetCount();
     int found = 0;
     int seen3 = 0;
     int check = 0;
     unsigned short i;
 
     for (i = 0; i < count; i++) {
-        Record_800B15FC *pRecord = fn_800B1648(i);
+        Record_800B15FC *pRecord = GameEventGetRecord(i);
 
         switch (pRecord->mUnknown14) {
         case 3:
@@ -2006,10 +2006,10 @@ void ClockRuleStopGameClock(void)
 int ClockRuleCanEndPeriod(void)
 {
     int allow = 1;
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
     int state = GameClockGetPeriod();
 
-    if (fn_800BA6F8() || mode == 3 || (!(unsigned char)fn_800B9A90(lbl_803EAB84) && mode != 2)) {
+    if (PracticeIsActive() || mode == 3 || (!(unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84) && mode != 2)) {
         allow = 0;
     }
     if (MiniGameGetType() == 3 && GameClockGetTimerValue(1) != 0) {

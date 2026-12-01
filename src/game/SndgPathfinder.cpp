@@ -524,8 +524,8 @@ int GameOptionsGet(int a);
 int GameClockGetPeriod(void);
 int StadiumGetVenue(void);
 int GamebreakerIsActive(int a);
-int fn_800AD9B4(void);
-int fn_800BA6F8(void);
+int GamePlayGetMode(void);
+int PracticeIsActive(void);
 int CamGameGetCurrentSlot(void);
 GameCamera_t *CamGameGetCamera(int index);
 int CamGameGetHeading(int index);
@@ -1880,7 +1880,7 @@ extern "C" void SndgLoadQueueService(int a)
     pNode = (SndgLoadRequest_t *)DSGetListNode(_Sndg_sState.m1C, 0);
     if (pNode != 0) {
         int start = 1;
-        if (a && fn_800AD9B4() == 3) {
+        if (a && GamePlayGetMode() == 3) {
             start = 0;
         }
         if (start) {
@@ -3109,7 +3109,7 @@ extern "C" void SndgApplyVolumeOptions(void)
 
 extern "C" void SndgSpchHandleEvent(AudmonEvent_t *pEvent)
 {
-    if (!fn_800BA6F8() && SpchIGIsEnabled()) {
+    if (!PracticeIsActive() && SpchIGIsEnabled()) {
         if (GameModeTypeGet() == 11 && TutorialGetLesson() <= 4) {
             switch (pEvent->mType) {
             case 0x85:

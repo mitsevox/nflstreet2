@@ -6,7 +6,7 @@
 
 #include "game/Ball.h"
 #include "game/CollideContacts.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/Vec3Magnitude.h"
 #include "game/SyncRandGetRange.h"
 #include "game/LevelSurface.h"
@@ -24,7 +24,7 @@ void BallModelReplayPlayback(Block_80170E64 *pBlock, int a, int b, int c, int d,
 void ReplayRegisterChannel(void (*pCallback0)(int a), void (*pCallback4)(int a, int b, int c, int d, float e), int size, const char *pName);
 void SpchIGSetBallCarrier(int id);
 void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
-int fn_800C47C4(void);
+int FieldGetStaticsArchive(void);
 void BallSyncModel(Ball_t *pBall);
 void BallStepGroundContact(Ball_t *pBall, float step);
 void BallFollowHolder(Ball_t *pBall, float value);
@@ -371,7 +371,7 @@ void BallsCreateModels(int a)
             notFirst = 1;
         }
 
-        pBalls[i].mpUnknown00 = BallModelNew(a, pFirst, fn_800C47C4(), 0xD, notFirst);
+        pBalls[i].mpUnknown00 = BallModelNew(a, pFirst, FieldGetStaticsArchive(), 0xD, notFirst);
         if (i == 0) {
             pFirst = pBalls->mpUnknown00;
         }
@@ -447,7 +447,7 @@ void BallsResetScales(void)
 
 void BallReleaseStill(Ball_t *pBall, int a, int b)
 {
-    if (MiniGameGetType() == 0 && (fn_800AD9B4() == 2 || fn_800AD9B4() == 4)) {
+    if (MiniGameGetType() == 0 && (GamePlayGetMode() == 2 || GamePlayGetMode() == 4)) {
         return;
     }
     BallStateChange(pBall, a, b);
@@ -483,7 +483,7 @@ void BallGiveToPlayer(Ball_t *pBall, Object_80039F5C *p)
     PlyrRefSetPlayer(p, &pBall->mState.mUnknownB4);
     PlyrRefSetPlayer(p, &pBall->mState.mUnknownB8);
     BallStateChange(pBall, 1, 0);
-    if (fn_800AD9B4() == 3) {
+    if (GamePlayGetMode() == 3) {
         SpchIGSetBallCarrier(p->mId);
     }
     pBall->mState.mUnknownD0 = 0;

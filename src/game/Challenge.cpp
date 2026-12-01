@@ -176,9 +176,9 @@ int GearDbReadBoosts(DbCursor *pCursor, short *pOut);
 void GameOptionsSet(int a, int b);
 int PlayResultGetSummaryKind(void);
 int GamebreakerGetLevelOneCount(unsigned char side);
-int fn_800AD9B4(void);
-void fn_800B4A18(int index, char *pDest, int size);
-int fn_800B9A90(PostPlayPhase *p);
+int GamePlayGetMode(void);
+void PlyrGetAbilityName(int index, char *pDest, int size);
+int PostPlayIsReplayAllowed(PostPlayPhase *p);
 int ScrmGetOffenseTeam(void);
 int ScrmGetTeamScore(int team);
 int UserProfileFindIndex(int a);
@@ -842,7 +842,7 @@ void ChalFormatGoalProgress(int type, unsigned int value, char *pText, int size)
         int side = !_Chal_aGoalTypes[type].mFlag;
 
         DbMttsGetTeamColumn(side, tag, &a);
-        if (tag == 0x73707374 && (fn_800AD9B4() == 2 || fn_800AD9B4() == 5)) {
+        if (tag == 0x73707374 && (GamePlayGetMode() == 2 || GamePlayGetMode() == 5)) {
             int value2 = ScrmGetOffenseTeam();
             ScrmPlayResult_t *pPlay = ScrmGetPlayResult();
 
@@ -861,12 +861,12 @@ void ChalFormatGoalProgress(int type, unsigned int value, char *pText, int size)
         case 6:
             DbMttsGetTeamColumn(1, 0x6E737374, &a);
             DbMttsGetTeamColumn(0, 0x6E737374, &b);
-            switch (fn_800AD9B4()) {
+            switch (GamePlayGetMode()) {
             case 5:
                 snprintf(text, 128, pFormat, a + b + 1);
                 break;
             case 4:
-                if ((unsigned char)fn_800B9A90(lbl_803EAB84)) {
+                if ((unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84)) {
                     snprintf(text, 128, pFormat, a + b);
                     break;
                 }
@@ -918,12 +918,12 @@ void ChalFormatGoalProgress(int type, unsigned int value, char *pText, int size)
         case 0x35:
             DbMttsGetTeamColumn(1, 0x6E737374, &a);
             DbMttsGetTeamColumn(0, 0x6E737374, &b);
-            switch (fn_800AD9B4()) {
+            switch (GamePlayGetMode()) {
             case 5:
                 snprintf(text, 128, pFormat, a + b + 1);
                 break;
             case 4:
-                if ((unsigned char)fn_800B9A90(lbl_803EAB84)) {
+                if ((unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84)) {
                     snprintf(text, 128, pFormat, a + b);
                     break;
                 }
@@ -1009,7 +1009,7 @@ void ChalFormatGearReward(char *pBuffer, int size, int id)
                             snprintf(number, 8, "+%d ", (short)(modifiers[i] / 5));
                         }
                         strncat(pBuffer, number, size);
-                        fn_800B4A18(i, stat, 32);
+                        PlyrGetAbilityName(i, stat, 32);
                         strncat(pBuffer, stat, size);
                     }
                 }

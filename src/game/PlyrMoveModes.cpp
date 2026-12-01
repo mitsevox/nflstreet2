@@ -1,7 +1,7 @@
 /* Steering handlers for player movement modes: turn the facing toward the requested direction at a capped rate and scale the turn speed,
    keep an engaged player facing and clear of his opponent, and damp a grounded player's motion. */
 #include <math.h>
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/Vec3Magnitude.h"
 #include "game/Object_80039F5C.h"
 #include "game/ScrmPlayResult.h"
@@ -301,7 +301,7 @@ void PlyrMoveSteerScaled(Object_80039F5C *pObject)
         }
         factor = _PlyrMoveModes_fSpeedScale - factor;
         pMotion->mUnknown52 *= factor;
-        if (fn_800AD9B4() == 4) {
+        if (GamePlayGetMode() == 4) {
             pMotion->mUnknown52 *= _PlyrMoveModes_fMode4Scale * pControl->mUnknown0;
         }
         MotionSetTurn(pMotion, pControl->mUnknown4,

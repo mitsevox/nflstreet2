@@ -104,7 +104,7 @@ static CamShotState_t *_CamShot_pState = 0;
 static unsigned char _CamShot_bActive = 0;
 int InGameIsStopped(void);
 void PlyrOverlayAnimStopAll(void);
-int fn_800AD9B4(void);
+int GamePlayGetMode(void);
 void CamGameSelectCamera(int);
 GameCamera_t *CamGameGetCamera(int);
 void CamGameChangeType(int, int);
@@ -247,7 +247,7 @@ extern "C" void CamShotSetTeamBlockFlag(int team, int flag)
 }
 extern "C" void CamShotSetTeamPlayerFlag(int team, int flag)
 {
-    if (fn_800AD9B4() == 1) {
+    if (GamePlayGetMode() == 1) {
         int count = ScrmGetTeamPlayerCount((unsigned char)team);
         for (int i = 0; i < count; ++i) {
             Object_80039F5C *p = PlyrGet((unsigned char)team, (unsigned short)i);

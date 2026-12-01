@@ -13,7 +13,7 @@
 #include "game/FEPlyrModel.h"
 #include "game/Table_80089904.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/SyncRandGetRange.h"
 #include "game/AnimStCalls.h"
 #include "game/ScrmPlayResult.h"
@@ -182,7 +182,7 @@ int PlayerLocoUpdateCategories(void *a, Block_801BE60C *pBlock, Object_80039F5C 
     if (p->mIdBytes[3] == 1) {
         int team = ScrmGetOffenseTeam();
         int flag = 1;
-        if (fn_800AD9B4() == 3) {
+        if (GamePlayGetMode() == 3) {
             flag = 0;
         }
         unsigned char result = 2;
@@ -229,7 +229,7 @@ int PlayerLocoGetStartSide(Object_80039F5C *p, int check, int value)
             return 0;
         }
         if (BallFindHeldBy(p) == 0) {
-            if (check != 0 && fn_800AD9B4() != 2) {
+            if (check != 0 && GamePlayGetMode() != 2) {
                 value = SyncRandGetRange(0, 100) < 50;
             }
         } else {
@@ -285,7 +285,7 @@ int PlayerLocoCyclePhase(Table_80089904 *table, unsigned short key, FEPlyrModel_
         other = BallGetCurrentHolder();
         int team = ScrmGetOffenseTeam();
         int flag = 1;
-        if (fn_800AD9B4() == 3) {
+        if (GamePlayGetMode() == 3) {
             flag = 0;
         }
         block->mUnknown3C = PlayerLocoGetPrimaryCategory(p, team, flag, &value);

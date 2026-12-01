@@ -1,6 +1,6 @@
 /* Per-frame player movement update: latches the movement request, clamps its speed by move type,
    sets forward, side and backpedal speed and turn rate from the player's ratings, and runs the movement mode handler. */
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include <string.h>
 #include "game/Object_80039F5C.h"
@@ -89,7 +89,7 @@ void PlyrMoveCalcSpeed(Object_80039F5C *p)
         if (pInput->mUnknown4 != p->mUnknown512.mUnknown4) {
             reverse = 1;
         }
-        if (fn_800AD9B4() == 3 && p->mUnknown528.mUnknown0 == 0.0f) {
+        if (GamePlayGetMode() == 3 && p->mUnknown528.mUnknown0 == 0.0f) {
             reverse = 1;
         }
     } else if (PlayerActionAnimIsPassReady(p) == 0) {

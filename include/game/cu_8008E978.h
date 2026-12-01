@@ -216,7 +216,7 @@ struct Entry_800B5224 {
     unsigned char mUnknown9[3];
 };
 
-/* Allocated through SyncStateRegister under the id 'pctl' (fn_800B62D8). */
+/* Allocated through SyncStateRegister under the id 'pctl' (PlyrCtrlInit). */
 struct Block_800B62D8 {
     Entry_800B5224 *mpEntries;
     unsigned char mCount;

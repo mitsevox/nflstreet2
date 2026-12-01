@@ -76,7 +76,7 @@ int PlyrHandGetBlend(void *pObject, unsigned int a);
 void MotionClear(Object_800B267C *pObject);
 void MotionIntegrate(Object_800B267C *pObject);
 void MotionApplyInput(Object_800B267C *pObject, unsigned char *a);
-int fn_800C47C4(void);
+int FieldGetStaticsArchive(void);
 void fn_800D7A0C(FEPlyrModel_t *pRecord, int a);
 void PlyrStateQueueInit(int a);
 void PlyrStateQueueShutdown(void);
@@ -366,7 +366,7 @@ void FEPlyrInit(int count)
     }
     FEPlyrLoadInit();
     BallModelRegisterType(0);
-    desc.mUnknown0 = fn_800C47C4();
+    desc.mUnknown0 = FieldGetStaticsArchive();
     desc.mUnknown8 = 0;
     desc.mUnknown12 = 0;
     pView = ObjNew(3, 0, &desc);

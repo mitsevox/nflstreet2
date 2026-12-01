@@ -16,7 +16,7 @@
 #include "game/Record_8011F518.h"
 #include "game/Ball.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/Table_80089904.h"
 
 typedef Record_800DB60C Record_800DB074;
@@ -34,7 +34,7 @@ Object_80039F5C *PitchFindTarget(Object_80039F5C *p, int value, FieldPoint_t *pO
 int OptionRunCanPitchTo(Object_80039F5C *p, FieldPoint_t *pPoint, Object_80039F5C *pOther);
 int PitchIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, int value);
 int ScrmGetOffenseTeam(void);
-unsigned int fn_800ABDA4(int team);
+unsigned int GameSkillGetTeamLevel(int team);
 unsigned char AssignPlayInfoGetPitchCount(int index);
 void AssignPlayInfoAddPitch(int index);
 
@@ -58,7 +58,7 @@ void PlayerActionAnimArmPitch(Record_800DB074 *pRecord, Object_80039F5C *p, Ball
 #include "game/Block_801BE60C.h"
 #include "game/Ball.h"
 #include "game/PlayBookDb.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 
 #include "game/Object_80039F5C.h"
 #include "game/PlaySet.h"
@@ -89,7 +89,7 @@ void PlyrResetAnimKeys(Object_80039F5C *p);
 int GamebreakerGetSpeedFlag(unsigned char a);
 void PlyrHandSetPoseFor(Object_80039F5C *p, int a, int b, int c);
 float PlyrSurfaceScaleSpeed(Object_80039F5C *p, float value);
-void fn_800C89F0(Object_80039F5C *p, int a, int b, int c, float value);
+void PlyrTurnSetTarget(Object_80039F5C *p, int a, int b, int c, float value);
 void FocusSlotsFindPlayer(Object_80039F5C *p, unsigned char *pOut, int a);
 int PlayerMoveGetKind(Object_80039F5C *p);
 int PlayerActionAnimIsPassReady(Object_80039F5C *p);
@@ -120,7 +120,7 @@ int MathAngleDiff(int a, int b);
 #include "game/Message_800F01CC.h"
 #include "game/Table_80089904.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/PlaySet.h"
 #include "game/PlayBookGetPlay.h"
 #include "game/ScrmGetTeamPlayerCount.h"
@@ -252,7 +252,7 @@ void PlyrTrackRelease(Object_80039F5C *p, int *pRecord, int a);
 void PlyrTrackStopLook(Object_80039F5C *p);
 int PlyrTrackUpdateLook(Object_80039F5C *p);
 void GamebreakerOnEvent(int event, int team, Object_80039F5C *p);
-void fn_800AE7F0(int event, int team, Object_80039F5C *p);
+void GameTipTrigger(int event, int team, Object_80039F5C *p);
 void PlayerActionDropBallRelease(Object_80039F5C *p, Block_800E0230 *pBlock, int a);
 void PlayerActionDropBallStart(Object_80039F5C *p, Block_800E0230 *pBlock);
 void PlayerActionDropBallLetGo(Object_80039F5C *p, Block_800E0230 *pBlock);
@@ -299,7 +299,7 @@ void GameSkillAdjustDiveChance(Object_80039F5C *p, float *pChance, float *pAngle
 int ScrmGetSnapOffense(void);
 float SyncRandGetFloat(int a);
 int PlayerActionCharAnimLoad(Object_80039F5C *p, float *pValue);
-int fn_800B9A90(PostPlayPhase *p);
+int PostPlayIsReplayAllowed(PostPlayPhase *p);
 }
 
 struct Record_800DE19C { int mUnknown0, mUnknown4; };
@@ -398,11 +398,11 @@ float CatchAnimGetTime(int handle);
 int CatchAnimGetType(int handle);
 void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
 void PlayerMoveBegin(Object_80039F5C *p, int a, int b);
-void fn_800B8344(Object_80039F5C *p);
+void PlyrCtrlFlagCarrierInput(Object_80039F5C *p);
 int CatchIsInCatchAnim(Object_80039F5C *p);
 unsigned char *PlyrTrackStartHead(Object_80039F5C *p, void (*callback)(int, Vector_80039F5C *, unsigned char *), int a, int b);
 void PlyrPoseDelayBlink(Block_80170E64 *p);
-int fn_800C4B6C(Object_80039F5C *p);
+int PlyrSurfaceTrySlip(Object_80039F5C *p);
 }
 extern unsigned char lbl_803EAD34;
 extern unsigned int lbl_803EAD2C;
@@ -433,7 +433,7 @@ Record_80168EBC *PlayBookGetTeam(int team);
 float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
 int DefCoverIsMatchupMan(Object_80039F5C *p);
-int fn_800B0F98(void);
+int PlayMotionGetSelectedRef(void);
 int PlayMotionIsActive(void);
 void fn_800FE03C(Object_80039F5C *p, FieldPoint_t *pOut);
 int DefCoverIsAlignHeld(void);
