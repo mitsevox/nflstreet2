@@ -10201,12 +10201,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8004AD3C",
-          "end": "0x8004D3A8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004D498",
           "end": "0x8004F56C"
         },
         {
@@ -10275,10 +10269,6 @@
           {
             "function": "BigObjAnimReplayBlend",
             "evidence": "evidence.tsv source-form 0x8004ABF4-0x8004AD3C"
-          },
-          {
-            "function": "ObjParseOpen",
-            "evidence": "evidence.tsv source-form 0x8004D3A8-0x8004D498"
           },
           {
             "function": "PhysSetShapeNames",

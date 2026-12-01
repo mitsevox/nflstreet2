@@ -1814,20 +1814,17 @@ int ObjParseOpen(void *pData, char *pName)
     int id = ResFindIndexByName((int)pData, pName);
     if (id == -1) return -1;
     int index = ObjParseFind(pName);
-    int result;
-    if (index == -1) {
-        strcpy(_ObjParse_pFiles[_ObjParse_iFileCount].mName, pName);
-        void *p = ResLoadToBuffer(pData, id, _ObjParse_pBufferNext);
-        _ObjParse_pFiles[_ObjParse_iFileCount].mpData = p;
-        _ObjParse_pFiles[_ObjParse_iFileCount].mpCursor = p;
-        _ObjParse_pBufferNext = _ObjParse_pBufferNext + ResGetSize(pData, id) + 4;
-        _ObjParse_pFiles[_ObjParse_iFileCount].mId = id;
-        result = _ObjParse_iFileCount++;
-    } else {
+    if (index != -1) {
         _ObjParse_pFiles[index].mpCursor = _ObjParse_pFiles[index].mpData;
-        result = index;
+        return index;
     }
-    return result;
+    strcpy(_ObjParse_pFiles[_ObjParse_iFileCount].mName, pName);
+    void *p = ResLoadToBuffer(pData, id, _ObjParse_pBufferNext);
+    _ObjParse_pFiles[_ObjParse_iFileCount].mpData = p;
+    _ObjParse_pFiles[_ObjParse_iFileCount].mpCursor = p;
+    _ObjParse_pBufferNext = _ObjParse_pBufferNext + ResGetSize(pData, id) + 4;
+    _ObjParse_pFiles[_ObjParse_iFileCount].mId = id;
+    return _ObjParse_iFileCount++;
 }
 
 void ObjParseRewind(int handle) { _ObjParse_pFiles[handle].mpCursor = _ObjParse_pFiles[handle].mpData; }
