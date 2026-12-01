@@ -17501,31 +17501,32 @@ extern "C" int CarrierSpinInput(Object_80039F5C *p)
 
     if (pState->mUnknown12 == 0) {
         pState->mUnknown4 = (short)(pState->mUnknown4 - 1);
-        if (pState->mUnknown4 > 0) {
-            PlyrCtrlReadInput(p, &input);
-            if (input.mUnknown4 != 0.0f) {
-                if (input.mUnknown4 < 0.0f) {
-                    p->mpState->mUnknown2 = 1;
-                } else {
-                    p->mpState->mUnknown2 = 2;
-                }
-            } else if (input.mUnknown0 & 4) {
-                p->mpState->mUnknown2 = 1;
-            } else if (input.mUnknown0 & 8) {
+        if (pState->mUnknown4 <= 0) {
+            done = 1;
+            goto end;
+        }
+        PlyrCtrlReadInput(p, &input);
+        if (input.mUnknown4 != 0.0f) {
+            if (input.mUnknown4 > 0.0f) {
                 p->mpState->mUnknown2 = 2;
+            } else {
+                p->mpState->mUnknown2 = 1;
             }
-            if (pState->mUnknown13) {
-                if (input.mUnknown72[0] == 1.0f || input.mUnknown72[0] < pState->mUnknown0) {
-                    done = 1;
-                } else {
-                    pState->mUnknown0 = input.mUnknown72[0];
-                }
-            } else if (!(input.mUnknown93 & 2)) {
+        } else if (input.mUnknown0 & 4) {
+            p->mpState->mUnknown2 = 1;
+        } else if (input.mUnknown0 & 8) {
+            p->mpState->mUnknown2 = 2;
+        }
+        if (pState->mUnknown13) {
+            if (input.mUnknown72[0] == 1.0f || input.mUnknown72[0] < pState->mUnknown0) {
                 done = 1;
+            } else {
+                pState->mUnknown0 = input.mUnknown72[0];
             }
-        } else {
+        } else if (!(input.mUnknown93 & 2)) {
             done = 1;
         }
+    end:
         if (done == 1) {
             p->mpState->mUnknown1 = 2;
             pState->mUnknown12 = done;

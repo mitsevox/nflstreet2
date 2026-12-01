@@ -14313,12 +14313,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801101DC",
-          "end": "0x80110B00"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80110C10",
           "end": "0x80113C20"
         },
         {
@@ -14507,10 +14501,6 @@
           {
             "function": "fn_801100E8",
             "evidence": "evidence.tsv source-form 0x801100E8-0x801101DC"
-          },
-          {
-            "function": "CarrierSpinInput",
-            "evidence": "evidence.tsv source-form 0x80110B00-0x80110C10"
           },
           {
             "function": "PlyrHitImpactEnter",
