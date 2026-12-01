@@ -206,9 +206,9 @@ struct Challenge_t;
 Challenge_t *ChalGetCurrent(void);
 int ChallengeHasGoalType(Challenge_t *, int, int *);
 void PlayResultAddScore(int, signed char);
-float fn_800A32B4(void);
+float StadiumGetSidelineX(void);
 void GamebreakerUpdateActive(void);
-void fn_800A7B5C(void);
+void GamebreakerCheckEarned(void);
 Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *, int, unsigned char, unsigned char, float *, int);
 Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *, int, unsigned char, unsigned char, int, float *, int);
 float ScrmGetGoalLineY(void);
@@ -240,12 +240,12 @@ void ScrmStatAddTeamStyleCatchStreak(unsigned short, int);
 void ScrmStatAddTeamPitchChain(unsigned short, int);
 
 unsigned char CheatFlagsIsSet(int index);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
-void fn_800A7A0C(int team);
-int fn_800A8444(int team);
-int fn_800A8488(int team);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void GamebreakerDeactivate(int team);
+int GamebreakerIsActive(int team);
+int GamebreakerIsEarned(int team);
 int GamebreakerAnyFlagCleared(void);
-int fn_800A8740(void);
+int GamebreakerIsDisabled(void);
 int GamebreakerGetSavedState(unsigned char index);
 void fn_800AE7F0(int a, int b, Object_80039F5C *p);
 void GameEventPostTackle(Object_80039F5C *p, Object_80039F5C *pOther);
@@ -600,7 +600,7 @@ extern "C" void StyleTrackerShowTotal(int i, int a) {
 }
 
 extern "C" void StyleTrackerShowMeter(int side, int value, int a, int b) {
-    if (_StyleTracker_bEnabled && fn_800A8740() == 0) {
+    if (_StyleTracker_bEnabled && GamebreakerIsDisabled() == 0) {
         float t;
         if (value == 0) t = 0.0f;
         else if (value >= _StyleTracker_iMeterThreshold) t = 1.0f;
@@ -690,14 +690,14 @@ extern "C" void StyleTrackerApplyAward(int side, int id, int scaled, int subtrac
                 strcpy(message, _StyleTracker_aszAwardMessages[name]);
                 if (_StyleTracker_pAwardCallback) _StyleTracker_pAwardCallback(id, side, message, value, _StyleTracker_pState->mRules[id].mApply, arg, _StyleTracker_pState->mQueueDisplay[0] == 0);
                 if (_StyleTracker_pState->mRules[id].mApply) {
-                    if (fn_800A8488(side == 0) == 0 && subtract != 0) {
+                    if (GamebreakerIsEarned(side == 0) == 0 && subtract != 0) {
                         StyleTrackerSetMeter(side == 0, StyleTrackerGetMeter(side == 0) - subtract, 0);
                         StyleTrackerSetMeter(side, StyleTrackerGetMeter(side) + scaled, 1);
                     } else StyleTrackerSetMeter(side, StyleTrackerGetMeter(side) + scaled, 0);
                     StyleTrackerSetTotal(side, StyleTrackerGetTotal(side) + value);
                     StyleTrackerAppendCombo(side, id, mode, extra);
                 } else {
-                    if (fn_800A8488(side == 0) == 0 && subtract != 0) {
+                    if (GamebreakerIsEarned(side == 0) == 0 && subtract != 0) {
                         StyleTrackerShowMeter(side == 0, StyleTrackerGetMeter(side == 0) - subtract, 0, 1);
                         StyleTrackerShowMeter(side, StyleTrackerGetMeter(side) + scaled, 1, 1);
                     } else StyleTrackerShowMeter(side, StyleTrackerGetMeter(side) + scaled, 0, 1);
@@ -890,7 +890,7 @@ extern "C" void StyleTrackerProcessEvent(int id, int team, int count) {
         Challenge_t *object = ChalGetCurrent();
         if (ChallengeHasGoalType(object, 20, 0) || ChallengeHasGoalType(object, 31, 0)) flag = 1;
     }
-    if ((_StyleTracker_pState->mMatchSettled == 0 || flag) && fn_800A8740() == 0) { GamebreakerUpdateActive(); fn_800A7B5C(); }
+    if ((_StyleTracker_pState->mMatchSettled == 0 || flag) && GamebreakerIsDisabled() == 0) { GamebreakerUpdateActive(); GamebreakerCheckEarned(); }
     StyleTrackerShowMeter(0, _StyleTracker_pState->mTeamZeroMeter, 0, 1); StyleTrackerShowMeter(1, _StyleTracker_pState->mTeamOneMeter, 0, 1);
     StyleTrackerShowMeter(0, _StyleTracker_pState->mTeamZeroMeter, 0, 0); StyleTrackerShowMeter(1, _StyleTracker_pState->mTeamOneMeter, 0, 0);
     if (ScrmGetSnapOffense() != ScrmGetOffenseTeam() || ScrmGetPlayTurnovers() != 0) _StyleTracker_pState->unk_0x1ECE = 1;
@@ -1089,12 +1089,12 @@ extern "C" void StyleTrackerAwardVictory(int team, unsigned int value) {
     int limit = 0;
 
     ScrmGetScoreGoal(&limit);
-    if (fn_800A8740() == 0) {
-        if (fn_800A8488(0)) {
-            fn_800A7A0C(0);
+    if (GamebreakerIsDisabled() == 0) {
+        if (GamebreakerIsEarned(0)) {
+            GamebreakerDeactivate(0);
         }
-        if (fn_800A8488(1)) {
-            fn_800A7A0C(1);
+        if (GamebreakerIsEarned(1)) {
+            GamebreakerDeactivate(1);
         }
     }
     unsigned int percent;
@@ -1104,7 +1104,7 @@ extern "C" void StyleTrackerAwardVictory(int team, unsigned int value) {
         percent = value * 100 / limit;
     }
     if (ChallengeIsActive() == 0 && MiniGameGetType() != 5) {
-        if (GamebreakerAnyFlagCleared() != 0 && fn_800A8444((unsigned char)team) != 0) {
+        if (GamebreakerAnyFlagCleared() != 0 && GamebreakerIsActive((unsigned char)team) != 0) {
             StyleTrackerAwardEvent(team, 107, percent);
         } else {
             StyleTrackerAwardEvent(team, 106, percent);
@@ -1243,7 +1243,7 @@ extern "C" int StyleTrackerFinishStiffArm(int a) {
                 Object_80039F5C *p = _StyleTracker_pState->mpStiffArmPlayer;
                 Record_800B15FC *pRecord = fn_800B15FC();
 
-                fn_8009BD2C(p, &pRecord->mUnknown0);
+                PlyrRefSetPlayer(p, &pRecord->mUnknown0);
                 pRecord->mUnknownC = p->mMotion.mPos.mX;
                 pRecord->mUnknown10 = p->mMotion.mPos.mY;
                 pRecord->mUnknown14 = 58;
@@ -1350,7 +1350,7 @@ extern "C" int StyleTrackerIsFumbleForcerUserControlled(void) {
 
         if (pBall || (pBall = BallGetCurrentLastHolder())) {
             if (pBall->mpState->mId == 16) {
-                pTarget = fn_8009BCE8(&pBall->mUnknown336);
+                pTarget = PlyrRefGetPlayer(&pBall->mUnknown336);
             }
         }
     }
@@ -1425,7 +1425,7 @@ extern "C" float StyleTrackerGetMeterFraction(int side) {
 }
 
 extern "C" void StyleTrackerSetMeter(int side, int value, int arg) {
-    if (fn_800A8740() == 0) {
+    if (GamebreakerIsDisabled() == 0) {
         if (value > _StyleTracker_iMeterThreshold) {
             value = _StyleTracker_iMeterThreshold;
         }
@@ -1507,7 +1507,7 @@ extern "C" void StyleTrackerOnTouchdown(void) {
             _StyleTracker_pState->mTouchdownEvent = 91;
         }
     } else if (ScrmGetPlayTurnovers() == 0 && _StyleTracker_pState->mOffenseLostBall == 0) {
-        if (GamebreakerAnyFlagCleared() != 0 && fn_800A8444(ScrmGetDefenseTeam()) != 0) {
+        if (GamebreakerAnyFlagCleared() != 0 && GamebreakerIsActive(ScrmGetDefenseTeam()) != 0) {
             _StyleTracker_pState->mTouchdownPending = 1;
             _StyleTracker_pState->mTouchdownEvent = 94;
         } else if (_StyleTracker_pState->unk_0x1ECE != 0) {
@@ -1906,7 +1906,7 @@ extern "C" void StyleTrackerFinishJuke(Object_80039F5C *p) {
         }
         StyleTrackerProcessEvent(id, ScrmGetOffenseTeam(), 1);
         pRecord = fn_800B15FC();
-        fn_8009BD2C(p, &pRecord->mUnknown0);
+        PlyrRefSetPlayer(p, &pRecord->mUnknown0);
         pRecord->mUnknownC = p->mMotion.mPos.mX;
         pRecord->mUnknown10 = p->mMotion.mPos.mY;
         pRecord->mUnknown14 = 57;
@@ -1983,7 +1983,7 @@ extern "C" void StyleTrackerFinishSpin(Object_80039F5C *p) {
                 }
             }
             pRecord = fn_800B15FC();
-            fn_8009BD2C(p, &pRecord->mUnknown0);
+            PlyrRefSetPlayer(p, &pRecord->mUnknown0);
             pRecord->mUnknownC = p->mMotion.mPos.mX;
             pRecord->mUnknown10 = p->mMotion.mPos.mY;
             pRecord->mUnknown14 = 57;
@@ -2007,7 +2007,7 @@ extern "C" void StyleTrackerFinishSpin(Object_80039F5C *p) {
                 }
             }
             pRecord = fn_800B15FC();
-            fn_8009BD2C(p, &pRecord->mUnknown0);
+            PlyrRefSetPlayer(p, &pRecord->mUnknown0);
             pRecord->mUnknownC = p->mMotion.mPos.mX;
             pRecord->mUnknown10 = p->mMotion.mPos.mY;
             pRecord->mUnknown14 = 57;
@@ -2115,7 +2115,7 @@ extern "C" int StyleTrackerUpdateRun(int active, int a, int b) {
                 }
                 if (_StyleTracker_pState->mRunEffectActive) {
                     float distance = (float)fabs(_StyleTracker_pState->mpRunPlayer->mMotion.mPos.mX) + 6.0f;
-                    if (!(distance <= fn_800A32B4())) {
+                    if (!(distance <= StadiumGetSidelineX())) {
                         Object_80039F5C *p = _StyleTracker_pState->mpRunEffectPlayer;
                         ReplayEventAdd(gpReplay, 57, p, &p->mMotion.mPos, &p->mMotion.mFacing);
                         _StyleTracker_pState->mRunEffectActive = 0;
@@ -2178,7 +2178,7 @@ extern "C" void StyleTrackerAwardDive(Object_80039F5C *p, int kind, unsigned cha
         if (_StyleTracker_pState->mRules[id].mOpponentDistance != 0.0f && distance > _StyleTracker_pState->mRules[id].mOpponentDistance) return;
         StyleTrackerProcessEvent(id, p->mIdBytes[2], 1);
         Record_800B15FC *record = fn_800B15FC();
-        fn_8009BD2C(p, &record->mUnknown0);
+        PlyrRefSetPlayer(p, &record->mUnknown0);
         record->mUnknownC = p->mMotion.mPos.mX;
         record->mUnknown10 = p->mMotion.mPos.mY;
         record->mUnknown14 = 59;
@@ -2268,7 +2268,7 @@ extern "C" void StyleTrackerFinishHurdle(Object_80039F5C *p) {
             }
         }
         pRecord = fn_800B15FC();
-        fn_8009BD2C(p, &pRecord->mUnknown0);
+        PlyrRefSetPlayer(p, &pRecord->mUnknown0);
         pRecord->mUnknownC = p->mMotion.mPos.mX;
         pRecord->mUnknown10 = p->mMotion.mPos.mY;
         pRecord->mUnknown14 = 59;

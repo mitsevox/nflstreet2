@@ -15,8 +15,8 @@ extern void *gUISMainInfo;
 
 int ChallengeIsActive(void);
 int VptManagerGetPassIcons(void);
-int fn_800A8444(int team);
-int fn_800A8488(int team);
+int GamebreakerIsActive(int team);
+int GamebreakerIsEarned(int team);
 Object_80039F5C *fn_800B6544(int index);
 int fn_800B6644(int index);
 int MiniGameGetType(void);
@@ -343,7 +343,7 @@ void HudShowPressPrompt(int team)
 {
     int args[4];
 
-    if (fn_800B65A0(team) == 0xFF || !fn_800A8488(team) || fn_800A8444(team)) {
+    if (fn_800B65A0(team) == 0xFF || !GamebreakerIsEarned(team) || GamebreakerIsActive(team)) {
         return;
     }
     if (team == 0) {

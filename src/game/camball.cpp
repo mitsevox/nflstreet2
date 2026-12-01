@@ -294,15 +294,15 @@ void CamBallGetHolderTarget(Object_80039F5C *pPlayer, Vector_80039F5C *pOut, flo
         BallCameraJoint_t *pEnd = &_CamBall_aHolderJoints[1];
         float f;
 
-        fn_8009BF5C(pPlayer, _CamBall_aHolderJoints[0].mUnknown4, &a, 0);
-        fn_8009BF5C(pPlayer, pEnd->mUnknown4, &b, 0);
+        PlyrGetJointWorldPos(pPlayer, _CamBall_aHolderJoints[0].mUnknown4, &a, 0);
+        PlyrGetJointWorldPos(pPlayer, pEnd->mUnknown4, &b, 0);
         f = (t - _CamBall_aHolderJoints[0].mUnknown0) / (_CamBall_aHolderJoints[1].mUnknown0 - _CamBall_aHolderJoints[0].mUnknown0);
         if (_CamBall_aHolderJoints[1].mUnknown0 - _CamBall_aHolderJoints[0].mUnknown0 == 0.0f) {
             f = 0.0f;
         }
         Vec3Lerp(pOut, &b, &a, f);
     } else {
-        fn_8009BF5C(pPlayer, _CamBall_aHolderJoints[0].mUnknown4, pOut, 0);
+        PlyrGetJointWorldPos(pPlayer, _CamBall_aHolderJoints[0].mUnknown4, pOut, 0);
     }
 }
 

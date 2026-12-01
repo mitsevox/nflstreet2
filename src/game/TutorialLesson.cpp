@@ -32,7 +32,7 @@
 #include "game/PreSnapPhase.h"
 #include "game/ScrmRuleSet.h"
 #include "game/fn_800B65A0.h"
-#include "game/fn_8009D990.h"
+#include "game/GameClockGetTimerValue.h"
 
 /* One step of a tutorial lesson (32-byte records of the step tables). */
 struct TutorialStep_t {
@@ -313,17 +313,17 @@ unsigned int TutorialGetPlayIndex(int a, int b, int flag);
 unsigned int TutorialGetOtherPlayIndex(int a, int b, int flag);
 int TutorialGetStepSide(int a, int b);
 float TutorialGetStepOffset(int a, int b);
-void fn_8009B924(void);
-void fn_8009D888(int index, int a);
-void fn_8009D8CC(int index);
-void fn_8009D944(int index);
-void fn_8009D964(int index, int value);
-void fn_8009D984(int a);
-void fn_8009E01C(void);
-void fn_800A039C(LivePlayPhase *pObject);
-void fn_800A7A0C(int a);
-void fn_800A7B5C(void);
-void fn_800A8F08(void);
+void CelebrationBlocksStopAll(void);
+void GameClockStartTimer(int index, int a);
+void GameClockStopTimer(int index);
+void GameClockResumeTimer(int index);
+void GameClockSetTimer(int index, int value);
+void GameClockSetGameLength(int a);
+void DefCoverRefreshStrongSide(void);
+void LivePlayPhaseSetActive(LivePlayPhase *pObject);
+void GamebreakerDeactivate(int a);
+void GamebreakerCheckEarned(void);
+void GamebreakerSaveStates(void);
 void fn_800AD910(int a, float b);
 void fn_800AE988(void);
 void fn_800B3EFC(int team);
@@ -850,7 +850,7 @@ void TutorialSetStepDone(unsigned char value)
 
 void TutorialTimerStart(unsigned int duration)
 {
-    unsigned int seconds = TIME_SECONDS(fn_8009D990(2));
+    unsigned int seconds = TIME_SECONDS(GameClockGetTimerValue(2));
 
     _Tutorial_uTimerStart = seconds;
     _Tutorial_uTimerEnd = seconds + duration;
@@ -858,7 +858,7 @@ void TutorialTimerStart(unsigned int duration)
 
 int TutorialTimerIsDone(void)
 {
-    unsigned int seconds = TIME_SECONDS(fn_8009D990(2));
+    unsigned int seconds = TIME_SECONDS(GameClockGetTimerValue(2));
 
     if (seconds < _Tutorial_uTimerStart) {
         seconds += 60;
@@ -982,8 +982,8 @@ int TutorialFinishCategory(void)
                 break;
             case 0:
                 ClockRuleClearFlags(0x800);
-                fn_8009D8CC(1);
-                fn_8009D964(1, 0);
+                GameClockStopTimer(1);
+                GameClockSetTimer(1, 0);
                 SpchIGSetCommentaryOn(0);
                 MiniGameCrushCarrierSetTime(180);
                 break;
@@ -1058,8 +1058,8 @@ int TutorialFinishCategory(void)
             }
         }
         gTurbo.ResetMeters();
-        fn_8009D8CC(2);
-        fn_8009D984(ScrmGetGameTime());
+        GameClockStopTimer(2);
+        GameClockSetGameLength(ScrmGetGameTime());
         StyleTrackerReset();
         gPlayBook.ReopenTeamPlayBooks();
         InGamePlayCallCreate();
@@ -1108,7 +1108,7 @@ void TutorialLessonDefense::Begin()
     mpGame.mp = new (0) TutorialObjects;
     fn_800BC51C(&mpGame.mp->mObject0);
     fn_800BFAB4(&mpGame.mp->mObject8);
-    fn_800A039C(&mpGame.mp->mObject16);
+    LivePlayPhaseSetActive(&mpGame.mp->mObject16);
     fn_800B9598(&mpGame.mp->mObject20);
     mpGame.mp->mObject36.ResetGame(2);
     ScrmSetRuleSet(&mpGame.mp->mObject36);
@@ -1119,7 +1119,7 @@ int TutorialLessonDefense::End()
 {
     fn_800BC51C(0);
     fn_800BFAB4(0);
-    fn_800A039C(0);
+    LivePlayPhaseSetActive(0);
     fn_800B9598(0);
     ScrmSetRuleSet(0);
     delete mpGame.mp;
@@ -1147,7 +1147,7 @@ void TutorialLessonNewStuff::Begin()
     mpGame.mp = new (0) TutorialNewStuffObjects;
     fn_800BC51C(&mpGame.mp->mObject0);
     fn_800BFAB4(&mpGame.mp->mObject8);
-    fn_800A039C(&mpGame.mp->mObject20);
+    LivePlayPhaseSetActive(&mpGame.mp->mObject20);
     fn_800B9598(&mpGame.mp->mObject24);
     ScrmSetRuleSet(&mpGame.mp->mObject40);
 }
@@ -1156,7 +1156,7 @@ int TutorialLessonNewStuff::End()
 {
     fn_800BC51C(0);
     fn_800BFAB4(0);
-    fn_800A039C(0);
+    LivePlayPhaseSetActive(0);
     fn_800B9598(0);
     ScrmSetRuleSet(0);
     delete mpGame.mp;
@@ -1185,16 +1185,16 @@ void TutorialPreSnapNewStuff::OnEnter(float dt)
     mUnknown8.m = 0;
     unsigned int step = TutorialGetStep();
     if (step >= 5 && step <= 7) {
-        fn_800A7A0C(1);
-        fn_800A8F08();
+        GamebreakerDeactivate(1);
+        GamebreakerSaveStates();
         if (step == 7) {
             StyleTrackerSetMeterFraction(1, lbl_803ED6A8, 0);
         } else {
             StyleTrackerSetMeterFraction(1, lbl_803ED6A4 + 0.2f, 0);
         }
-        fn_800A7B5C();
+        GamebreakerCheckEarned();
     } else {
-        fn_800A7A0C(1);
+        GamebreakerDeactivate(1);
         if (step == 8) {
             BigObjNotifyTypes(0xC0);
         }
@@ -1332,7 +1332,7 @@ void TutorialLessonPassing::Begin()
     mpGame.mp = new (0) TutorialObjects;
     fn_800BC51C(&mpGame.mp->mObject0);
     fn_800BFAB4(&mpGame.mp->mObject8);
-    fn_800A039C(&mpGame.mp->mObject16);
+    LivePlayPhaseSetActive(&mpGame.mp->mObject16);
     fn_800B9598(&mpGame.mp->mObject20);
     ScrmSetRuleSet(&mpGame.mp->mObject36);
     TutorialGetStep();
@@ -1342,7 +1342,7 @@ int TutorialLessonPassing::End()
 {
     fn_800BC51C(0);
     fn_800BFAB4(0);
-    fn_800A039C(0);
+    LivePlayPhaseSetActive(0);
     fn_800B9598(0);
     ScrmSetRuleSet(0);
     delete mpGame.mp;
@@ -1370,7 +1370,7 @@ void TutorialLessonRunning::Begin()
     mpGame.mp = new (0) TutorialObjects;
     fn_800BC51C(&mpGame.mp->mObject0);
     fn_800BFAB4(&mpGame.mp->mObject8);
-    fn_800A039C(&mpGame.mp->mObject16);
+    LivePlayPhaseSetActive(&mpGame.mp->mObject16);
     fn_800B9598(&mpGame.mp->mObject20);
     ScrmSetRuleSet(&mpGame.mp->mObject36);
     TutorialGetStep();
@@ -1380,7 +1380,7 @@ int TutorialLessonRunning::End()
 {
     fn_800BC51C(0);
     fn_800BFAB4(0);
-    fn_800A039C(0);
+    LivePlayPhaseSetActive(0);
     fn_800B9598(0);
     ScrmSetRuleSet(0);
     delete mpGame.mp;
@@ -1512,7 +1512,7 @@ void TutorialLessonStyling::Begin()
     mpGame.mp = new (0) TutorialStylingObjects;
     fn_800BC51C(&mpGame.mp->mObject0);
     fn_800BFAB4(&mpGame.mp->mObject8);
-    fn_800A039C(&mpGame.mp->mObject16);
+    LivePlayPhaseSetActive(&mpGame.mp->mObject16);
     fn_800B9598(&mpGame.mp->mObject20);
     ScrmSetRuleSet(&mpGame.mp->mObject36);
     TutorialGetStep();
@@ -1522,7 +1522,7 @@ int TutorialLessonStyling::End()
 {
     fn_800BC51C(0);
     fn_800BFAB4(0);
-    fn_800A039C(0);
+    LivePlayPhaseSetActive(0);
     fn_800B9598(0);
     ScrmSetRuleSet(0);
     delete mpGame.mp;
@@ -1870,7 +1870,7 @@ void TutorialPreSnap::OnEnter(float dt)
     TutorialClearMoves();
     TutorialSetupPlays();
     TutorialReloadRatings();
-    fn_8009D8CC(1);
+    GameClockStopTimer(1);
     mUnknown4 = 0;
     TutorialTimerStart(3);
     _Tutorial_bAwaitCamera = 1;
@@ -1896,7 +1896,7 @@ void TutorialPreSnap::OnEnter(float dt)
     BallSetSpinMode(pBall, 0);
     BallPrimeKickUp(pBall);
     PreSnapPhase::OnEnter(dt);
-    fn_8009E01C();
+    DefCoverRefreshStrongSide();
     fn_800BF658(1);
     StyleTrackerSetMeterFraction(1, 0.0f, 0);
     StyleTrackerSetMeterFraction(0, 0.0f, 0);
@@ -1945,8 +1945,8 @@ void TutorialPreSnap::OnUpdate(float dt)
             }
         }
         if (mUnknown4 == 0 && SpchIGIsNarratorIdle()) {
-            fn_8009D888(0, 5);
-            fn_8009D944(0);
+            GameClockStartTimer(0, 5);
+            GameClockResumeTimer(0);
             mUnknown4 = 1;
         }
         PreSnapPhase::OnUpdate(dt);
@@ -1957,7 +1957,7 @@ int TutorialPreSnap::CanSnap()
 {
     int result = 0;
 
-    if (mUnknown4 != 0 && (unsigned int)fn_8009D990(0) <= 2) {
+    if (mUnknown4 != 0 && (unsigned int)GameClockGetTimerValue(0) <= 2) {
         result = PreSnapPhase::CanSnap();
     }
     return result;
@@ -2167,7 +2167,7 @@ int TutorialPostPlay::IsHeld(float dt)
 
 int TutorialPostPlay::GetBusy(float dt)
 {
-    fn_8009B924();
+    CelebrationBlocksStopAll();
     return 0;
 }
 

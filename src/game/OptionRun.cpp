@@ -191,7 +191,7 @@ extern "C" int OptionRunDecide(Object_80039F5C *p, OptionRunControl_t *pControl)
     int result = 0;
 
     if (p == BallGetCurrentHolder()) {
-        Object_80039F5C *pTarget = fn_8009BCE8(&pControl->mUnknown64);
+        Object_80039F5C *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
         float own = AssignDirGetTotalCost(p, 3);
         float target = AssignDirGetTotalCost(pTarget, 3);
         Object_80039F5C *pOther;
@@ -253,7 +253,7 @@ extern "C" int OptionRunDecide(Object_80039F5C *p, OptionRunControl_t *pControl)
 extern "C" int OptionRunThrow(Object_80039F5C *p, int kind, int arg)
 {
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
-    Object_80039F5C *pTarget = fn_8009BCE8(&pControl->mUnknown64);
+    Object_80039F5C *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
     int result = 0;
     Object_80039F5C *pCurrent = BallGetCurrentHolder();
 
@@ -351,7 +351,7 @@ extern "C" int OptionRunIsOutOfRoom(Object_80039F5C *p, OptionRunControl_t *pCon
 {
     int result;
 
-    fn_8009BCE8(&pControl->mUnknown64);
+    PlyrRefGetPlayer(&pControl->mUnknown64);
     result = ScrmGetSidelineX() - fabsf(p->mMotion.mPos.mX) < 1.5f;
     switch (pControl->mUnknown68) {
     case 0:
@@ -393,7 +393,7 @@ extern "C" int OptionRunUseCarryGait(Object_80039F5C *p, int a)
 
 extern "C" void OptionRunFacePartner(Object_80039F5C *p, OptionRunControl_t *pControl)
 {
-    Object_80039F5C *pTarget = fn_8009BCE8(&pControl->mUnknown64);
+    Object_80039F5C *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
 
     if (pTarget != 0) {
         FieldPoint_t delta;

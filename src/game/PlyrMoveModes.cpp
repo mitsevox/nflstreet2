@@ -72,7 +72,7 @@ void PlyrMoveApplyGroundScale(Object_80039F5C *pObject)
 void PlyrMoveModeEngage(Object_80039F5C *pObject)
 {
     Object_800B26B0 *pMotion = &pObject->mMotion;
-    Object_80039F5C *pTarget = fn_8009BCE8(&pObject->mUnknown1036);
+    Object_80039F5C *pTarget = PlyrRefGetPlayer(&pObject->mUnknown1036);
     PlyrMoveCmd_t *pControl = &pObject->mUnknown528;
     Block_8011E240 *pBlock = &pObject->mBlock1032;
     FieldPoint_t delta;
@@ -88,7 +88,7 @@ void PlyrMoveModeEngage(Object_80039F5C *pObject)
             Vector_80039F5C extra;
             int facing;
 
-            fn_8009BF5C(pTarget, 11, &joint, &extra);
+            PlyrGetJointWorldPos(pTarget, 11, &joint, &extra);
             Vec2Sub(&delta, &joint, pMotion);
             facing = MathArcTan2(delta.mY, delta.mX);
             if (MathAngleDiff(facing, pMotion->mFacing) > 0x38E38) {

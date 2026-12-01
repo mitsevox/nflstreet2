@@ -75,8 +75,8 @@ void InGameSetLegendsUnlocked(int);
 void AudmonEventPostId(int, void *, int, int, int, int);
 void TeamUnlock(int, int);
 void TeamDbOpenQuery(DbCursor *, int);
-void fn_8009BD2C(Object_80039F5C *, int *);
-int fn_800A3444(void);
+void PlyrRefSetPlayer(Object_80039F5C *, int *);
+int StadiumGetVenue(void);
 int MiniGameIsEnabled(void);
 int TutorialIsActive(void);
 void TutorialSetMoveDone(int, int);
@@ -109,13 +109,13 @@ int HotspotClassifyPlay(HotspotPlay_t *pPlay)
     if (phase != 3) {
         return 0;
     }
-    Object_80039F5C *pPlayer = fn_8009BCE8(pRef);
+    Object_80039F5C *pPlayer = PlyrRefGetPlayer(pRef);
     unsigned short type = AnimStGetCurrentState(pPlayer->mpUnknown792);
     if (type == 181) {
         if (pPlayer->mpState->mId == 17) {
             int *pMate = &pPlayer->mUnknown336;
             Object_80039F5C *pCarrier = BallGetCurrentHolder();
-            if (pCarrier && pCarrier == fn_8009BCE8(pMate)) {
+            if (pCarrier && pCarrier == PlyrRefGetPlayer(pMate)) {
                 pPlay->mKind = 1;
                 found = 1;
             }
@@ -138,7 +138,7 @@ int HotspotClassifyPlay(HotspotPlay_t *pPlay)
             int *pMate = &pPlayer->mUnknown336;
             Object_80039F5C *pCarrier = BallGetCurrentHolder();
             pPlay->mRef = *pMate;
-            if (pCarrier && pCarrier == fn_8009BCE8(pMate)) {
+            if (pCarrier && pCarrier == PlyrRefGetPlayer(pMate)) {
                 pPlay->mKind = 2;
                 found = 1;
             }
@@ -175,7 +175,7 @@ done:
 
 void HotspotRecordCapture(HotspotPlay_t *pPlay)
 {
-    unsigned int index = fn_800A3444();
+    unsigned int index = StadiumGetVenue();
     int db = UserProfileGetSelected(_PlayerRefTeam(pPlay->mRef));
     if (MiniGameIsEnabled() == 0 && TutorialIsActive() == 0 && db != -1 && index <= 9) {
         int handle = DbUserGetDb(DbUserGetId(db));
@@ -279,7 +279,7 @@ void HotspotCapture(HotspotPlay_t *pPlay)
     if (count == 1) {
         HotspotRecordCapture(pPlay);
     }
-    StyleTrackerAwardHotspot(fn_8009BCE8(pRef), count, changed);
+    StyleTrackerAwardHotspot(PlyrRefGetPlayer(pRef), count, changed);
     ScrmStatAddHotspotCapture(*pRef, 1);
     BigObj_t *pOther = pObject->mUnknown472->mUnknown152[0];
     if (pOther) {
@@ -298,7 +298,7 @@ void HotspotCapture(HotspotPlay_t *pPlay)
         DynObjSetPartState(pObject, 0, 1);
     }
     pObject->mUnknown232_31 = 1;
-    Object_80039F5C *pPlayer = fn_8009BCE8(pRef);
+    Object_80039F5C *pPlayer = PlyrRefGetPlayer(pRef);
     if (pPlayer) {
         AudmonEventPostId(53, &pPlayer->mMotion, *pRef, 0, 0, 0);
     }
@@ -393,7 +393,7 @@ int BigObjHotspotFrameUpdate(BigObjInst *pInst, BigObj_t *pOwner, int mode)
                 play.mpNode = pNode;
                 if (HotspotClassifyPlay(&play) && HotspotIsNewOwner(&play)) {
                     if (fn_800B65A0(_PlayerRefTeam(pInst->mUnknown376)) != 255) {
-                        Object_80039F5C *pPlayer = fn_8009BCE8(&pInst->mUnknown376);
+                        Object_80039F5C *pPlayer = PlyrRefGetPlayer(&pInst->mUnknown376);
                         if (AnimStGetCurrentState(pPlayer->mpUnknown792) == 228 || AnimStGetCurrentState(pPlayer->mpUnknown792) == 229) {
                             TutorialSetMoveDone(44, 1);
                         }
@@ -413,7 +413,7 @@ int BigObjHotspotFrameUpdate(BigObjInst *pInst, BigObj_t *pOwner, int mode)
 void HotspotFrameTouch(BigObj_t *pObject, Object_80039F5C *pPlayer)
 {
     int ref;
-    fn_8009BD2C(pPlayer, &ref);
+    PlyrRefSetPlayer(pPlayer, &ref);
     BigObjNode_t *pNode = pObject->mUnknown472->mUnknown312;
     while (pNode && strcmp(pNode->mName, "Obj_Hotspot_Sponsor") != 0) {
         pNode = pNode->mpNext;
@@ -467,7 +467,7 @@ void HotspotResolvePending(Object_80039F5C *pPlayer)
                 }
                 memset(&_Hotspot_aPending[i], 0, sizeof(HotspotPlay_t));
             }
-            if (_Hotspot_aPending[i].mKind == 4 && fn_8009BCE8(&_Hotspot_aPending[i].mRef) == pPlayer) {
+            if (_Hotspot_aPending[i].mKind == 4 && PlyrRefGetPlayer(&_Hotspot_aPending[i].mRef) == pPlayer) {
                 HotspotCapture(&_Hotspot_aPending[i]);
                 memset(&_Hotspot_aPending[i], 0, sizeof(HotspotPlay_t));
             }

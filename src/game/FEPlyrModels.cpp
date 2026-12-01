@@ -65,8 +65,8 @@ void PlyrPoseUpdate(Object_8003DEC4 *pObject);
 void PlayerLookSetGear(int index, int a, int b);
 void FEPlyrQueuePoseTransition(FEPlyrModel_t *pRecord, unsigned int a);
 void FEPlyrResetPoseTransitions(void);
-void fn_8008FCB4(int a);
-void fn_8008FD88(int a);
+void PlayerAnimSysInit(int a);
+void PlayerAnimSysShutdown(int a);
 void PlayerAnimLoadFrontEndFiles(void);
 void PlayerAnimUnloadFrontEndFiles(void);
 void PlyrRefSet(int *pRef, int a, int b, int c);
@@ -353,7 +353,7 @@ void FEPlyrInit(int count)
     PlayerCursorOpen(&_FEPlyr_PlayerCursor, 0, 0x54415453);
     _FEPlyr_iCount = count;
     VptPerspective(_FEPlyr_Projection, 45.0f, 4.0f / 3.0f, 1.0f, 200.0f);
-    fn_8008FCB4(0);
+    PlayerAnimSysInit(0);
     PlayerAnimLoadFrontEndFiles();
     PlyrStateQueueInit(0x21);
     PlyrObjsCreate(_FEPlyr_iCount, 0, 1);
@@ -382,7 +382,7 @@ void FEPlyrShutdown(void)
     PlyrObjsDestroy(0);
     PlyrStateQueueShutdown();
     PlayerAnimUnloadFrontEndFiles();
-    fn_8008FD88(1);
+    PlayerAnimSysShutdown(1);
     PlayerCursorClose(&_FEPlyr_PlayerCursor);
     _FEPlyr_pScene->mUnknown20 &= ~2;
     VptTrashObject((int)_FEPlyr_pScene);

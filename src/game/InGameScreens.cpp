@@ -9,7 +9,7 @@
 #include "game/DbUserSetCurrent.h"
 #include "game/Cheat.h"
 #include "game/GameOptions.h"
-#include "game/fn_8009D990.h"
+#include "game/GameClockGetTimerValue.h"
 #include "game/MiniGameC.h"
 #include "game/StyleTracker.h"
 #include "game/Object_8008044C.h"
@@ -206,14 +206,14 @@ int RecordsGetValue(int column);
 int RecordsGetText(int type, int row, int column, char *text, int size);
 int DbMttsGetTeamColumn(int handle, int tag, void *pValue);
 int ScrmGetScoreGoal(int *pValue);
-int fn_800A7E40(unsigned char side);
-int fn_800A7E54(unsigned char side);
+int GamebreakerGetLevelOneCount(unsigned char side);
+int GamebreakerGetLevelTwoCount(unsigned char side);
 int FeatAwardGameCredits(int side);
 int DbUserFindIndex(int a);
 void GauntletStatsOpen(DbCursor *pObject, int a);
 void GauntletStatsClose(DbCursor *pObject);
 void GauntletStatsAdd(DbCursor *pObject, int index, int delta);
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 int GameTextGetAwayTeam(void);
 int GameTextGetHomeTeam(void);
 int ScrmGetTeamScore(int team);
@@ -255,7 +255,7 @@ int ScrmGetPlayDown(void);
 int ScrmGetDown(void);
 unsigned char fn_800B65A0(int side);
 void ScrmRestoreFieldFlip(void);
-void fn_8009D964(int index, int value);
+void GameClockSetTimer(int index, int value);
 int GameInfoGet(int index);
 void fn_800B4434(void);
 void fn_800B3C54(void);
@@ -302,7 +302,7 @@ void PassIconsHide(void);
 void PassIconsClearReplayFlag(void);
 void AudmonEventPost(int type, void *pPos);
 void SndgMusicFadeOut(unsigned int delay, int wait);
-void fn_8009D8CC(int index);
+void GameClockStopTimer(int index);
 void fn_800AE988(void);
 void PauseSetSavedRumble(unsigned char value);
 void PauseBlock(void);
@@ -461,7 +461,7 @@ void GameStatsCheckRecords(unsigned char *anyExceeded)
             for (i = 0; i <= 20; ++i) {
                 row = 0;
                 if (_InGameScreens_aRecords[i].type == 6)
-                    row = fn_800A3444();
+                    row = StadiumGetVenue();
                 RecordsSeekRow(_InGameScreens_aRecords[i].type, row);
                 current = RecordsGetValue(_InGameScreens_aRecords[i].column);
                 RecordsGetText(_InGameScreens_aRecords[i].type, row, 1, holder, 32);
@@ -502,7 +502,7 @@ void GameStatsGetRecords(int *values, int *exceeded)
     for (int i = 0; i < 16; i++) {
         int row;
         if (_InGameScreens_aRecords[i].type == 6)
-            row = fn_800A3444();
+            row = StadiumGetVenue();
         else
             row = 0;
         RecordsSeekRow(_InGameScreens_aRecords[i].type, row);
@@ -576,8 +576,8 @@ void GameStatsFill(int *pHandles, int *pStats1, int *pStats0, int *pMode, char *
         pStats[side][9] = GameStatsReadTag(pHandles[index], 0x66667374);
         pStats[side][8] = GameStatsReadTag(pHandles[index], 0x69447374);
         pStats[side][1] = StyleTrackerGetTotal(side);
-        pStats[side][11] = fn_800A7E40(side);
-        pStats[side][12] = fn_800A7E54(side);
+        pStats[side][11] = GamebreakerGetLevelOneCount(side);
+        pStats[side][12] = GamebreakerGetLevelTwoCount(side);
         pStats[side][6] = GameStatsReadTag(pHandles[index], 0x6B737374);
         pStats[side][13] = GameStatsReadTag(pHandles[index], 0x73687374);
         if (GameModeTypeIsSpecial()) {
@@ -622,7 +622,7 @@ void GameStatsFill(int *pHandles, int *pStats1, int *pStats0, int *pMode, char *
     if (*pMode == 2) {
         *pMode = 0;
     }
-    snprintf(pBuffer, size, "%d:%02d", MINUTES_OF(fn_8009D990(2)), SECONDS_OF(fn_8009D990(2)));
+    snprintf(pBuffer, size, "%d:%02d", MINUTES_OF(GameClockGetTimerValue(2)), SECONDS_OF(GameClockGetTimerValue(2)));
 }
 
 /* Message handler of the game stats screen; pArgs is the screen's argument
@@ -916,7 +916,7 @@ void InGamePlayCallOpen(int *pSide, int *pTable, int *pMode, int *pFlag, int *pT
         ScrmRestoreFieldFlip();
     }
     if (!_InGameScreens_bPlayClockStarted) {
-        fn_8009D964(2, 0);
+        GameClockSetTimer(2, 0);
         _InGameScreens_bPlayClockStarted = 1;
     }
     if (_InGameScreens_pPlayCall->mUnknown50 == 0) {
@@ -975,7 +975,7 @@ void InGamePlayCallOpen(int *pSide, int *pTable, int *pMode, int *pFlag, int *pT
         pTable[_InGameScreens_pPlayCall->mUnknown4] = 1;
     }
     fn_800B3C54();
-    *pMode = fn_8009D990(3);
+    *pMode = GameClockGetTimerValue(3);
     *pType = -1;
     if (ChallengeIsActive() && fn_800B65A0(ScrmGetOffenseTeam()) != 0xFF) {
         if (ChalGetCurrent()->mUnknown1B0 != 0) {
@@ -1685,8 +1685,8 @@ void InGamePauseQuit(void)
 void InGamePauseRestart(void)
 {
     _InGameScreens_bRestartChosen = 1;
-    fn_8009D8CC(4);
-    fn_8009D964(4, 0);
+    GameClockStopTimer(4);
+    GameClockSetTimer(4, 0);
     fn_800AE988();
     PauseSetSavedRumble(0);
     PauseBlock();
@@ -2032,19 +2032,19 @@ static const Category_8005AB04 _InGameScreens_aLeaderCategories[11] = {
 extern int _InGameScreens_aHudOffsets[4];
 extern const char *_InGameScreens_apRewardFormats[9];
 extern const float lbl_803ED6A4,lbl_803ED6A8;
-void fn_800A7B5C(void);
+void GamebreakerCheckEarned(void);
 void fn_800B823C(int side);
 int GameTextGetHomeTeam(void);
 int GameTextGetAwayTeam(void);
 int ScrmGetTeamScore(int team);
-int fn_800A8444(int team);
-int fn_800A8740(void);
+int GamebreakerIsActive(int team);
+int GamebreakerIsDisabled(void);
 void HudSetGameBreakerHalf(int team,int mode);
 int fn_800CAAC4(int team,unsigned char index);
 float fn_800C9CF0(int team, int index);
 int ScrmIsTimed(void);
-unsigned int fn_8009D9F8(int key);
-int fn_8009D9C0(int key);
+unsigned int GameClockGetTimerTicks(int key);
+int GameClockGetTimerRate(int key);
 PlayBookPlay_t *PlayBookGetAudiblePlay(int team,int index);
 int fn_800AEBA0(void);
 int ScrmAllowsPrediction(void);
@@ -2066,7 +2066,7 @@ void GauntletMarkTeamBeaten(void *p,int id);
 void GauntletAdvance(void *p);
 int GauntletIsTeamBeaten(void *p,int id);
 int GauntletGetTeamsLeft(void *p);
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 void EnvSelect(int id);
 void EnvGetUIName(char *pText,int size);
 void EnvGetEVLO(char *pText,int size);
@@ -2122,8 +2122,8 @@ void InGameRewardGetTexts(int *pResult,MenuText_t **pNames);
 void InGameHudOpen(int *pList, int *pValues, MenuArg_t *pNames, int *pScores, int *pZero, int *pModes, int *pState, int *pFlags, int *pEnabled, int *pLast)
 {
     if (ChallengeIsActive()) {
-        if (ChalGetCurrent()->mUnknown1C3) { StyleTrackerSetMeterFraction(0, lbl_803ED6A4, 0); fn_800A7B5C(); }
-        if (ChalGetCurrent()->mUnknown1C2) { StyleTrackerSetMeterFraction(1, lbl_803ED6A4, 0); fn_800A7B5C(); }
+        if (ChalGetCurrent()->mUnknown1C3) { StyleTrackerSetMeterFraction(0, lbl_803ED6A4, 0); GamebreakerCheckEarned(); }
+        if (ChalGetCurrent()->mUnknown1C2) { StyleTrackerSetMeterFraction(1, lbl_803ED6A4, 0); GamebreakerCheckEarned(); }
     }
     fn_800B823C(0); fn_800B823C(1);
     InGameGetPadOrder(pList);
@@ -2140,8 +2140,8 @@ void InGameHudOpen(int *pList, int *pValues, MenuArg_t *pNames, int *pScores, in
     pScores[0] = StyleTrackerGetTotal(0); pScores[1] = StyleTrackerGetTotal(1);
     pZero[0] = 0; pZero[1] = 0; pModes[0] = 0; pModes[1] = 0;
     *pState = ScrmGetDown();
-    pFlags[0] = fn_800A8444(0); pFlags[1] = fn_800A8444(1);
-    *pEnabled = fn_800A8740() == 0;
+    pFlags[0] = GamebreakerIsActive(0); pFlags[1] = GamebreakerIsActive(1);
+    *pEnabled = GamebreakerIsDisabled() == 0;
     if (*pEnabled == 1) {
         for (int i = 0; i < 2; i++) {
             if (StyleTrackerGetMeterFraction(i) >= lbl_803ED6A8) pModes[i] = 2;
@@ -2189,9 +2189,9 @@ void InGameFormatClock(char *pText, int *pRed, int *pGreen, int *pBlue)
     int mode = MiniGameGetType();
     if (mode == 2 || mode == 4) key = 5;
     else { key = 4; if (ScrmIsTimed()) key = 1; }
-    unsigned int time = fn_8009D990(key);
-    unsigned int elapsed = fn_8009D9F8(key);
-    int duration = fn_8009D9C0(key);
+    unsigned int time = GameClockGetTimerValue(key);
+    unsigned int elapsed = GameClockGetTimerTicks(key);
+    int duration = GameClockGetTimerRate(key);
     float fraction = (float)elapsed / (float)duration;
     if (!(1.0f - fraction > 0.0000001f)) fraction = 1.0f;
     unsigned short remainder = (unsigned int)(fraction * 1000.0f) % 1000;
@@ -2478,8 +2478,8 @@ int InGameEndGameMsg(unsigned int id,MenuArg_t *pArgs,int unused,int *pResult)
 unsigned char InGameEndGameIsOpen(void) {return _InGameScreens_bEndGameOpen;}
 void InGameGetVenueInfo(char *pFirst,int firstSize,char *pLast,int lastSize,int *pValue,char *pLabel,int labelSize,int *pResult)
 {
-    EnvSelect(fn_800A3444());EnvGetUIName(pFirst,firstSize);EnvGetEVLO(pLast,lastSize);EnvRelease();
-    TDbCompilePerformOp(0,"use 'EVAS' select 'KTFH' into \x82 from 'DFSH' where 'DIVE' = \x80\n",pValue,fn_800A3444());
+    EnvSelect(StadiumGetVenue());EnvGetUIName(pFirst,firstSize);EnvGetEVLO(pLast,lastSize);EnvRelease();
+    TDbCompilePerformOp(0,"use 'EVAS' select 'KTFH' into \x82 from 'DFSH' where 'DIVE' = \x80\n",pValue,StadiumGetVenue());
     switch(GameOptionsGet(14)) {
     case 0:sprintf(pLabel,"Touchdowns");*pResult=GameOptionsGet(1);break;
     case 1:sprintf(pLabel,"Style Points");*pResult=GameOptionsGet(2);break;
@@ -2495,7 +2495,7 @@ int InGameVenueMsg(unsigned int id,MenuArg_t *pArgs,int unused,int *pResult)
     switch(id) {
     case 0x80000001:InGameGetVenueInfo(pArgs[0].pParams->mpText,pArgs[0].pParams->mLength,pArgs[1].pParams->mpText,
         pArgs[1].pParams->mLength,pArgs[2].pi,pArgs[3].pParams->mpText,pArgs[3].pParams->mLength,pArgs[4].pi);break;
-    case 0x80000002:EnvSelect(fn_800A3444());EnvGetUIName(pArgs[0].pParams->mpText,pArgs[0].pParams->mLength);EnvRelease();break;
+    case 0x80000002:EnvSelect(StadiumGetVenue());EnvGetUIName(pArgs[0].pParams->mpText,pArgs[0].pParams->mLength);EnvRelease();break;
     default:return 0;
     }
     return 1;
@@ -2619,8 +2619,8 @@ void StoryEventsClearResult(int unused);
 void StoryEventsGetHomeTeam(int *pHome);
 int ChallengeEvaluateBonus(void);
 int GameOutcomeGet(void);
-int fn_800A8F94(void);
-int fn_800A8EA4(int team);
+int GamebreakerGetActivatingTeam(void);
+int GamebreakerGetLevel(int team);
 struct TeamPairArgs_t;
 int TeamPairHandleMessage(int,TeamPairArgs_t *,int,int *);
 void PauseOpenScreenArgs(unsigned short,unsigned short,int,unsigned int,int *,int);
@@ -2699,7 +2699,7 @@ int InGameOverlayMsg(int group,unsigned int id,MenuArg_t *p,int unused,int *resu
     } else {
         switch(group) {
         case 9:ret=TeamPairHandleMessage(id,(TeamPairArgs_t *)p,unused,result);break;
-        case 12:if(id==0x80000003) {if(fn_800A8EA4(fn_800A8F94())==2)*result=1;else *result=0;}break;
+        case 12:if(id==0x80000003) {if(GamebreakerGetLevel(GamebreakerGetActivatingTeam())==2)*result=1;else *result=0;}break;
         case 23:break;
         default:ret=0;break;
         }
@@ -2848,8 +2848,8 @@ int InGameLegendUnlockMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
     switch(id) {
     case 0x80000001: {
         char name[20]="";const char *extra="";char *text=p[1].pParams->mpText;int size=p[1].pParams->mLength;
-        *p[0].pi=fn_800A3444();
-        switch(fn_800A3444()) {case 0:sprintf(name,"Randall Cunningham");break;case 1:sprintf(name,"Mike Singletary");break;case 2:sprintf(name,"Cris Carter");break;case 3:sprintf(name,"Jack Lambert");break;case 4:sprintf(name,"Anthony Munoz");break;case 5:sprintf(name,"Darrell Green");break;case 6:sprintf(name,"Mean Joe Greene");break;case 7:sprintf(name,"Bo Jackson");break;case 8:sprintf(name,"Joey Browner");break;case 9:sprintf(name,"Sterling Sharpe");break;default:sprintf(name,"Super Secret");break;}
+        *p[0].pi=StadiumGetVenue();
+        switch(StadiumGetVenue()) {case 0:sprintf(name,"Randall Cunningham");break;case 1:sprintf(name,"Mike Singletary");break;case 2:sprintf(name,"Cris Carter");break;case 3:sprintf(name,"Jack Lambert");break;case 4:sprintf(name,"Anthony Munoz");break;case 5:sprintf(name,"Darrell Green");break;case 6:sprintf(name,"Mean Joe Greene");break;case 7:sprintf(name,"Bo Jackson");break;case 8:sprintf(name,"Joey Browner");break;case 9:sprintf(name,"Sterling Sharpe");break;default:sprintf(name,"Super Secret");break;}
         if(_InGameScreens_bLegendsUnlocked) {_InGameScreens_bLegendsUnlocked=0;extra="\n\nYou have unlocked the NFL Legends Team!";}
         snprintf(text,size,"You have unlocked\n%s for\nthe Pickup Pool!%s",name,extra);break;
     }

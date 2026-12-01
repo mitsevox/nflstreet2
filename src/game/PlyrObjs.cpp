@@ -1011,7 +1011,7 @@ Object_80039F5C *PlyrObjsFindPlayer(Block_80170E64 *object) {
   Object_80039F5C *result = 0;
   PlyrObjsGetPlayerRef(object, key);
   if (reference.mKind == 1)
-    result = fn_8009BCE8(key);
+    result = PlyrRefGetPlayer(key);
   return result;
 }
 void PlyrObjsRegisterState() {

@@ -4,7 +4,7 @@
 #include "engine/viewport.h"
 #include "game/PadInput.h"
 #include "game/FlowManagerC.h"
-#include "game/Class_80297B90.h"
+#include "game/GameEndPhase.h"
 #include "game/PreGamePhase.h"
 #include "game/fn_800AD9B4.h"
 #include "game/GameModeType.h"
@@ -49,15 +49,15 @@ void SndgMusicFadeOut(int a, int b);
 void FormationLineupClearAll(void);
 void FormationLineupRemapTeams(int a, DepthChartSide_t *pRecord0, int b, DepthChartSide_t *pRecord1);
 void PlaybookSideClearAll(void);
-void fn_8008FE5C(int a);
-void fn_80099568(int a);
-void fn_800A216C(int a);
-void fn_800A3120(float a);
-void fn_800A7F6C(void);
-void fn_800A8EB8(void);
-int fn_800A937C(void);
-void fn_800A9478(int a);
-int fn_800A9680(void);
+void PlayerAnimInGameHook(int a);
+void CatchLoadAnimLists(int a);
+void PlayResultSetSummaryFlag(int a);
+void StadiumUpdate(float a);
+void GamebreakerUpdateEffects(void);
+void GamebreakerDeactivateAll(void);
+int GamebreakerSceneIsQueued(void);
+void GamebreakerSceneEnd(int a);
+int GamebreakerSceneIsRunning(void);
 void fn_800AB944(void *p);
 void fn_800AD888(float a);
 void fn_800AD910(int a, float b);
@@ -258,12 +258,12 @@ int InGame::Init()
     _InGame_uIdleFrames = 0;
     _InGame_bIdle = 0;
     GameOptionsSetDeferWrites(1);
-    fn_8008FE5C(0);
-    fn_80099568(1);
+    PlayerAnimInGameHook(0);
+    CatchLoadAnimLists(1);
     CamSetupAspect();
     MemCardUtilInit();
     PlayBookDbResetState();
-    fn_800A216C(1);
+    PlayResultSetSummaryFlag(1);
     fn_800AE8B4();
     VptManagerMarketCamInit();
     ConSetChannelInfo(-1, 1, (void *)_InGamePadHandler);
@@ -367,12 +367,12 @@ unsigned char InGame::Update()
     if (!ReplayIsShowing(gpReplay)) {
         ParticlesProcess(gFrameTimeScale);
         ParticleSysUpdate(gFrameTimeScale);
-        fn_800A3120(gFrameTimeScale);
+        StadiumUpdate(gFrameTimeScale);
     }
     FileDebugProcess();
     PlyrObjsDrawShadows();
     DivotUpdate();
-    fn_800A7F6C();
+    GamebreakerUpdateEffects();
     SndgMusicUpdate();
     SndgMusicFlushSongText();
     ScreenTransUpdate();
@@ -384,8 +384,8 @@ unsigned char InGame::Update()
         _InGame_pFrameCallback();
     }
     if (!_InGame_bRunning) {
-        if (fn_800A937C() || fn_800A9680()) {
-            fn_800A9478(1);
+        if (GamebreakerSceneIsQueued() || GamebreakerSceneIsRunning()) {
+            GamebreakerSceneEnd(1);
         }
     }
     return _InGame_bRunning;
@@ -394,7 +394,7 @@ unsigned char InGame::Update()
 int InGame::Shutdown()
 {
     TimeScaleReset();
-    fn_800A8EB8();
+    GamebreakerDeactivateAll();
     if (_InGame_bDemo) {
         _InGame_uIdleFrames = 0;
         if (_InGame_bIdle) {

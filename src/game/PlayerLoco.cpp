@@ -18,7 +18,7 @@
 
 extern "C" {
 int PlayerAnimTablePickBest(Table_80089904 *pTable, const unsigned char *pValues);
-int fn_8009C4B0(Table_80089904 *pTable, Key_80110630 *pKey);
+int PlayerAnimTablePickRandomBest(Table_80089904 *pTable, Key_80110630 *pKey);
 int AnimChanIsMirrored(AnimChannel_t *pEntry);
 void AnimChanSetMirrored(AnimChannel_t *pEntry, int value);
 void AnimMomentumInit(AnimMomentum_t *p, AnimMomentumActor_t *pOther, int entry);
@@ -59,7 +59,7 @@ extern "C" int PlayerLocoHandleMomentumState(Table_80089904 *pTable, unsigned sh
         unsigned char side = p == BallGetCurrentHolder() ? 1 : 2;
         int i = PlayerAnimTablePickBest(pTable, &side);
         AnimFileGetStateAnimList(p->mpUnknown796->mUnknown2, pTable->mEntries[i].mUnknown2 & 0x7FFF, pTable);
-        int index = fn_8009C4B0(pTable, &p->mUnknown1008);
+        int index = PlayerAnimTablePickRandomBest(pTable, &p->mUnknown1008);
         if (index >= 0) {
             pPayload->mEntry = AnimChanStartAnim(pRecord, pEntries, pTable->mEntries[index].mUnknown0,
                                            pTable->mEntries[index].mUnknown2, key, p, 1.0f);
@@ -243,7 +243,7 @@ extern "C" int PlayerLocoIsEngaged(Object_80039F5C *p, int a)
                 if (pBlock->mUnknown20 == 1) {
                     result = 1;
                 } else {
-                    Object_80039F5C *pOther = fn_8009BCE8(&pBlock->mUnknown4);
+                    Object_80039F5C *pOther = PlyrRefGetPlayer(&pBlock->mUnknown4);
                     if (pOther) {
                         Pair_802270A4 delta;
                         Vec2Sub(&delta, &pOther->mMotion, &p->mMotion);

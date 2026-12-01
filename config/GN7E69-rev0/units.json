@@ -13262,11 +13262,11 @@
             "evidence": "evidence.tsv source-form 0x80098EAC-0x800994E0"
           },
           {
-            "function": "fn_80099C80",
+            "function": "CatchFindLeadInReachAnim",
             "evidence": "evidence.tsv source-form 0x80099C80-0x80099F04"
           },
           {
-            "function": "fn_80099F04",
+            "function": "CatchStartAnim",
             "evidence": "evidence.tsv source-form 0x80099F04-0x8009A1A8"
           },
           {
@@ -13278,7 +13278,7 @@
             "evidence": "evidence.tsv source-form 0x8009C220-0x8009C328"
           },
           {
-            "function": "fn_8009CEE4",
+            "function": "PlyrTrackHeadOnJoint",
             "evidence": "evidence.tsv source-form 0x8009CEE4-0x8009CF30"
           },
           {
@@ -13290,7 +13290,7 @@
             "evidence": "evidence.tsv source-form 0x800A0134-0x800A0230"
           },
           {
-            "function": "fn_800A8954",
+            "function": "GamebreakerOnEvent",
             "evidence": "evidence.tsv source-form 0x800A8954-0x800A8EA4"
           },
           {

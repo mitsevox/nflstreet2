@@ -501,8 +501,8 @@ struct Object_80039F5C {
 
 extern "C" {
 Object_80039F5C *PlyrGet(int team, unsigned short index);
-Object_80039F5C *fn_8009BCE8(int *pRef);
-void fn_8009BF5C(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pA);
+Object_80039F5C *PlyrRefGetPlayer(int *pRef);
+void PlyrGetJointWorldPos(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pA);
 }
 
 #endif

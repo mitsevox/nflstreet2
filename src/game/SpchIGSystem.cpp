@@ -419,7 +419,7 @@ extern "C" void SpchIGUpdate(void)
     if (_SpchIG_bUseSpeakerPos != 0) {
         handle = SpchIGGetChannelSpeaker(0);
         if (handle != 0) {
-            fn_8009BF5C(fn_8009BCE8(&handle), 13, &pos, 0);
+            PlyrGetJointWorldPos(PlyrRefGetPlayer(&handle), 13, &pos, 0);
             SndgChannelSetPosition(4, &pos);
         }
     }
@@ -433,7 +433,7 @@ extern "C" void SpchIGUpdate(void)
     if (_SpchIG_bUseSpeakerPos != 0) {
         handle = SpchIGGetChannelSpeaker(1);
         if (handle != 0) {
-            fn_8009BF5C(fn_8009BCE8(&handle), 13, &pos, 0);
+            PlyrGetJointWorldPos(PlyrRefGetPlayer(&handle), 13, &pos, 0);
             SndgChannelSetPosition(5, &pos);
         }
     }
@@ -538,7 +538,7 @@ extern "C" void SpchIGFindNearestOpponent(int handle)
     float best;
     float distance;
 
-    pObject = fn_8009BCE8(&handle);
+    pObject = PlyrRefGetPlayer(&handle);
     if (pObject != 0) {
         team = ((handle >> 8) & 0xFF) ^ 1;
         pNearest = &_SpchIG_iNearestOpponent1;

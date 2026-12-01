@@ -6,7 +6,7 @@
 
 struct Ball_t;
 
-/* Views of the records returned by AnmsGetScript, fn_80093BCC and
+/* Views of the records returned by AnmsGetScript, AnmsGetScene and
    AnimPlaybackGet. Their original identities and the contents of the opaque
    spans remain unknown. */
 struct Frame_80141210 { unsigned char mUnknown0[0x14]; int mUnknown14; float mUnknown18, mUnknown1C, mUnknown20, mUnknown24; unsigned char mUnknown28[2]; unsigned short mUnknown2A; unsigned char mUnknown2C[4]; float mUnknown30, mUnknown34, mUnknown38, mUnknown3C; };
@@ -95,7 +95,7 @@ struct Playback_80096DA8 {
     unsigned short mUnknown28, mUnknown2A; unsigned int mUnknown2C;
 };
 
-/* One of the ten 40-byte entries of the block fn_80094E80 allocates under
+/* One of the ten 40-byte entries of the block AnmsSysInit allocates under
    the id 'anmm'. */
 struct Entry_80094BC4 {
     void *mpUnknown0;
@@ -168,7 +168,7 @@ struct Block_800AACD4 {
 
 extern "C" {
 Actor_801C009C *AnmsGetScript(int,int);
-Character_80093BCC *fn_80093BCC(unsigned int);
+Character_80093BCC *AnmsGetScene(unsigned int);
 Playback_80096DA8 *AnimPlaybackGet(unsigned int);
 Actor_801C009C *AnimPlaybackGetScript(unsigned int,int);
 }

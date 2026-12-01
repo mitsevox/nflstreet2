@@ -29,7 +29,7 @@ unsigned int AssignEngageSysGetFrames(void);
 void AssignEngageSetMode(Object_80039F5C *, int);
 void AssignEngageStart(Object_80039F5C *, Object_80039F5C *, int, int);
 int ScrmIsNotReplay(void);
-int fn_8009FB60(Object_80039F5C *);
+int DefCoverTryPlayLandingBall(Object_80039F5C *);
 int AssignIsSnapPlayType2Or17(void);
 int AssignIsPlayType2(void);
 int PlyrTryQueueMsg62(Object_80039F5C *, int, short);
@@ -363,7 +363,7 @@ void PassBlockLeanIntoDefender(Object_80039F5C *p, Object_80039F5C *other)
 void PlyrSteerAroundBlocker(Object_80039F5C *p, Object_80039F5C *, PassBlockControl_t *aim)
 {
     Object_80039F5C *target;
-    Object_80039F5C *other = fn_8009BCE8(&p->mUnknown1036);
+    Object_80039F5C *other = PlyrRefGetPlayer(&p->mUnknown1036);
     if (other) {
         Vector_80039F5C *pos = &p->mMotion.mPos;
         int clear = AssignIsLaneClear(p, other, &target);
@@ -380,7 +380,7 @@ void PlyrSteerAroundBlocker(Object_80039F5C *p, Object_80039F5C *, PassBlockCont
                     point.mX += target->mMotion.mUnknown40 * 5.0f;
                     point.mY += target->mMotion.mUnknown44 * 5.0f;
                 } else {
-                    Object_80039F5C *linked = fn_8009BCE8(&target->mUnknown1036);
+                    Object_80039F5C *linked = PlyrRefGetPlayer(&target->mUnknown1036);
                     point.mX = (target->mMotion.mPos.mX + linked->mMotion.mPos.mX) * 0.5f;
                     point.mY = (target->mMotion.mPos.mY + linked->mMotion.mPos.mY) * 0.5f;
                 }
@@ -485,7 +485,7 @@ int PassBlockUpdate(Object_80039F5C *p)
         PlyrStateQueueSet(0, p->mpState, &message, p);
         return 1;
     }
-    if (fn_8009FB60(p)) return 1;
+    if (DefCoverTryPlayLandingBall(p)) return 1;
     if (p->mIdBytes[2] == ScrmGetDefenseTeam()) {
         AssignEngageSetMode(p, 0);
         AssignEngageEnd(p);
@@ -518,7 +518,7 @@ int PassBlockUpdate(Object_80039F5C *p)
     if (!(p->mFlags & 0x4000)) {
         FieldPoint_t point;
         point = ScrmGetBallSpot();
-        Object_80039F5C *other = fn_8009BCE8(&block->mUnknown4);
+        Object_80039F5C *other = PlyrRefGetPlayer(&block->mUnknown4);
         if (block->mUnknown0 != 4 && block->mUnknown0 != 7) {
             if (ball && (ball->mFlags & 0x8000)) s->mUnknown1A = 0;
             if (s->mUnknown1A && !(p->mMotion.mPos.mY <= s->mUnknown4))
@@ -579,7 +579,7 @@ int PassBlockInput(Object_80039F5C *p)
             Input_800B6D34 input;
             fn_800B6D34(p, &input);
             fn_800B6E68(p, &input);
-            Object_80039F5C *other = fn_8009BCE8(&p->mUnknown1036);
+            Object_80039F5C *other = PlyrRefGetPlayer(&p->mUnknown1036);
             float delta[2];
             Vec2Sub(delta, &other->mMotion.mPos, &p->mMotion.mPos);
             if (MathAngleDiff(p->mUnknown512.mUnknown4, MathArcTan2(delta[1], delta[0])) > 0x600000) {

@@ -58,23 +58,23 @@ void SndgReplayRegister(void);
 void SndgIGInitAudio(void);
 void SndgIGShutdownAudio(void);
 unsigned char PortDbCountSidePlayers(int a);
-void fn_8008FCB4(int a);
-void fn_8008FD88(int a);
-void fn_8008FDC0(void);
-void fn_80094E80(void);
-void fn_80094FE8(void);
+void PlayerAnimSysInit(int a);
+void PlayerAnimSysShutdown(int a);
+void PlayerAnimLoadInGameFiles(void);
+void AnmsSysInit(void);
+void AnmsSysShutdown(void);
 void AnimPlaybackSysInit(void *p);
-void fn_80096A24(void);
-void fn_80099630(void);
-void fn_800996D4(void);
-void fn_8009AB34(void);
-void fn_8009ABC0(void);
-void fn_8009D474(int a, int b);
-void fn_8009D8CC(int a);
-void fn_800A2F48(void);
-void fn_800A30B8(void);
-void fn_800A70F4(void);
-void fn_800A7274(void);
+void AnimPlaybackSysShutdown(void);
+void CatchSysInit(void);
+void CatchSysShutdown(void);
+void CatchUpInit(void);
+void CatchUpShutdown(void);
+void GameClockInit(int a, int b);
+void GameClockStopTimer(int a);
+void StadiumInit(void);
+void StadiumShutdown(void);
+void GamebreakerInit(void);
+void GamebreakerShutdown(void);
 void fn_800ABD1C(void);
 void fn_800ABD7C(void);
 void fn_800AD634(float a);
@@ -195,14 +195,14 @@ const char *Animintf::GetName() { return "Animintf"; }
 
 int Animintf::Init()
 {
-    fn_8008FCB4(1);
-    fn_8008FDC0();
+    PlayerAnimSysInit(1);
+    PlayerAnimLoadInGameFiles();
     return 1;
 }
 
 int Animintf::Shutdown()
 {
-    fn_8008FD88(0);
+    PlayerAnimSysShutdown(0);
     return 1;
 }
 
@@ -215,13 +215,13 @@ const char *AnimScriptMan::GetName() { return "AnimScriptMan"; }
 
 int AnimScriptMan::Init()
 {
-    fn_80094E80();
+    AnmsSysInit();
     return 1;
 }
 
 int AnimScriptMan::Shutdown()
 {
-    fn_80094FE8();
+    AnmsSysShutdown();
     return 1;
 }
 
@@ -418,7 +418,7 @@ int CamScript::Init()
 
 int CamScript::Shutdown()
 {
-    fn_80096A24();
+    AnimPlaybackSysShutdown();
     return 1;
 }
 
@@ -431,13 +431,13 @@ const char *Catch::GetName() { return "Catch"; }
 
 int Catch::Init()
 {
-    fn_80099630();
+    CatchSysInit();
     return 1;
 }
 
 int Catch::Shutdown()
 {
-    fn_800996D4();
+    CatchSysShutdown();
     return 1;
 }
 
@@ -450,13 +450,13 @@ const char *CatchUp::GetName() { return "CatchUp"; }
 
 int CatchUp::Init()
 {
-    fn_8009AB34();
+    CatchUpInit();
     return 1;
 }
 
 int CatchUp::Shutdown()
 {
-    fn_8009ABC0();
+    CatchUpShutdown();
     return 1;
 }
 
@@ -490,13 +490,13 @@ const char *Clock::GetName() { return "Clock"; }
 
 int Clock::Init()
 {
-    fn_8009D474(ScrmGetGameTime(), 60);
+    GameClockInit(ScrmGetGameTime(), 60);
     return 1;
 }
 
 int Clock::Shutdown()
 {
-    fn_8009D8CC(2);
+    GameClockStopTimer(2);
     return 1;
 }
 
@@ -548,7 +548,7 @@ const char *Env::GetName() { return "Env"; }
 int Env::Init()
 {
     ResTrackLabel("EnvMgrInitStart");
-    fn_800A2F48();
+    StadiumInit();
     ResTrackLabel("EnvMgrInitFinish");
     EnvSkyObjCreate((void *)GameObjList::GetListHandle());
     ResTrackLabel("EnvObjAddObjTypeStart");
@@ -566,7 +566,7 @@ int Env::Init()
 
 int Env::Shutdown()
 {
-    fn_800A30B8();
+    StadiumShutdown();
     EnvSkyObjDestroy((void *)GameObjList::GetListHandle());
     return 1;
 }
@@ -580,13 +580,13 @@ const char *GameBrk::GetName() { return "GameBrk"; }
 
 int GameBrk::Init()
 {
-    fn_800A70F4();
+    GamebreakerInit();
     return 1;
 }
 
 int GameBrk::Shutdown()
 {
-    fn_800A7274();
+    GamebreakerShutdown();
     return 1;
 }
 

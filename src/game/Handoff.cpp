@@ -72,7 +72,7 @@ extern float gPlyrMoveFwdSpeed;
 void Vec2Sub(void *pOut, void *pA, void *pB);
 int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
 Object_80039F5C *fn_800B6544(int index);
 void PlyrCtrlSwapTo(Object_80039F5C *p, Object_80039F5C *pOther);
 int fn_800B7FE8(Object_80039F5C *p);
@@ -96,10 +96,10 @@ int ScrmGetOffenseTeam(void);
 int ScrmGetDefenseTeam(void);
 int AnimStStartState(void *a, void *b, void *c, unsigned short d, float f, void *e);
 float SyncRandGetFloat(int stream);
-void fn_8009BD60(Object_80039F5C *p);
+void PlyrResetAnimKeys(Object_80039F5C *p);
 void TurnToPlayStartAnim(Object_80039F5C *p, int a, int b);
 float ScrmGetDistanceToBounds(FieldPoint_t *pPos);
-int fn_800A2178(void);
+int PlayResultGetSummaryKind(void);
 int ScrmGetSnapOffense(void);
 int ScrmIsNotReplay(void);
 int BallStateGet(Ball_t *pBall, int *pOut);
@@ -114,7 +114,7 @@ void PlayerActionAnimSteerPassReady(Object_80039F5C *p, int angle, float value);
 int PassIconsAreShown(void);
 int AssignIsPlayType2(void);
 void DefReactOnOffenseMove(int a, void *pA, void *pB);
-void fn_800A60D8(Object_80039F5C *p, Object_80039F5C *pOther);
+void HandoffCamStart(Object_80039F5C *p, Object_80039F5C *pOther);
 int PlayerActionRunCrossesLine(Object_80039F5C *p, Vector_80039F5C *pTarget);
 int PlyrGotoPointUpdate(Object_80039F5C *p);
 int fn_800CB708(Object_80039F5C *p, int *pOut, FieldPoint_t point, int angle, int a);
@@ -134,7 +134,7 @@ FieldPoint_t ScrmGetBallSpot(void);
 extern "C" int TurnToPlayPickVariant(Object_80039F5C *p) {
     if (ScrmGetDistanceToBounds((FieldPoint_t *)&p->mMotion.mPos) < _Handoff_fTurnCloseRange)
         return 5;
-    int mode = fn_800A2178();
+    int mode = PlayResultGetSummaryKind();
     if (p->mIdBytes[2] == ScrmGetSnapOffense()) {
         switch (mode) {
         case 0:
@@ -228,7 +228,7 @@ lookup:
 extern "C" void TurnToPlayStartAnim(Object_80039F5C *p, int kind, int flag) {
     int mirror = 0;
     int alternate = 0;
-    fn_8009BD60(p);
+    PlyrResetAnimKeys(p);
     p->mUnknown512.mUnknown14 = mirror;
     if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, AnimStGetCurrentState(p->mpUnknown792))) {
         if (AnimStGetCurrentState(p->mpUnknown792) == 192) {
@@ -366,7 +366,7 @@ extern "C" int TurnToPlayInput(Object_80039F5C *p) {
 extern "C" float HandoffPickSide(Object_80039F5C *p, HandoffBlock_t *state) {
     float speed = 1.0f;
     if (BallFindHeldBy(p)) {
-        Object_80039F5C *pOther = fn_8009BCE8(&state->mUnknown0);
+        Object_80039F5C *pOther = PlyrRefGetPlayer(&state->mUnknown0);
         int sideFlag = 0;
         int wideFlag = 0;
         FieldPoint_t delta;
@@ -453,7 +453,7 @@ extern "C" int HandoffIsMirrored(Object_80039F5C *p, HandoffBlock_t *state) {
 }
 
 extern "C" void HandoffStartAnim(Object_80039F5C *p, HandoffBlock_t *state, unsigned int mode) {
-    fn_8009BD60(p);
+    PlyrResetAnimKeys(p);
     unsigned int kind = state->mUnknown8;
     float speed = 1.0f;
     unsigned short animation;
@@ -787,7 +787,7 @@ extern "C" void HandoffGiveBall(Object_80039F5C *p, Object_80039F5C *pOther, Bal
             case 13:
             case 15: {
                 Record_800B15FC *pRecord = fn_800B15FC();
-                fn_8009BD2C(pOther, &pRecord->mUnknown0);
+                PlyrRefSetPlayer(pOther, &pRecord->mUnknown0);
                 pRecord->mUnknownC = pOther->mMotion.mPos.mX;
                 pRecord->mUnknown10 = pOther->mMotion.mPos.mY;
                 pRecord->mUnknown14 = 8;
@@ -807,7 +807,7 @@ extern "C" int HandoffEnter(Object_80039F5C *p) {
     state->mUnknown8 = p->mpState->mUnknown2;
     state->mUnknown6 = p->mpState->mUnknown3[0];
     Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2], p->mpState->mUnknown1);
-    fn_8009BD2C(pOther, &state->mUnknown0);
+    PlyrRefSetPlayer(pOther, &state->mUnknown0);
     switch (state->mUnknown8) {
     case 12:
     case 13:
@@ -841,7 +841,7 @@ extern "C" int HandoffEnter(Object_80039F5C *p) {
 extern "C" int HandoffUpdate(Object_80039F5C *p) {
     int result = 0;
     HandoffBlock_t *state = (HandoffBlock_t *)&p->mUnknown336;
-    Object_80039F5C *pOther = fn_8009BCE8(&state->mUnknown0);
+    Object_80039F5C *pOther = PlyrRefGetPlayer(&state->mUnknown0);
     Message_800F01CC message;
     if (state->mUnknown8 == 14 && !BallFindHeldBy(p))
         return 1;
@@ -972,7 +972,7 @@ extern "C" int HandoffUpdate(Object_80039F5C *p) {
             if (kind == 1 || kind == 3 || kind == 5 || kind == 7 || kind == 9 || kind == 11) {
                 if (p->mUnknown2914 == 0 || p->mUnknown2914 == 7)
                     DefReactOnOffenseMove(0, p, pOther);
-                fn_800A60D8(p, pOther);
+                HandoffCamStart(p, pOther);
             } else if (AssignIsPlayType2()) {
                 DefReactOnOffenseMove(8, p, pOther);
             }
@@ -1042,7 +1042,7 @@ extern "C" int HandoffUpdate(Object_80039F5C *p) {
 
 extern "C" int HandoffExit(Object_80039F5C *p) {
     HandoffBlock_t *state = (HandoffBlock_t *)&p->mUnknown336;
-    Object_80039F5C *pOther = fn_8009BCE8(&state->mUnknown0);
+    Object_80039F5C *pOther = PlyrRefGetPlayer(&state->mUnknown0);
     if (BallFindHeldBy(p) == BallGetCurrent())
         BallSetCurrentTarget(0);
     PlyrCollideRemoveExempt(p, pOther);

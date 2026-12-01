@@ -44,7 +44,7 @@ extern "C" void PlayerActionAnimReleasePitch(Object_80039F5C *p, Ball_t *pBall, 
 {
     Record_8011F518 *pRecord8011F518 = AssignPlayInfoGetPassRecord();
     pRecord8011F518->mUnknown8 = pRecord->mUnknown16;
-    Object_80039F5C *pOther = fn_8009BCE8(&pRecord->mUnknown12);
+    Object_80039F5C *pOther = PlyrRefGetPlayer(&pRecord->mUnknown12);
     if (pOther) {
         FieldPoint_t delta;
         Vec2Sub(&delta, &p->mMotion.mPos, &pOther->mMotion.mPos);
@@ -61,7 +61,7 @@ extern "C" void PlayerActionAnimAdjustToss(Object_80039F5C *p, Ball_t *pBall, Re
     Vector_80039F5C joint;
 
     BallGetPosition(pBall, &ball);
-    fn_8009BF5C(p, 12, &joint, 0);
+    PlyrGetJointWorldPos(p, 12, &joint, 0);
     if (ball.mZ < pRecord->mUnknown4 - 0.3f) {
         return;
     }
@@ -89,10 +89,10 @@ extern "C" void PlayerActionAnimAdjustToss(Object_80039F5C *p, Ball_t *pBall, Re
     pRequest->mUnknown0 -= pRequest->mUnknown0 * scale;
     pRequest->mUnknown4 -= pRequest->mUnknown4 * scale;
     if (PlyrBallReleasePerform(p)) {
-        Object_80039F5C *pOther = fn_8009BCE8(&pRecord->mUnknown12);
+        Object_80039F5C *pOther = PlyrRefGetPlayer(&pRecord->mUnknown12);
         if (pOther) {
             Record_800B15FC *pMessage = fn_800B15FC();
-            fn_8009BD2C(pOther, &pMessage->mUnknown0);
+            PlyrRefSetPlayer(pOther, &pMessage->mUnknown0);
             pMessage->mUnknownC = p->mMotion.mPos.mX;
             pMessage->mUnknown10 = p->mMotion.mPos.mY;
             pMessage->mUnknown14 = 34;
@@ -148,7 +148,7 @@ extern "C" void PlayerActionAnimPitchInit(Record_800DB074 *pRecord, Object_80039
     pRecord->mUnknown1 = 0;
     pRecord->mUnknown4 = 0.0f;
     pRecord->mUnknown8 = 0.0f;
-    fn_8009BD2C(pOther, &pRecord->mUnknown12);
+    PlyrRefSetPlayer(pOther, &pRecord->mUnknown12);
     pRecord->mUnknown16 = value / (gPlyrMoveFwdSpeed * 100621.12f);
     Ball_t *pBall = BallFindHeldBy(p);
     if (pBall) {
@@ -227,7 +227,7 @@ extern "C" void PlayerActionAnimPitchUpdate(Record_800DB074 *pRecord, Object_800
                 }
                 if (!done && pRecord->mUnknown1 == 0) {
                     p->mUnknown778 = -1;
-                    fn_8009BD2C(0, &AssignPlayInfoGetPassRecord()->mUnknown0);
+                    PlyrRefSetPlayer(0, &AssignPlayInfoGetPassRecord()->mUnknown0);
                 }
             }
         }
@@ -383,7 +383,7 @@ extern "C" void PlayerActionAnimSteerPassReady(Object_80039F5C *p, int angle, fl
                     if (p->mUnknown2913 == 0) {
                         base = 0;
                     }
-                    fn_8009BD60(p);
+                    PlyrResetAnimKeys(p);
                     if (p->mUnknown2913 == 0) {
                         p->mUnknown1008.mUnknown0 = 1;
                     } else {
@@ -650,7 +650,7 @@ extern "C" int PlayerActionAnimTurnPhase(Table_80089904 *pTable, unsigned short 
     switch (mode) {
     case 0: {
         AnimStSetStateFlags(p->mpUnknown792, key, 1);
-        fn_8009BD60(p);
+        PlyrResetAnimKeys(p);
         pRecord->mUnknown8 = PlayerActionAnimSetTurnAngle(p, (Record_800DC584 *)pRecord);
         if (p->mIdBytes[3] != 1) {
             pRecord->mUnknown10 = 2;
@@ -1013,7 +1013,7 @@ extern "C" int PlayerActionAnimGetReactionKind(Object_80039F5C *p)
 extern "C" int PlayerActionAnimDepthPhase(Table_80089904 *pTable, unsigned short key, void *pA, void *pB, Object_80039F5C *p, unsigned int mode)
 {
     if (mode == 0) {
-        fn_8009BD60(p);
+        PlyrResetAnimKeys(p);
         FieldPoint_t point;
         point = ScrmGetBallSpot();
         if (point.mY - p->mMotion.mPos.mY > 2.5f || MiniGameGetType() == 3 || MiniGameGetType() == 2) {
@@ -1186,9 +1186,9 @@ extern "C" void PlayerActionAnimApplyVariantFlag(Object_80039F5C *p, Record_800D
 {
     if (p->mIdBytes[3] == 1) {
         if (pRecord->mUnknown9) {
-            fn_8009D1F4(p);
+            PlyrTrackUpdateLook(p);
         } else {
-            fn_8009D1AC(p);
+            PlyrTrackStopLook(p);
         }
     }
 }
@@ -1221,7 +1221,7 @@ extern "C" int PlayerActionAnimIdlePhase(Table_80089904 *pTable, unsigned short 
         break;
     case 3:
         if (p->mIdBytes[3] == 1) {
-            fn_8009D1AC(p);
+            PlyrTrackStopLook(p);
         }
         break;
     }
@@ -1233,7 +1233,7 @@ extern "C" int PlayerActionAnimIdlePhase(Table_80089904 *pTable, unsigned short 
 
 extern "C" void PlayerActionAnimSetTurnKeys(Object_80039F5C *p)
 {
-    fn_8009BD60(p);
+    PlyrResetAnimKeys(p);
     if (p->mIdBytes[3] != 1 && BallFindHeldBy(p)) {
         p->mUnknown1008.mUnknown0 = 1;
     } else {
@@ -1449,7 +1449,7 @@ extern "C" void PlayerActionAnimFindAlignTarget(Object_80039F5C *p, Block_800DE3
             if (p->mIdBytes[3] == 1) {
                 int state = p->mUnknown1032;
                 if (state == 4 || state == 5 || state == 2 || state == 8) {
-                    pOther = fn_8009BCE8(&p->mUnknown1036);
+                    pOther = PlyrRefGetPlayer(&p->mUnknown1036);
                     if (pOther->mUnknown1128[4] & 2) pBlock->mUnknown1F = 1;
                 } else if (state == 7) {
                     pOther = p;
@@ -1516,7 +1516,7 @@ extern "C" void PlayerActionAnimBuildAlignCommand(Object_80039F5C *p, Block_800D
     switch (active) {
     case 181: case 186:
         AnimFileGetStateAnimList(1, key, (Table_80089904 *)table);
-        fn_800CEE74(&command.command, p, fn_8009BCE8(&p->mUnknown336), pData, angle, (unsigned short)key, pBlock->mUnknown1F);
+        fn_800CEE74(&command.command, p, PlyrRefGetPlayer(&p->mUnknown336), pData, angle, (unsigned short)key, pBlock->mUnknown1F);
         PlyrContactCommandSetAnchor(&command.command, (Table_80089904 *)table, 0);
         PlayerActionAnimSetupAlign(pBlock, p, &command.view);
         break;
@@ -1680,9 +1680,9 @@ extern "C" int PlayerActionAnimGenericPhase(Table_80089904 *pTable, unsigned sho
             Object_80039F5C *pA, *pB;
             if (p->mpState->mId == 16) {
                 pA = p;
-                pB = fn_8009BCE8(&p->mUnknown336);
+                pB = PlyrRefGetPlayer(&p->mUnknown336);
             } else {
-                pA = fn_8009BCE8(&p->mUnknown336);
+                pA = PlyrRefGetPlayer(&p->mUnknown336);
                 pB = p;
             }
             float rate = PlyrHitGetPowerRatio(pA, pB);

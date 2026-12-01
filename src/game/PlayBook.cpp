@@ -772,7 +772,7 @@ int ScrmGetTeamScore(int team);
 int ScrmGetDown(void);
 float ScrmGetGoalLineY(void);
 float ScrmGetLineToGain(void);
-int fn_800A8444(int team);
+int GamebreakerIsActive(int team);
 void PlayBookPickPlay(int team, int kind);
 void PlayBookSelectPlayById(int team, int kind);
 int PlayBookIsAiPlay(int team, int kind, int value);
@@ -786,7 +786,7 @@ int PlayCallGetPlaybookId(void)
     switch (MiniGameGetType()) {
     case 4: return 1;
     case 3: return 4;
-    case 2: return MiniGameGetCurrent()->vfn_05(0) == 1 ? 2 : 3;
+    case 2: return MiniGameGetCurrent()->GetActivePlayerCount(0) == 1 ? 2 : 3;
     }
     return 0;
 }
@@ -859,7 +859,7 @@ void PlayCallFillSituation(short *p)
     p[13] = p[12] = 50;
     p[10] = *(unsigned short *)((char *)PlayBookGetPlay(offense) + 6);
     p[11] = *(unsigned short *)((char *)PlayBookGetPlay(defense) + 6);
-    if (fn_800A8444(ScrmGetDefenseTeam()))
+    if (GamebreakerIsActive(ScrmGetDefenseTeam()))
         p[14] = 1;
     else
         p[14] = 0;

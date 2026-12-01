@@ -113,7 +113,7 @@ Object_80039F5C *PlyrStarFindPlayer(int index, unsigned char *enabled) {
                     if (player && (player->mpUnknown4->mUnknown20 & 1) && !(player->mFlags & 0x400))
                         player = 0;
                 } else {
-                    Object_80039F5C *linked = fn_8009BCE8(&item->mUnknown104);
+                    Object_80039F5C *linked = PlyrRefGetPlayer(&item->mUnknown104);
                     if (linked->mFlags & 0x400) {
                         player = fn_800B6544(item->mUnknown2C);
                         if (player && (player->mpUnknown4->mUnknown20 & 1) && !(player->mFlags & 0x400))
@@ -129,7 +129,7 @@ Object_80039F5C *PlyrStarFindPlayer(int index, unsigned char *enabled) {
                         !(current->mFlags & 0x400) && fn_800B65A0((current->mId >> 8) & 255) == 255)
                         player = current;
                 } else {
-                    Object_80039F5C *linked = fn_8009BCE8(&item->mUnknown104);
+                    Object_80039F5C *linked = PlyrRefGetPlayer(&item->mUnknown104);
                     if (linked->mpUnknown4->mUnknown20 & 1)
                         player = linked;
                 }

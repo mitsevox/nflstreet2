@@ -37,7 +37,7 @@ float AnimSeqGetTimeToOpcode(AnimSeq_t *p, int key);
 int MathAngleDiff(int a, int b);
 float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
 void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
-void fn_8009BD60(Object_80039F5C *p);
+void PlyrResetAnimKeys(Object_80039F5C *p);
 int fn_800B83F4(Object_80039F5C *p);
 int PlyrSurfaceRollSlip(Object_80039F5C *p);
 int fn_80112928(Object_80039F5C *p);
@@ -88,7 +88,7 @@ extern "C" void PlayerCutStartAnim(Object_80039F5C *p)
     p->mUnknown512.mUnknown4 = state->mUnknown12;
     p->mUnknown512.mUnknown8 = state->mUnknown12;
     p->mUnknown512.mUnknown0 = 1.0f;
-    fn_8009BD60(p);
+    PlyrResetAnimKeys(p);
     p->mUnknown1008.mUnknown0 = p->mpState->mUnknown1;
     p->mUnknown1008.mUnknown1 = p->mpState->mUnknown2;
     if (p->mpState->mUnknown3[0] == 1) {

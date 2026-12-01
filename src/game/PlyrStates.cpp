@@ -92,7 +92,7 @@ int PlyrTryQueueMsg62(Object_80039F5C *, int, short);
 int ScrmGetOffenseTeam(void);
 void AssignEngageSetMode(Object_80039F5C *, int);
 void AssignEngageEnd(Object_80039F5C *);
-void fn_8009BD2C(Object_80039F5C *, int *);
+void PlyrRefSetPlayer(Object_80039F5C *, int *);
 int AnimSeqHasOpcode(AnimSeq_t *, AnimScript_t *, unsigned short);
 float AnimSeqGetOpcodeTime(AnimScript_t *, int);
 
@@ -116,7 +116,7 @@ void PlyrEngageReleaseControl(Object_80039F5C *p)
     if (p->mIdBytes[2] == ScrmGetOffenseTeam())
         AssignEngageEnd(p);
     else {
-        Object_80039F5C *other = fn_8009BCE8(&p->mUnknown1036);
+        Object_80039F5C *other = PlyrRefGetPlayer(&p->mUnknown1036);
         if (other)
             AssignEngageEnd(other);
     }
@@ -155,7 +155,7 @@ int PlyrEngageEnter(Object_80039F5C *p)
     p->mFlags &= ~4;
     m = p->mpState;
     Object_80039F5C *other = PlyrGet(p->mIdBytes[2] ^ 1, m->mUnknown3[0]);
-    fn_8009BD2C(other, &s->mUnknown0Word);
+    PlyrRefSetPlayer(other, &s->mUnknown0Word);
     PlyrCollideAddExempt(p, other);
     unsigned short n = 0;
     unsigned short index;
@@ -187,7 +187,7 @@ int PlyrEngageEnter(Object_80039F5C *p)
 int PlyrEngageUpdate(Object_80039F5C *p)
 {
     PlyrModeState_t *s = (PlyrModeState_t *)&p->mUnknown336;
-    Object_80039F5C *other = fn_8009BCE8(&s->mUnknown0Word);
+    Object_80039F5C *other = PlyrRefGetPlayer(&s->mUnknown0Word);
     s->mUnknown8Bytes[3] = 1;
     ++s->mUnknown10;
     int result = 0;
@@ -198,7 +198,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
         PlyrEngageReleaseControl(p);
         if (!s->mUnknown8Bytes[1] && p->mIdBytes[2] == ScrmGetOffenseTeam() && AnimStGetCurrentState(p->mpUnknown792) == 56) {
             Record_800B15FC *record = fn_800B15FC();
-            fn_8009BD2C(p, &record->mUnknown0);
+            PlyrRefSetPlayer(p, &record->mUnknown0);
             record->mUnknownC = p->mMotion.mPos.mX;
             record->mUnknown10 = p->mMotion.mPos.mY;
             record->mUnknown14 = 37;
@@ -208,7 +208,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
         if (!s->mUnknown8Bytes[2] && p->mIdBytes[2] == ScrmGetOffenseTeam() && AnimStGetCurrentState(p->mpUnknown792) != 56)
             s->mUnknown8Bytes[2] = 1;
     }
-    if (other && other->mpState->mId == 32 && fn_8009BCE8(&other->mUnknown336) == p) {
+    if (other && other->mpState->mId == 32 && PlyrRefGetPlayer(&other->mUnknown336) == p) {
         PlyrCollideAddExempt(p, other);
         PlyrCollideAddExempt(other, p);
     }
@@ -242,7 +242,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
                     return 0;
                 }
             } else if (!(Vec2Distance(&p->mMotion.mPos, &ball->mMotion.mPos) > 5.0f)) {
-                Object_80039F5C *linked = fn_8009BCE8(&p->mUnknown1036);
+                Object_80039F5C *linked = PlyrRefGetPlayer(&p->mUnknown1036);
                 if (linked) {
                     p->mUnknown344 = 1;
                     linked->mUnknown344 = 1;
@@ -252,7 +252,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
                     }
                 }
             } else {
-                Object_80039F5C *linked = fn_8009BCE8(&p->mUnknown1036);
+                Object_80039F5C *linked = PlyrRefGetPlayer(&p->mUnknown1036);
                 if (linked && fn_8011EC68(linked, p)) {
                     s->mUnknownCByte = 1;
                     return 0;
@@ -301,7 +301,7 @@ int PlyrEngageExit(Object_80039F5C *p)
             PlyrEngageShortenMessages(p, (unsigned int)AnimSeqGetTime(&p->mpUnknown800[index].mUnknown4C));
         p->mUnknown772 = 1.0f;
         PlyrEngageReleaseControl(p);
-        Object_80039F5C *other = fn_8009BCE8(&s->mUnknown0Word);
+        Object_80039F5C *other = PlyrRefGetPlayer(&s->mUnknown0Word);
         if (other)
             PlyrCollideRemoveExempt(p, other);
         result = 1;

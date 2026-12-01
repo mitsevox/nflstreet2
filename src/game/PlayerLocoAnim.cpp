@@ -45,7 +45,7 @@ int PlayerLocoSelectBlendSet(Object_80039F5C *p, Block_801BE60C *block, unsigned
 void PlayerLocoSetCycleDuration(float value, Block_801BE60C *block, LocoBlendSet_t *object, AnimChannel_t *entries);
 unsigned char PlyrBallHandFromAnim(Object_80039F5C *p, unsigned short key);
 void PlyrHandSetPoseByKey(Object_80039F5C *p, int a, int b, int c);
-int fn_8009C4B0(Table_80089904 *table, Key_80110630 *key);
+int PlayerAnimTablePickRandomBest(Table_80089904 *table, Key_80110630 *key);
 int AnimChanIsMirrored(AnimChannel_t *entry);
 void AnimChanSetMirrored(AnimChannel_t *entry, int value);
 float MathInverse(float value);
@@ -560,7 +560,7 @@ int PlayerLocoMoveCmdPhase(Table_80089904 *table, unsigned short key, FEPlyrMode
         AnimStSetStateFlags(p->mpUnknown792, key, 1);
         block->mUnknown1 = p->mUnknown1008.mUnknown0;
         block->mUnknown2 = p->mUnknown1008.mUnknown1;
-        int index = fn_8009C4B0(table, &p->mUnknown1008);
+        int index = PlayerAnimTablePickRandomBest(table, &p->mUnknown1008);
         block->mUnknown0 = AnimChanStartAnim(record, entries, table->mEntries[index].mUnknown0,
                                        table->mEntries[index].mUnknown2, key, p, 1.0f);
         if (block->mUnknown2 == 2 && p->mUnknown528.mUnknown0 != 0.0f)

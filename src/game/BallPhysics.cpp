@@ -37,8 +37,8 @@ unsigned char fn_800B65A0(int team);
 void fn_800B6714(Object_80039F5C *p, int port);
 void PlyrBallHandUpdate(Object_80039F5C *p);
 void LooseBallBroadcast(int index);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
-void fn_8009BF5C(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pA);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void PlyrGetJointWorldPos(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pA);
 int PossIsWristNearJoint(Ball_t *pBall, Object_80039F5C *p, int a);
 void PossEndIncompletePass(void);
 int PossTryCatch(Ball_t *pBall, Object_80039F5C *p, unsigned int type);
@@ -68,7 +68,7 @@ void Vec2Sub(void *pOut, void *pA, void *pB);
 unsigned int SyncTimeGetGameTime(void);
 void BallStateChange(Ball_t *pBall, int state, int arg);
 int BallStateGet(Ball_t *pBall, int *pArg);
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 int ScrmIsFieldFlipped(void);
 float SyncRandGetFloat(int stream);
 int MathArcTan2(float y, float x);
@@ -123,7 +123,7 @@ int BallIsOverField(Ball_t *pBall)
     Vector_80039F5C pos;
     int result = 1;
 
-    if (fn_800A3444() == 1) {
+    if (StadiumGetVenue() == 1) {
         pos.mX = pBall->mState.mPos.mX;
         pos.mY = pBall->mState.mPos.mY;
         pos.mZ = pBall->mState.mPos.mZ;
@@ -134,7 +134,7 @@ int BallIsOverField(Ball_t *pBall)
         if (pos.mX > 18.0f || pos.mY > 40.5f) {
             result = 0;
         }
-    } else if (fn_800A3444() == 0) {
+    } else if (StadiumGetVenue() == 0) {
         pos.mX = pBall->mState.mPos.mX;
         pos.mY = pBall->mState.mPos.mY;
         pos.mZ = pBall->mState.mPos.mZ;
@@ -624,7 +624,7 @@ void BallFollowHolder(Ball_t *pBall, float dt)
 {
     Quat_801EB488 rot;
     Quat_801EB488 turn;
-    Object_80039F5C *pHolder = fn_8009BCE8(&pBall->mState.mUnknownB4);
+    Object_80039F5C *pHolder = PlyrRefGetPlayer(&pBall->mState.mUnknownB4);
     Block_80170E64 *pHolderBlock = pHolder->mpUnknown4;
     Block_80170E64 *pBlock = BallGetModel(pBall);
 
@@ -923,7 +923,7 @@ void BallStateStepTimed(Ball_t *pBall, float dt)
     BallStepDefault(pBall, dt);
     pBall->mState.mUnknownC0 = SyncTimeGetGameTime();
     if (AnimStGetCurrentState(pHolder->mpUnknown792) == 0xE1) {
-        fn_8009BF5C(pHolder, 0, &pos, 0);
+        PlyrGetJointWorldPos(pHolder, 0, &pos, 0);
         counting = pos.mZ <= 2.25f;
     }
     if (counting) {
@@ -1012,7 +1012,7 @@ int BallStateHandoffTouch(Ball_t *pBall, void *pData, unsigned int type)
             BallSetTransferKind(pBall, 0);
             if (mode == 3) {
                 pRecord = fn_800B15FC();
-                fn_8009BD2C(p, &pRecord->mUnknown0);
+                PlyrRefSetPlayer(p, &pRecord->mUnknown0);
                 pRecord->mUnknownC = p->mMotion.mPos.mX;
                 pRecord->mUnknown10 = p->mMotion.mPos.mY;
                 pRecord->mUnknown14 = 8;
@@ -1076,7 +1076,7 @@ int BallStatePitchTouch(Ball_t *pBall, void *pData, unsigned int type)
     // FAKEMATCH: redundant zero initializer, only to keep the target branch layout
     int result = 0;
 
-    if (fn_8009BCE8(&pBall->mState.mUnknownB8) == p && pBall->mState.mUnknownC0 + 5 >= SyncTimeGetGameTime()) {
+    if (PlyrRefGetPlayer(&pBall->mState.mUnknownB8) == p && pBall->mState.mUnknownC0 + 5 >= SyncTimeGetGameTime()) {
         result = 1;
     } else if (BallCanPlayerTouch(pBall, p, type, 1)) {
         result = PossTryReceivePitch(pBall, p, type);

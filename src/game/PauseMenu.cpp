@@ -69,12 +69,12 @@ void SpchIGPauseChannel(int index);
 void SpchIGResumeChannel(int index);
 void SpchIGSetEnabled(unsigned char value);
 void AnmsQueueFlush(void);
-void fn_8009B924(void);
+void CelebrationBlocksStopAll(void);
 void CelebrationSetReplayPrompt(int a);
 unsigned char CelebrationGetReplayPrompt(void);
-int fn_800A3444(void);
-int fn_800A8444(int a);
-int fn_800A8488(int a);
+int StadiumGetVenue(void);
+int GamebreakerIsActive(int a);
+int GamebreakerIsEarned(int a);
 void GameSkillRefresh(void);
 void fn_800AD910(int a, float b);
 void PenaltyCallInitOdds(void);
@@ -201,7 +201,7 @@ void PauseCameraStart(void)
     memset(&params, 0, sizeof(params));
     params.mUnknown40 = 0xFFFF;
     params.mUnknown42 = 0xFFFF;
-    switch (fn_800A3444()) {
+    switch (StadiumGetVenue()) {
     case 0:
         params.mUnknown0 = 13;
         break;
@@ -420,10 +420,10 @@ void PauseOpenScreenArgs(unsigned short a, unsigned short b, int c, unsigned int
         RumbleInitAllPorts();
     }
     if (_Pause_State.mUnknown0 == 2) {
-        if (fn_800A8488(0) && !fn_800A8444(0)) {
+        if (GamebreakerIsEarned(0) && !GamebreakerIsActive(0)) {
             HudHidePressPrompt(0);
         }
-        if (fn_800A8488(1) && !fn_800A8444(1)) {
+        if (GamebreakerIsEarned(1) && !GamebreakerIsActive(1)) {
             HudHidePressPrompt(1);
         }
     }
@@ -506,10 +506,10 @@ void PauseClose(void)
         AudmonEventPostArgs(0x72, 0, _Pause_bQuit, 0, 0);
     }
     if (_Pause_State.mUnknown0 == 2) {
-        if (fn_800A8488(0) && !fn_800A8444(0)) {
+        if (GamebreakerIsEarned(0) && !GamebreakerIsActive(0)) {
             HudShowPressPrompt(0);
         }
-        if (fn_800A8488(1) && !fn_800A8444(1)) {
+        if (GamebreakerIsEarned(1) && !GamebreakerIsActive(1)) {
             HudShowPressPrompt(1);
         }
     }
@@ -546,7 +546,7 @@ void PauseClose(void)
     if (_Pause_bQuit) {
         ReplayHandleCommand(gpReplay, 3, 0);
         if (ReplayIsHalted(gpReplay) && !ReplayIsShowing(gpReplay)) {
-            fn_8009B924();
+            CelebrationBlocksStopAll();
             AnmsQueueFlush();
             ReplayHandleControl(gpReplay, 10, PauseGetValue());
             ReplayHandleControl(gpReplay, 11, 0);

@@ -174,8 +174,8 @@ int GearDbGetCurrentKey(int key);
 int GearDbIsItemUnlocked(int id);
 int GearDbReadBoosts(DbCursor *pCursor, short *pOut);
 void GameOptionsSet(int a, int b);
-int fn_800A2178(void);
-int fn_800A7E40(unsigned char side);
+int PlayResultGetSummaryKind(void);
+int GamebreakerGetLevelOneCount(unsigned char side);
 int fn_800AD9B4(void);
 void fn_800B4A18(int index, char *pDest, int size);
 int fn_800B9A90(PostPlayPhase *p);
@@ -846,7 +846,7 @@ void ChalFormatGoalProgress(int type, unsigned int value, char *pText, int size)
             int value2 = ScrmGetOffenseTeam();
             ScrmPlayResult_t *pPlay = ScrmGetPlayResult();
 
-            if (value2 == side && (a == 0 || ((pPlay->mUnknown18 & 8) && fn_800A2178() != 14))) {
+            if (value2 == side && (a == 0 || ((pPlay->mUnknown18 & 8) && PlayResultGetSummaryKind() != 14))) {
                 a++;
             }
         }
@@ -881,7 +881,7 @@ void ChalFormatGoalProgress(int type, unsigned int value, char *pText, int size)
             strncpy(pText, text, size);
             break;
         case 0x1F:
-            snprintf(text, 128, pFormat, fn_800A7E40(1));
+            snprintf(text, 128, pFormat, GamebreakerGetLevelOneCount(1));
             strncpy(pText, text, size);
             break;
         case 0x29:

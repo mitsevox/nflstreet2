@@ -28,7 +28,7 @@ void OSReport(const char *pMsg, ...);
 unsigned char PlyrBallHandFromAnim(Object_80039F5C *p, unsigned short id);
 void PlyrAnimTurnComputeStep(Object_80039F5C *p, Block_801BE60C *pBlock);
 void PlyrTackleAimAtCarrier(Object_80039F5C *p, State_800D7A4C *pState);
-int fn_8009C4B0(Table_80089904 *pTable, Key_80110630 *pKey);
+int PlayerAnimTablePickRandomBest(Table_80089904 *pTable, Key_80110630 *pKey);
 int fn_800CA5CC(Object_80039F5C *p, int kind, int apply);
 float PlayerGetActionScale(int kind, Object_80039F5C *p);
 void AnimMomentumInit(AnimMomentum_t *p, AnimMomentumActor_t *pOther, int entry);
@@ -302,7 +302,7 @@ extern "C" int fn_800D7E9C(Table_80089904 *pTable, unsigned short key, void *pRe
     switch (phase) {
     case 0: {
         AnimStSetStateFlags(p->mpUnknown792, key, 1);
-        int index = fn_8009C4B0(pTable, &p->mUnknown1008);
+        int index = PlayerAnimTablePickRandomBest(pTable, &p->mUnknown1008);
         float scale;
         pBlock->mUnknown4Word = AnimChanStartAnim(pRecord, pEntries, pTable->mEntries[index].mUnknown0,
                                        pTable->mEntries[index].mUnknown2, key, p, 1.0f);

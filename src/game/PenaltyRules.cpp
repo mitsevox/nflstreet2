@@ -10,7 +10,7 @@
 #include "game/fn_800AD9B4.h"
 #include "game/SyncRandGetRange.h"
 #include <math.h>
-#include "game/fn_8009D990.h"
+#include "game/GameClockGetTimerValue.h"
 #include "game/BallPhysics.h"
 #include "game/PenaltySituation.h"
 struct PenaltyKindInfo_t {
@@ -86,7 +86,7 @@ int BallStateGet(void *, int *);
 int ScrmGetPlayTurnovers(void);
 void PenaltyApplyDiscipline(float *, Object_80039F5C *, int);
 void fn_800B2370(Object_80039F5C *, int, Object_80039F5C *, float);
-int fn_8009D86C(void);
+int GameClockGetPeriod(void);
 void ClockRuleSetFlags(unsigned int);
 void SortArray(int, void *, int, int,
                  int (*)(Entry_800B206C *, Entry_800B206C *), int, int, int);
@@ -861,7 +861,7 @@ int PenaltyResolveEvents(Entry_800B206C *events, unsigned char count, unsigned c
 void PenaltyEnforce(int type, PenaltySituation_t *in, PenaltyOutcome_t *out) {
   PenaltySetupOutcome(in, out);
   _Penalty_aKindInfo[type].mUnknown8(in, out);
-  int mode = fn_8009D86C(), option = fn_8009D990(1);
+  int mode = GameClockGetPeriod(), option = GameClockGetTimerValue(1);
   if ((mode == 2 || mode == 4 || mode == 5) && !option &&
       !(out->mUnknownC <= 0.0f)) {
     out->mUnknownC = 0.0f;
@@ -896,7 +896,7 @@ void PenaltyCheckOffside(void) {
         Vector_80039F5C pos, dir;
         int joint =
             CharSkelGetJointByName(player->mpUnknown4->mpUnknown100, gPossJointNames[j]);
-        fn_8009BF5C(player, joint, &pos, &dir);
+        PlyrGetJointWorldPos(player, joint, &pos, &dir);
         if (!(pos.mY >= line.mY + 0.15625f)) {
           fn_800B2370(player, 2, 0, 1.0f);
           return;
@@ -962,7 +962,7 @@ void PenaltyCheckPassInterference(void) {
     carrier = BallGetTarget(ball);
   if (PenaltySkipInterference(ball, carrier))
     return;
-  Object_80039F5C *tackler = fn_8009BCE8(&carrier->mUnknown560.mUnknown40);
+  Object_80039F5C *tackler = PlyrRefGetPlayer(&carrier->mUnknown560.mUnknown40);
   if (!PenaltyHasInterferenceContact(carrier, tackler))
     return;
   Vector_80039F5C pos, ballPos;

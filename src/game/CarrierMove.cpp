@@ -30,7 +30,7 @@ struct CarrierMoveBlock_t {
 };
 
 extern "C" {
-void fn_800A8954(int event, int team, Object_80039F5C *p);
+void GamebreakerOnEvent(int event, int team, Object_80039F5C *p);
 int fn_800C4B6C(Object_80039F5C *p);
 int PlayerMoveGetKind(Object_80039F5C *p);
 void PlayerMoveBegin(Object_80039F5C *p, int a, int b);
@@ -42,7 +42,7 @@ void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessag
 void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 float AssignDirGetTotalCostVs(Object_80039F5C *p, Object_80039F5C *a, int b);
 int AnimStStartState(void *a, void *b, void *c, unsigned short d, float f, void *e);
-void fn_8009BD60(Object_80039F5C *p);
+void PlyrResetAnimKeys(Object_80039F5C *p);
 void AnimSeqSetSpeed(void *p, float value);
 float MathInverse(float value);
 int GamebreakerGetSpeedFlag(int team);
@@ -50,7 +50,7 @@ int fn_800CA5CC(Object_80039F5C *p, int a, int b);
 float PlayerGetActionScale(int kind, Object_80039F5C *p);
 float LevelGetWallHeight(LevelWall_t *pRecord);
 int fn_800B83A0(Object_80039F5C *p);
-int fn_800A8444(int team);
+int GamebreakerIsActive(int team);
 void PlayerMoveSetResult(Object_80039F5C *p, int a);
 
 static float _CarrierMove_fBaseAnimTime = 0.25f;
@@ -66,7 +66,7 @@ extern "C" void CarrierMoveStartWallAnim(Object_80039F5C *p) {
     int kind;
     if (fn_800B83A0(p)) {
         kind = 228;
-        if (fn_800A8444(p->mIdBytes[2]))
+        if (GamebreakerIsActive(p->mIdBytes[2]))
             p->mUnknown1008.mUnknown0 = 3;
         else
             p->mUnknown1008.mUnknown0 = 2;
@@ -127,7 +127,7 @@ extern "C" void CarrierMoveStartWallAnim(Object_80039F5C *p) {
 
 extern "C" void CarrierMoveStartAnim(Object_80039F5C *p) {
     int mode = PlayerMoveGetKind(p);
-    fn_8009BD60(p);
+    PlyrResetAnimKeys(p);
     if (BallGetCurrentHolder() == p) {
         int kind = 1;
         if (!mode)
@@ -264,7 +264,7 @@ extern "C" int CarrierMoveEnter(Object_80039F5C *p)
         CarrierMoveStartAnim(p);
     }
     AudmonEventPostId(97, &p->mMotion.mPos, p->mId, p->mpState->mId, 0, 0);
-    fn_800A8954(3, p->mIdBytes[2], p);
+    GamebreakerOnEvent(3, p->mIdBytes[2], p);
     p->mUnknown512.mUnknown14 = 0;
     p->mFlags &= ~4;
     return 0;

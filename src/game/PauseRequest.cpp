@@ -20,7 +20,7 @@ extern void *gpReplay;
 extern "C" {
 int ReplayIsShowing(void *p);
 int CelebrationBlockIsActive(int a);
-int fn_8009D86C(void);
+int GameClockGetPeriod(void);
 int GamebreakerIsCutscenePlaying(void);
 int fn_800B6644(int a);
 int fn_800BA6F8(void);
@@ -108,7 +108,7 @@ void PauseRequestHandleInput(int a, int b, float c)
     case 7:
         return;
     case 6:
-        if (fn_8009D86C() == 6) {
+        if (GameClockGetPeriod() == 6) {
             return;
         }
         break;

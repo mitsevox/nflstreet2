@@ -17,7 +17,7 @@
 #include "game/fn_800B65A0.h"
 
 extern "C" {
-void fn_800A3B58(Object_80039F5C *p, int a, int b);
+void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
 int fn_800ABDA4(int team);
 int fn_800CA5CC(Object_80039F5C *p, int a, int b);
 Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
@@ -95,7 +95,7 @@ extern "C" void PlayerMoveUpdateRun(Object_80039F5C *p)
             StyleTrackerUpdateRun(active, 2, pBlock->mUnknown4);
         }
     }
-    fn_800A3B58(p, 6, 0);
+    PlyrOverlayAnimNotify(p, 6, 0);
 }
 
 extern "C" void PlayerMoveGetRunMode(Object_80039F5C *p, unsigned char *pOut)

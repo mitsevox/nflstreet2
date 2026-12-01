@@ -61,8 +61,8 @@ void AnmsCastStartedScene(int handle);
 void AnmsReleaseCastStates(int handle);
 void AnmsEndScene(int handle);
 void AnmsStopCastAnims(int handle);
-int fn_8009D86C(void);
-int fn_800A3444(void);
+int GameClockGetPeriod(void);
+int StadiumGetVenue(void);
 void fn_800AD910(int a, float b);
 void CallbackListAdd(void (*pCallback)(int, unsigned int));
 void CallbackListRemove(void (*pCallback)(int, unsigned int));
@@ -217,7 +217,7 @@ void QuarterEndFinish(void)
 {
     CallbackListRemove(QuarterEndOnEvent);
     if (_QuarterEnd_pState->mUnknown11) {
-        if (fn_8009D86C() != 6) {
+        if (GameClockGetPeriod() != 6) {
             PauseOpenScreen(3, 1, -1);
             _QuarterEnd_pState->mState = 3;
         } else {
@@ -258,7 +258,7 @@ void QuarterEndOnEvent(int a, unsigned int b)
 {
     switch (b) {
     case 0:
-        if (fn_8009D86C() != 6) {
+        if (GameClockGetPeriod() != 6) {
             _QuarterEnd_pState->mUnknown8 = 181;
         }
         break;
@@ -293,7 +293,7 @@ void QuarterEndStartVenueEffect(void)
     memset(&params, 0, sizeof(params));
     params.mUnknown40 = 0xFFFF;
     params.mUnknown42 = 0xFFFF;
-    switch (fn_800A3444()) {
+    switch (StadiumGetVenue()) {
     case 0:
         params.mUnknown0 = 14;
         break;
@@ -355,7 +355,7 @@ void QuarterEndPhase::OnEnter()
     fn_800B14E4();
     _QuarterEnd_pState->mState = 0;
     ScrmMirrorField(1, 0);
-    _QuarterEnd_pState->mUnknown0 = fn_8009D86C();
+    _QuarterEnd_pState->mUnknown0 = GameClockGetPeriod();
     GameEventFlagsSetFlag0(0);
     _QuarterEnd_pState->mUnknown10 = 0;
     _QuarterEnd_pState->mUnknown11 = 0;
@@ -404,9 +404,9 @@ void QuarterEndPhase::OnUpdate(float f)
         _QuarterEnd_pState->mUnknown10 = 1;
         CallbackListAdd(QuarterEndOnEvent);
         PlyrStarSetShown(1, 1);
-        if (fn_8009D86C() == 6) {
+        if (GameClockGetPeriod() == 6) {
             HudStop();
-        } else if (fn_8009D86C() == 5) {
+        } else if (GameClockGetPeriod() == 5) {
             if (ClockRuleIsOvertime()) {
                 PlayBookSetupTeams();
                 PlyrLineUpReset(1);
@@ -415,7 +415,7 @@ void QuarterEndPhase::OnUpdate(float f)
             ScrmTeamToHuddle(1);
             ScrmTeamToHuddle(0);
         }
-        if (fn_8009D86C() != 6 && fn_8009D86C() == 3) {
+        if (GameClockGetPeriod() != 6 && GameClockGetPeriod() == 3) {
             CoinTossApplyResultSwapped();
         }
         ScrmQuarterEnd();
@@ -459,8 +459,8 @@ void QuarterEndPhase::OnUpdate(float f)
         }
         break;
     case 4:
-        if (fn_8009D86C() != 6) {
-            switch (fn_8009D86C()) {
+        if (GameClockGetPeriod() != 6) {
+            switch (GameClockGetPeriod()) {
             case 5:
                 fn_800AD910(9, f);
                 break;

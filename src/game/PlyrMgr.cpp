@@ -163,7 +163,7 @@ void PlyrPoseUpdate(void *p);
 void PlayerMoveAnimUpdateState(Object_80039F5C *p);
 void PlyrApplyPose(Object_80039F5C *p);
 void PlyrTrackUpdateAll(Object_80039F5C *p);
-void fn_8009CE88(Object_80039F5C *p, int *pRecord, int a);
+void PlyrTrackRelease(Object_80039F5C *p, int *pRecord, int a);
 void PlyrTrackEnable(void *p, int *pRecord);
 int AssignEngageIsFree(void);
 void AssignEngageRelease(Object_80039F5C *p);
@@ -495,8 +495,8 @@ extern "C" void PlyrInit(Object_80039F5C *p, PlyrSlot_t *pPlayer, unsigned char 
 
 extern "C" void PlyrContactCallback(CollideObject_t *pA, CollideObject_t *pB, CollideContactList_t *pContacts)
 {
-    Object_80039F5C *a = fn_8009BCE8(&pA->mUnknown28);
-    Object_80039F5C *b = fn_8009BCE8(&pB->mUnknown28);
+    Object_80039F5C *a = PlyrRefGetPlayer(&pA->mUnknown28);
+    Object_80039F5C *b = PlyrRefGetPlayer(&pB->mUnknown28);
 
     if (a->mFlags & 16) {
         return;
@@ -761,9 +761,9 @@ extern "C" void PlyrMgrStepStates(void)
 
     for (i = 0; i < count; i++) {
         Object_80039F5C *p = &_PlyrMgr_pManager->mpPlayers[i].mObject;
-        fn_8009CE88(p, &p->mUnknown108, 6);
-        fn_8009CE88(p, &p->mUnknown200, 6);
-        fn_8009CE88(p, &p->mUnknown16, 6);
+        PlyrTrackRelease(p, &p->mUnknown108, 6);
+        PlyrTrackRelease(p, &p->mUnknown200, 6);
+        PlyrTrackRelease(p, &p->mUnknown16, 6);
     }
 }
 
@@ -1104,7 +1104,7 @@ extern "C" void PlyrMgrClearLeadFlags(void)
 
 extern "C" void PlyrUpdateCollRecord(CollideObject_t *pRecord)
 {
-    Object_80039F5C *p = fn_8009BCE8(&pRecord->mUnknown28);
+    Object_80039F5C *p = PlyrRefGetPlayer(&pRecord->mUnknown28);
     Object_8003DEC4 *pObject = (Object_8003DEC4 *)p->mpUnknown4;
     float radius;
     unsigned char i;

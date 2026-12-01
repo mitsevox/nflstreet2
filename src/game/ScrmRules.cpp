@@ -118,17 +118,17 @@ void SndgSpchSetPlayFlags(int a);
 void EnvSelect(int id);
 void EnvRelease(void);
 int EnvIsENVFSet(void);
-void fn_80093C3C(int index, short value, Object_80039F5C *p);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
-void fn_8009D8CC(int index);
-void fn_8009D964(int index, int value);
-float fn_800A32B4(void);
-float fn_800A32C0(void);
-float fn_800A32CC(void);
-float fn_800A32D8(void);
-float fn_800A32E4(void);
-int fn_800A3444(void);
-void fn_800A8954(int event, int team, Object_80039F5C *p);
+void AnmsSetContextValue(int index, short value, Object_80039F5C *p);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void GameClockStopTimer(int index);
+void GameClockSetTimer(int index, int value);
+float StadiumGetSidelineX(void);
+float StadiumGetGoalLineY(void);
+float StadiumGetEndLineY(void);
+float StadiumGetSpotLimitX(void);
+float StadiumGetFirstDownInterval(void);
+int StadiumGetVenue(void);
+void GamebreakerOnEvent(int event, int team, Object_80039F5C *p);
 void fn_800AD910(int a, float b);
 void fn_800B1584(int a, const float *pPos);
 int fn_800B2314(void);
@@ -469,8 +469,8 @@ int ScrmRuleSet::GetWinner()
 void ScrmRuleSet::AwardWin(int team)
 {
     if (ChallengeIsActive()) {
-        fn_8009D8CC(4);
-        fn_8009D964(4, 0);
+        GameClockStopTimer(4);
+        GameClockSetTimer(4, 0);
     } else {
         int value = 0;
 
@@ -608,7 +608,7 @@ void ScrmRuleSet::EndPlay()
         p->mUnknown14 = 2;
         p->mUnknown10 = p->mUnknownC = 0.0f;
         fn_800B1508();
-        fn_800A8954(0x16, ScrmGetOffenseTeam(), 0);
+        GamebreakerOnEvent(0x16, ScrmGetOffenseTeam(), 0);
         HotspotClearQueue();
         pPlayer = BallGetCurrentHolder();
         if (pPlayer && AnimStGetCurrentState(pPlayer->mpUnknown792) == 0xED) {
@@ -683,7 +683,7 @@ extern "C" void ScrmInit(void)
     pState->mDriveCount = 0;
     pState->mNumWalls = 0;
     if (!FELoopIsMainFEActive()) {
-        EnvSelect(fn_800A3444());
+        EnvSelect(StadiumGetVenue());
         if (EnvIsENVFSet() == 1) {
             pState->mFieldFlipped = 1;
         } else {
@@ -1090,7 +1090,7 @@ extern "C" int ScrmClassifyPosition(FieldPoint_t *pPos, float *pOut, int skipFla
 
 extern "C" void ScrmSetTackler(Object_80039F5C *p)
 {
-    fn_8009BD2C(p, &_Scrm_pState->mTacklerRef);
+    PlyrRefSetPlayer(p, &_Scrm_pState->mTacklerRef);
     if (p) {
         _Scrm_pState->mTacklerInfo = p->mUnknown1160.mUnknown52;
     } else {
@@ -1100,7 +1100,7 @@ extern "C" void ScrmSetTackler(Object_80039F5C *p)
 
 extern "C" Object_80039F5C *ScrmGetTackler(void)
 {
-    return fn_8009BCE8(&_Scrm_pState->mTacklerRef);
+    return PlyrRefGetPlayer(&_Scrm_pState->mTacklerRef);
 }
 
 extern "C" unsigned char ScrmGetTacklerInfo(void)
@@ -1257,11 +1257,11 @@ extern "C" void ScrmAwardWin(int a)
 
 extern "C" void ScrmLoadFieldDimensions(void)
 {
-    ScrmSetSidelineX(fn_800A32B4());
-    ScrmSetGoalLineY(fn_800A32C0());
-    ScrmSetEndLineY(fn_800A32CC());
-    ScrmSetSpotLimitX(fn_800A32D8());
-    ScrmSetFirstDownInterval(fn_800A32E4());
+    ScrmSetSidelineX(StadiumGetSidelineX());
+    ScrmSetGoalLineY(StadiumGetGoalLineY());
+    ScrmSetEndLineY(StadiumGetEndLineY());
+    ScrmSetSpotLimitX(StadiumGetSpotLimitX());
+    ScrmSetFirstDownInterval(StadiumGetFirstDownInterval());
     ScrmCollectBoundaryWalls();
 }
 
@@ -1299,7 +1299,7 @@ extern "C" unsigned int ScrmGetTeamPlayerCount(int team)
 {
     MiniGameC *p = MiniGameGetCurrent();
     if (p != 0) {
-        return p->vfn_04(team);
+        return p->GetTeamPlayerCount(team);
     }
     return 7;
 }
@@ -1308,7 +1308,7 @@ extern "C" int ScrmGetActivePlayerCount(int team)
 {
     MiniGameC *p = MiniGameGetCurrent();
     if (p != 0) {
-        return p->vfn_05(team);
+        return p->GetActivePlayerCount(team);
     }
     return 7;
 }
@@ -1317,7 +1317,7 @@ extern "C" unsigned int ScrmGetRosterPlayerCount(void)
 {
     MiniGameC *p = MiniGameGetCurrent();
     if (p != 0) {
-        return p->vfn_06();
+        return p->GetRosterPlayerCount();
     }
     return 7;
 }
@@ -1702,10 +1702,10 @@ extern "C" void ScrmStatAddKickReturn(int id, float from, float to)
 
 extern "C" void ScrmStatAddAssist(int ref)
 {
-    int other = fn_8009BCE8(&ref)->mUnknown1044;
+    int other = PlyrRefGetPlayer(&ref)->mUnknown1044;
 
     if (other != 0) {
-        Object_80039F5C *p = fn_8009BCE8(&other);
+        Object_80039F5C *p = PlyrRefGetPlayer(&other);
         if (p->mUnknown1044 == ref && other == p->mId) {
             ScrmStatAddPlayer(other, 0x61736F67, 1);
         }
@@ -1789,7 +1789,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
             int who = pRecord->mUnknown0;
 
             markY = pRecord->mUnknown10;
-            fn_8009BD2C(0, &id);
+            PlyrRefSetPlayer(0, &id);
             state = 0;
             ScrmStatAddPlayerTeam(who, 0x6E737374, 1);
             startY = markY;
@@ -1835,7 +1835,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
         case 51:
             i = count;
         case 28:
-            if (fn_8009BCE8(&pRecord->mUnknown4)) {
+            if (PlyrRefGetPlayer(&pRecord->mUnknown4)) {
                 receiver = pRecord->mUnknown4;
                 ScrmStatAddPlayer(receiver, 0x61746467, 1);
                 if (pRecord->mUnknown8) {
@@ -1850,11 +1850,11 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
                 if (pRecord->mUnknown10 < startY && turnovers == 0 && mode != 0) {
                     int handled = 0;
 
-                    if (ScrmSnapPlayHasSlots() && (fn_8009BCE8(&pRecord->mUnknown0)->mFlags & 0x10000000) &&
+                    if (ScrmSnapPlayHasSlots() && (PlyrRefGetPlayer(&pRecord->mUnknown0)->mFlags & 0x10000000) &&
                         !ScrmTestPlayFlag(13)) {
-                        Object_80039F5C *p = fn_8009BCE8(&receiver);
+                        Object_80039F5C *p = PlyrRefGetPlayer(&receiver);
 
-                        fn_80093C3C(1, 5, fn_8009BCE8(&receiver));
+                        AnmsSetContextValue(1, 5, PlyrRefGetPlayer(&receiver));
                         ReplayEventAdd(gpReplay, 0x16, p, &p->mMotion.mPos, &p->mMotion.mFacing);
                         if (!scored) {
                             ScrmStatAddPlayer(receiver, 0x6B736C67, 1);
@@ -1879,7 +1879,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
                         state = 0;
                     }
                     if (!handled) {
-                        fn_80093C3C(1, 13, fn_8009BCE8(&receiver));
+                        AnmsSetContextValue(1, 13, PlyrRefGetPlayer(&receiver));
                         AudmonEventPostArgs(0x63, 0, ScrmGetDefenseTeam(), 0, 0);
                         SndgSpchSetPlayFlags(2);
                         ScrmStatAddPlayer(receiver, 0x6C746467, 1);
@@ -1945,7 +1945,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
             break;
         case 20:
             state = 0x79697367;
-            fn_80093C3C(1, 3, fn_8009BCE8(&pRecord->mUnknown0));
+            AnmsSetContextValue(1, 3, PlyrRefGetPlayer(&pRecord->mUnknown0));
             returned = 1;
             ScrmStatAddPlayer(id, 0x6E696167, 1);
             ScrmStatAddPlayerTeam(id, 0x61677374, 1);
@@ -1963,7 +1963,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
         case 18:
             if ((id & 0xFF)) {
                 if (pRecord->mUnknown0 && !scored && ScrmSnapPlayHasSlots() &&
-                    (fn_8009BCE8(&id)->mFlags & 0x10000000) && pRecord->mUnknown10 < startY &&
+                    (PlyrRefGetPlayer(&id)->mFlags & 0x10000000) && pRecord->mUnknown10 < startY &&
                     !ScrmTestPlayFlag(13)) {
                     recovered = 1;
                 }
@@ -2034,9 +2034,9 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
                 }
                 ScrmStatAddPlayerTeam(pRecord->mUnknown0, 0x61747374, 1);
                 if (flips & 1) {
-                    fn_80093C3C(1, 7, fn_8009BCE8(&pRecord->mUnknown0));
+                    AnmsSetContextValue(1, 7, PlyrRefGetPlayer(&pRecord->mUnknown0));
                 } else {
-                    fn_80093C3C(1, 6, fn_8009BCE8(&pRecord->mUnknown0));
+                    AnmsSetContextValue(1, 6, PlyrRefGetPlayer(&pRecord->mUnknown0));
                 }
             }
             kicked = 0;
@@ -2056,7 +2056,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
             markY = pRecord->mUnknown10;
             break;
         case 8:
-            if (fn_8009BCE8(&id)->mIdBytes[2] != fn_8009BCE8(&pRecord->mUnknown0)->mIdBytes[2]) {
+            if (PlyrRefGetPlayer(&id)->mIdBytes[2] != PlyrRefGetPlayer(&pRecord->mUnknown0)->mIdBytes[2]) {
                 ScrmStatAddPlayer(id, 0x75667567, 1);
                 ScrmStatAddPlayerTeam(id, 0x75667374, 1);
                 ScrmStatAddPlayerTeam(id, 0x6C667374, 1);
@@ -2087,7 +2087,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
             toGo = ScrmGetEndLineY() - pRecord->mUnknown10;
             if (startY > 30.0f && !DriveLogHasLongPlay()) {
                 DriveLogSetLongPlay();
-                ScrmStatAddLongPlay(fn_8009BCE8(&kicker)->mId >> 8 & 0xFF);
+                ScrmStatAddLongPlay(PlyrRefGetPlayer(&kicker)->mId >> 8 & 0xFF);
             }
             ScrmStatAddPlayer(kicker, 0x61666B67, 1);
             break;
@@ -2230,7 +2230,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
         }
     }
 
-    fn_80093C3C(6, fn_8009BCE8(&id) ? fn_8009BCE8(&id)->mIdBytes[2] << 8 | fn_8009BCE8(&id)->mIdBytes[1] : 0xFF, 0);
+    AnmsSetContextValue(6, PlyrRefGetPlayer(&id) ? PlyrRefGetPlayer(&id)->mIdBytes[2] << 8 | PlyrRefGetPlayer(&id)->mIdBytes[1] : 0xFF, 0);
 
     switch (state) {
     case 0x61797567:
@@ -2261,7 +2261,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
         if (mode != 6) {
             DriveLogAddPlay(0, startY, endY - startY, carrier, id);
         }
-        if ((ballY >= ScrmGetGoalLineY() || (fn_8009BCE8(&id)->mFlags & 0x800000)) && mode != 6) {
+        if ((ballY >= ScrmGetGoalLineY() || (PlyrRefGetPlayer(&id)->mFlags & 0x800000)) && mode != 6) {
             ScrmStatAddPlayer(carrier, 0x64746167, 1);
             ScrmStatAddPlayer(id, 0x64746367, 1);
             ScrmStatAddPlayerTeam(carrier, 0x74507374, 1);
@@ -2362,7 +2362,7 @@ extern "C" int ScrmStatTallyConversion(void)
     unsigned short i;
 
     ScrmStatTallyPlay(&flag);
-    fn_8009BD2C(0, &passer);
+    PlyrRefSetPlayer(0, &passer);
     team = 2;
     ScrmGetPlayDown();
     sameTeam = 0;
@@ -2380,7 +2380,7 @@ extern "C" int ScrmStatTallyConversion(void)
         case 3:
             yards = pRecord->mUnknown10;
             kind = 0;
-            fn_8009BD2C(0, &carrier);
+            PlyrRefSetPlayer(0, &carrier);
             break;
         case 30:
             yards = -yards;
@@ -2410,7 +2410,7 @@ extern "C" int ScrmStatTallyConversion(void)
             kind = 0x61796367;
             break;
         case 20:
-            fn_80093C3C(1, 3, fn_8009BCE8(&pRecord->mUnknown0));
+            AnmsSetContextValue(1, 3, PlyrRefGetPlayer(&pRecord->mUnknown0));
             kind = 0x79697367;
             carrier = pRecord->mUnknown0;
             break;
@@ -2460,9 +2460,9 @@ extern "C" int ScrmStatTallyConversion(void)
         }
     }
 
-    fn_80093C3C(6,
-                fn_8009BCE8(&carrier) ? fn_8009BCE8(&carrier)->mIdBytes[2] << 8 |
-                                            fn_8009BCE8(&carrier)->mIdBytes[1]
+    AnmsSetContextValue(6,
+                PlyrRefGetPlayer(&carrier) ? PlyrRefGetPlayer(&carrier)->mIdBytes[2] << 8 |
+                                            PlyrRefGetPlayer(&carrier)->mIdBytes[1]
                                       : 0xFF,
                 0);
 
@@ -2476,7 +2476,7 @@ extern "C" int ScrmStatTallyConversion(void)
         }
         break;
     case 0x61796367:
-        if (yards >= ScrmGetGoalLineY() || (fn_8009BCE8(&carrier)->mFlags & 0x800000)) {
+        if (yards >= ScrmGetGoalLineY() || (PlyrRefGetPlayer(&carrier)->mFlags & 0x800000)) {
             ScrmStatAddPlayer(carrier, 0x70326367, 1);
             reported = 1;
             ScoringLogSetConversion(0, 0, passer, carrier);

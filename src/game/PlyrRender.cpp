@@ -177,7 +177,7 @@ unsigned char PlayerLookHidesHead(int index);
 unsigned char PlayerObjIsDrawReady(void);
 unsigned char CheatFlagsIsSet(int index);
 int StadiumIsCamPastEndLine(void);
-void fn_800A3B58(Object_80039F5C *p, int a, int b);
+void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
 int PlyrHandGetPartIndex(PlyrPosePart_t *pElements, int index);
 unsigned int fn_800B823C(int team);
 void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBlock, int a);
@@ -1245,7 +1245,7 @@ void PlyrRenderDrawPlayer(Object_8003DEC4 *pPlayer)
             return;
         }
         if (_PlyrRender_bPendingPlayerCall == 1) {
-            fn_800A3B58(PlyrObjsFindPlayer((Block_80170E64 *)pPlayer), 1, _PlyrRender_ucPendingPlayerArg);
+            PlyrOverlayAnimNotify(PlyrObjsFindPlayer((Block_80170E64 *)pPlayer), 1, _PlyrRender_ucPendingPlayerArg);
             _PlyrRender_bPendingPlayerCall = 0;
         }
         PlyrRenderBindParts(pPlayer, pSlot);

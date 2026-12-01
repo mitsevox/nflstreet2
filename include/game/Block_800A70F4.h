@@ -1,7 +1,7 @@
 #ifndef GAME_BLOCK_800A70F4_H
 #define GAME_BLOCK_800A70F4_H
 
-/* 164-byte block allocated for each team by fn_800A70F4; the two block
+/* 164-byte block allocated for each team by GamebreakerInit; the two block
    pointers are the .sbss words lbl_803EC954. */
 struct Block_800A70F4 {
     int mUnknown0;

@@ -34,12 +34,12 @@ int DirectedRunEnter(Object_80039F5C *p);
 int DirectedRunUpdate(Object_80039F5C *p);
 int ScrmGetPlayTurnovers(void);
 int BallStateGet(Ball_t *p, int *pOut);
-int fn_8009FB60(Object_80039F5C *p);
-int fn_800A5C04(Object_80039F5C *p, int a, int b);
+int DefCoverTryPlayLandingBall(Object_80039F5C *p);
+int DefReactUpdate(Object_80039F5C *p, int a, int b);
 float PlayTrackGetPlayIdRate(void);
 float PlayTrackGetResult5Rate(void);
 int PlayerActionAiConsiderDive(Object_80039F5C *p);
-int fn_8009E180(Object_80039F5C *p);
+int DefCoverGetBallSituation(Object_80039F5C *p);
 int fn_800F2C1C(Object_80039F5C *p, int a);
 int PlyrEngageTryShed(Object_80039F5C *p, int a);
 }
@@ -91,11 +91,11 @@ extern "C" int DirectedRunUpdate(Object_80039F5C *p)
 
     ball = ScrmGetBallSpot();
     carrier = BallGetCurrentHolder();
-    if (fn_8009FB60(p)) {
+    if (DefCoverTryPlayLandingBall(p)) {
         return 1;
     }
     PlyrTryQueueMsg62(p, 0, -1);
-    if (fn_800A5C04(p, state->mUnknown12, state->mUnknown12) || (p->mFlags & 0x4000)) {
+    if (DefReactUpdate(p, state->mUnknown12, state->mUnknown12) || (p->mFlags & 0x4000)) {
         return 0;
     }
     if (--state->mUnknown16 < 0) {
@@ -116,7 +116,7 @@ extern "C" int DirectedRunUpdate(Object_80039F5C *p)
         if (PlayerActionAiConsiderDive(p)) {
             return 0;
         }
-        int kind = fn_8009E180(p);
+        int kind = DefCoverGetBallSituation(p);
         unsigned int chance;
         if (kind > 1) {
             if (kind != 4) {
@@ -149,7 +149,7 @@ extern "C" int DirectedRunUpdate(Object_80039F5C *p)
                 }
             }
         } else if (pBlock->mUnknown0 == 4
-            && fn_8009BCE8(&pBlock->mUnknown4)->mUnknown1052 == 1) {
+            && PlyrRefGetPlayer(&pBlock->mUnknown4)->mUnknown1052 == 1) {
             chance = p->mRatings[5] >> 2;
             if (SyncRandGetRange(0, 100) < chance) {
                 memset(&message, 0, 4);
@@ -200,7 +200,7 @@ extern "C" int DirectedRunUpdate(Object_80039F5C *p)
         }
         state->mUnknown20 = 31 - ratings / 32;
         if (SyncRandGetRange(0, 100) <= 24 && pBlock->mUnknown0 == 4) {
-            fn_8009BCE8(&pBlock->mUnknown4);
+            PlyrRefGetPlayer(&pBlock->mUnknown4);
             if (PlyrEngageTryShed(p, 8)) {
                 return 0;
             }
