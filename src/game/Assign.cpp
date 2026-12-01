@@ -3491,8 +3491,8 @@ extern "C" void AssignSteerDepthToTarget(Object_80039F5C *p, Object_80039F5C *pO
 extern "C" void AssignSteerLateralToTarget(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut);
 extern "C" void AssignSteerDepthWithMargin(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut);
 extern "C" void AssignSteerLateralByGap(Object_80039F5C *p, Object_80039F5C *pOther, float *pX, float *pOut);
-extern "C" void fn_800F7314(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
-extern "C" void fn_800F7798(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
+extern "C" void AssignSteerNonLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
+extern "C" void AssignSteerFollowLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
 extern "C" void fn_800F7B64(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
 extern "C" void fn_800F7F68(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
 extern "C" void fn_800F8588(Object_80039F5C *p, Object_80039F5C *pOther);
@@ -6962,7 +6962,7 @@ extern "C" void AssignSteerLateralByGap(Object_80039F5C *p, Object_80039F5C *pOt
     }
 }
 
-extern "C" void fn_800F7314(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
+extern "C" void AssignSteerNonLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
     float speed = 0.0f;
 
     if (p && pOther && pOut) {
@@ -6980,15 +6980,16 @@ extern "C" void fn_800F7314(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
         AssignSteerDepthToTarget(p, pOther, &spot, pOut);
         AssignSteerLateralToTarget(p, pOther, &spot, pOut);
         AssignSteerClampToField(p, pOut);
-        heading = MathArcTan2(pOut->mY, pOut->mX);
-        direction = heading & 0xFFFFFF;
+        direction = MathArcTan2(pOut->mY, pOut->mX);
+        heading = direction;
+        direction &= 0xFFFFFF;
         if (p->mMotion.mPos.mY >= ScrmGetEndLineY() - 5.0f && MathAngleDiff(p->mMotion.mUnknown32, 0x400000) > 0x1C71C7
             && Vec2Magnitude(&toSpot) < 2.0f) {
             pOut->mY = 0.0f;
             pBlock->mUnknown8 = MathArcTan2(0.0f, pOut->mX);
-            pBlock->mUnknown24 = 0;
             pBlock->mUnknown4 = 0xC00000;
             pBlock->mUnknown12 = 0.66f;
+            pBlock->mUnknown24 = 0;
         } else if (pOther->mMotion.mUnknown28 < gPlyrMoveFwdSpeed * 0.14f) {
             if (MathAngleDiff(p->mMotion.mFacing, toBall.Heading()) > 0x11C71C) {
                 pBlock->mUnknown8 = (toBall.Heading() + 0x400000) & 0xFFFFFF;
@@ -7012,15 +7013,17 @@ extern "C" void fn_800F7314(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
             }
             pBlock->mUnknown8 = direction;
             pBlock->mUnknown4 = direction;
-            flat.mX = 0.0f;
-            flat.mY = toSpot.mY;
             speed = pOther->mMotion.mUnknown28
                 / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+            // FAKEMATCH: dead store; flat takes both toSpot fields before mX is zeroed, so sched1 interleaves the copy with the speed math as the target does (see evidence.tsv).
+            flat.mX = toSpot.mX;
+            flat.mY = toSpot.mY;
+            flat.mX = 0.0f;
             if (Vec2Magnitude(&flat) > 1.5f) {
                 speed = 1.0f;
             }
             pBlock->mUnknown12 = speed;
-            pBlock->mUnknown12 = speed > 1.0f ? 1.0f : speed;
+            pBlock->mUnknown12 = pBlock->mUnknown12 > 1.0f ? 1.0f : pBlock->mUnknown12;
             if (MathAngleDiff(pBlock->mUnknown8, p->mMotion.mUnknown32) < 0xAAAAA) {
                 pBlock->mUnknown24 = 1;
             } else {
@@ -7057,7 +7060,7 @@ extern "C" void fn_800F7314(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
     }
 }
 
-extern "C" void fn_800F7798(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
+extern "C" void AssignSteerFollowLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
     if (p && pOther && pOut) {
         FieldPoint_t toBall;
         Block_800F7314 *pBlock = (Block_800F7314 *)&p->mUnknown336;
@@ -7065,6 +7068,7 @@ extern "C" void fn_800F7798(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
         FieldPoint_t toSpot;
         int heading;
         int direction;
+        int facing;
 
         Vec2Sub(&toBall, &BallGetCurrent()->mState.mPos, &p->mMotion.mPos);
         fn_8009F928(pOther, &spot, 5, pBlock->mUnknown21);
@@ -7072,15 +7076,16 @@ extern "C" void fn_800F7798(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
         AssignSteerDepthWithMargin(p, pOther, &spot, pOut);
         AssignSteerLateralByGap(p, pOther, &spot.mX, &pOut->mX);
         AssignSteerClampToField(p, pOut);
-        heading = MathArcTan2(pOut->mY, pOut->mX);
-        direction = heading & 0xFFFFFF;
+        direction = MathArcTan2(pOut->mY, pOut->mX);
+        heading = direction;
+        direction &= 0xFFFFFF;
         if (p->mMotion.mPos.mY >= ScrmGetEndLineY() - 5.0f && MathAngleDiff(p->mMotion.mUnknown32, 0x400000) > 0x1C71C7
             && Vec2Magnitude(&toSpot) < 2.0f) {
             pOut->mY = 0.0f;
-            pBlock->mUnknown24 = 0;
             pBlock->mUnknown8 = MathArcTan2(0.0f, pOut->mX);
             pBlock->mUnknown4 = 0xC00000;
             pBlock->mUnknown12 = 0.66f;
+            pBlock->mUnknown24 = 0;
         } else if (pOther->mMotion.mUnknown28 < gPlyrMoveFwdSpeed * 0.14f) {
             if (MathAngleDiff(p->mMotion.mFacing, toBall.Heading()) > 0x11C71C) {
                 pBlock->mUnknown8 = (toBall.Heading() + 0x800000) & 0xFFFFFF;
@@ -7092,9 +7097,10 @@ extern "C" void fn_800F7798(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
             pBlock->mUnknown4 = toBall.Heading();
             pBlock->mUnknown24 = 0;
         } else if (MathAngleDiff(direction, pOther->mMotion.mUnknown32) <= 0x3FFFFF) {
-            int facing = pOther->mMotion.mUnknown32;
             FieldPoint_t flat;
             float speed;
+
+            facing = pOther->mMotion.mUnknown32;
 
             if (MathAngleDiff(heading, facing) > 0x200000 && p->mMotion.mPos.mY < ScrmGetGoalLineY()) {
                 int delta = (facing - direction) & 0xFFFFFF;
@@ -7105,15 +7111,17 @@ extern "C" void fn_800F7798(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
             }
             pBlock->mUnknown8 = direction;
             pBlock->mUnknown4 = direction;
-            flat.mX = toSpot.mX;
-            flat.mY = 0.0f;
             speed = pOther->mMotion.mUnknown28
                 / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+            // FAKEMATCH: flat.mY = toSpot.mY compiles away (the target has no trace of it); it stays only because it changes sched1's order of the copy and the speed math (see evidence.tsv).
+            flat.mX = toSpot.mX;
+            flat.mY = toSpot.mY;
+            flat.mY = 0.0f;
             if (Vec2Magnitude(&flat) > 1.5f) {
                 speed = 1.0f;
             }
             pBlock->mUnknown12 = speed;
-            pBlock->mUnknown12 = speed > 1.0f ? 1.0f : speed;
+            pBlock->mUnknown12 = pBlock->mUnknown12 > 1.0f ? 1.0f : pBlock->mUnknown12;
             if (MathAngleDiff(pBlock->mUnknown8, p->mMotion.mUnknown32) < 0xAAAAA) {
                 pBlock->mUnknown24 = 1;
             } else {
@@ -7121,16 +7129,15 @@ extern "C" void fn_800F7798(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
             }
         } else {
             if (p->mMotion.mPos.mY - pOther->mMotion.mPos.mY < 7.0f) {
-                int facing = pOther->mMotion.mUnknown32;
-
+                facing = pOther->mMotion.mUnknown32;
                 if (facing < 0x800000) {
                     direction = facing;
                 }
             }
-            pBlock->mUnknown24 = 0;
             pBlock->mUnknown8 = direction;
             pBlock->mUnknown4 = 0xC00000;
             pBlock->mUnknown12 = 0.66f;
+            pBlock->mUnknown24 = 0;
         }
     }
 }
@@ -7212,9 +7219,9 @@ extern "C" void fn_800F7B64(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
             }
         } else if (MathAngleDiff(pOther->mMotion.mUnknown32, 0) < 0x1C71C7
                    || MathAngleDiff(pOther->mMotion.mUnknown32, 0x800000) < 0x1C71C7) {
-            fn_800F7798(p, pOther, pOut);
+            AssignSteerFollowLateralTarget(p, pOther, pOut);
         } else {
-            fn_800F7314(p, pOther, pOut);
+            AssignSteerNonLateralTarget(p, pOther, pOut);
         }
     }
 }
@@ -7457,10 +7464,10 @@ extern "C" void fn_800F8A88(Object_80039F5C *p, Object_80039F5C *pOther) {
         out.mX = out.mY = out.mZ = 0.0f;
         switch (pBlock->mUnknown26) {
         case 0:
-            fn_800F7314(p, pOther, &out);
+            AssignSteerNonLateralTarget(p, pOther, &out);
             break;
         case 1:
-            fn_800F7798(p, pOther, &out);
+            AssignSteerFollowLateralTarget(p, pOther, &out);
             break;
         case 2:
             fn_800F7B64(p, pOther, &out);
@@ -8909,6 +8916,13 @@ extern "C" void AssignCoverReset(void) {
     }
 }
 
+static inline unsigned char SlotId_800FBB70(Object_80039F5C *p) {
+    if (p) {
+        return p->mIdBytes[1];
+    }
+    return 255;
+}
+
 extern "C" void fn_800FBB70(void) {
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     unsigned char i = 0;
@@ -9038,14 +9052,14 @@ extern "C" void fn_800FBB70(void) {
         }
         pp++;
     }
-    pRecord->mUnknown24[0] = pHigh1 ? pHigh1->mIdBytes[1] : 255;
-    pRecord->mUnknown24[1] = pHigh2 ? pHigh2->mIdBytes[1] : 255;
-    pRecord->mUnknown24[2] = pHigh3 ? pHigh3->mIdBytes[1] : 255;
-    pRecord->mUnknown24[3] = pSlot3 ? pSlot3->mIdBytes[1] : 255;
-    pRecord->mUnknown24[4] = pSlot4 ? pSlot4->mIdBytes[1] : 255;
-    pRecord->mUnknown24[5] = pLow3 ? pLow3->mIdBytes[1] : 255;
-    pRecord->mUnknown24[6] = pLow2 ? pLow2->mIdBytes[1] : 255;
-    pRecord->mUnknown24[7] = pLow1 ? pLow1->mIdBytes[1] : 255;
+    pRecord->mUnknown24[0] = SlotId_800FBB70(pHigh1);
+    pRecord->mUnknown24[1] = SlotId_800FBB70(pHigh2);
+    pRecord->mUnknown24[2] = SlotId_800FBB70(pHigh3);
+    pRecord->mUnknown24[3] = SlotId_800FBB70(pSlot3);
+    pRecord->mUnknown24[4] = SlotId_800FBB70(pSlot4);
+    pRecord->mUnknown24[5] = SlotId_800FBB70(pLow3);
+    pRecord->mUnknown24[6] = SlotId_800FBB70(pLow2);
+    pRecord->mUnknown24[7] = SlotId_800FBB70(pLow1);
     pRecord->mUnknown5 = 1;
 }
 

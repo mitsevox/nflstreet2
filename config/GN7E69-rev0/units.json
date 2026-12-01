@@ -14245,12 +14245,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F6C90",
-          "end": "0x800F7314"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F7B64",
           "end": "0x800F8828"
         },
         {
@@ -14489,14 +14483,6 @@
           {
             "function": "AssignSteerClampToField",
             "evidence": "evidence.tsv source-form 0x800F6B2C-0x800F6C90"
-          },
-          {
-            "function": "fn_800F7314",
-            "evidence": "evidence.tsv source-form 0x800F7314-0x800F7798"
-          },
-          {
-            "function": "fn_800F7798",
-            "evidence": "evidence.tsv source-form 0x800F7798-0x800F7B64"
           },
           {
             "function": "AssignBlockApplySideFlag",
