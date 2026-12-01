@@ -14253,12 +14253,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FCFC0",
-          "end": "0x800FD2AC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FD3F0",
           "end": "0x800FDAC8"
         },
         {
@@ -14485,10 +14479,6 @@
           {
             "function": "fn_800FCE58",
             "evidence": "evidence.tsv source-form 0x800FCE58-0x800FCFC0"
-          },
-          {
-            "function": "PlyrRunLegEnter",
-            "evidence": "evidence.tsv source-form 0x800FD2AC-0x800FD3F0"
           },
           {
             "function": "PlyrLineUpUpdate",

@@ -9526,10 +9526,15 @@ extern "C" void PlyrRunLegClampToField(Object_80039F5C *p, Block_800FD650 *pBloc
     }
 }
 
-extern "C" int PlyrRunLegEnter(Object_80039F5C *p) {
+extern "C" int PlyrRunLegEnter(Object_80039F5C *pObj) {
+    // FAKEMATCH: pBlock is declared before a local copy of the parameter so its
+    // pseudo is numbered first and wins the exact global-alloc tie with p.
+    Block_800FD650 *pBlock;
+    Object_80039F5C *p = pObj;
     Vector_80039F5C *pPos = &p->mMotion.mPos;
-    Block_800FD650 *pBlock = (Block_800FD650 *)&p->mUnknown336;
     FieldPoint_t offset;
+
+    pBlock = (Block_800FD650 *)&p->mUnknown336;
 
     pBlock->mUnknown16 = (p->mpState->mUnknown2 << 17) & 0xFFFFFF;
     if (ScrmHasFieldFlippedInPlay()) {
