@@ -14066,12 +14066,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F6AD8",
-          "end": "0x800F6B2C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F6C90",
           "end": "0x800F8828"
         },
         {
@@ -14114,12 +14108,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FCFC0",
-          "end": "0x800FD2AC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FD3F0",
           "end": "0x800FDAC8"
         },
         {
@@ -14132,12 +14120,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FEDBC",
-          "end": "0x800FF094"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FF538",
           "end": "0x80100BF8"
         },
         {
@@ -14186,24 +14168,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801101DC",
-          "end": "0x80110B00"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80110C10",
           "end": "0x80113C20"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80113E74",
-          "end": "0x80114EE4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80114F64",
           "end": "0x8011569C"
         },
         {
@@ -14216,7 +14186,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80116880",
-          "end": "0x8011BAE0"
+          "end": "0x8011BCDC"
         },
         {
           "section": ".text",
@@ -14308,10 +14278,6 @@
             "evidence": "evidence.tsv source-form 0x800F69C0-0x800F6AD8"
           },
           {
-            "function": "AssignSteerClampToField",
-            "evidence": "evidence.tsv source-form 0x800F6B2C-0x800F6C90"
-          },
-          {
             "function": "AssignBlockApplySideFlag",
             "evidence": "evidence.tsv source-form 0x800F8828-0x800F88E4"
           },
@@ -14348,20 +14314,12 @@
             "evidence": "evidence.tsv source-form 0x800FCE58-0x800FCFC0"
           },
           {
-            "function": "PlyrRunLegEnter",
-            "evidence": "evidence.tsv source-form 0x800FD2AC-0x800FD3F0"
-          },
-          {
             "function": "PlyrLineUpUpdate",
             "evidence": "evidence.tsv source-form 0x800FDAC8-0x800FDFD8"
           },
           {
             "function": "fn_800FEB60",
             "evidence": "evidence.tsv source-form 0x800FEB60-0x800FEDBC"
-          },
-          {
-            "function": "PlyrGotoPointUpdate",
-            "evidence": "evidence.tsv source-form 0x800FF094-0x800FF538"
           },
           {
             "function": "AssignPassApplyError",
@@ -14396,16 +14354,8 @@
             "evidence": "evidence.tsv source-form 0x801100E8-0x801101DC"
           },
           {
-            "function": "CarrierSpinInput",
-            "evidence": "evidence.tsv source-form 0x80110B00-0x80110C10"
-          },
-          {
             "function": "PlyrHitImpactEnter",
             "evidence": "evidence.tsv source-form 0x80113C20-0x80113E74"
-          },
-          {
-            "function": "PlyrHitGetPowerRatio",
-            "evidence": "evidence.tsv source-form 0x80114EE4-0x80114F64"
           },
           {
             "function": "AssignZoneComputeSpot",
@@ -14418,10 +14368,6 @@
           {
             "function": "AssignZoneIsTargetCovered",
             "evidence": "evidence.tsv source-form 0x801167C4-0x80116880"
-          },
-          {
-            "function": "AssignEngageGetFocusPoint",
-            "evidence": "evidence.tsv source-form 0x8011BAE0-0x8011BCDC"
           },
           {
             "function": "fn_8011BCDC",

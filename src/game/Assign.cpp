@@ -53,6 +53,9 @@
 #include "game/Record_800CE608.h"
 #include "game/MiniGameC.h"
 
+/* Compiled-out assert of the release build. */
+#define ASSIGN_ASSERT(e) do { } while (0)
+
 /* Views of the block at player +336. Only the accessed fields
    are declared. */
 struct Block_800FBAA8 {
@@ -6791,20 +6794,18 @@ extern "C" void AssignSteerClampToField(PlyrInfo_t *p, Vec3_t *pDelta) {
         float limit;
 
         origin = ScrmGetBallSpot();
-        // FAKEMATCH: mY goes through a pointer to target while mX is accessed directly, as the target's 4(r31) / 16(r1) accesses show
-        FieldPoint_t *pTarget = &target;
-        Vec2Add(pTarget, &p->mMotion.mPos, pDelta);
+        Vec2Add(&target, &p->mMotion.mPos, pDelta);
         if (fabsf(target.mX) < 4.0f) {
             limit = origin.mY + _Assign_fSteerMinDepth;
-            pTarget->mY = pTarget->mY < limit ? limit : pTarget->mY;
+            target.mY = target.mY < limit ? limit : target.mY;
         } else {
             limit = origin.mY - 1.0f;
-            pTarget->mY = pTarget->mY < limit ? limit : pTarget->mY;
+            target.mY = target.mY < limit ? limit : target.mY;
         }
-        pTarget->mY = pTarget->mY > ScrmGetEndLineY() - 5.0f ? ScrmGetEndLineY() - 5.0f : pTarget->mY;
+        target.mY = target.mY > ScrmGetEndLineY() - 5.0f ? ScrmGetEndLineY() - 5.0f : target.mY;
         target.mX = target.mX < 2.5f - ScrmGetSidelineX() ? 2.5f - ScrmGetSidelineX()
                   : (target.mX > ScrmGetSidelineX() - 2.5f ? ScrmGetSidelineX() - 2.5f : target.mX);
-        Vec2Sub(pDelta, pTarget, &p->mMotion.mPos);
+        Vec2Sub(pDelta, &target, &p->mMotion.mPos);
     }
 }
 
@@ -9526,10 +9527,15 @@ extern "C" void PlyrRunLegClampToField(PlyrInfo_t *p, Block_800FD650 *pBlock) {
     }
 }
 
-extern "C" int PlyrRunLegEnter(PlyrInfo_t *p) {
+extern "C" int PlyrRunLegEnter(PlyrInfo_t *pObj) {
+    // FAKEMATCH: pBlock is declared before a local copy of the parameter so its
+    // pseudo is numbered first and wins the exact global-alloc tie with p.
+    Block_800FD650 *pBlock;
+    PlyrInfo_t *p = pObj;
     Vec3_t *pPos = &p->mMotion.mPos;
-    Block_800FD650 *pBlock = (Block_800FD650 *)&p->mUnknown336;
     FieldPoint_t offset;
+
+    pBlock = (Block_800FD650 *)&p->mUnknown336;
 
     pBlock->mUnknown16 = (p->mpState->mUnknown2 << 17) & 0xFFFFFF;
     if (ScrmHasFieldFlippedInPlay()) {
@@ -10409,6 +10415,8 @@ int PlyrGotoPointUpdate(PlyrInfo_t *p)
                 p->mUnknown512.mUnknown4 = s->mUnknown16;
                 p->mUnknown512.mUnknown8 = s->mUnknown16;
                 p->mUnknown512.mUnknown0 = rate;
+                // FAKEMATCH: compiled-out assert; its empty loop keeps sched1 from issuing the 6 ahead of the +516/+520 copies
+                ASSIGN_ASSERT(s != 0);
                 s->mUnknown3Byte = 6;
                 break;
             }
@@ -17498,31 +17506,32 @@ extern "C" int CarrierSpinInput(PlyrInfo_t *p)
 
     if (pState->mUnknown12 == 0) {
         pState->mUnknown4 = (short)(pState->mUnknown4 - 1);
-        if (pState->mUnknown4 > 0) {
-            PlyrCtrlReadInput(p, &input);
-            if (input.mUnknown4 != 0.0f) {
-                if (input.mUnknown4 < 0.0f) {
-                    p->mpState->mUnknown2 = 1;
-                } else {
-                    p->mpState->mUnknown2 = 2;
-                }
-            } else if (input.mUnknown0 & 4) {
-                p->mpState->mUnknown2 = 1;
-            } else if (input.mUnknown0 & 8) {
+        if (pState->mUnknown4 <= 0) {
+            done = 1;
+            goto end;
+        }
+        PlyrCtrlReadInput(p, &input);
+        if (input.mUnknown4 != 0.0f) {
+            if (input.mUnknown4 > 0.0f) {
                 p->mpState->mUnknown2 = 2;
+            } else {
+                p->mpState->mUnknown2 = 1;
             }
-            if (pState->mUnknown13) {
-                if (input.mUnknown72[0] == 1.0f || input.mUnknown72[0] < pState->mUnknown0) {
-                    done = 1;
-                } else {
-                    pState->mUnknown0 = input.mUnknown72[0];
-                }
-            } else if (!(input.mUnknown93 & 2)) {
+        } else if (input.mUnknown0 & 4) {
+            p->mpState->mUnknown2 = 1;
+        } else if (input.mUnknown0 & 8) {
+            p->mpState->mUnknown2 = 2;
+        }
+        if (pState->mUnknown13) {
+            if (input.mUnknown72[0] == 1.0f || input.mUnknown72[0] < pState->mUnknown0) {
                 done = 1;
+            } else {
+                pState->mUnknown0 = input.mUnknown72[0];
             }
-        } else {
+        } else if (!(input.mUnknown93 & 2)) {
             done = 1;
         }
+    end:
         if (done == 1) {
             p->mpState->mUnknown1 = 2;
             pState->mUnknown12 = done;
@@ -19463,8 +19472,8 @@ extern "C" PlyrInfo_t *PlyrHitGetOpponent(PlyrInfo_t *p)
 
 extern "C" float PlyrHitGetPowerRatio(PlyrInfo_t *pA, PlyrInfo_t *pB)
 {
-    float a = pA->mUnknown2904Float * _Assign_fHitBonusScale + pA->mRatings[2];
-    float b = pB->mUnknown2904Float * _Assign_fHitBonusScale + pB->mRatings[5];
+    float a = pA->mRatings[2] + pA->mUnknown2904Float * _Assign_fHitBonusScale;
+    float b = pB->mRatings[5] + pB->mUnknown2904Float * _Assign_fHitBonusScale;
     float ratio = a / (a + b);
 
     return ratio * (_Assign_fHitPowerMax - _Assign_fHitPowerMin) + _Assign_fHitPowerMin;
@@ -22121,6 +22130,7 @@ extern "C" void AssignEngageGetFocusPoint(Pair_8011BAE0 *pOut)
     int kicking = ScrmTestPlayFlag(0);
     int offense = AssignIsPlayType11To18();
     FieldPoint_t origin;
+    FieldPoint_t offset;
 
     origin = ScrmGetBallSpot();
     if (!kicking && offense) {
@@ -22137,13 +22147,16 @@ extern "C" void AssignEngageGetFocusPoint(Pair_8011BAE0 *pOut)
             }
             pOut->mUnknown4 = ScrmGetBallSpot().mY - 1.0f;
         } else {
+            // FAKEMATCH: dead const call; its field reads survive cse1, so purge_addressof puts offset in the
+            // frame before origin (offset 0x28, origin 0x30 as in the target); flow then deletes the call
+            extern int MathArcTan2(float, float) __attribute__((const));
+
+            MathArcTan2(offset.mY, offset.mX);
             pOut->mUnknown0 = AssignPlayInfoGetSpotX();
             pOut->mUnknown4 = origin.mY - 1.0f;
         }
     } else if (pCarrier != 0) {
         if (offense || kicking) {
-            FieldPoint_t offset;
-
         lead:
             Vec2Scale(&offset, &pCarrier->mMotion.mUnknown40, 5.0f);
             Vec2Add(pOut, &pCarrier->mMotion.mPos, &offset);
