@@ -5433,53 +5433,49 @@ extern "C" void fn_800F30AC(Object_80039F5C *p, Object_80039F5C *pOther, Points_
     Block_800F4A74 *pBlock = (Block_800F4A74 *)&p->mUnknown336;
     Vector_80039F5C target = pInfo->mUnknown16;
     Vector_80039F5C origin = pInfo->mUnknown4;
-    Vector_80039F5C delta;
-    Vector_80039F5C *pDelta = &delta;
+    FieldPoint_t delta;
     int heading;
     int angle;
     int turn;
-    int result;
 
-    Vec2Sub(pDelta, &origin, &target);
-    heading = MathArcTan2(pDelta->mY, pDelta->mX);
+    Vec2Sub(&delta, &origin, &target);
+    heading = MathArcTan2(delta.mY, delta.mX);
     if (pOther != 0) {
-        Vec2Sub(pDelta, &origin, &pOther->mMotion.mPos);
-        if (Vec2Magnitude(pDelta) > 2.0f) {
-            angle = MathArcTan2(pDelta->mY, pDelta->mX);
+        Vec2Sub(&delta, &origin, &pOther->mMotion.mPos);
+        if (Vec2Magnitude(&delta) > 2.0f) {
+            angle = MathArcTan2(delta.mY, delta.mX);
             turn = MathAngleDiff(heading, angle);
             if (turn <= 0x1FFFFF) {
-                result = 0;
+                pBlock->mUnknown24 = 0;
             } else if (turn > 0x600000) {
-                result = 1;
-            } else if (((heading - angle) & 0xFFFFFF) > 0x7FFFFF) {
-                result = 3;
+                pBlock->mUnknown24 = 1;
+            } else if (((heading - angle) & 0xFFFFFF) <= 0x7FFFFF) {
+                pBlock->mUnknown24 = 2;
             } else {
-                result = 2;
+                pBlock->mUnknown24 = 3;
             }
         } else {
-            result = 4;
+            pBlock->mUnknown24 = 4;
         }
     } else {
-        result = 1;
+        pBlock->mUnknown24 = 1;
     }
-    pBlock->mUnknown24 = result;
-    Vec2Sub(pDelta, &origin, &p->mMotion.mPos);
-    if (Vec2Magnitude(pDelta) > 2.0f) {
-        angle = MathArcTan2(pDelta->mY, pDelta->mX);
+    Vec2Sub(&delta, &origin, &p->mMotion.mPos);
+    if (Vec2Magnitude(&delta) > 2.0f) {
+        angle = MathArcTan2(delta.mY, delta.mX);
         turn = MathAngleDiff(heading, angle);
         if (turn <= 0x1FFFFF) {
-            result = 0;
+            pBlock->mUnknown20 = 0;
         } else if (turn > 0x600000) {
-            result = 1;
-        } else if (((heading - angle) & 0xFFFFFF) > 0x7FFFFF) {
-            result = 3;
+            pBlock->mUnknown20 = 1;
+        } else if (((heading - angle) & 0xFFFFFF) <= 0x7FFFFF) {
+            pBlock->mUnknown20 = 2;
         } else {
-            result = 2;
+            pBlock->mUnknown20 = 3;
         }
     } else {
-        result = 4;
+        pBlock->mUnknown20 = 4;
     }
-    pBlock->mUnknown20 = result;
 }
 
 extern "C" void JumpBallChaseResetBlock(Object_80039F5C *p, Block_800F4A74 *pBlock, Points_800F3A6C *pInfo) {

@@ -14175,12 +14175,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800EFC68",
-          "end": "0x800F30AC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F3284",
           "end": "0x800F3344"
         },
         {
@@ -14420,10 +14414,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "fn_800F30AC",
-            "evidence": "evidence.tsv source-form 0x800F30AC-0x800F3284"
-          },
           {
             "function": "fn_800F3344",
             "evidence": "evidence.tsv source-form 0x800F3344-0x800F3838"
