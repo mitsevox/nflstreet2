@@ -8012,12 +8012,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8002B8F8",
-          "end": "0x8002BDC4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8002BE28",
           "end": "0x8002D060"
         },
         {
@@ -8059,10 +8053,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "ReplayRecordUpdate",
-            "evidence": "evidence.tsv source-form 0x8002BDC4-0x8002BE28"
-          },
           {
             "function": "ReplayIsShowing",
             "evidence": "evidence.tsv source-form 0x8002D060-0x8002D0AC"
@@ -9019,12 +9009,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80150710",
-          "end": "0x8015076C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801507E0",
           "end": "0x80150AC4"
         },
         {
@@ -9146,10 +9130,6 @@
           {
             "function": "OnEnter__24MiniGameJumpBallPreGameCf",
             "evidence": "evidence.tsv source-form 0x801503BC-0x80150710"
-          },
-          {
-            "function": "OnExit__24MiniGameJumpBallPreGameC",
-            "evidence": "evidence.tsv source-form 0x8015076C-0x801507E0"
           },
           {
             "function": "OnUpdate__27MiniGameJumpBallDuringPlayCf",
