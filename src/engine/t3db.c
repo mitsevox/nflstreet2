@@ -1126,7 +1126,9 @@ int TDbIdxCreate(int db, int tbl, int idx, TDbIdxCol_801F9E84 *pCols, struct TDb
         return 3;
     }
     if (err == 0) {
-        if (FindIdx_801F9E84(pTbl->pIdx, idx) != 0) {
+        /* FAKEMATCH: the volatile view of pTbl keeps gcse from reusing this load for the later
+           reads, which reload the stack slot as the target does */
+        if (FindIdx_801F9E84((*(TDbTbl_801F88F0 *volatile *)&pTbl)->pIdx, idx) != 0) {
             err = 0xC;
         }
         if (err == 0) {
