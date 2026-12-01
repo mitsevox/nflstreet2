@@ -25476,7 +25476,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800DB7A4",
-          "end": "0x800DCC14"
+          "end": "0x800DCE2C"
         },
         {
           "section": ".text",
@@ -25508,10 +25508,6 @@
           {
             "function": "PlayerActionAnimTossUpdate",
             "evidence": "evidence.tsv source-form 0x800DB688-0x800DB7A4"
-          },
-          {
-            "function": "PlayerActionAnimSpeedBlendPhase",
-            "evidence": "evidence.tsv source-form 0x800DCC14-0x800DCE2C"
           },
           {
             "function": "PlayerActionAnimScoreReaction",
