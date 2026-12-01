@@ -22233,7 +22233,7 @@
     {
       "source": "src/engine/lzm.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/lzm.c and its function, name and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the three holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole (.sdata 0x803EC578, .sbss 0x803ED414, .data 0x80301940 GCmpTypeLZM).",
+      "evidence": "evidence.tsv unit row of src/engine/lzm.c and its function, name and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the two holdouts (sFlushMatch exact since wave g1, 2026-12-01), whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole (.sdata 0x803EC578, .sbss 0x803ED414, .data 0x80301940 GCmpTypeLZM).",
       "sections": [
         {
           "section": ".text",
@@ -22245,12 +22245,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8028156C",
-          "end": "0x80281590"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80281938",
           "end": "0x80281940"
         },
         {
@@ -22283,10 +22277,6 @@
           {
             "function": "sFlushBuffer",
             "evidence": "evidence.tsv source-form 0x8028113C-0x8028156C"
-          },
-          {
-            "function": "sFlushMatch",
-            "evidence": "evidence.tsv source-form 0x80281590-0x80281938"
           },
           {
             "function": "_LZMCoProcess",
@@ -22343,18 +22333,12 @@
     {
       "source": "src/engine/rescache.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x801F2E54-0x801F3308 and native initialized data rows; four exact functions link with two documented holdouts.",
+      "evidence": "evidence.tsv unit row 0x801F2E54-0x801F3308 and native initialized data rows; five exact functions link with one documented holdout (ResCacheWrite; ResCacheOpen exact since wave g1, 2026-12-01).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801F2E54",
-          "end": "0x801F2EE0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F30CC",
           "end": "0x801F318C"
         },
         {
@@ -22373,15 +22357,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "ResCacheOpen",
-            "evidence": "evidence.tsv source-form 0x801F2EE0-0x801F30CC"
-          },
-          {
             "function": "ResCacheWrite",
             "evidence": "evidence.tsv source-form 0x801F318C-0x801F3308"
           }
         ],
-        "evidence": "PR #1401 merge notes; the two original instruction ranges remain linked and their source is registered for comparison."
+        "evidence": "PR #1401 merge notes; the original instruction range of the remaining holdout stays linked and its source is registered for comparison."
       }
     },
     {
@@ -28657,19 +28637,13 @@
     },
     {
       "source": "src/engine/uigimagenode.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/uigimagenode.c (0x8021EFD8-0x80220B4C) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 13 of 14 functions exact, the holdout UIGImageNodeRender keeps the original bytes. The COMMON GX light LLUIGTexLightObj 0x803E9880-0x803E98C0, shared with uigcurverender.c and uigarc.c, is placed by its storage map (data row; COMMON ruling (a) of #1329).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/uigimagenode.c (0x8021EFD8-0x80220B4C) and the data rows of its whole data sections; the whole file linked (its last holdout UIGImageNodeRender exact since wave g1, 2026-12-01). The COMMON GX light LLUIGTexLightObj 0x803E9880-0x803E98C0, shared with uigcurverender.c and uigarc.c, is placed by its storage map (data row; COMMON ruling (a) of #1329).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8021EFD8",
-          "end": "0x8021F984"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8021FB30",
           "end": "0x80220B4C"
         },
         {
@@ -28691,15 +28665,6 @@
           "end": "0x803ECFFC"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "UIGImageNodeRender",
-            "evidence": "evidence.tsv source-form 0x8021F984-0x8021FB30"
-          }
-        ],
-        "evidence": "lane e1b merge notes (PR #1455 holdouts table): src/engine/uigimagenode.c holds out UIGImageNodeRender (UIGImageNodeSendTextured and UIGImageNodeSendColored matched in round 5)."
-      },
       "storage": [
         {
           "symbol": "LLUIGTexLightObj",
@@ -28710,13 +28675,13 @@
     },
     {
       "source": "src/engine/UIGColorStyle.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/UIGColorStyle.c (0x80220B4C-0x80220CDC) and the data rows of its .sdata and .sbss; linked with holdouts (owner ruling of 2026-11-20): 4 of 5 functions exact, the holdout keeps the original bytes.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/UIGColorStyle.c (0x80220B4C-0x80220CDC) and the data rows of its .sdata and .sbss; the whole file linked (its last holdout UIGCSGetColorStyle exact since wave g1, 2026-12-01).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x80220BE0",
+          "start": "0x80220B4C",
           "end": "0x80220CDC"
         },
         {
@@ -28731,16 +28696,7 @@
           "start": "0x803ECFFC",
           "end": "0x803ED00C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "UIGCSGetColorStyle",
-            "evidence": "evidence.tsv source-form 0x80220B4C-0x80220BE0"
-          }
-        ],
-        "evidence": "lane e1b merge notes (PR #1455 holdouts table): src/engine/UIGColorStyle.c holds out UIGCSGetColorStyle."
-      }
+      ]
     },
     {
       "source": "src/engine/uigrender.c",
@@ -28807,13 +28763,13 @@
     {
       "source": "src/engine/lzh.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/lzh.c (0x802821E8-0x802856D8); linked with holdouts (owner ruling of 2026-11-20): 32 of 37 functions exact, the 5 holdouts keep the original bytes. Its data sections are linked from the compiled object (da2 wave, lane da2b): .rodata 0x802C2848-0x802C292C (the four code sets and the length/position tables), .bss 0x803B53FC-0x803BA580 (its last object _LZH_UnusedTail 0x803B7ED4-0x803BA580 placed under #1528 ruling 5), .sdata 0x803EC584-0x803EC588 and .sbss 0x803ED420-0x803ED4B8 (their data rows; NASCAR 2005 names and sizes).",
+      "evidence": "evidence.tsv unit row of src/engine/lzh.c (0x802821E8-0x802856D8); linked with holdouts (owner ruling of 2026-11-20): 33 of 37 functions exact, the 4 holdouts keep the original bytes. Its data sections are linked from the compiled object (da2 wave, lane da2b): .rodata 0x802C2848-0x802C292C (the four code sets and the length/position tables), .bss 0x803B53FC-0x803BA580 (its last object _LZH_UnusedTail 0x803B7ED4-0x803BA580 placed under #1528 ruling 5), .sdata 0x803EC584-0x803EC588 and .sbss 0x803ED420-0x803ED4B8 (their data rows; NASCAR 2005 names and sizes).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x80283E48",
-          "end": "0x8028410C"
+          "start": "0x802821E8",
+          "end": "0x8028291C"
         },
         {
           "section": ".text",
@@ -28824,8 +28780,8 @@
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x802821E8",
-          "end": "0x8028291C"
+          "start": "0x80283E48",
+          "end": "0x8028410C"
         },
         {
           "section": ".text",
@@ -28837,12 +28793,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80284F78",
-          "end": "0x80284FB8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x802851E8",
           "end": "0x802856D8"
         },
         {
@@ -28887,13 +28837,9 @@
           {
             "function": "_LZHHuffDecodeBuildTree",
             "evidence": "evidence.tsv source-form 0x80284E70-0x80284F78"
-          },
-          {
-            "function": "_LZHHuffDecodeBuildTableR",
-            "evidence": "evidence.tsv source-form 0x80284FB8-0x802851E8"
           }
         ],
-        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/lzh.c holds out _LZHCoStart, _LZHDecStart, _LZHEncodeInput, _LZHEncodeCodeBufferStart, _LZHDecodeInputFull, _LZHMemDecodeInput, _LZHHuffDecodeBuildTree, _LZHHuffDecodeBuildTableR, _LZHHeapPop (lane 8 merge notes, 2026-11-27: _LZHMemProcess, _LZHEncodeCodeBuffer, _LZHDecodeNewBlock, _LZHDecodeInput, _LZHReadBits and _LZHMemDecodeNewBlock made exact; lane 8 follow-up: _LZHProcess; round 6 lane 5 merge notes, 2026-11-27: _LZHHeapPop, _LZHCoStart, _LZHDecStart and _LZHEncodeCodeBufferStart made exact)."
+        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/lzh.c holds out _LZHCoStart, _LZHDecStart, _LZHEncodeInput, _LZHEncodeCodeBufferStart, _LZHDecodeInputFull, _LZHMemDecodeInput, _LZHHuffDecodeBuildTree, _LZHHuffDecodeBuildTableR, _LZHHeapPop (lane 8 merge notes, 2026-11-27: _LZHMemProcess, _LZHEncodeCodeBuffer, _LZHDecodeNewBlock, _LZHDecodeInput, _LZHReadBits and _LZHMemDecodeNewBlock made exact; lane 8 follow-up: _LZHProcess; round 6 lane 5 merge notes, 2026-11-27: _LZHHeapPop, _LZHCoStart, _LZHDecStart and _LZHEncodeCodeBufferStart made exact).; wave g1 lane g1e, 2026-12-01: _LZHHuffDecodeBuildTableR made exact)."
       }
     },
     {
