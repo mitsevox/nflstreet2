@@ -869,19 +869,13 @@
     },
     {
       "source": "src/game/SndgEvents.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row of src/game/SndgEvents.cpp (0x8006F810-0x80071C3C) and the data row 0x80290B58-0x80290BC8 of its whole .rodata (pools and the two constant tables); linked with holdouts (owner ruling of 2026-11-20): 36 of 37 functions exact, the holdout keeps the original bytes. Its .bss _SndgEvent_DelayedPos 0x8030AA7C-0x8030AA88 and .sbss (nine pool handles 0x803EC820-0x803EC844) are linked from the compiled object (data rows).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row of src/game/SndgEvents.cpp (0x8006F810-0x80071C3C) and the data row 0x80290B58-0x80290BC8 of its whole .rodata (pools and the two constant tables); the whole file linked (its last holdout SndgEventGetSurfaceSfx exact since wave g1, 2026-12-01). Its .bss _SndgEvent_DelayedPos 0x8030AA7C-0x8030AA88 and .sbss (nine pool handles 0x803EC820-0x803EC844) are linked from the compiled object (data rows).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8006F810",
-          "end": "0x80071BDC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80071C2C",
           "end": "0x80071C3C"
         },
         {
@@ -902,16 +896,7 @@
           "start": "0x803EC820",
           "end": "0x803EC844"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SndgEventGetSurfaceSfx",
-            "evidence": "evidence.tsv source-form 0x80071BDC-0x80071C2C"
-          }
-        ],
-        "evidence": "x1f merge notes (swarm x1 tracking table): src/game/SndgEvents.cpp holds out fn_8006F850 and fn_80071BDC; wave p1 lane p1e made SndgEventProcess (fn_8006F850) exact, leaving SndgEventGetSurfaceSfx (fn_80071BDC)."
-      }
+      ]
     },
     {
       "source": "src/game/OptionRun.cpp",
@@ -3562,12 +3547,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800872E8",
-          "end": "0x8008775C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80087880",
           "end": "0x80087BE4"
         },
         {
@@ -3594,10 +3573,6 @@
           {
             "function": "StoreCountItems",
             "evidence": "evidence.tsv source-form 0x80087128-0x800872E8"
-          },
-          {
-            "function": "StoreTeamCreate",
-            "evidence": "evidence.tsv source-form 0x8008775C-0x80087880"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (round 2 lane 3 holdout table)"
@@ -7987,12 +7962,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8002B8F8",
-          "end": "0x8002BDC4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8002BE28",
           "end": "0x8002D060"
         },
         {
@@ -8034,10 +8003,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "ReplayRecordUpdate",
-            "evidence": "evidence.tsv source-form 0x8002BDC4-0x8002BE28"
-          },
           {
             "function": "ReplayIsShowing",
             "evidence": "evidence.tsv source-form 0x8002D060-0x8002D0AC"
@@ -8958,12 +8923,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8014E220",
-          "end": "0x8014F19C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8014F36C",
           "end": "0x8014FDD0"
         },
         {
@@ -8982,18 +8941,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8015034C",
-          "end": "0x801503BC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80150710",
-          "end": "0x8015076C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801507E0",
           "end": "0x80150AC4"
         },
         {
@@ -9081,10 +9028,6 @@
             "evidence": "evidence.tsv source-form 0x8014DDCC-0x8014E220"
           },
           {
-            "function": "UpdateRecords__21MiniGameCrushCarrierC",
-            "evidence": "evidence.tsv source-form 0x8014F19C-0x8014F36C"
-          },
-          {
             "function": "IsBestPlayerStat__21MiniGameCrushCarrierCiiiP10PlyrInfo_tii",
             "evidence": "evidence.tsv source-form 0x8014FDD0-0x8014FF2C"
           },
@@ -9095,14 +9038,6 @@
           {
             "function": "MiniGameJumpBallEndRound",
             "evidence": "evidence.tsv source-form 0x801502B4-0x8015034C"
-          },
-          {
-            "function": "OnEnter__24MiniGameJumpBallPreGameCf",
-            "evidence": "evidence.tsv source-form 0x801503BC-0x80150710"
-          },
-          {
-            "function": "OnExit__24MiniGameJumpBallPreGameC",
-            "evidence": "evidence.tsv source-form 0x8015076C-0x801507E0"
           },
           {
             "function": "OnUpdate__27MiniGameJumpBallDuringPlayCf",
