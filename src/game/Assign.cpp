@@ -53,6 +53,9 @@
 #include "game/Record_800CE608.h"
 #include "game/MiniGameC.h"
 
+/* Compiled-out assert of the release build. */
+#define ASSIGN_ASSERT(e) do { } while (0)
+
 /* Views of the block at player +336. Only the accessed fields
    are declared. */
 struct Block_800FBAA8 {
@@ -10412,6 +10415,8 @@ int PlyrGotoPointUpdate(Object_80039F5C *p)
                 p->mUnknown512.mUnknown4 = s->mUnknown16;
                 p->mUnknown512.mUnknown8 = s->mUnknown16;
                 p->mUnknown512.mUnknown0 = rate;
+                // FAKEMATCH: compiled-out assert; its empty loop keeps sched1 from issuing the 6 ahead of the +516/+520 copies
+                ASSIGN_ASSERT(s != 0);
                 s->mUnknown3Byte = 6;
                 break;
             }

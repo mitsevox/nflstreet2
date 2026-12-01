@@ -14259,12 +14259,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FEDBC",
-          "end": "0x800FF094"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FF538",
           "end": "0x80100BF8"
         },
         {
@@ -14465,10 +14459,6 @@
           {
             "function": "fn_800FEB60",
             "evidence": "evidence.tsv source-form 0x800FEB60-0x800FEDBC"
-          },
-          {
-            "function": "PlyrGotoPointUpdate",
-            "evidence": "evidence.tsv source-form 0x800FF094-0x800FF538"
           },
           {
             "function": "AssignPassApplyError",
