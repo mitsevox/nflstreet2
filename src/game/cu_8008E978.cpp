@@ -7843,13 +7843,13 @@ extern "C" int TurboGetFlag(Object_80039F5C *p);
 
 extern "C" int TurboFind(Object_80039F5C *p, unsigned char *pOut, int second);
 
-extern "C" int _FocusSlotsCompare(void *p, void *q);
+extern "C" int _TurboCompare(void *p, void *q);
 
-extern "C" int _FocusSlotsSave(void *p, void *pBuffer);
+extern "C" int _TurboSave(void *p, void *pBuffer);
 
-extern "C" int _FocusSlotsLoad(void *p, void *pBuffer);
+extern "C" int _TurboLoad(void *p, void *pBuffer);
 
-extern "C" int _FocusSlotsGetSize(void *p);
+extern "C" int _TurboGetSize(void *p);
 
 extern "C" unsigned int TurboGetKindValue(Object_80039F5C *p, int kind);
 
@@ -34955,7 +34955,7 @@ extern "C" int TurboFind(Object_80039F5C *p, unsigned char *pOut, int second)
     return found;
 }
 
-extern "C" int _FocusSlotsCompare(void *p, void *q)
+extern "C" int _TurboCompare(void *p, void *q)
 {
     Block_800C9D6C *pBlock = (Block_800C9D6C *)p;
     Block_800C9D6C *pOther = (Block_800C9D6C *)q;
@@ -34986,19 +34986,19 @@ extern "C" int _FocusSlotsCompare(void *p, void *q)
     return result;
 }
 
-extern "C" int _FocusSlotsSave(void *p, void *pBuffer)
+extern "C" int _TurboSave(void *p, void *pBuffer)
 {
     *(Block_800C9D6C *)pBuffer = *(Block_800C9D6C *)p;
     return 1;
 }
 
-extern "C" int _FocusSlotsLoad(void *p, void *pBuffer)
+extern "C" int _TurboLoad(void *p, void *pBuffer)
 {
     *(Block_800C9D6C *)p = *(Block_800C9D6C *)pBuffer;
     return 1;
 }
 
-extern "C" int _FocusSlotsGetSize(void *p)
+extern "C" int _TurboGetSize(void *p)
 {
     return sizeof(Block_800C9D6C);
 }
@@ -35270,8 +35270,8 @@ extern "C" void TurboInit(unsigned char a, unsigned char b)
     Block_800C9D6C *pBlock;
     unsigned char i;
 
-    SyncStateSetCallbacks(pHandle, 0, 0, 0, _FocusSlotsCompare);
-    SyncStateSetSaveCallbacks(pHandle, _FocusSlotsSave, _FocusSlotsGetSize, _FocusSlotsLoad);
+    SyncStateSetCallbacks(pHandle, 0, 0, 0, _TurboCompare);
+    SyncStateSetSaveCallbacks(pHandle, _TurboSave, _TurboGetSize, _TurboLoad);
     pBlock = (Block_800C9D6C *)SyncStateGetData(pHandle);
     pBlock->mCounts[0] = a;
     pBlock->mCounts[1] = b;

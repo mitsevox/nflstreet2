@@ -16948,22 +16948,22 @@
           "end": "0x800C92CC"
         },
         {
-          "symbol": "_FocusSlotsCompare",
+          "symbol": "_TurboCompare",
           "start": "0x800C92CC",
           "end": "0x800C94BC"
         },
         {
-          "symbol": "_FocusSlotsSave",
+          "symbol": "_TurboSave",
           "start": "0x800C94BC",
           "end": "0x800C9508"
         },
         {
-          "symbol": "_FocusSlotsLoad",
+          "symbol": "_TurboLoad",
           "start": "0x800C9508",
           "end": "0x800C9554"
         },
         {
-          "symbol": "_FocusSlotsGetSize",
+          "symbol": "_TurboGetSize",
           "start": "0x800C9554",
           "end": "0x800C955C"
         },
