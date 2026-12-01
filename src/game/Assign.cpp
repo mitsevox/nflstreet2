@@ -6791,20 +6791,18 @@ extern "C" void AssignSteerClampToField(Object_80039F5C *p, Vector_80039F5C *pDe
         float limit;
 
         origin = ScrmGetBallSpot();
-        // FAKEMATCH: mY goes through a pointer to target while mX is accessed directly, as the target's 4(r31) / 16(r1) accesses show
-        FieldPoint_t *pTarget = &target;
-        Vec2Add(pTarget, &p->mMotion.mPos, pDelta);
+        Vec2Add(&target, &p->mMotion.mPos, pDelta);
         if (fabsf(target.mX) < 4.0f) {
             limit = origin.mY + _Assign_fSteerMinDepth;
-            pTarget->mY = pTarget->mY < limit ? limit : pTarget->mY;
+            target.mY = target.mY < limit ? limit : target.mY;
         } else {
             limit = origin.mY - 1.0f;
-            pTarget->mY = pTarget->mY < limit ? limit : pTarget->mY;
+            target.mY = target.mY < limit ? limit : target.mY;
         }
-        pTarget->mY = pTarget->mY > ScrmGetEndLineY() - 5.0f ? ScrmGetEndLineY() - 5.0f : pTarget->mY;
+        target.mY = target.mY > ScrmGetEndLineY() - 5.0f ? ScrmGetEndLineY() - 5.0f : target.mY;
         target.mX = target.mX < 2.5f - ScrmGetSidelineX() ? 2.5f - ScrmGetSidelineX()
                   : (target.mX > ScrmGetSidelineX() - 2.5f ? ScrmGetSidelineX() - 2.5f : target.mX);
-        Vec2Sub(pDelta, pTarget, &p->mMotion.mPos);
+        Vec2Sub(pDelta, &target, &p->mMotion.mPos);
     }
 }
 
