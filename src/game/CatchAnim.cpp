@@ -266,7 +266,8 @@ extern "C" void StateAnimListSetState(unsigned short id, int flag, int index)
                     memcpy(&slot, &_CatchAnim_aStateLists[index].mUnknown8[i], sizeof(slot));
 
                     memmove(&pTable->mEntries[start + 1], &pTable->mEntries[start], (i - start) * sizeof(Entry_80089904));
-                    memcpy(&_CatchAnim_aStateLists[index].mUnknown8[_CatchAnim_aStateLists[index].mUnknownBEC[group]], &slot, sizeof(slot));
+                    // FAKEMATCH: the slot row of list index is formed by byte offset from list 0, then indexed (record term first in the add)
+                    memcpy(&((Slot_80097440 *)((char *)_CatchAnim_aStateLists[0].mUnknown8 + index * sizeof(_CatchAnim_aStateLists[0])))[_CatchAnim_aStateLists[index].mUnknownBEC[group]], &slot, sizeof(slot));
                 }
                 _CatchAnim_aStateLists[index].mUnknownBFA[group]++;
                 for (j = group; ++j <= 6;) {

@@ -64,8 +64,7 @@ extern "C" void PlyrReadRatings(BitStream_t *pStream0, BitStream_t *pStream1,
 
 static inline short _RatingMin(short a, short b)
 {
-    if (a < b) return a;
-    return b;
+    return a > b ? b : a;
 }
 
 extern "C" void PlyrAdjustRatings(short *pRatings, int team, int index, float *pOut)
@@ -78,13 +77,17 @@ extern "C" void PlyrAdjustRatings(short *pRatings, int team, int index, float *p
     for (unsigned int i = 0; i <= 9; i++) {
         short value = pRatings[i];
 
-        value += bonuses[i];
+        short clamped;
+
+        value += (short)bonuses[i];
         if (value > 0) {
-            value = _RatingMin(value, 255);
+            clamped = _RatingMin(value, 255);
+            // FAKEMATCH: compiled-out assert; its empty do-while keeps the clamp's moves inside this arm (no early cr7 compare)
+            do { } while (0);
         } else {
-            value = 1;
+            clamped = 1;
         }
-        value = TutorialScaleCpuRating(team, i, value);
+        value = TutorialScaleCpuRating(team, i, clamped);
         value = MiniGameAdjustRating(team, i, value);
         value = GameSkillAdjustRating(team, i, value);
         value = CatchUpAdjustRating(team, i, value);
