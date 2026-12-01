@@ -25313,12 +25313,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8026739C",
-          "end": "0x80268B88"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80268DA8",
           "end": "0x802694AC"
         },
         {
@@ -25341,15 +25335,11 @@
             "evidence": "evidence.tsv source-form 0x802671D0-0x8026739C"
           },
           {
-            "function": "SNDAEMSI_updateoscillator",
-            "evidence": "evidence.tsv source-form 0x80268B88-0x80268DA8"
-          },
-          {
             "function": "SNDAEMSI_resolvemodulebank",
             "evidence": "evidence.tsv source-form 0x802694AC-0x802697D8"
           }
         ],
-        "evidence": "merge notes of the e2a pull request: src/engine/saems.c holds out UpdateControlClass, SNDAEMSI_updateoscillator and SNDAEMSI_resolvemodulebank (lane 8 merge notes, 2026-11-27: UpdateCallFunction, SNDAEMSI_updateenvelope, SNDAEMSI_updatetable, SNDAEMSI_playerupdatebank, SNDAEMSI_updateplayer and SNDAEMSI_updateramp made exact; round 5 lane 5 merge notes, 2026-11-27: SNDAEMSI_updatedestroy, SNDAEMSI_CreateModuleInstance and SNDAEMS_removemodulebank made exact); their HOLDOUT: source-form rows in evidence.tsv list the forms tried and the cause."
+        "evidence": "merge notes of the e2a pull request: src/engine/saems.c holds out UpdateControlClass and SNDAEMSI_resolvemodulebank (SNDAEMSI_updateoscillator made exact in wave g1 lane g1d, 2026-12-01; lane 8 merge notes, 2026-11-27: UpdateCallFunction, SNDAEMSI_updateenvelope, SNDAEMSI_updatetable, SNDAEMSI_playerupdatebank, SNDAEMSI_updateplayer and SNDAEMSI_updateramp made exact; round 5 lane 5 merge notes, 2026-11-27: SNDAEMSI_updatedestroy, SNDAEMSI_CreateModuleInstance and SNDAEMS_removemodulebank made exact); their HOLDOUT: source-form rows in evidence.tsv list the forms tried and the cause."
       }
     },
     {
