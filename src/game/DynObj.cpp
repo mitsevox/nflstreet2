@@ -2510,10 +2510,11 @@ void PhysFreeShapeNames(PhysBodyOwner_t *p)
 void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
 {
     BigObjInst *pState = pObject->mUnknown472;
+    RigidBody *pBody = 0;
     pState->mUnknown408 = 0.0f;
-    pState->mUnknown412 = 0.0f;
     pState->mUnknown382 = 0;
     float mass = 0.0f;
+    pState->mUnknown412 = 0.0f;
     ObjParseRewind(handle);
     if (ObjParseFindPath(handle, "physics")) mass = ObjParseGetFloat(handle, "mass");
     ObjParseRewind(handle);
@@ -2567,7 +2568,6 @@ void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
             PhysSetShapeNames(&_Phys_aBodyOwners[_Phys_iBodyCount], names, count);
         }
         ObjParseRewind(handle);
-        RigidBody *pBody;
         if (ObjParseFindPath(handle, "physics")) {
             if (ObjParseGetMatrix(handle, "moi", matrix)) {
                 inertia.mX = matrix[0] * 3.0f;
