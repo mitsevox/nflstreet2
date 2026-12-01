@@ -1139,12 +1139,12 @@ void MiniGameBenchPlayer(Object_80039F5C *p)
     p->mMotion.mPos.mY = p->mMotion.mPos.mX = -100.0f;
     p->mpUnknown4->mUnknown20 &= ~1U;
     PlyrStateQueueClear(0, p->mpState);
-    p->mFlags |= 0x40000;
     p->mUnknown512.mUnknown14 = 1;
     p->mUnknown512.mUnknown0 = 0.0f;
     p->mUnknown512.mUnknown8 = 0;
     p->mUnknown512.mUnknown4 = 0;
     p->mUnknown9[2] = 0;
+    p->mFlags |= 0x40000;
 }
 
 void MiniGameSwapPlayers(Object_80039F5C *pA, Object_80039F5C *pB)
