@@ -13995,6 +13995,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F88E4",
+          "end": "0x800FA098"
+        },
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x800FA0DC",
           "end": "0x800FA300"
         },
         {
@@ -14103,7 +14109,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80116880",
-          "end": "0x8011BCDC"
+          "end": "0x8011BAE0"
         },
         {
           "section": ".text",
@@ -14191,6 +14197,10 @@
             "evidence": "evidence.tsv source-form 0x800F8828-0x800F88E4"
           },
           {
+            "function": "fn_800FA098",
+            "evidence": "evidence.tsv source-form 0x800FA098-0x800FA0DC"
+          },
+          {
             "function": "AssignBlockUpdate",
             "evidence": "evidence.tsv source-form 0x800FA300-0x800FAD10"
           },
@@ -14273,6 +14283,10 @@
           {
             "function": "AssignZoneIsTargetCovered",
             "evidence": "evidence.tsv source-form 0x801167C4-0x80116880"
+          },
+          {
+            "function": "AssignEngageGetFocusPoint",
+            "evidence": "evidence.tsv source-form 0x8011BAE0-0x8011BCDC"
           },
           {
             "function": "fn_8011BCDC",

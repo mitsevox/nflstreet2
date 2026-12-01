@@ -448,7 +448,7 @@ struct Info_800F3A6C {
 };
 
 /* Object pointer, three positions, a pair and a float filled by JumpBallChaseGetBallInfo
-   and passed to JumpBallChaseFindRival, fn_800F30AC, JumpBallChaseResetBlock, fn_800F3838,
+   and passed to JumpBallChaseFindRival, JumpBallChaseClassifyBearings, JumpBallChaseResetBlock, fn_800F3838,
    JumpBallChaseGetGeometry, JumpBallChaseCheckInFront, fn_800F3D38, JumpBallChaseGetReceiverSpot and fn_800F4038. Only
    the accessed prefix is declared; the size is unknown. */
 struct Points_800F3A6C {
@@ -5432,7 +5432,7 @@ extern "C" int JumpBallChaseGetBall(PlyrInfo_t *p, unsigned char *pIndex) {
     return result;
 }
 
-extern "C" void fn_800F30AC(PlyrInfo_t *p, PlyrInfo_t *pOther, Points_800F3A6C *pInfo) {
+extern "C" void JumpBallChaseClassifyBearings(PlyrInfo_t *p, PlyrInfo_t *pOther, Points_800F3A6C *pInfo) {
     Block_800F4A74 *pBlock = (Block_800F4A74 *)&p->mUnknown336;
     Vec3_t target = pInfo->mUnknown16;
     Vec3_t origin = pInfo->mUnknown4;
@@ -5504,7 +5504,7 @@ extern "C" void JumpBallChaseResetBlock(PlyrInfo_t *p, Block_800F4A74 *pBlock, P
     pBlock->mUnknown55 = 0;
     pBlock->mUnknown60 = 1;
     CatchResetSearch(pBlock);
-    fn_800F30AC(p, pOther, pInfo);
+    JumpBallChaseClassifyBearings(p, pOther, pInfo);
 }
 
 extern "C" void fn_800F3344(PlyrInfo_t *p, PlyrInfo_t *pOther, Block_800F4A74 *pBlock) {
@@ -8135,12 +8135,9 @@ extern "C" void AssignBlockRefreshTarget(PlyrInfo_t *p, int *pRef) {
 }
 
 extern "C" int fn_800FA098() {
-    // FAKEMATCH: MathArcTan2 declared const here only, so the dead heading call below survives cse1 (it puts goal into the frame) and flow then deletes it
-    extern int MathArcTan2(float y, float x) __attribute__((const));
     FieldPoint_t goal;
 
     goal = ScrmGetBallSpot();
-    MathArcTan2(goal.mY, goal.mX);
     MiniGameGetType();
     AssignEngageSysGetFrames();
     return 0;
@@ -22135,7 +22132,6 @@ extern "C" void AssignEngageGetFocusPoint(Pair_8011BAE0 *pOut)
     int kicking = ScrmTestPlayFlag(0);
     int offense = AssignIsPlayType11To18();
     FieldPoint_t origin;
-    FieldPoint_t offset;
 
     origin = ScrmGetBallSpot();
     if (!kicking && offense) {
@@ -22152,16 +22148,13 @@ extern "C" void AssignEngageGetFocusPoint(Pair_8011BAE0 *pOut)
             }
             pOut->mUnknown4 = ScrmGetBallSpot().mY - 1.0f;
         } else {
-            // FAKEMATCH: dead const call; its field reads survive cse1, so purge_addressof puts offset in the
-            // frame before origin (offset 0x28, origin 0x30 as in the target); flow then deletes the call
-            extern int MathArcTan2(float, float) __attribute__((const));
-
-            MathArcTan2(offset.mY, offset.mX);
             pOut->mUnknown0 = AssignPlayInfoGetSpotX();
             pOut->mUnknown4 = origin.mY - 1.0f;
         }
     } else if (pCarrier != 0) {
         if (offense || kicking) {
+            FieldPoint_t offset;
+
         lead:
             Vec2Scale(&offset, &pCarrier->mMotion.mUnknown40, 5.0f);
             Vec2Add(pOut, &pCarrier->mMotion.mPos, &offset);
