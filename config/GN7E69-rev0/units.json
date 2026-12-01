@@ -10146,25 +10146,13 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8004AD3C",
-          "end": "0x8004D3A8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004D498",
-          "end": "0x8004F56C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004F710",
           "end": "0x8004F754"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8004FF8C",
-          "end": "0x800502C0"
+          "end": "0x800504EC"
         },
         {
           "section": ".text",
@@ -10222,20 +10210,8 @@
             "evidence": "evidence.tsv source-form 0x8004ABF4-0x8004AD3C"
           },
           {
-            "function": "ObjParseOpen",
-            "evidence": "evidence.tsv source-form 0x8004D3A8-0x8004D498"
-          },
-          {
-            "function": "PhysSetShapeNames",
-            "evidence": "evidence.tsv source-form 0x8004F56C-0x8004F710"
-          },
-          {
             "function": "PhysLoadObject",
             "evidence": "evidence.tsv source-form 0x8004F754-0x8004FF8C"
-          },
-          {
-            "function": "PhysAddBall",
-            "evidence": "evidence.tsv source-form 0x800502C0-0x800504EC"
           },
           {
             "function": "PhysInit",
@@ -26030,12 +26006,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8003C8C8",
-          "end": "0x8003D378"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8003D958",
           "end": "0x8003E214"
         },
         {
@@ -26066,10 +26036,6 @@
           {
             "function": "PlyrObjsClipShadowQuad",
             "evidence": "evidence.tsv source-form 0x8003BFCC-0x8003C8C8"
-          },
-          {
-            "function": "PlyrObjsCreatePlayers",
-            "evidence": "evidence.tsv source-form 0x8003D378-0x8003D958"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
@@ -26405,12 +26371,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801621AC",
-          "end": "0x8016295C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80162D78",
           "end": "0x80163074"
         },
         {
@@ -26449,10 +26409,6 @@
           {
             "function": "PlyrStarFindFreePulse",
             "evidence": "evidence.tsv source-form 0x8016216C-0x801621AC"
-          },
-          {
-            "function": "PlyrStarProjectOffscreen",
-            "evidence": "evidence.tsv source-form 0x8016295C-0x80162D78"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
