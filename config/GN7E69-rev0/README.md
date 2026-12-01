@@ -130,6 +130,7 @@ Measurement: holdouts stay registered partials and are measured by `tools/matchi
 - `tools/files_closed.py` writes a `files.tsv` row for each included file as well as the wrapper. A function belongs to the included file whose evidence.tsv `unit` row (subject the included path) holds its address, so each included file needs that row (the build fails without it); a function in no included file's row is the wrapper's own, such as its static initializer. A label belongs to the included file whose text defines it at namespace scope (or as a `static`); a vtable or type-info object to the file that defines its class's functions; any other label to the wrapper. An included file is linked `yes` when the wrapper is linked and none of the holdouts or registered partials lies in its range, else `partly`; the wrapper's own row stays `partly` while the object has any holdout. `tools/closes.py` then accepts an included path in a `Closes:` line like any other file.
 - `tools/trial.py` takes an included path, compiles its wrapper and compares the included file's registered functions (or the ones named).
 - `tools/rename.py` already covers every file under `src/` and `include/`.
+- `tools/game_map.py` (the public map's candidate ranges): where unit rows nest, as an included file's row inside its wrapper's, the innermost row owns the range, so a holdout's original bytes show under its included file; rows that overlap without nesting, or share one range, still leave it unowned.
 
 ### Independent exact and fuzzy comparisons
 
