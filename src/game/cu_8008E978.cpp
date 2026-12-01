@@ -896,7 +896,8 @@ void Vec2Rotate(void *pOut, void *pIn, int angle);
 }
 
 extern "C" {
-int AssignGetPursuitHeading(Object_800B26B0 *pA, Object_800B26B0 *pB, float *pVelocity, float speedA, float speedB,
+// FAKEMATCH: parameters interleaved by register class (same r3-r6 and f1-f3 under the EABI as the definition); orders the argument moves fmr f1 before mr r4 in DefReactGetInterceptAngle
+int AssignGetPursuitHeading(Object_800B26B0 *pA, float speedA, Object_800B26B0 *pB, float speedB, float *pVelocity,
                 int angle, float distance);
 }
 
@@ -17903,6 +17904,7 @@ extern "C" int PlyrTurnAnimCallback(Table_80089904 *table, unsigned short key, v
 extern "C" int DefReactGetInterceptAngle(Object_80039F5C *p, Object_80039F5C *pTarget, int reverse)
 {
     float velocity[3];
+    float targetSpeed;
 
     velocity[0] = pTarget->mMotion.mUnknown40;
     velocity[1] = pTarget->mMotion.mUnknown44;
@@ -17910,7 +17912,8 @@ extern "C" int DefReactGetInterceptAngle(Object_80039F5C *p, Object_80039F5C *pT
     if (reverse) {
         Vec2Rotate(velocity, velocity, 0x800000);
     }
-    return AssignGetPursuitHeading(&p->mMotion, &pTarget->mMotion, velocity, p->mMotion.mUnknown28, pTarget->mMotion.mUnknown28,
+    targetSpeed = pTarget->mMotion.mUnknown28;
+    return AssignGetPursuitHeading(&p->mMotion, p->mMotion.mUnknown28, &pTarget->mMotion, targetSpeed, velocity,
                        MathArcTan2(velocity[1], velocity[0]), Vec2Distance(&p->mMotion, &pTarget->mMotion));
 }
 
@@ -25561,6 +25564,12 @@ extern "C" void PlyrReadRatings(BitStream_t *pStream0, BitStream_t *pStream1,
     }
 }
 
+static inline short _RatingMin(short a, short b)
+{
+    if (a < b) return a;
+    return b;
+}
+
 extern "C" void fn_800B4798(short *pRatings, int team, int index, float *pOut)
 {
     unsigned short id = *(unsigned short *)((char *)pOut + 8);
@@ -25569,12 +25578,13 @@ extern "C" void fn_800B4798(short *pRatings, int team, int index, float *pOut)
 
     PlayerLookGetBonuses(team, id, bonuses);
     for (unsigned int i = 0; i <= 9; i++) {
-        short value = pRatings[i] + bonuses[i];
+        short value = pRatings[i];
 
-        if (value <= 0) {
+        value += bonuses[i];
+        if (value > 0) {
+            value = _RatingMin(value, 255);
+        } else {
             value = 1;
-        } else if (value > 255) {
-            value = 255;
         }
         value = TutorialScaleCpuRating(team, i, value);
         value = MiniGameAdjustRating(team, i, value);
@@ -31929,12 +31939,12 @@ extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBloc
     dotSide = -Vec3DotProduct(&acc, &side);
     dotBack = -Vec3DotProduct(&acc, &back);
     v.mX = 0.0f;
-    v.mY = MathSin(pBlock->mUnknown28[0]);
-    v.mZ = -MathCos(pBlock->mUnknown28[0]);
+    v.mY = MathSin(pBlock->mUnknown40[2][0]);
+    v.mZ = -MathCos(pBlock->mUnknown40[2][0]);
     Vec3Mat33Mul(&v, &v);
     pitch = -lbl_803EABC0 * v.mZ;
-    v.mX = -MathCos(pBlock->mUnknown28[2]);
-    v.mY = MathSin(pBlock->mUnknown28[2]);
+    v.mX = -MathCos(pBlock->mUnknown40[2][2]);
+    v.mY = MathSin(pBlock->mUnknown40[2][2]);
     v.mZ = 0.0f;
     Vec3Mat33Mul(&v, &v);
     roll = -lbl_803EABC0 * v.mZ;
@@ -31947,9 +31957,8 @@ extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBloc
             pBlock->mUnknown40[i][0] = (short)pBlock->mUnknown312->mUnknown1040[(i + 1) * 2][0] << 8;
             pBlock->mUnknown40[i][1] = (short)pBlock->mUnknown312->mUnknown1040[(i + 1) * 2][1] << 8;
             pBlock->mUnknown40[i][2] = (short)pBlock->mUnknown312->mUnknown1040[(i + 1) * 2][2] << 8;
-            pBlock->mUnknown148[i][0] = 0;
-            pBlock->mUnknown148[i][1] = 0;
-            pBlock->mUnknown148[i][2] = 0;
+            int *pValues = pBlock->mUnknown148[i];
+            pValues[0] = pValues[1] = pValues[2] = 0;
         }
         angles[0] = pBlock->mUnknown40[i][0] + pBlock->mUnknown148[i][0];
         angles[1] = pBlock->mUnknown40[i][1] + pBlock->mUnknown148[i][1];
@@ -31972,9 +31981,12 @@ extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBloc
         pBlock->mUnknown256.mUnknown48[(i + 1) * 6 + 0] = angles[0] >> 8;
         pBlock->mUnknown256.mUnknown48[(i + 1) * 6 + 1] = angles[1] >> 8;
         pBlock->mUnknown256.mUnknown48[(i + 1) * 6 + 2] = angles[2] >> 8;
-        pBlock->mUnknown40[i][0] = angles[0];
-        pBlock->mUnknown40[i][1] = angles[1];
-        pBlock->mUnknown40[i][2] = angles[2];
+        {
+            int *pJoint = pBlock->mUnknown40[i];
+            pJoint[0] = angles[0];
+            pJoint[1] = angles[1];
+            pJoint[2] = angles[2];
+        }
     }
     pBlock->mUnknown16[0] = vel.mX;
     pBlock->mUnknown16[1] = vel.mY;
@@ -32084,9 +32096,8 @@ extern "C" void PlyrSwing5Update(Object_8003DEC4 *pPlayer, Block_800C2EC0 *pBloc
         pBlock->mUnknown40[i][0] = (short)pBlock->mUnknown216->mUnknown1040[i][0] << 8;
         pBlock->mUnknown40[i][1] = (short)pBlock->mUnknown216->mUnknown1040[i][1] << 8;
         pBlock->mUnknown40[i][2] = (short)pBlock->mUnknown216->mUnknown1040[i][2] << 8;
-        pBlock->mUnknown100[i][0] = 0;
-        pBlock->mUnknown100[i][1] = 0;
-        pBlock->mUnknown100[i][2] = 0;
+        int *pValues = pBlock->mUnknown100[i];
+        pValues[0] = pValues[1] = pValues[2] = 0;
     }
     angles[0] = pBlock->mUnknown40[i][0] + pBlock->mUnknown100[i][0];
     angles[1] = pBlock->mUnknown40[i][1] + pBlock->mUnknown100[i][1];
@@ -32109,9 +32120,12 @@ extern "C" void PlyrSwing5Update(Object_8003DEC4 *pPlayer, Block_800C2EC0 *pBloc
     pBlock->mUnknown160.mUnknown48[i * 3 + 0] = (angles[0] + 0x471C72) >> 8;
     pBlock->mUnknown160.mUnknown48[i * 3 + 1] = pBlock->mUnknown216->mUnknown1040[i][1];
     pBlock->mUnknown160.mUnknown48[i * 3 + 2] = pBlock->mUnknown216->mUnknown1040[i][2];
-    pBlock->mUnknown40[i][0] = angles[0];
-    pBlock->mUnknown40[i][1] = angles[1];
-    pBlock->mUnknown40[i][2] = angles[2];
+    {
+        int *pJoint = pBlock->mUnknown40[i];
+        pJoint[0] = angles[0];
+        pJoint[1] = angles[1];
+        pJoint[2] = angles[2];
+    }
     pBlock->mUnknown16[0] = vel.mX;
     pBlock->mUnknown16[1] = vel.mY;
     pBlock->mUnknown16[2] = vel.mZ;
@@ -32284,7 +32298,9 @@ extern "C" void PlyrCheckSidelineNeighbor(Object_80039F5C *p)
             }
         case 3:
             if (fabsf(p->mMotion.mPos.mX) > ScrmGetSidelineX() - 1.0f) {
-                SortListFindClosest(p, &distance, 0x200000, 5.0f, 1.0f);
+                Entry_800C3130 *pFound = SortListFindClosest(p, &distance, 0x200000, 5.0f, 1.0f);
+                // FAKEMATCH: dead increment of the unused result keeps the test (dead cmpwi) and 1.0f live across the call (f30), as in the target.
+                if (pFound != 0 && distance < 1.0f) pFound++;
             }
             break;
         }

@@ -13074,12 +13074,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800A0230",
-          "end": "0x800A46D8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800A4790",
           "end": "0x800A8954"
         },
         {
@@ -13152,18 +13146,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800C2788",
-          "end": "0x800C2884"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C2EC0",
-          "end": "0x800C3404"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C34B0",
           "end": "0x800C3BEC"
         },
         {
@@ -13308,10 +13290,6 @@
             "evidence": "evidence.tsv source-form 0x800A0134-0x800A0230"
           },
           {
-            "function": "DefReactGetInterceptAngle",
-            "evidence": "evidence.tsv source-form 0x800A46D8-0x800A4790"
-          },
-          {
             "function": "fn_800A8954",
             "evidence": "evidence.tsv source-form 0x800A8954-0x800A8EA4"
           },
@@ -13360,14 +13338,6 @@
             "evidence": "evidence.tsv source-form 0x800C2150-0x800C2788"
           },
           {
-            "function": "PlyrSwing5Update",
-            "evidence": "evidence.tsv source-form 0x800C2884-0x800C2EC0"
-          },
-          {
-            "function": "PlyrCheckSidelineNeighbor",
-            "evidence": "evidence.tsv source-form 0x800C3404-0x800C34B0"
-          },
-          {
             "function": "fn_800C3BEC",
             "evidence": "evidence.tsv source-form 0x800C3BEC-0x800C4184"
           },
@@ -13392,7 +13362,7 @@
             "evidence": "evidence.tsv source-form 0x800CDE50-0x800CE158"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 36 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 35 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
