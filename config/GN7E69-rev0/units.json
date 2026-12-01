@@ -26486,12 +26486,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801621AC",
-          "end": "0x8016295C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80162D78",
           "end": "0x80163074"
         },
         {
@@ -26530,10 +26524,6 @@
           {
             "function": "PlyrStarFindFreePulse",
             "evidence": "evidence.tsv source-form 0x8016216C-0x801621AC"
-          },
-          {
-            "function": "PlyrStarProjectOffscreen",
-            "evidence": "evidence.tsv source-form 0x8016295C-0x80162D78"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
