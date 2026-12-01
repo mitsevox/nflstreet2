@@ -4257,8 +4257,9 @@ void MiniGameJumpBallPreGameC::OnEnter(float dt)
             pSecond->mUnknown2908 = id;
         }
         for (i = 0; i <= 3; i++) {
+            Object_80039F5C *pPlayer = PlyrGet(1, i);
             JumpBallScoreEntry_t *pEntry = &pTable->mEntries[i];
-            pEntry->mUnknown0 = PlyrGet(1, i)->mUnknown2908;
+            pEntry->mUnknown0 = pPlayer->mUnknown2908;
             pEntry->mUnknown12 = 255;
             pEntry->mUnknown16 = 0;
             pEntry->mUnknown14 = 0;
