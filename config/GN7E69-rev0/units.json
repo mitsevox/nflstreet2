@@ -3722,7 +3722,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80086C10",
-          "end": "0x80086D0C"
+          "end": "0x80087128"
         },
         {
           "section": ".text",
@@ -3757,10 +3757,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "StoreGetItem",
-            "evidence": "evidence.tsv source-form 0x80086D0C-0x80087128"
-          },
           {
             "function": "StoreCountItems",
             "evidence": "evidence.tsv source-form 0x80087128-0x800872E8"
@@ -9135,12 +9131,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8015264C",
-          "end": "0x80154528"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80154588",
           "end": "0x801564DC"
         },
         {
@@ -9262,10 +9252,6 @@
           {
             "function": "vfn_12__17MiniGameJumpBallC",
             "evidence": "evidence.tsv source-form 0x8015247C-0x8015264C"
-          },
-          {
-            "function": "vfn_07__18MiniGameOpenFieldCii",
-            "evidence": "evidence.tsv source-form 0x80154528-0x80154588"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (round 3 lane 5 holdout table)"
@@ -19926,12 +19912,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8007FC70",
-          "end": "0x80080084"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80080138",
           "end": "0x800808F8"
         },
         {
@@ -19952,10 +19932,6 @@
           {
             "function": "PlayerRecordFindFreeIds",
             "evidence": "evidence.tsv source-form 0x8007FA48-0x8007FC70"
-          },
-          {
-            "function": "PlayerRecordWriteById",
-            "evidence": "evidence.tsv source-form 0x80080084-0x80080138"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (round 2 lane 2 holdout table)"
