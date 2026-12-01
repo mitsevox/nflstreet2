@@ -5012,12 +5012,12 @@ int MiniGameJumpBallPickBallAhead(Object_80039F5C *p, unsigned char *pIndex)
             BallGetLandingPoint(pBall, &position);
             Vec2Sub(&delta, &position, &p->mMotion.mPos);
             int direction = delta.Heading();
-            float score = MathAngleDiff(direction, p->mUnknown512.mUnknown4);
-            score *= 0.00000011920928955078125f;
-            score = 1.0f - score;
-            score *= 5.0f;
-            score *= p->mUnknown512.mUnknown0;
-            score -= Vec2Distance(&position, &p->mMotion.mPos);
+            float weight = MathAngleDiff(direction, p->mUnknown512.mUnknown4);
+            weight *= 0.00000011920928955078125f;
+            weight = 1.0f - weight;
+            weight *= 5.0f;
+            weight *= p->mUnknown512.mUnknown0;
+            float score = weight - Vec2Distance(&position, &p->mMotion.mPos);
             if (!(score <= best)) {
                 *pIndex = i;
                 best = score;

@@ -9015,12 +9015,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80150DFC",
-          "end": "0x8015228C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80152400",
           "end": "0x8015247C"
         },
         {
@@ -9128,10 +9122,6 @@
           {
             "function": "OnUpdate__27MiniGameJumpBallDuringPlayCf",
             "evidence": "evidence.tsv source-form 0x80150AC4-0x80150DFC"
-          },
-          {
-            "function": "MiniGameJumpBallPickBallAhead",
-            "evidence": "evidence.tsv source-form 0x8015228C-0x80152400"
           },
           {
             "function": "UpdateRecords__17MiniGameJumpBallC",
