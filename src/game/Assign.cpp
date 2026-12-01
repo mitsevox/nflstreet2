@@ -22130,6 +22130,7 @@ extern "C" void AssignEngageGetFocusPoint(Pair_8011BAE0 *pOut)
     int kicking = ScrmTestPlayFlag(0);
     int offense = AssignIsPlayType11To18();
     FieldPoint_t origin;
+    FieldPoint_t offset;
 
     origin = ScrmGetBallSpot();
     if (!kicking && offense) {
@@ -22146,13 +22147,16 @@ extern "C" void AssignEngageGetFocusPoint(Pair_8011BAE0 *pOut)
             }
             pOut->mUnknown4 = ScrmGetBallSpot().mY - 1.0f;
         } else {
+            // FAKEMATCH: dead const call; its field reads survive cse1, so purge_addressof puts offset in the
+            // frame before origin (offset 0x28, origin 0x30 as in the target); flow then deletes the call
+            extern int MathArcTan2(float, float) __attribute__((const));
+
+            MathArcTan2(offset.mY, offset.mX);
             pOut->mUnknown0 = AssignPlayInfoGetSpotX();
             pOut->mUnknown4 = origin.mY - 1.0f;
         }
     } else if (pCarrier != 0) {
         if (offense || kicking) {
-            FieldPoint_t offset;
-
         lead:
             Vec2Scale(&offset, &pCarrier->mMotion.mUnknown40, 5.0f);
             Vec2Add(pOut, &pCarrier->mMotion.mPos, &offset);

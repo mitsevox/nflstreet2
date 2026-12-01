@@ -14325,7 +14325,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80116880",
-          "end": "0x8011BAE0"
+          "end": "0x8011BCDC"
         },
         {
           "section": ".text",
@@ -14507,10 +14507,6 @@
           {
             "function": "AssignZoneIsTargetCovered",
             "evidence": "evidence.tsv source-form 0x801167C4-0x80116880"
-          },
-          {
-            "function": "AssignEngageGetFocusPoint",
-            "evidence": "evidence.tsv source-form 0x8011BAE0-0x8011BCDC"
           },
           {
             "function": "fn_8011BCDC",
