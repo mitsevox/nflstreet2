@@ -28634,12 +28634,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80284700",
-          "end": "0x80284E70"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80284F78",
           "end": "0x802856D8"
         },
         {
@@ -28680,10 +28674,6 @@
           {
             "function": "_LZHMemDecodeInput",
             "evidence": "evidence.tsv source-form 0x8028410C-0x80284700"
-          },
-          {
-            "function": "_LZHHuffDecodeBuildTree",
-            "evidence": "evidence.tsv source-form 0x80284E70-0x80284F78"
           }
         ],
         "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/lzh.c holds out _LZHCoStart, _LZHDecStart, _LZHEncodeInput, _LZHEncodeCodeBufferStart, _LZHDecodeInputFull, _LZHMemDecodeInput, _LZHHuffDecodeBuildTree, _LZHHuffDecodeBuildTableR, _LZHHeapPop (lane 8 merge notes, 2026-11-27: _LZHMemProcess, _LZHEncodeCodeBuffer, _LZHDecodeNewBlock, _LZHDecodeInput, _LZHReadBits and _LZHMemDecodeNewBlock made exact; lane 8 follow-up: _LZHProcess; round 6 lane 5 merge notes, 2026-11-27: _LZHHeapPop, _LZHCoStart, _LZHDecStart and _LZHEncodeCodeBufferStart made exact).; wave g1 lane g1e, 2026-12-01: _LZHHuffDecodeBuildTableR made exact)."
