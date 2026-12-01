@@ -8647,10 +8647,14 @@ extern "C" void AnimSeqPushPlayersFromArea(AnmsCharacter_t *pCharacter, Actor_80
     _AnimSeq_vAreaMax.mX = p->mMotion.mPos.mX;
     _AnimSeq_vAreaMax.mY = p->mMotion.mPos.mY;
     if (GamePlayGetMode() == 4 && AnmsGetCameraSpot(&_Anms_avOutline[_Anms_iOutlineCount], pCharacter, pActor, p, 0.0f)) {
-        int index = _Anms_iOutlineCount++;
+        int index = _Anms_iOutlineCount;
 
-        _AnimSeq_vAreaMax.mX = _AnimSeq_vAreaMin.mX = _Anms_avOutline[index].mX;
-        _AnimSeq_vAreaMax.mY = _AnimSeq_vAreaMin.mY = _Anms_avOutline[index].mY;
+        _Anms_iOutlineCount = index + 1;
+        // FAKEMATCH: the two Y reads through (&spot)->mY form the element address before the +4 load (add r11,r0,r31; lfs 4(r11))
+        _AnimSeq_vAreaMin.mX = _Anms_avOutline[index].mX;
+        _AnimSeq_vAreaMin.mY = (&_Anms_avOutline[index])->mY;
+        _AnimSeq_vAreaMax.mX = _Anms_avOutline[index].mX;
+        _AnimSeq_vAreaMax.mY = (&_Anms_avOutline[index])->mY;
     }
     for (i = 0; i < pActor->mUnknownC[0] && (unsigned int)_Anms_iOutlineCount < 10; i++) {
         AnimSeqItem_t *pItem = AnimSeqncrGetItemPtr(pActor, i);
@@ -8662,8 +8666,10 @@ extern "C" void AnimSeqPushPlayersFromArea(AnmsCharacter_t *pCharacter, Actor_80
             _Anms_avOutline[_Anms_iOutlineCount].mX += p->mMotion.mPos.mX;
             _Anms_avOutline[_Anms_iOutlineCount].mY += p->mMotion.mPos.mY;
             if (_Anms_iOutlineCount == 0) {
-                _AnimSeq_vAreaMax.mX = _AnimSeq_vAreaMin.mX = _Anms_avOutline[0].mX;
-                _AnimSeq_vAreaMax.mY = _AnimSeq_vAreaMin.mY = _Anms_avOutline[0].mY;
+                _AnimSeq_vAreaMin.mX = _Anms_avOutline[0].mX;
+                _AnimSeq_vAreaMin.mY = _Anms_avOutline[0].mY;
+                _AnimSeq_vAreaMax.mX = _Anms_avOutline[0].mX;
+                _AnimSeq_vAreaMax.mY = _Anms_avOutline[0].mY;
             } else {
                 _AnimSeq_vAreaMin.mX = _Anms_avOutline[_Anms_iOutlineCount].mX <= _AnimSeq_vAreaMin.mX ? _Anms_avOutline[_Anms_iOutlineCount].mX : _AnimSeq_vAreaMin.mX;
                 _AnimSeq_vAreaMin.mY = _Anms_avOutline[_Anms_iOutlineCount].mY <= _AnimSeq_vAreaMin.mY ? _Anms_avOutline[_Anms_iOutlineCount].mY : _AnimSeq_vAreaMin.mY;
@@ -8682,13 +8688,14 @@ extern "C" void AnimSeqPushPlayersFromArea(AnmsCharacter_t *pCharacter, Actor_80
         _AnimSeq_vAreaMax.mY = _Anms_avOutline[index].mY >= _AnimSeq_vAreaMax.mY ? _Anms_avOutline[index].mY : _AnimSeq_vAreaMax.mY;
         _Anms_iOutlineCount++;
         if (_Anms_avOutline[index].mX != _Anms_avOutline[0].mX || _Anms_avOutline[index].mY != _Anms_avOutline[0].mY) {
-            _Anms_avOutline[_Anms_iOutlineCount++] = _Anms_avOutline[0];
+            _Anms_avOutline[_Anms_iOutlineCount] = _Anms_avOutline[0];
+            _Anms_iOutlineCount++;
         }
     }
     _AnimSeq_vAreaMin.mX -= 2.0f;
+    _AnimSeq_vAreaMin.mY -= 2.0f;
     _AnimSeq_vAreaMax.mX += 2.0f;
     _AnimSeq_vAreaMax.mY += 2.0f;
-    _AnimSeq_vAreaMin.mY -= 2.0f;
     _Anms_bPlayersPushed = 1;
     for (team = 0; team < 2; team++) {
         unsigned int count = ScrmGetTeamPlayerCount(team);
@@ -8721,22 +8728,23 @@ extern "C" void AnimSeqPushPlayersFromArea(AnmsCharacter_t *pCharacter, Actor_80
                 pPlayer->mUnknown512.mUnknown0 = 0.0f;
             }
             pos.mX = pPlayer->mMotion.mPos.mX;
-            pos.mY = pPlayer->mMotion.mPos.mY;
+            // FAKEMATCH: storing Y through (&pos)-> keeps &pos in its own register (addi r9,r1,8; mr r30,r9) for the pos.mY uses
+            (&pos)->mY = pPlayer->mMotion.mPos.mY;
             if (pos.mX < _AnimSeq_vAreaMin.mX || pos.mX > _AnimSeq_vAreaMax.mX || pos.mY < _AnimSeq_vAreaMin.mY ||
                 pos.mY > _AnimSeq_vAreaMax.mY) {
                 continue;
             }
             offset = ((float)SyncRandGetRange(0, 50) * 0.05f + 1.0f) * 2.0f;
-            if (_AnimSeq_vAreaMax.mX - pos.mX <= pos.mX - _AnimSeq_vAreaMin.mX) {
-                pos.mX = _AnimSeq_vAreaMin.mX - offset <= pos.mX ? _AnimSeq_vAreaMin.mX - offset : pos.mX;
-            } else {
+            if (_AnimSeq_vAreaMax.mX - pos.mX > pos.mX - _AnimSeq_vAreaMin.mX) {
                 pos.mX = _AnimSeq_vAreaMax.mX + offset >= pos.mX ? _AnimSeq_vAreaMax.mX + offset : pos.mX;
+            } else {
+                pos.mX = _AnimSeq_vAreaMin.mX - offset <= pos.mX ? _AnimSeq_vAreaMin.mX - offset : pos.mX;
             }
             offset = ((float)SyncRandGetRange(0, 50) * 0.05f + 1.0f) * 2.0f;
-            if (_AnimSeq_vAreaMax.mY - pos.mY <= pos.mY - _AnimSeq_vAreaMin.mY) {
-                pos.mY = _AnimSeq_vAreaMin.mY - offset <= pos.mY ? _AnimSeq_vAreaMin.mY - offset : pos.mY;
-            } else {
+            if (_AnimSeq_vAreaMax.mY - pos.mY > pos.mY - _AnimSeq_vAreaMin.mY) {
                 pos.mY = _AnimSeq_vAreaMax.mY + offset >= pos.mY ? _AnimSeq_vAreaMax.mY + offset : pos.mY;
+            } else {
+                pos.mY = _AnimSeq_vAreaMin.mY - offset <= pos.mY ? _AnimSeq_vAreaMin.mY - offset : pos.mY;
             }
             if (pos.mY >= ScrmGetEndLineY()) {
                 pos.mY = _AnimSeq_vAreaMin.mY - offset;
@@ -25565,8 +25573,7 @@ extern "C" void PlyrReadRatings(BitStream_t *pStream0, BitStream_t *pStream1,
 
 static inline short _RatingMin(short a, short b)
 {
-    if (a < b) return a;
-    return b;
+    return a > b ? b : a;
 }
 
 extern "C" void PlyrAdjustRatings(short *pRatings, int team, int index, float *pOut)
@@ -25579,13 +25586,17 @@ extern "C" void PlyrAdjustRatings(short *pRatings, int team, int index, float *p
     for (unsigned int i = 0; i <= 9; i++) {
         short value = pRatings[i];
 
-        value += bonuses[i];
+        short clamped;
+
+        value += (short)bonuses[i];
         if (value > 0) {
-            value = _RatingMin(value, 255);
+            clamped = _RatingMin(value, 255);
+            // FAKEMATCH: compiled-out assert; its empty do-while keeps the clamp's moves inside this arm (no early cr7 compare)
+            do { } while (0);
         } else {
-            value = 1;
+            clamped = 1;
         }
-        value = TutorialScaleCpuRating(team, i, value);
+        value = TutorialScaleCpuRating(team, i, clamped);
         value = MiniGameAdjustRating(team, i, value);
         value = GameSkillAdjustRating(team, i, value);
         value = CatchUpAdjustRating(team, i, value);
@@ -33563,13 +33574,8 @@ extern "C" int PlyrContactCanHit(Object_80039F5C *p, Object_80039F5C *pOther)
         }
         break;
     default:
-        if (Vec2Distance(&pOther->mMotion.mPos, &p->mMotion.mPos) > 3.0f) {
-            result = 0;
-        } else if (!AssignIsLaneClear(p, pOther, &pBlocker)) {
-            if (pBlocker != 0 && !(pBlocker->mFlags & 0x800)) {
-                result = 0;
-            }
-        } else if (p->mFlags & 0x20000) {
+        if (Vec2Distance(&pOther->mMotion.mPos, &p->mMotion.mPos) > 3.0f
+            || (!AssignIsLaneClear(p, pOther, &pBlocker) ? (pBlocker != 0 && !(pBlocker->mFlags & 0x800)) : (p->mFlags & 0x20000) != 0)) {
             result = 0;
         }
         break;

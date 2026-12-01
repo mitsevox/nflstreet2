@@ -13002,12 +13002,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8008E978",
-          "end": "0x80090558"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80090BDC",
           "end": "0x800919F0"
         },
         {
@@ -13092,12 +13086,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800B1BF8",
-          "end": "0x800B4798"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B4900",
           "end": "0x800B4A88"
         },
         {
@@ -13146,12 +13134,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800C4184",
-          "end": "0x800C5DE4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C5F80",
           "end": "0x800C6DF8"
         },
         {
@@ -13217,10 +13199,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "AnimSeqPushPlayersFromArea",
-            "evidence": "evidence.tsv source-form 0x80090558-0x80090BDC"
-          },
           {
             "function": "AnimSeqReleaseTaggedBalls",
             "evidence": "evidence.tsv source-form 0x800919F0-0x80091AD0"
@@ -13290,10 +13268,6 @@
             "evidence": "evidence.tsv source-form 0x800B1AAC-0x800B1BF8"
           },
           {
-            "function": "PlyrAdjustRatings",
-            "evidence": "evidence.tsv source-form 0x800B4798-0x800B4900"
-          },
-          {
             "function": "PlyrAnimInstallGameHandlers",
             "evidence": "evidence.tsv source-form 0x800B4A88-0x800B4D7C"
           },
@@ -13324,10 +13298,6 @@
           {
             "function": "PlyrAnimPickWallAnim",
             "evidence": "evidence.tsv source-form 0x800C3BEC-0x800C4184"
-          },
-          {
-            "function": "PlyrContactCanHit",
-            "evidence": "evidence.tsv source-form 0x800C5DE4-0x800C5F80"
           },
           {
             "function": "PlyrContactTryTackleAnim",
