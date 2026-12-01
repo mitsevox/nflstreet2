@@ -24,7 +24,7 @@ what the tools can see: a file it lists as closed still needs its reviews.
 A source that #includes other source files (one object holding several files, owner ruling of
 2026-11-04) gets a row for each included file as well as its own (tools/included.py says which file
 owns each function and label): an included file is linked when its wrapper is and none of its own
-functions is held out or registered as a partial.
+functions is held out or registered as a partial; the wrapper's row still counts the whole object.
 
 files.tsv has one row per source file the build links or the comparisons register: whether it is
 linked, named, how many functions and labels are placeholders or lack evidence, a few examples,
@@ -108,49 +108,62 @@ def survey(source_report=ROOT / 'build/source/report.json'):
     rows = []
     for index, unit in enumerate(report['units']):
         source = unit['source']
-        # A source that #includes other source files is one object holding several files
-        # (tools/included.py); each included file gets its own row, by function address and label definition.
-        owners = included.Attribution(ROOT, source, unit_rows) if included.included(ROOT, source) else None
-        files = [source] + (owners.files if owners else [])
-        tally = {path: {'unnamed': [], 'unevidenced': [], 'total': 0} for path in files}
-        sdk = source.startswith(SDK)
-        labels = unit_labels(index, unit)
-        if owners:
-            labels.sort(key=lambda label: not label[2])  # Functions first: a class's labels follow its functions.
-        for name, address, function in labels:
-            readable = naming.demangle(name) or name
-            short = naming.base_name(readable)
-            if owners is None:
-                path = source
-            elif function:
-                path = owners.function(address, readable)
-            else:
-                path = owners.label(name, readable, short)
-            counts = tally[path]
-            counts['total'] += 1
-            if naming.placeholder(readable) or naming.placeholder(name):
-                counts['unnamed'].append(readable)
-                continue
-            if not function and sdk:
-                continue  # SDK data labels keep the SDK source's names (owner rule, 2026-11-04).
-            names = given.get(address, set()) if address is not None else set()
-            if not names & {name, readable, short, short.split('::')[-1]}:
-                counts['unevidenced'].append(readable)
         # Functions the build keeps at their original bytes: the unit's holdouts and registered partials.
         unlinked = [int(row['start'], 16) for row in unit.get('holdouts') or []]
         unlinked += [int(f['start'], 16) for u in registered if u['source'] == source for f in u['functions']]
+        labels = unit_labels(index, unit)
+        owners = None
+        if included.included(ROOT, source):
+            # A source that #includes other source files is one object holding several files
+            # (tools/included.py); each included file gets its own row beside the wrapper's.
+            owners = included.Attribution(ROOT, source, unit_rows,
+                                          [a for _, a, f in labels if f and a is not None] + unlinked)
+        files = [source] + (owners.files if owners else [])
+        tally = {path: {'unnamed': [], 'unevidenced': [], 'total': 0} for path in files}
+        sdk = source.startswith(SDK)
+        for name, address, function in labels:
+            readable = naming.demangle(name) or name
+            short = naming.base_name(readable)
+            # The wrapper's row counts the whole object, as for any unit.
+            charged, blamed = [source], []
+            if owners and function:
+                charged.append(owners.function(address))
+            elif owners:
+                # A label goes to the one included file that names it; a problem with it is charged to
+                # every included file that names it, or to all of them when neither they nor the
+                # wrapper's own text do (never dropped).
+                named = owners.naming(name, readable)  # [source] when only the wrapper's text names it.
+                if named != [source]:
+                    charged += named if len(named) == 1 else []
+                    blamed = named or owners.files
+            for path in charged:
+                tally[path]['total'] += 1
+            problem = None
+            if naming.placeholder(readable) or naming.placeholder(name):
+                problem = 'unnamed'
+            elif function or not sdk:  # SDK data labels keep the SDK source's names (owner rule, 2026-11-04).
+                names = given.get(address, set()) if address is not None else set()
+                if not names & {name, readable, short, short.split('::')[-1]}:
+                    problem = 'unevidenced'
+            if problem:
+                for path in dict.fromkeys(charged + blamed):
+                    tally[path][problem].append(readable)
         for path in files:
             if owners is None or path == source:
                 # A unit with holdouts is linked partly while any remain, whatever comparisons.json says.
                 held = source in comparisons or bool(unit.get('holdouts'))
             else:
                 # An included file is linked when its wrapper links and none of its own functions is held
-                # (owner ruling of 2026-11-04: an included file counts as closed only once its wrapper links).
+                # (the tools' reading of the owner ruling of 2026-11-04: an included file counts as
+                # closed only once its wrapper links).
                 held = any(owners.function(address) == path for address in unlinked)
             counts = tally[path]
-            rows.append({'source': path, 'linked': 'partly' if held else 'yes',
-                         'file_named': descriptive_file(path), 'labels': counts['total'],
-                         'placeholders': counts['unnamed'], 'unevidenced': counts['unevidenced']})
+            row = {'source': path, 'linked': 'partly' if held else 'yes',
+                   'file_named': descriptive_file(path), 'labels': counts['total'],
+                   'placeholders': counts['unnamed'], 'unevidenced': counts['unevidenced']}
+            if path != source:
+                row['wrapper'] = source
+            rows.append(row)
     for source in sorted(comparisons - {u['source'] for u in report['units']}):
         rows.append({'source': source, 'linked': 'no', 'file_named': descriptive_file(source), 'labels': None,
                      'placeholders': [], 'unevidenced': []})

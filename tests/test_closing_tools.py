@@ -11,6 +11,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import closes
+import export_progress
 import files_closed
 import function_compare
 import included
@@ -477,23 +478,55 @@ class IncludedFilesTest(unittest.TestCase):
         self.assertEqual(included.wrapper_of(self.root, 'src/game/Second.cpp', ['src/game/cu_80003100.cpp']),
                          'src/game/cu_80003100.cpp')
 
-    def test_definitions_skip_declarations_comments_and_uses(self):
-        self.assertEqual(included.definitions((self.root / 'src/game/First.cpp').read_text())
-                         - {'Run'}, {'gFirstTable', 'First::sCount', 'sCount', 'sLocal'})
-        self.assertEqual(included.definitions((self.root / 'src/game/Second.cpp').read_text()),
-                         {'gSecondValue', 'gSecondOther'})
+    def test_identifier_of_a_label(self):
+        self.assertEqual(included.identifier('sCount__5First', 'First::sCount'), 'sCount')
+        self.assertEqual(included.identifier('sLocal.12', 'sLocal.12'), 'sLocal')
+        self.assertEqual(included.identifier('_vt.5First', '_vt.5First'), 'First')
 
     def test_each_included_file_gets_a_row(self):
         rows = self.survey()
         self.assertEqual(set(rows), {'src/game/cu_80003100.cpp', 'src/game/First.cpp', 'src/game/Second.cpp'})
         first, second, wrapper = rows['src/game/First.cpp'], rows['src/game/Second.cpp'], rows['src/game/cu_80003100.cpp']
-        # Its function by unit row; its table, class static, local static and vtable by definition.
+        # Its function by unit row; its class static, local static and vtable by the one file naming them.
+        # gFirstTable and gSecondValue are named by both files, so neither counts them; the vtable has
+        # no evidence row, so it keeps First.cpp open.
         self.assertEqual((first['labels'], first['unevidenced'], first['linked'], first['closed']),
-                         (5, ['_vt.5First'], 'yes', False))
+                         (4, ['_vt.5First'], 'yes', False))
         # The registered partial at 0x80003128 lies in Second.cpp's range; its placeholder is its own.
         self.assertEqual((second['labels'], second['placeholders'], second['linked']),
-                         (3, ['SecondPlaceholder_80003130'], 'partly'))
-        self.assertEqual((wrapper['labels'], wrapper['linked'], wrapper['file_named']), (1, 'partly', False))
+                         (2, ['SecondPlaceholder_80003130'], 'partly'))
+        # The wrapper's row counts the whole object (one generated label left out), as for any unit.
+        self.assertEqual((wrapper['labels'], wrapper['linked'], wrapper['file_named'], wrapper['placeholders'],
+                          wrapper['unevidenced']), (9, 'partly', False, ['SecondPlaceholder_80003130'],
+                                                    ['_vt.5First', 'gWrapperOwn']))
+        self.assertEqual(second['wrapper'], 'src/game/cu_80003100.cpp')
+
+    def test_label_problems_reach_every_file_that_may_own_them(self):
+        evidence = self.root / f'config/{files_closed.TARGET}/evidence.tsv'
+        evidence.write_text(evidence.read_text().replace('gSecondValue', 'lbl_80003210'))
+        self.labels.append(('lbl_80003210', 0x80003210, False))
+        self.labels = [l for l in self.labels if l[0] != 'gSecondValue']
+        (self.root / 'src/game/Second.cpp').write_text(
+            (self.root / 'src/game/Second.cpp').read_text().replace('gSecondValue', 'lbl_80003210'))
+        (self.root / 'src/game/First.cpp').write_text(
+            (self.root / 'src/game/First.cpp').read_text().replace('gSecondValue', 'lbl_80003210'))
+        self.labels.append(('lbl_80003400', 0x80003400, False))  # Named by no file: charged to all.
+        rows = self.survey()
+        for path in ('src/game/First.cpp', 'src/game/Second.cpp'):
+            self.assertEqual(rows[path]['placeholders'][-2:] if path.endswith('First.cpp') else
+                             rows[path]['placeholders'][-2:], ['lbl_80003210', 'lbl_80003400'])
+
+    def test_unit_rows_must_cover_the_included_functions(self):
+        evidence = self.root / f'config/{files_closed.TARGET}/evidence.tsv'
+        text = evidence.read_text()
+        evidence.write_text(text.replace('0x80003120\tsrc/game/First.cpp', '0x80003124\tsrc/game/First.cpp')
+                            .replace('unit\t0x80003120\t0x80003140', 'unit\t0x80003128\t0x80003140'))
+        self.labels.append(('Gap', 0x80003124, True))
+        with self.assertRaisesRegex(ValueError, '0x80003124 lies between'):
+            self.survey()
+        evidence.write_text(text.replace('unit\t0x80003120\t0x80003140', 'unit\t0x8000311C\t0x80003140'))
+        with self.assertRaisesRegex(ValueError, 'overlap'):
+            self.survey()
 
     def test_an_included_file_without_a_unit_row_fails(self):
         evidence = self.root / f'config/{files_closed.TARGET}/evidence.tsv'
@@ -506,6 +539,10 @@ class IncludedFilesTest(unittest.TestCase):
         table = self.root / 'files.tsv'
         files_closed.write(list(rows.values()), table)
         self.assertEqual(len(closes.check(['src/game/First.cpp'], table)), 1)
+        # A closed included file is no report unit; export_progress marks only its wrapper's unit.
+        decomp = {'units': [{'metadata': {'source_path': 'src/game/cu_80003100.cpp'}}]}
+        export_progress.mark_closed(decomp, [dict(rows['src/game/First.cpp'], closed=True)])
+        self.assertFalse(decomp['units'][0]['metadata']['closed'])
         self.assertIn('without an evidence row', closes.check(['src/game/First.cpp'], table)[0])
 
 
