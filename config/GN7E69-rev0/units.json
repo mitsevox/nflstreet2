@@ -22372,7 +22372,7 @@
     {
       "source": "src/engine/lzm.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/lzm.c and its function, name and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the three holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole (.sdata 0x803EC578, .sbss 0x803ED414, .data 0x80301940 GCmpTypeLZM).",
+      "evidence": "evidence.tsv unit row of src/engine/lzm.c and its function, name and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the two holdouts (sFlushMatch exact since wave g1, 2026-12-01), whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole (.sdata 0x803EC578, .sbss 0x803ED414, .data 0x80301940 GCmpTypeLZM).",
       "sections": [
         {
           "section": ".text",
@@ -22384,12 +22384,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8028156C",
-          "end": "0x80281590"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80281938",
           "end": "0x80281940"
         },
         {
@@ -22422,10 +22416,6 @@
           {
             "function": "sFlushBuffer",
             "evidence": "evidence.tsv source-form 0x8028113C-0x8028156C"
-          },
-          {
-            "function": "sFlushMatch",
-            "evidence": "evidence.tsv source-form 0x80281590-0x80281938"
           },
           {
             "function": "_LZMCoProcess",
