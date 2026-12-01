@@ -30,7 +30,7 @@
 #include <math.h>
 
 extern "C" {
-void fn_800A5A8C(int a, void *pA, void *pB);
+void DefReactOnOffenseMove(int a, void *pA, void *pB);
 void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 float AnimSeqGetOpcodeTime(void *p, int key);
 float AnimSeqGetTimeToOpcode(AnimSeq_t *p, int key);
@@ -190,7 +190,7 @@ extern "C" int PlayerCutEnter(Object_80039F5C *p)
                 &state->mUnknown0);
     Vec2Add(&state->mUnknown0, &state->mUnknown0, &p->mMotion.mPos);
     if (AnimStGetCurrentState(p->mpUnknown792) == 153) {
-        fn_800A5A8C(10, p, p);
+        DefReactOnOffenseMove(10, p, p);
     }
     return 0;
 }

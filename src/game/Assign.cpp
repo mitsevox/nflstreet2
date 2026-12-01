@@ -758,7 +758,7 @@ extern int *gPadStateConfigParams[];
 }
 
 extern "C" {
-void fn_800A5A8C(int a, Object_80039F5C *p, Object_80039F5C *pOther);
+void DefReactOnOffenseMove(int a, Object_80039F5C *p, Object_80039F5C *pOther);
 }
 
 extern "C" {
@@ -4453,7 +4453,7 @@ extern "C" int fn_800F0CCC(Object_80039F5C *p) {
     }
     if (p->mFlags & 1) {
         p->mFlags &= ~1;
-        fn_800A5A8C(9, p, p);
+        DefReactOnOffenseMove(9, p, p);
     }
     if (p->mFlags & 4) {
         p->mFlags &= ~4;
@@ -5100,7 +5100,7 @@ extern "C" int CarrierJukeUpdate(Object_80039F5C *p) {
         if (p->mFlags & 1) {
             p->mFlags &= ~1;
             if (fn_800C4B6C(p) == 0) {
-                fn_800A5A8C(4, p, p);
+                DefReactOnOffenseMove(4, p, p);
             } else {
                 result = 1;
             }
@@ -11632,7 +11632,7 @@ extern "C" int PlyrBallReleaseUpdate(Object_80039F5C *p)
             pRecord->mUnknownB = 0;
         }
         if ((p->mFlags & 0x2000) && kind == 4) {
-            fn_800A5A8C(2, p, PlyrGet(p->mIdBytes[2], (unsigned char)pRecord->mUnknownA[0]));
+            DefReactOnOffenseMove(2, p, PlyrGet(p->mIdBytes[2], (unsigned char)pRecord->mUnknownA[0]));
             StyleTrackerOnPumpFake(p);
             if (p->mFlags & 0x4000) {
                 PassIconsShow(0);
@@ -12261,13 +12261,13 @@ extern "C" int PlyrBallReleasePerform(Object_80039F5C *p)
 
     switch (pRecord->mUnknown1D) {
     case 4:
-        fn_800A5A8C(2, p, PlyrGet(p->mIdBytes[2], pRecord->mUnknownAByte));
+        DefReactOnOffenseMove(2, p, PlyrGet(p->mIdBytes[2], pRecord->mUnknownAByte));
         if (AnimStGetCurrentState(p->mpUnknown792) == 69 || AnimStGetCurrentState(p->mpUnknown792) == 178) {
             p->mFlags |= 4;
         }
         break;
     case 5:
-        fn_800A5A8C(3, p, p);
+        DefReactOnOffenseMove(3, p, p);
         break;
     case 3:
     default:
@@ -13006,9 +13006,9 @@ extern "C" int PitchUpdate(Object_80039F5C *p) {
             pRecord->mUnknown4 == 3 || pRecord->mUnknown4 == 5 || pRecord->mUnknown4 == 7) {
             if (pRecord->mUnknown4 <= 1 || pRecord->mUnknown4 == 12 ||
                 pRecord->mUnknown4 == 13 || pRecord->mUnknown4 == 6 || pRecord->mUnknown4 == 7) {
-                fn_800A5A8C(0, p, pOther);
+                DefReactOnOffenseMove(0, p, pOther);
             } else {
-                fn_800A5A8C(1, p, pOther);
+                DefReactOnOffenseMove(1, p, pOther);
             }
             fn_800A60D8(p, pOther);
         }
@@ -13176,7 +13176,7 @@ extern "C" void PitchReleaseBall(Object_80039F5C *p, Ball_t *pBall) {
             if (p->mUnknown2914 == 0) {
                 AssignNudgeUpfield(&target);
             } else {
-                fn_800A5A8C(6, p, p);
+                DefReactOnOffenseMove(6, p, p);
             }
         }
         if (pRecord->mUnknown4 == 9 || pRecord->mUnknown4 == 11) {
@@ -17476,7 +17476,7 @@ extern "C" int CarrierSpinUpdate(Object_80039F5C *p)
         } else if (p->mFlags & 1) {
             p->mFlags &= ~1;
             pState->mUnknown14 = 1;
-            fn_800A5A8C(5, p, p);
+            DefReactOnOffenseMove(5, p, p);
         }
         break;
     case 3:

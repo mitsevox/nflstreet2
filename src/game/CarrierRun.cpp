@@ -30,7 +30,7 @@
 
 extern "C" {
 void fn_800A3B58(Object_80039F5C *p, int a, int b);
-void fn_800A5A8C(int a, void *pA, void *pB);
+void DefReactOnOffenseMove(int a, void *pA, void *pB);
 int fn_800A8444(int team);
 int fn_800A8740(void);
 int fn_800ABDA4(int team);

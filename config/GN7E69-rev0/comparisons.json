@@ -13008,7 +13008,7 @@
           "end": "0x800A5A8C"
         },
         {
-          "symbol": "fn_800A5A8C",
+          "symbol": "DefReactOnOffenseMove",
           "start": "0x800A5A8C",
           "end": "0x800A5C04"
         },
@@ -15578,7 +15578,7 @@
           "end": "0x800BA3F0"
         },
         {
-          "symbol": "fn_800BA3F0",
+          "symbol": "PracticeStateInit",
           "start": "0x800BA3F0",
           "end": "0x800BA570"
         },

@@ -1824,7 +1824,7 @@ struct Event_800B9F50 {
     unsigned short mTime;
 };
 
-/* Block allocated by fn_800BA3F0 through SyncStateRegister under the id 'prac'
+/* Block allocated by PracticeStateInit through SyncStateRegister under the id 'prac'
    (392 bytes); only the accessed fields are declared. */
 struct Block_800BA3F0 {
     PlayBookFormation_t *mpUnknown0;
@@ -6396,7 +6396,7 @@ extern "C" void fn_800A5A68(Pair_800A554C *pPairs);
 
 extern "C" void fn_800A5A88(Pair_800A554C *pPairs);
 
-extern "C" void fn_800A5A8C(int kind, Object_80039F5C *pTarget, Object_80039F5C *pOther);
+extern "C" void DefReactOnOffenseMove(int kind, Object_80039F5C *pTarget, Object_80039F5C *pOther);
 
 extern "C" int fn_800A5C04(Object_80039F5C *p, int a, int b);
 
@@ -7354,7 +7354,7 @@ extern "C" void PracticeStartHook(void);
 
 extern "C" int PracticeUpdateVoiceEvents(void);
 
-extern "C" void fn_800BA3F0(void);
+extern "C" void PracticeStateInit(void);
 
 extern "C" void fn_800BA570(void);
 
@@ -18385,7 +18385,7 @@ extern "C" void fn_800A5A88(Pair_800A554C *pPairs)
 {
 }
 
-extern "C" void fn_800A5A8C(int kind, Object_80039F5C *pTarget, Object_80039F5C *pOther)
+extern "C" void DefReactOnOffenseMove(int kind, Object_80039F5C *pTarget, Object_80039F5C *pOther)
 {
     unsigned char i = 0;
     Pair_800A554C *pPairs = fn_8011F50C();
@@ -28087,7 +28087,7 @@ extern "C" int PracticeUpdateVoiceEvents(void)
     return done;
 }
 
-extern "C" void fn_800BA3F0(void)
+extern "C" void PracticeStateInit(void)
 {
     void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAB88, sizeof(Block_800BA3F0), 0, 0x70726163);
     Block_800BA3F0 *p = (Block_800BA3F0 *)SyncStateGetData(pHandle);

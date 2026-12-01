@@ -113,7 +113,7 @@ float MathCos(int angle);
 void PlayerActionAnimSteerPassReady(Object_80039F5C *p, int angle, float value);
 int PassIconsAreShown(void);
 int AssignIsPlayType2(void);
-void fn_800A5A8C(int a, void *pA, void *pB);
+void DefReactOnOffenseMove(int a, void *pA, void *pB);
 void fn_800A60D8(Object_80039F5C *p, Object_80039F5C *pOther);
 int PlayerActionRunCrossesLine(Object_80039F5C *p, Vector_80039F5C *pTarget);
 int PlyrGotoPointUpdate(Object_80039F5C *p);
@@ -971,10 +971,10 @@ extern "C" int HandoffUpdate(Object_80039F5C *p) {
             unsigned int kind = state->mUnknown8;
             if (kind == 1 || kind == 3 || kind == 5 || kind == 7 || kind == 9 || kind == 11) {
                 if (p->mUnknown2914 == 0 || p->mUnknown2914 == 7)
-                    fn_800A5A8C(0, p, pOther);
+                    DefReactOnOffenseMove(0, p, pOther);
                 fn_800A60D8(p, pOther);
             } else if (AssignIsPlayType2()) {
-                fn_800A5A8C(8, p, pOther);
+                DefReactOnOffenseMove(8, p, pOther);
             }
         }
         break;
@@ -985,9 +985,9 @@ extern "C" int HandoffUpdate(Object_80039F5C *p) {
             if (kind != 1 && kind != 3 && kind != 5 && kind != 7 && kind != 9 && kind != 11) {
                 HandoffGiveBall(p, pOther, BallFindHeldBy(p), state);
                 if (state->mUnknown8 != 14 && p->mUnknown2914 != 0)
-                    fn_800A5A8C(6, p, p);
+                    DefReactOnOffenseMove(6, p, p);
             } else if (p->mUnknown2914 != 0 && p->mUnknown2914 != 7) {
-                fn_800A5A8C(7, p, pOther);
+                DefReactOnOffenseMove(7, p, pOther);
             }
         }
         if (p->mFlags & 4) {

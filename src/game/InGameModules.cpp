@@ -97,7 +97,7 @@ void fn_800B63A4(void);
 void fn_800B8028(void);
 void fn_800B8544(int a);
 void fn_800B85C8(void);
-void fn_800BA3F0(void);
+void PracticeStateInit(void);
 void fn_800BA570(void);
 void fn_800C310C(void);
 void fn_800C46B0(int a);
@@ -1047,7 +1047,7 @@ const char *Practice::GetName() { return "Practice"; }
 
 int Practice::Init()
 {
-    fn_800BA3F0();
+    PracticeStateInit();
     return 1;
 }
 
