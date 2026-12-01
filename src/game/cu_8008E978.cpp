@@ -33560,13 +33560,8 @@ extern "C" int PlyrContactCanHit(Object_80039F5C *p, Object_80039F5C *pOther)
         }
         break;
     default:
-        if (Vec2Distance(&pOther->mMotion.mPos, &p->mMotion.mPos) > 3.0f) {
-            result = 0;
-        } else if (!AssignIsLaneClear(p, pOther, &pBlocker)) {
-            if (pBlocker != 0 && !(pBlocker->mFlags & 0x800)) {
-                result = 0;
-            }
-        } else if (p->mFlags & 0x20000) {
+        if (Vec2Distance(&pOther->mMotion.mPos, &p->mMotion.mPos) > 3.0f
+            || (!AssignIsLaneClear(p, pOther, &pBlocker) ? (pBlocker != 0 && !(pBlocker->mFlags & 0x800)) : (p->mFlags & 0x20000) != 0)) {
             result = 0;
         }
         break;

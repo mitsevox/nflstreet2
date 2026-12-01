@@ -13158,12 +13158,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800C4184",
-          "end": "0x800C5DE4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C5F80",
           "end": "0x800C68BC"
         },
         {
@@ -13350,10 +13344,6 @@
           {
             "function": "PlyrAnimPickWallAnim",
             "evidence": "evidence.tsv source-form 0x800C3BEC-0x800C4184"
-          },
-          {
-            "function": "PlyrContactCanHit",
-            "evidence": "evidence.tsv source-form 0x800C5DE4-0x800C5F80"
           },
           {
             "function": "PlyrContactIsCompatible",
