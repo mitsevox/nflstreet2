@@ -3814,8 +3814,13 @@ void MiniGameCrushCarrierC::UpdateRecords()
         cursor.mUnknown4 = 0;
         TDbCompilePerformOp(0, "fetch from \212\n", &cursor);
         if (cursor.mUnknown0) {
+            // FAKEMATCH: compiled-out assert; with the one below it ends cse's path into this block, so the
+            // zero and &cursor are set once ahead of the tests and loop.c hoists them as in the target
+            do { } while (0);
             TDbSQLDestroyCursor(&cursor);
         }
+        // FAKEMATCH: compiled-out assert (see above)
+        do { } while (0);
         if (score < mpUnknown1C->mpUnknown34[i].mUnknown4) {
             int id = 0;
             int code = 0; // FAKEMATCH: code only receives the dead store of the error status below
