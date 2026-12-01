@@ -37,12 +37,12 @@ struct Quat_801EB488 {
 
 struct BigObjInst;
 
-struct Rig_800C8860;
+struct PlyrModelRig_t;
 
 /* Block at +44 of Block_80170E64; PlyrModelAddTwist turns the joints at +48. */
 struct Model_800C8860 {
     char mUnknown0[48];
-    Rig_800C8860 *mpRig;
+    PlyrModelRig_t *mpRig;
     char mUnknown52[4];
 };
 

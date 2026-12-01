@@ -1746,7 +1746,7 @@ void ClockRuleUpdate(unsigned int a)
             ScrmEndPlay();
             ClockRuleSetFlags(0x10);
             ClockRuleClearFlags(0x100);
-            PostPlaySetShortDelay(lbl_803EAB84);
+            PostPlaySetShortDelay(gPostPlayPhase);
             if (ChallengeIsActive()) {
                 ChallengePostOutcome();
             }
@@ -2009,7 +2009,7 @@ int ClockRuleCanEndPeriod(void)
     int mode = GamePlayGetMode();
     int state = GameClockGetPeriod();
 
-    if (PracticeIsActive() || mode == 3 || (!(unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84) && mode != 2)) {
+    if (PracticeIsActive() || mode == 3 || (!(unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase) && mode != 2)) {
         allow = 0;
     }
     if (MiniGameGetType() == 3 && GameClockGetTimerValue(1) != 0) {

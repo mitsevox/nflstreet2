@@ -2020,7 +2020,7 @@ void MiniGame2MinutePlayCallC::OnExit(float dt)
         GameClockResumeTimer(1);
         GameClockResumeTimer(0);
         short value = 9 - SyncRandGetRange(0, 5);
-        lbl_803EABA4->SetSnapTime(value);
+        gPreSnapPhase->SetSnapTime(value);
     }
 }
 
@@ -2036,7 +2036,7 @@ void MiniGame2MinutePrePlayC::OnEnter(float dt)
     MiniGameBenchPlayersFrom(ScrmGetOffenseTeam(), 3);
     MiniGameBenchPlayersFrom(ScrmGetDefenseTeam(), 2);
     short value = 9 - SyncRandGetRange(0, 5);
-    lbl_803EABA4->SetSnapTime(value);
+    gPreSnapPhase->SetSnapTime(value);
     Ball_t *pBall = BallGetCurrent();
     Vector_80039F5C pos;
     BallGetPosition(pBall, &pos);
@@ -2564,7 +2564,7 @@ void MiniGame4On4PostPlayC::ShowResultText()
 void MiniGame4On4PostPlayC::OnUpdate(float dt)
 {
     PostPlayPhase::OnUpdate(dt);
-    if ((unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84)) {
+    if ((unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase)) {
         if (MiniGame4On4IsPassOnly()) {
             if (!_MiniGame_b4On4InsideFive) {
                 HudShowAlert(_MiniGame_pInsideTheFive);
@@ -5626,11 +5626,11 @@ void MiniGameOpenFieldPrePlayC::OnEnter(float dt)
     }
     if ((unsigned int)ScrmGetActivePlayerCount(0) > 1) {
         unsigned int value = GameClockGetTimerValue(0);
-        lbl_803EABA4->SetPickTime(value - 2);
+        gPreSnapPhase->SetPickTime(value - 2);
         value = GameClockGetTimerValue(0);
-        lbl_803EABA4->SetSnapTime(value - 4);
+        gPreSnapPhase->SetSnapTime(value - 4);
     } else {
-        lbl_803EABA4->SetSnapTime(39);
+        gPreSnapPhase->SetSnapTime(39);
     }
     BallResetToSpot();
     Ball_t *pBall = BallGetCurrent();

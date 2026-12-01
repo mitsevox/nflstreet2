@@ -1,8 +1,8 @@
 #include "engine/EvMonDesc.h"
 #include "game/StyleTracker.h"
-#include "game/Step_800C4460.h"
-#include "game/Block_8030E6E8.h"
-#include "game/Record_800A0624.h"
+#include "game/StepSeq.h"
+#include "game/StadiumState.h"
+#include "game/PlayResultState.h"
 #include "game/Command_800CEE74.h"
 #include "game/LevelWallInfo.h"
 #include "game/LevelData.h"
@@ -12,9 +12,9 @@
 #include "game/Vec2Distance.h"
 #include "game/Block_800C9D6C.h"
 #include "game/Block_801BE60C.h"
-#include "game/Block_800AD634.h"
-#include "game/Block_800A70F4.h"
-#include "game/Block_8030F42C.h"
+#include "game/GamePlayState.h"
+#include "game/GamebreakerTeamState.h"
+#include "game/GamebreakerSceneState.h"
 #include "game/Params_80092E54.h"
 #include "game/Frame_800DF7CC.h"
 #include "game/StoryEvents.h"
@@ -28,7 +28,7 @@
 #include "game/CamInterp.h"
 #include "game/MiniGameC.h"
 #include "game/Entry_800B206C.h"
-#include "game/Block_800B21D0.h"
+#include "game/PenaltyState.h"
 #include "game/Entry_80219044.h"
 #include "game/QuarterEndPhase.h"
 #include "game/FELoop.h"
@@ -44,8 +44,8 @@
 #include "game/RecordList_8002E7C0.h"
 #include "game/Record_800B15FC.h"
 #include "game/Settings_800B4448.h"
-#include "game/Block_800B3660.h"
-#include "game/Block_800B0CFC.h"
+#include "game/PlayCallState.h"
+#include "game/PlayMotionState.h"
 #include "game/Table_80089904.h"
 #include "game/PlayBookTeam.h"
 #include "game/Replay.h"
@@ -98,7 +98,7 @@
 #include "game/AnmsOutline.h"
 #include "game/PlayAlign.h"
 #include "game/EnvFogSettings.h"
-#include "game/Block_800BFAD0.h"
+#include "game/PreSnapState.h"
 #include "game/DbCursor.h"
 #include "game/PlyrOverlayAnim.h"
 #include "game/PlyrSlot.h"
@@ -125,28 +125,28 @@
 #include "game/Block_800DE3B0.h"
 
 /* Two 8-byte records whose word +4 AnimPlaybackStop decrements. */
-struct Slot_80096D14 {
+struct AnimPlaybackSlot_t {
     int mUnknown0;
     int mUnknown4;
 };
 
-struct Record_800B8544;
+struct TimedSlot_t;
 /* The record array and its count, set by TimedSlotsInit. */
-struct Pool_800B8544 {
-    Record_800B8544 *mpRecords;
+struct TimedSlotPool_t {
+    TimedSlot_t *mpRecords;
     unsigned char mCount;
 };
 
 /* .sbss words at 0x803EC94C: a player pointer followed by two bytes. */
-struct Block_803EC94C {
+struct HandoffCamState_t {
     Object_80039F5C *mpUnknown0;
     unsigned char mUnknown4;
     unsigned char mUnknown5;
 };
 
-struct Keys_800A3C14;
-struct Table_800AF71C;
-struct Block_800BC538;
+struct AnimFrameKeys_t;
+struct PlyrIKPool_t;
+struct PreGameState_t;
 
 /* The unit's uninitialized objects after the static-init ones, declared here first and in address
    order: ProDG emits uninitialized globals in the order of their first declaration, and the target
@@ -154,89 +154,89 @@ struct Block_800BC538;
    data rows). Defined after lbl_803EC918 at the end of the file. */
 extern void *lbl_803EC91C;
 extern void *lbl_803EC920;
-extern Block_800925F0 *lbl_803EC924;
+extern AnmsState_t *lbl_803EC924;
 extern ScrmPlayResult_t *lbl_803EC928;
 extern Block_80099630 *lbl_803EC92C;
-extern Pool_800B8544 lbl_803EC930;
+extern TimedSlotPool_t lbl_803EC930;
 extern void *lbl_803EC938;
 extern int lbl_803EC93C;
 extern int lbl_803EC940;
-extern Keys_800A3C14 *lbl_803EC944;
+extern AnimFrameKeys_t *lbl_803EC944;
 extern int lbl_803EC948;
-extern Block_803EC94C lbl_803EC94C;
-extern Block_800A70F4 *lbl_803EC954[2];
+extern HandoffCamState_t lbl_803EC94C;
+extern GamebreakerTeamState_t *lbl_803EC954[2];
 extern int lbl_803EC95C;
 extern char *lbl_803EC960;
 extern char *lbl_803EC964[2];
 extern int lbl_803EC96C;
 extern int lbl_803EC970;
 extern int lbl_803EC974;
-extern Table_800AF71C *lbl_803EC978;
-extern Item_800AF82C *lbl_803EC97C;
+extern PlyrIKPool_t *lbl_803EC978;
+extern PlyrIKLimit_t *lbl_803EC97C;
 extern int lbl_803EC980;
 extern int lbl_803EC984[2];
-extern Block_800BC538 *lbl_803EC98C;
+extern PreGameState_t *_PreGame_pState;
 extern int lbl_803EC990[2];
 extern int lbl_803EC998;
 
 extern Vector_80039F5C lbl_8030C0B4[10];
 extern float lbl_8030C12C[14];
-extern Slot_8009418C lbl_8030C164[2];
+extern AnimSeqDynSlot_t lbl_8030C164[2];
 extern Params_80092E54 lbl_8030C184;
 extern int lbl_8030C270[14];
-extern Slot_80096D14 lbl_8030C2A8[2];
+extern AnimPlaybackSlot_t lbl_8030C2A8[2];
 extern Record_80097518 lbl_8030C2B8[3];
 extern Entry_80219044 lbl_8030E6D0;
-extern Callbacks_8030E6DC lbl_8030E6DC;
-extern Block_8030E6E8 lbl_8030E6E8;
+extern StadiumCallbacks_t lbl_8030E6DC;
+extern StadiumState_t lbl_8030E6E8;
 
-struct Item_800C2F94;
+struct SortListItem_t;
 
 typedef int (*Handler_800B4D7C)(Table_80089904 *pTable, unsigned short key, void *pRecord,
                                 AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int phase);
 
 /* 8-byte records of the three 50-entry lists at 0x8030FF40. */
-struct Entry_800C3130 {
-    Item_800C2F94 *mpUnknown0;
+struct SortListEntry_t {
+    SortListItem_t *mpUnknown0;
     short mUnknown4;
     short mUnknown6;
 };
 
 /* 3044-byte records of the array at 0x803103F0. */
-struct Record_800C432C {
+struct PlyrAnimContactList_t {
     Table_80089904 mTable;
     unsigned char mUnknown12[3032];
 };
 
-extern Callback_800A3530 lbl_8030EFB4[11];
-extern int lbl_8030EFE0[265];
-extern Object_80039F5C *lbl_8030F404[2][2];
-extern int lbl_8030F414[6];
-extern Block_8030F42C lbl_8030F42C;
-extern FeatAward_t lbl_8030F45C;
-extern Entry_80219044 lbl_8030F504;
-extern Entry_80219044 lbl_8030F510;
-extern int (*lbl_8030F51C[6])(Table_80089904 *pTable, unsigned short key, void *pRecord,
+extern Callback_800A3530 _PlyrOverlayAnim_apHandlers[11];
+extern int _PlyrOverlayAnim_aUnusedBlend[265];
+extern Object_80039F5C *_Gamebreaker_apTintedPlayers[2][2];
+extern int _Gamebreaker_aUnusedBss[6];
+extern GamebreakerSceneState_t _GamebreakerScene_sState;
+extern FeatAward_t _GameEnd_sFeatAward;
+extern Entry_80219044 _GameEnd_sFeatNameArg;
+extern Entry_80219044 _GameEnd_sFeatTextArg;
+extern int (*_PlyrHand_apHandlers[6])(Table_80089904 *pTable, unsigned short key, void *pRecord,
                               AnimChannel_t *pEntries, PlyrSlot_t *p, unsigned int phase);
-extern AnimBlendList lbl_8030F534;
-extern void *lbl_8030F958[11];
-extern int lbl_8030F984[22];
-extern unsigned char lbl_8030F9DC[15];
-extern unsigned char lbl_8030F9EC[15];
-extern Source_800AF2AC lbl_8030F9FC[32];
-extern Block_800B21D0 lbl_8030FAFC;
-extern Handler_800B4D7C lbl_8030FB60[248];
-extern Entry_800C3130 lbl_8030FF40[3][50];
-extern Record_800C432C lbl_803103F0[10];
-extern Object_80039F5C *lbl_80317AD8[7];
-extern Record_800C432C lbl_80317AF4;
-extern Record_800C432C lbl_803186D8;
+extern AnimBlendList _PlyrHand_sBlendList;
+extern void *_PlyrHand_apFrames[11];
+extern int _PlyrHand_aUnusedBss[22];
+extern unsigned char _GameTip_abShown[15];
+extern unsigned char _GameTip_abTriggered[15];
+extern PlyrIKJointSource_t _PlyrIK_aJoints[32];
+extern PenaltyState_t _PenaltyCall_sSaved;
+extern Handler_800B4D7C _PlyrAnim_apHandlers[248];
+extern SortListEntry_t _SortList_aEntries[3][50];
+extern PlyrAnimContactList_t _PlyrAnim_aContactLists[10];
+extern Object_80039F5C *_PlyrContact_apTacklers[7];
+extern PlyrAnimContactList_t _PlyrTurnAnim_sState143List;
+extern PlyrAnimContactList_t _PlyrTurnAnim_sState144List;
 
 
 
 /* 16-byte records of the .data tables used by AnmsCelebGetScriptId, AnmsBankGetEntryParam,
    AnmsBankFindEntryParam and AnmsCelebSetEnabled. */
-struct Record_80093E4C {
+struct AnmsScript_t {
     int mUnknown0;
     int mUnknown4;
     unsigned int mUnknown8;
@@ -245,14 +245,14 @@ struct Record_80093E4C {
 };
 
 /* 12-byte records of the .data table searched by AnmsFindPoidPair. */
-struct Record_80093FD4 {
+struct AnmsPoidPair_t {
     int mUnknown0;
     int mUnknown4;
     int mUnknown8;
 };
 
 /* 14-byte block cleared by AnmsResetContext. */
-struct Header_80094B78 {
+struct AnmsContext_t {
     unsigned char mUnknown0[2];
     short mUnknown2;
     unsigned char mUnknown4[10];
@@ -270,25 +270,25 @@ struct CondTable_t {
 
 /* The four halfwords at mUnknownC of a CondTable_t row that
    AnmsCondRowGetId tests. */
-struct Cell_80094B34 {
+struct AnmsCondCell_t {
     unsigned short mUnknown0[3];
     unsigned short mUnknown6 : 3;
     signed short mValue : 13;
 };
 
 /* Block allocated by AnimPlaybackSysInit with fn_801D2B7C (112 bytes). */
-struct Block_80096954 {
-    Table_80093BAC *mpUnknown0[2];
+struct AnimPlaybackSys_t {
+    AnmsScriptTable_t *mpUnknown0[2];
     void *mpUnknown8;
     unsigned char mUnknownC[4];
-    Playback_80096DA8 mUnknown10[2];
+    AnimPlayback_t mUnknown10[2];
 };
 
 typedef Item_80097440 Item_8009A63C;
 
 /* Record passed to GameClockTimerIsExpired-GameClockTimerCountUp. Only the accessed words are
    declared; the size is unknown. */
-struct Timer_8009D338 {
+struct GameClockTimer_t {
     unsigned char mUnknown0[4];
     unsigned int mUnknown4;
     unsigned int mUnknown8;
@@ -396,49 +396,49 @@ int AnimSeqCamGetFileFlag(Actor_801C009C *pActor);
 }
 
 extern "C" {
-extern unsigned char lbl_803EA8BC;
+extern unsigned char _Anms_bSavedTrails;
 }
 
 extern "C" {
-extern unsigned char lbl_803EA8BD;
+extern unsigned char _Anms_bOverlayBusy;
 }
 
 extern "C" {
-extern unsigned char lbl_803EA8BE;
+extern unsigned char _Anms_bPauseBlocked;
 }
 
 extern "C" {
-extern unsigned char lbl_803EA8BF;
+extern unsigned char _Anms_bHudIconsHidden;
 }
 
 extern "C" {
-extern unsigned char lbl_803EA8C0;
+extern unsigned char _Anms_bPlayersPushed;
 }
 
 extern "C" {
-extern int lbl_803EA8C4;
+extern int _Anms_iOutlineCount;
 }
 
 extern "C" {
-extern unsigned char lbl_803EA8C8;
+extern unsigned char _Anms_bEndRequested;
 }
 
 extern "C" {
-extern int lbl_803EA8CC;
+extern int _Anms_iCastFacingFlip;
 }
 
 extern "C" {
-extern unsigned char lbl_803EA8D4;
+extern unsigned char _Anms_bForceNoCollision;
 }
 
 extern "C" {
-extern unsigned char lbl_803EA8D5;
+extern unsigned char _Anms_bCastScaled;
 }
 
 /* 12-byte .data block at 0x802D72BC: AnmsLoad clears the byte at +0
    and the halfword at +2; AnmsIsCastOverride returns the byte. */
 extern "C" {
-struct State_802D72BC {
+struct AnmsCastOverride_t {
     unsigned char mUnknown0;
     unsigned char mUnknown1;
     short mUnknown2;
@@ -447,31 +447,31 @@ struct State_802D72BC {
 }
 
 extern "C" {
-extern State_802D72BC lbl_802D72BC;
+extern AnmsCastOverride_t _Anms_sCastOverride;
 }
 
 extern "C" {
-extern Entry_8009B87C lbl_802D72C8;
+extern Entry_8009B87C _Anms_sCelebBlockEntry;
 }
 
 extern "C" {
-extern Record_80093E4C lbl_802D72D8[];
+extern AnmsScript_t _Anms_aPreGameScripts[];
 }
 
 extern "C" {
-extern Record_80093E4C lbl_802D73B8[];
+extern AnmsScript_t _Anms_aPostPlayScripts[];
 }
 
 extern "C" {
-extern Record_80093E4C lbl_802D77D8[];
+extern AnmsScript_t _Anms_aPostGameScripts[];
 }
 
 extern "C" {
-extern Record_80093E4C lbl_802D7808[];
+extern AnmsScript_t _Anms_aStoryScripts[];
 }
 
 extern "C" {
-extern int lbl_802D7974[5][5];
+extern int _Anms_aiLineupIds[5][5];
 }
 
 extern "C" {
@@ -488,59 +488,59 @@ extern float gFrameTimeScale;
 
 /* -1-terminated roster slot lists AnmsGetPlayersByRole picks by position code. */
 extern "C" {
-extern int lbl_803EA8E0[2];
+extern int _Anms_aQbSlots[2];
 }
 
 extern "C" {
-extern int lbl_803EA8E8[2];
+extern int _Anms_aHbSlots[2];
 }
 
 extern "C" {
-extern int lbl_803EA8F0[2];
+extern int _Anms_aFbSlots[2];
 }
 
 extern "C" {
-extern int lbl_803EA8F8[2];
+extern int _Anms_aTeSlots[2];
 }
 
 extern "C" {
-extern int lbl_803EA900[2];
+extern int _Anms_aWrSlots[2];
 }
 
 extern "C" {
-extern int lbl_803EA908[2];
+extern int _Anms_aKSlots[2];
 }
 
 extern "C" {
-extern int lbl_803EA910[2];
+extern int _Anms_aPSlots[2];
 }
 
 extern "C" {
-extern int lbl_803EA918[2];
+extern int _Anms_aSsSlots[2];
 }
 
 extern "C" {
-extern int lbl_802D7B64[6];
+extern int _Anms_aiOLineSlots[6];
 }
 
 extern "C" {
-extern int lbl_802D7B7C[4];
+extern int _Anms_aiDLineSlots[4];
 }
 
 extern "C" {
-extern int lbl_802D7B8C[4];
+extern int _Anms_aiLinebackerSlots[4];
 }
 
 extern "C" {
-extern int lbl_802D7B9C[3];
+extern int _Anms_aiDBackSlots[3];
 }
 
 extern "C" {
-extern Record_80093FD4 lbl_802D78D8[];
+extern AnmsPoidPair_t _Anms_aPoidPairs[];
 }
 
 extern "C" {
-extern unsigned int lbl_802D79D8[];
+extern unsigned int _Anms_aiCelebChance[];
 }
 
 extern "C" {
@@ -548,7 +548,7 @@ extern ScrmPlayResult_t *lbl_803EC928;
 }
 
 extern "C" {
-extern Entry_80094BC4 *lbl_803EA8DC;
+extern AnmsQueueEntry_t *_Anms_pQueue;
 }
 
 extern "C" {
@@ -556,11 +556,11 @@ extern int lbl_8030C270[14];
 }
 
 extern "C" {
-extern Block_80096954 *lbl_803EA920;
+extern AnimPlaybackSys_t *_AnimPlayback_pSys;
 }
 
 extern "C" {
-extern Slot_80096D14 lbl_8030C2A8[2];
+extern AnimPlaybackSlot_t lbl_8030C2A8[2];
 }
 
 extern "C" {
@@ -604,31 +604,31 @@ int SyncStateCompareBytes(const void *pA, const void *pB, unsigned int size);
 }
 
 extern "C" {
-extern unsigned char lbl_803EA930;
+extern unsigned char _Catch_bEvenParity;
 }
 
 extern "C" {
-extern Block_8009AB34 *lbl_803EA948;
+extern Block_8009AB34 *_CatchUp_pState;
 }
 
 extern "C" {
-extern Block_8009B720 *lbl_803EA984[2];
+extern Block_8009B720 *_Celebration_apBlocks[2];
 }
 
 extern "C" {
-extern unsigned char lbl_803EA98C;
+extern unsigned char _Celebration_bUnusedFlag;
 }
 
 extern "C" {
-extern int lbl_803EA990;
+extern int _Celebration_iReplayChannel;
 }
 
 extern "C" {
-extern char lbl_803EA994[7];
+extern char _Celebration_szReplay[7];
 }
 
 extern "C" {
-extern unsigned char lbl_803EA99B;
+extern unsigned char _Celebration_bReplayPrompt;
 }
 
 extern "C" {
@@ -636,7 +636,7 @@ extern void *gUISMainInfo;
 }
 
 extern "C" {
-extern Entry_8009B87C lbl_802D7BF8;
+extern Entry_8009B87C _Celebration_sReplayBlockEntry;
 }
 
 extern "C" {
@@ -648,11 +648,11 @@ extern Block_80099630 *lbl_803EC92C;
 }
 
 extern "C" {
-extern float lbl_803EA934;
+extern float _PlyrReach_fBlendFrames;
 }
 
 extern "C" {
-extern unsigned char lbl_803EA93C;
+extern unsigned char _PlyrReach_bEnabled;
 }
 
 extern "C" {
@@ -708,7 +708,7 @@ int PlyrMgrExists(void);
 }
 
 extern "C" {
-extern int lbl_802D7C2C[14];
+extern int _PlyrTrack_aiLookTargets[14];
 }
 
 extern "C" {
@@ -732,34 +732,34 @@ void PlyrPoseUpdate(Object_8003DEC4 *pObject);
 }
 
 extern "C" {
-extern int lbl_802D7C08[3];
+extern int _PlyrTrack_aiHeadIKParamsSide1[3];
 }
 
 extern "C" {
-extern int lbl_802D7C14[3];
+extern int _PlyrTrack_aiHeadIKParamsSide2[3];
 }
 
 extern "C" {
-extern Vector_80039F5C lbl_802D7C20;
+extern Vector_80039F5C _PlyrTrack_vHeadOffset;
 }
 
 extern "C" {
-extern int lbl_803EA9A4;
+extern int _PlyrTrack_iLookLimit;
 }
 
 extern "C" {
-extern int lbl_803EA99C;
+extern int _PlyrTrack_iMinTurnYaw;
 }
 
 extern "C" {
-extern int lbl_803EA9A0;
+extern int _PlyrTrack_iMaxTurnYaw;
 }
 
 /* The callback data of the 'anms' entry 0x802D72C8 (PlayResultSeqStart fills it):
    the slot handle, then the request the character was started from.
    PlayResultSeqStart clears 0xFF bytes of it, so the record is at least 255 bytes;
    only these first 240 are known. */
-struct Request_8008FF44 {
+struct PlayResultSeqRequest_t {
     int mHandle;
     Params_80092E54 mRequest;
 };
@@ -800,14 +800,14 @@ extern "C" void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id);
 
 /* 32-byte records of the .data table read by AnmsLoadBank ("Gamebreaker",
    "Post Game", ...). */
-struct Script_802D7A10 {
+struct AnmsBankFile_t {
     char mName[20];
     int mUnknown14;
     int mUnknown18;
     int mUnknown1C;
 };
 
-extern "C" Script_802D7A10 lbl_802D7A10[];
+extern "C" AnmsBankFile_t _Anms_aBankFiles[];
 
 extern "C" void AnimSeqncrRelocateSeqFile(struct AnimSeqncrFile_t *file);
 
@@ -824,11 +824,11 @@ extern "C" int ScrmGetOffenseTeam(void);
 
 extern "C" float ScrmGetGoalLineY(void);
 
-extern "C" int lbl_803EA924[2];
+extern "C" int _AnimPlayback_aiSlotBase[2];
 
 /* Halfword pair of the array returned by fn_8011F50C; DefReactCanReact passes one
    to the callbacks of the .data table 0x802D7E4C. */
-struct Pair_800A554C {
+struct DefReactCounts_t {
     unsigned short mUnknown0;
     unsigned short mUnknown2;
 };
@@ -854,15 +854,15 @@ void LevelUpdate(void);
 }
 
 extern "C" {
-extern unsigned char lbl_803EA9F8;
+extern unsigned char _Stadium_bCamPastEndLine;
 }
 
 extern "C" {
-extern unsigned char lbl_803EA9F0;
+extern unsigned char _Stadium_bResOpen;
 }
 
 extern "C" {
-extern void *lbl_803EA9F4;
+extern void *_Stadium_pResDevice;
 }
 
 extern "C" {
@@ -870,11 +870,11 @@ extern int lbl_803EC948;
 }
 
 extern "C" {
-extern Callbacks_8030E6DC lbl_8030E6DC;
+extern StadiumCallbacks_t lbl_8030E6DC;
 }
 
 extern "C" {
-extern Block_8030E6E8 lbl_8030E6E8;
+extern StadiumState_t lbl_8030E6E8;
 }
 
 extern "C" {
@@ -902,16 +902,16 @@ int AssignGetPursuitHeading(Object_800B26B0 *pA, float speedA, Object_800B26B0 *
 }
 
 extern "C" {
-Pair_800A554C *fn_8011F50C(void);
+DefReactCounts_t *fn_8011F50C(void);
 }
 
 extern "C" {
-extern Callback_800A3530 lbl_8030EFB4[11];
+extern Callback_800A3530 _PlyrOverlayAnim_apHandlers[11];
 }
 
 extern "C" {
-extern int (*lbl_802D7E4C[11])(Object_80039F5C *p, Object_80039F5C *pTarget,
-                                Object_80039F5C *pOther, Pair_800A554C *pPair);
+extern int (*_DefReact_apTestFuncs[11])(Object_80039F5C *p, Object_80039F5C *pTarget,
+                                Object_80039F5C *pOther, DefReactCounts_t *pPair);
 }
 
 extern "C" {
@@ -927,7 +927,7 @@ extern float gPlyrMoveFwdSpeed;
 }
 
 extern "C" {
-extern int (*lbl_802D7E78[11])(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
+extern int (*_DefReact_apSteerFuncs[11])(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
 }
 
 typedef State_8011F4EC Record_8011F4EC;
@@ -1107,43 +1107,43 @@ int PlayBookGetReceiver(int team, int index, unsigned char *pOut);
 }
 
 extern "C" {
-extern float lbl_802DA2BC[14];
+extern float _Surface_afTurnScale[14];
 }
 
 extern "C" {
-extern float lbl_802DA2F4[14];
+extern float _Surface_afSpeedScale[14];
 }
 
 extern "C" {
-extern float lbl_802DA32C[14];
+extern float _Surface_afAccelScale[14];
 }
 
 extern "C" {
-extern float lbl_802DA39C[14][2];
+extern float _PlyrSurface_afSpinSlip[14][2];
 }
 
 extern "C" {
-extern float lbl_802DA40C[14][2];
+extern float _PlyrSurface_afJukeSlip[14][2];
 }
 
 extern "C" {
-extern float lbl_802DA47C[14][2];
+extern float _PlyrSurface_afMoveSlip[14][2];
 }
 
 extern "C" {
-extern float lbl_802DA4EC[14][2];
+extern float _PlyrSurface_afCutSlip[14][2];
 }
 
 extern "C" {
-extern float lbl_802DA55C[14][2];
+extern float _PlyrSurface_afCatchSlip[14][2];
 }
 
 extern "C" {
-extern float lbl_802DA5CC[14][2];
+extern float _PlyrSurface_afDefaultSlip[14][2];
 }
 
 extern "C" {
-extern Block_800C9D6C *lbl_803EAC3C;
+extern Block_800C9D6C *_FocusSlots_pState;
 }
 
 extern "C" {
@@ -1152,28 +1152,28 @@ extern unsigned int lbl_8030C084[];
 
 /* Nearby eligible tacklers that PlyrContactCollectTacklers rebuilds; PlyrContactQueryPutFirst copies the
    list into a query and moves the preferred target to the front. */
-extern Object_80039F5C *lbl_80317AD8[7];
+extern Object_80039F5C *_PlyrContact_apTacklers[7];
 
 extern "C" {
 void TutorialSetMoveDone(int id, int value);
 }
 
 /* Rows of three 16-bit joint angles. */
-struct Rig_800C8860 {
+struct PlyrModelRig_t {
     char mUnknown0[56];
     unsigned short mJoints[4][3];
 };
 
 extern "C" {
-extern int lbl_802DA674[4];
+extern int _PlyrModel_aiTwistWeights[4];
 }
 
 extern "C" {
-extern int lbl_802DA684[3];
+extern int _PlyrTurn_aiRateMax[3];
 }
 
 extern "C" {
-extern int lbl_802DA690[3];
+extern int _PlyrTurn_aiRateAccel[3];
 }
 
 extern "C" {
@@ -1205,11 +1205,11 @@ void RumbleStartPulse(int channel, int onTime, int offTime, int duration, int fo
 }
 
 extern "C" {
-extern unsigned char lbl_803EAC40;
+extern unsigned char _FocusSlots_uRumbleOnTime;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAC41;
+extern unsigned char _FocusSlots_uRumbleOffTime;
 }
 
 extern "C" {
@@ -1253,11 +1253,11 @@ void PlyrNameTagEnable(unsigned char enable);
 }
 
 extern "C" {
-extern Block_803EC94C lbl_803EC94C;
+extern HandoffCamState_t lbl_803EC94C;
 }
 
 extern "C" {
-extern Block_800A70F4 *lbl_803EC954[2];
+extern GamebreakerTeamState_t *lbl_803EC954[2];
 }
 
 extern "C" {
@@ -1265,62 +1265,62 @@ extern int lbl_803EC95C;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA18;
+extern unsigned char _Gamebreaker_uOffenseLevel11;
 }
 
 extern "C" {
-extern void (*lbl_803EAA24[2])(int team);
+extern void (*_Gamebreaker_apUpdateFns[2])(int team);
 }
 
 extern "C" {
-extern int lbl_803EAA44[2];
+extern int _Gamebreaker_aiSavedState[2];
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA4C;
+extern unsigned char _Gamebreaker_uActiveTeam;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA4D;
+extern unsigned char _Gamebreaker_bCutscenePlaying;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA4F;
+extern unsigned char _Gamebreaker_bCinemaStarted;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA50;
+extern unsigned char _Gamebreaker_uCinemaSide;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA51;
+extern unsigned char _Gamebreaker_bForceEnabled;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA84;
+extern unsigned char _GamebreakerScene_bQueued;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA85;
+extern unsigned char _GamebreakerScene_bStarted;
 }
 
 extern "C" {
-extern unsigned int lbl_803EAA94;
+extern unsigned int _GameEnd_uBufferIndex;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA98;
+extern unsigned char _GameEnd_bSingleBuffer;
 }
 
 extern "C" {
-extern Object_80039F5C *lbl_8030F404[2][2];
+extern Object_80039F5C *_Gamebreaker_apTintedPlayers[2][2];
 }
 
 extern "C" {
-extern Block_8030F42C lbl_8030F42C;
+extern GamebreakerSceneState_t _GamebreakerScene_sState;
 }
 
-struct Record_800B49EC;
+struct PlyrRatings_t;
 
 extern "C" {
 void ParticleTrailClearTint(ParticleTrailSet_t *p);
@@ -1343,15 +1343,15 @@ void HudResetGameBreaker(int a);
 }
 
 extern "C" {
-extern void (*lbl_803EAA2C[2])(int team);
+extern void (*_Gamebreaker_apRemoveFns[2])(int team);
 }
 
 extern "C" {
-extern int lbl_802D7EFC[][3];
+extern int _Gamebreaker_aCinematics[][3];
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA4E;
+extern unsigned char _Gamebreaker_bSavedTrails;
 }
 
 extern "C" unsigned int TutorialGetLesson(void);
@@ -1377,23 +1377,23 @@ int FormationLineupFindSlot(int value, int firstHalf);
 }
 
 extern "C" {
-extern unsigned int lbl_802D7FF4[14];
+extern unsigned int _Gamebreaker_aPinTags[14];
 }
 
 extern "C" {
-extern unsigned int lbl_802D802C[14];
+extern unsigned int _Gamebreaker_aPinTagsMiniGame[14];
 }
 
 extern "C" {
-extern unsigned int lbl_802D8064[14];
+extern unsigned int _Gamebreaker_aPinTagsScene7[14];
 }
 
 extern "C" {
-extern unsigned int lbl_802D809C[14];
+extern unsigned int _Gamebreaker_aPinTagsScene4[14];
 }
 
 extern "C" {
-extern unsigned int lbl_802D80D4[14];
+extern unsigned int _Gamebreaker_aPinTagsScene4Late[14];
 }
 
 extern "C" {
@@ -1404,7 +1404,7 @@ extern "C" {
 void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, Object_80039F5C *pObject);
 }
 
-extern "C" unsigned int lbl_802D7F14[][7];
+extern "C" unsigned int _Gamebreaker_aSceneIds[][7];
 
 extern "C" {
 void HudPost3AOff(void);
@@ -1427,7 +1427,7 @@ void ScrmChangePossession(int a);
 }
 
 /* 20-byte records copied whole by PlyrRestoreRatings. */
-struct Record_800B49EC {
+struct PlyrRatings_t {
     int mUnknown0[5];
 };
 
@@ -1599,27 +1599,27 @@ void ReplayRegisterChannel(void (*pSave)(BitStream_t *pStream),
 }
 
 extern "C" {
-extern int lbl_803EAB18;
+extern int _GameEvent_iMonitor;
 }
 
 extern "C" {
-extern int *lbl_803EAB1C;
+extern int *_Overtime_pState;
 }
 
 extern "C" {
-extern Block_800B21D0 *lbl_803EAB20;
+extern PenaltyState_t *_PenaltyCall_pState;
 }
 
 extern "C" {
-extern int lbl_803EAB24;
+extern int _PenaltyCall_iFoulSerial;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB2C;
+extern unsigned char _PlayCall_bResumeClockPending;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB2D;
+extern unsigned char _PlayCall_bClockHeld;
 }
 
 extern "C" {
@@ -1627,7 +1627,7 @@ extern PlayCallPhase lbl_803EC908;
 }
 
 extern "C" {
-extern Block_800B21D0 lbl_8030FAFC;
+extern PenaltyState_t _PenaltyCall_sSaved;
 }
 
 extern "C" {
@@ -1667,7 +1667,7 @@ void PlayBookPickPage(int team, int a, int b, int c);
 }
 
 extern "C" {
-extern int lbl_803EAB28;
+extern int _PlayCall_iShownClock;
 }
 
 extern "C" {
@@ -1702,7 +1702,7 @@ extern "C" {
 void SndgNullHook(void);
 }
 
-extern "C" const char *lbl_802D87A4[];
+extern "C" const char *_PlyrRatings_aAttrNames[];
 
 extern "C" {
 int PlayerActionAnimIdlePhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
@@ -1815,11 +1815,11 @@ int fn_80110C70(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimC
 }
 
 extern "C" {
-extern Handler_800B4D7C lbl_8030FB60[248];
+extern Handler_800B4D7C _PlyrAnim_apHandlers[248];
 }
 
 /* Four-byte entry of the stream read by PracticeUpdateVoiceEvents. */
-struct Event_800B9F50 {
+struct PracticeVoiceEvent_t {
     unsigned char mType;
     unsigned char mIndex;
     unsigned short mTime;
@@ -1827,7 +1827,7 @@ struct Event_800B9F50 {
 
 /* Block allocated by PracticeStateInit through SyncStateRegister under the id 'prac'
    (392 bytes); only the accessed fields are declared. */
-struct Block_800BA3F0 {
+struct PracticeState_t {
     PlayBookFormation_t *mpUnknown0;
     PlayBookFormation_t *mpUnknown4;
     PlayBookPlay_t *mpUnknown8;
@@ -1843,7 +1843,7 @@ struct Block_800BA3F0 {
     unsigned char mUnknownE0;
     unsigned char mUnknownE1[3];
     int mUnknownE4[37];
-    Event_800B9F50 *mpUnknown178;
+    PracticeVoiceEvent_t *mpUnknown178;
     int mUnknown17C;
     unsigned char mUnknown180;
     unsigned char mUnknown181[1];
@@ -1867,7 +1867,7 @@ void ScrmSetOffenseTeam(int value);
 }
 
 extern "C" {
-extern Block_800BA3F0 *lbl_803EAB88;
+extern PracticeState_t *_Practice_pState;
 }
 
 extern "C" {
@@ -1899,11 +1899,11 @@ extern "C" {
 Object_801618D8 *PlyrStarGetPulse(int index);
 }
 
-extern "C" Event_800B9F50 *lbl_802D9A84[];
+extern "C" PracticeVoiceEvent_t *_Practice_apVoiceEvents[];
 
-/* One of the 80-byte records that the word +16 of Block_800BC538 points
+/* One of the 80-byte records that the word +16 of PreGameState_t points
    to; only the accessed fields are declared. */
-struct Slot_800BAE7C {
+struct PreGameIntroSlot_t {
     int mUnknown0;
     /* Written as a word by PreGameIntroFillScenePlayers, read by its low byte. */
     union {
@@ -1916,9 +1916,9 @@ struct Slot_800BAE7C {
     Object_80039F5C *mpObject;
 };
 
-struct Record_800BAE7C {
+struct PreGameIntroScene_t {
     int mUnknown0;
-    Slot_800BAE7C mSlots[4];
+    PreGameIntroSlot_t mSlots[4];
     unsigned char mUnknown34[12];
     int mUnknown40;
     int mUnknown44;
@@ -1930,12 +1930,12 @@ struct Record_800BAE7C {
 /* Block allocated by 0x800BC538 (entry 1 of the PreGamePhase vtable)
    through SyncStateRegister under the id 'preg' (52 bytes); only the fields
    accessed here are declared. */
-struct Block_800BC538 {
+struct PreGameState_t {
     int mUnknown0;
     unsigned int mUnknown4;
     int mUnknown8;
     int mUnknownC;
-    Record_800BAE7C *mpUnknown10;
+    PreGameIntroScene_t *mpUnknown10;
     int mUnknown14;
     int mUnknown18;
     int mUnknown1C;
@@ -1965,7 +1965,7 @@ int SndEnabled(void);
 }
 
 extern "C" {
-extern Block_800BC538 *lbl_803EC98C;
+extern PreGameState_t *_PreGame_pState;
 }
 
 extern "C" {
@@ -1973,15 +1973,15 @@ extern int lbl_803EC990[2];
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB94;
+extern unsigned char _PreGame_bIntroDone;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB95;
+extern unsigned char _PreGame_uSceneIndex;
 }
 
 extern "C" {
-extern unsigned char lbl_803EABA1;
+extern unsigned char _PreGame_uTeamToggle;
 }
 
 extern "C" {
@@ -1989,7 +1989,7 @@ extern PreGamePhase lbl_803EC910;
 }
 
 extern "C" {
-extern unsigned short lbl_802D9B14[];
+extern unsigned short _PreGameIntro_auSceneStadiums[];
 }
 
 extern "C" {
@@ -1997,7 +1997,7 @@ int ResSync(int a);
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB96;
+extern unsigned char _PreGame_uLoadParity;
 }
 
 extern "C" {
@@ -2005,14 +2005,14 @@ Object_80039F5C *StoryEventsFindLineupPlayer(int type, int position);
 }
 
 extern "C" {
-extern unsigned int lbl_803EAB98;
+extern unsigned int _PreGame_uUsedPlayersTeam0;
 }
 
 extern "C" {
-extern unsigned int lbl_803EAB9C;
+extern unsigned int _PreGame_uUsedPlayersTeam1;
 }
 
-extern "C" unsigned char lbl_803EABA0;
+extern "C" unsigned char _PreGame_bNextAudioPosted;
 
 extern "C" {
 int BigObjGetCount(void);
@@ -2031,13 +2031,13 @@ StevRow_t *StoryEventsGetCurrentEvent(void);
 }
 
 extern "C" {
-extern Record_800BAE7C lbl_802D9B30[];
+extern PreGameIntroScene_t _PreGameIntro_aScenes[];
 }
 
 extern "C" int fn_80081E3C(Object_8008044C *pObject);
 
 /* 8-byte block allocated under the id 'gskl' by GameSkillInit. */
-struct Block_800ABD1C {
+struct GameSkillState_t {
     unsigned int mUnknown0;
     unsigned int mUnknown4;
 };
@@ -2127,27 +2127,27 @@ void AnimCacheUpdate(void);
 }
 
 extern "C" {
-extern Block_800AACD4 *lbl_803EAA88;
+extern GameEndState_t *_GameEnd_pState;
 }
 
 extern "C" {
-extern int lbl_803EAA90;
+extern int _GameEnd_iSceneIndex;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA99;
+extern unsigned char _GameEnd_bStoryScene;
 }
 
 extern "C" {
-extern unsigned int lbl_803EAA9C;
+extern unsigned int _GameEnd_uFeatIndex;
 }
 
 extern "C" {
-extern Block_800ABD1C *lbl_803EAAB8;
+extern GameSkillState_t *_GameSkill_pState;
 }
 
 extern "C" {
-extern Block_800AD634 *lbl_803EAAD4;
+extern GamePlayState_t *_GamePlay_pState;
 }
 
 extern "C" {
@@ -2159,7 +2159,7 @@ extern char *lbl_803EC964[2];
 }
 
 extern "C" {
-extern Table_800AA80C lbl_802D8194;
+extern GameEndScene_t _GameEnd_sStoryScene;
 }
 
 extern "C" int ResSync(int a);
@@ -2189,7 +2189,7 @@ void ClockRuleApplyPlayEvents(void);
 }
 
 extern "C" {
-extern Table_800AA80C *lbl_803EAAA0;
+extern GameEndScene_t *_GameEnd_pDefaultScenes;
 }
 
 extern "C" {
@@ -2209,19 +2209,19 @@ int ScreenTransIsActive(void);
 }
 
 extern "C" {
-extern FeatAward_t lbl_8030F45C;
+extern FeatAward_t _GameEnd_sFeatAward;
 }
 
 extern "C" {
-extern Entry_80219044 lbl_8030F504;
+extern Entry_80219044 _GameEnd_sFeatNameArg;
 }
 
 extern "C" {
-extern Entry_80219044 lbl_8030F510;
+extern Entry_80219044 _GameEnd_sFeatTextArg;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAA9A;
+extern unsigned char _GameEnd_bFeatAwardsShowing;
 }
 
 extern "C" {
@@ -2271,17 +2271,17 @@ void PenaltyCheckAllPlayers(void);
 extern "C" void PlyrMgrUpdateModels(void);
 
 /* Indexed by the current value of an element (0..10), two columns. */
-extern "C" unsigned char lbl_802D82BC[11][2];
+extern "C" unsigned char _PlyrHand_aPartIndex[11][2];
 
 /* Element value for each key; entry 0 is 0xFF, which PlyrHandSetPose rejects. */
-extern "C" unsigned char lbl_802D82D4[12];
+extern "C" unsigned char _PlyrHand_aPoseByKey[12];
 
 extern "C" int AnimSeqGetOpcodeParameter(void);
 
-extern "C" unsigned char lbl_803EAAD8[4];
+extern "C" unsigned char _PlyrHand_auPoseIndex[4];
 
 /* Clip returned by AnimFileGetAnimation: the bank at +2 and eleven keys from +4. */
-struct Clip_800ADE6C {
+struct PlyrHandClip_t {
     unsigned char mUnknown0[2];
     unsigned char mUnknown2;
     unsigned char mUnknown3;
@@ -2289,7 +2289,7 @@ struct Clip_800ADE6C {
 };
 
 /* Table filled by AnimFileGetStateAnimList with the room the largest listing needs. */
-struct Listing_800ADE6C {
+struct AnimStateListing_t {
     Table_80089904 mTable;
     unsigned char mUnknown12[3032];
 };
@@ -2303,11 +2303,11 @@ void *AnimFileGetFrame(Object_801BC084 *pRecord, int b, int handle, unsigned int
 }
 
 extern "C" {
-extern void *lbl_8030F958[11];
+extern void *_PlyrHand_apFrames[11];
 }
 
 /* Key list returned by AnimFileGetFrame: a count followed by the keys. */
-struct Keys_800A3C14 {
+struct AnimFrameKeys_t {
     unsigned short mCount;
     unsigned short mKeys[1];
 };
@@ -2325,15 +2325,15 @@ extern int lbl_803EC940;
 }
 
 extern "C" {
-extern Keys_800A3C14 *lbl_803EC944;
+extern AnimFrameKeys_t *lbl_803EC944;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAADC[4];
+extern unsigned char _PlyrHand_auAnimIndex[4];
 }
 
 /* 20-byte records of the .data table at 0x802D82E0. */
-struct Record_802D82E0 {
+struct GameTip_t {
     unsigned char mUnknown0;
     unsigned char mUnknown1;
     unsigned char mUnknown2[2];
@@ -2346,7 +2346,7 @@ struct Record_802D82E0 {
 };
 
 /* 620-byte block allocated under the id 'hrte' (HotRtInit). */
-struct Block_800AEB1C {
+struct HotRouteState_t {
     Message_800F01CC mMessages[2][7][10];
     Object_80039F5C *mpObjects[2][7];
     unsigned char mUnknown268[2];
@@ -2378,48 +2378,48 @@ void AssignEngageEnd(Object_80039F5C *p);
 }
 
 extern "C" {
-extern int (*lbl_8030F51C[6])(Table_80089904 *pTable, unsigned short key, void *pRecord,
+extern int (*_PlyrHand_apHandlers[6])(Table_80089904 *pTable, unsigned short key, void *pRecord,
                               AnimChannel_t *pEntries, PlyrSlot_t *p, unsigned int phase);
 }
 
 extern "C" {
-extern unsigned char lbl_8030F9DC[15];
+extern unsigned char _GameTip_abShown[15];
 }
 
 extern "C" {
-extern unsigned char lbl_8030F9EC[15];
+extern unsigned char _GameTip_abTriggered[15];
 }
 
 extern "C" {
-extern Record_802D82E0 lbl_802D82E0[15];
+extern GameTip_t _GameTip_aTips[15];
 }
 
 extern "C" {
-extern unsigned char lbl_803EAAE8;
+extern unsigned char _GameTip_bPending;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAAE9;
+extern unsigned char _GameTip_bOpen;
 }
 
 extern "C" {
-extern int lbl_803EAAEC;
+extern int _GameTip_iPendingIndex;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAAF0;
+extern unsigned char _GameTip_bSuppressed;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAAF1;
+extern unsigned char _GameTip_bResetHistory;
 }
 
 extern "C" {
-extern Block_800AEB1C *lbl_803EAAF4;
+extern HotRouteState_t *_HotRt_pState;
 }
 
 extern "C" {
-extern int lbl_803EAAF8[2];
+extern int _HotRt_aiRouteCmds[2];
 }
 
 extern "C" {
@@ -2430,8 +2430,8 @@ extern "C" {
 extern int lbl_803EC970;
 }
 
-/* 16-byte items of the pool at lbl_803EAB00 (ResHoldInit). */
-struct Item_800AF13C {
+/* 16-byte items of the pool at _ResHold_pList (ResHoldInit). */
+struct ResHoldItem_t {
     void *mpUnknown0;
     int mUnknown4;
     int mUnknown8;
@@ -2439,26 +2439,26 @@ struct Item_800AF13C {
 };
 
 /* 24-byte block allocated by PlyrIKInit at lbl_803EC978. */
-struct Table_800AF71C {
+struct PlyrIKPool_t {
     unsigned int mCount;
     void *mpUnknown4[5];
 };
 
 /* 8-byte block allocated under the id 'jmsg' (CallbackListInit). */
-struct Block_800AFCB8 {
+struct CallbackListState_t {
     int mUnknown0;
     void *mpUnknown4;
 };
 
 typedef void (*Callback_800AFC5C)(int a, unsigned int b, float c);
 
-/* Items of the pool at Block_800AFCB8 +4. */
-struct Item_800AFC5C {
+/* Items of the pool at CallbackListState_t +4. */
+struct CallbackListItem_t {
     Callback_800AFC5C mpCallback0;
 };
 
 /* Arguments that CallbackListDispatch passes to each item callback. */
-struct Context_800AFC5C {
+struct CallbackListArgs_t {
     int mUnknown0;
     int mUnknown4;
     float mUnknown8;
@@ -2532,19 +2532,19 @@ void PlyrSnapperSetStore(Object_80039F5C *p, int a, short b);
 }
 
 extern "C" {
-extern void *lbl_803EAB00;
+extern void *_ResHold_pList;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB04;
+extern unsigned char _PlyrIK_bInitialized;
 }
 
 extern "C" {
-extern Block_800AFCB8 *lbl_803EAB0C;
+extern CallbackListState_t *_CallbackList_pState;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB10[4];
+extern unsigned char _PlayMotion_auBlockingCmds[4];
 }
 
 extern "C" {
@@ -2552,15 +2552,15 @@ extern int lbl_803EC974;
 }
 
 extern "C" {
-extern Table_800AF71C *lbl_803EC978;
+extern PlyrIKPool_t *lbl_803EC978;
 }
 
 extern "C" {
-extern Item_800AF82C *lbl_803EC97C;
+extern PlyrIKLimit_t *lbl_803EC97C;
 }
 
 extern "C" {
-extern Item_800AF82C lbl_802D840C[];
+extern PlyrIKLimit_t _PlyrIK_aDefaultLimits[];
 }
 
 extern "C" {
@@ -2626,35 +2626,35 @@ unsigned char GameEventFlagsSetFlag5(unsigned char value);
 }
 
 extern "C" {
-extern Block_8009D474 *lbl_803EA9A8;
+extern Block_8009D474 *_GameClock_pState;
 }
 
 extern "C" {
-extern int lbl_803EA9D0;
+extern int _DefPred_iReactRollRange;
 }
 
 extern "C" {
-extern int lbl_803EA9D4;
+extern int _DefPred_iReactMinChance;
 }
 
 extern "C" {
-extern int lbl_803EA9D8;
+extern int _DefPred_iReactMaxChance;
 }
 
 extern "C" {
-extern LivePlayPhase *lbl_803EA9E4;
+extern LivePlayPhase *gLivePlayPhase;
 }
 
 extern "C" {
-extern LivePlayPhase lbl_803EC900;
+extern LivePlayPhase _LivePlay_sPhase;
 }
 
 extern "C" {
-extern Block_802D7C64 lbl_802D7C64[];
+extern PlayResultSummary_t _PlayResult_aSummary[];
 }
 
 extern "C" {
-extern unsigned int lbl_803EA9EC;
+extern unsigned int _PlayResult_uEventBits;
 }
 
 extern "C" {
@@ -2671,17 +2671,17 @@ int PlyrMgrGetPerTeam(void);
 
 void *operator new(unsigned int size, int unknown);
 
-extern "C" int lbl_803EA9DC;
+extern "C" int _DefPred_aDependencies;
 
 extern "C" {
-extern void **lbl_803EA9E8;
+extern void **_LivePlay_pPadHandlers;
 }
 
 /* Two floats written by Vec2Sub. */
 typedef FieldPoint_t Delta_800CC6A8;
 
 /* Halfword-counted set whose 20-byte entries start at +8. */
-struct Entry_800CCBA0 {
+struct PlyrContactEntry_t {
     unsigned short mUnknown0;
     unsigned char mUnknown2;
     unsigned char mUnknown3;
@@ -2691,11 +2691,11 @@ struct Entry_800CCBA0 {
     unsigned char mUnknown17[3];
 };
 
-struct Set_800CCBA0 {
+struct PlyrContactSet_t {
     unsigned char mUnknown0[4];
     unsigned short mCount;
     unsigned char mUnknown6[2];
-    Entry_800CCBA0 mEntries[1];
+    PlyrContactEntry_t mEntries[1];
 };
 
 typedef Block_800C9D6C Table_800CA8EC;
@@ -2705,9 +2705,9 @@ typedef Info_80089904 Info_800CAC14;
 /* Group of players: the first and up to seven others from +4. */
 typedef Query_800CE770 Group_800CC98C;
 
-typedef Entry_800CCBA0 Node_800CCEBC;
+typedef PlyrContactEntry_t Node_800CCEBC;
 
-struct Play_800CCEBC {
+struct PlyrContactPlay_t {
     union {
         struct {
     union {
@@ -2723,7 +2723,7 @@ struct Play_800CCEBC {
     unsigned char mUnknown40;
     unsigned char mUnknown41;
         };
-        Set_800CCBA0 mSet;
+        PlyrContactSet_t mSet;
     };
 };
 
@@ -2748,7 +2748,7 @@ int AssignEngageIsEngaged(Object_80039F5C *p);
 }
 
 extern "C" {
-extern int lbl_803EAC48;
+extern int _PlyrTurnAnim_iState;
 }
 
 
@@ -2757,15 +2757,15 @@ void Vec2Scale(void *pOut, void *pIn, float scale);
 }
 
 extern "C" {
-extern unsigned char lbl_803EAC4C;
+extern unsigned char _PlyrTurnAnim_bMirror;
 }
 
 extern "C" {
-extern float lbl_802DA6D0[];
+extern float _PlyrLineUp_afSidelineY[];
 }
 
 /* One of the 196-byte records of the array TimedSlotsInit allocates. */
-struct Record_800B8544 {
+struct TimedSlot_t {
     unsigned char mUnknown0[188];
     unsigned int mUnknownBC;
     unsigned char mUnknownC0;
@@ -2774,8 +2774,8 @@ struct Record_800B8544 {
 
 /* Allocated through SyncStateRegister under the id 'pstp' (fn_800B95B4, 360
    bytes). Only the accessed fields are named. */
-struct Block_800B95B4 {
-    Sequence_800C4460 mSequence;
+struct PostPlayState_t {
+    StepSeq_t mSequence;
     ScrmPlayResult_t mUnknown104;
     ScrmPlayResult_t mUnknown124;
     unsigned int mUnknown144;
@@ -2823,19 +2823,19 @@ unsigned int PerGetNumDevices(void);
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB44;
+extern unsigned char _PlyrCtrl_uLeadFrames;
 }
 
 extern "C" {
-extern Block_800B62D8 *lbl_803EAB60;
+extern PlyrCtrlState_t *_PlyrCtrl_pState;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB74;
+extern unsigned char _FieldFx_bActive;
 }
 
 extern "C" {
-extern Block_800B95B4 *lbl_803EAB78;
+extern PostPlayState_t *_PostPlay_pState;
 }
 
 extern "C" {
@@ -2843,7 +2843,7 @@ extern PostPlayPhase lbl_803EC90C;
 }
 
 extern "C" {
-extern Pool_800B8544 lbl_803EC930;
+extern TimedSlotPool_t lbl_803EC930;
 }
 
 extern "C" int PlyrEngageTryShed(Object_80039F5C *p, int a);
@@ -2917,19 +2917,19 @@ int ReplayPickScript(int mode);
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB7C;
+extern unsigned char _PostPlay_bAutoReplayStarted;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB7D;
+extern unsigned char _PostPlay_bAutoReplayEnabled;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB7E;
+extern unsigned char _PostPlay_bReplayPrompted;
 }
 
 extern "C" {
-extern int lbl_803EAB80;
+extern int _PostPlay_iReplayChannel;
 }
 
 extern "C" {
@@ -2953,7 +2953,7 @@ void HudCycleMashPrompt(void);
 }
 
 /* Object whose first word _SortListCompare dereferences. */
-struct Item_800C2F94 {
+struct SortListItem_t {
     unsigned char mUnknown0[8];
     float mUnknown8;
 };
@@ -3012,40 +3012,40 @@ int ScrmIsNotReplay(void);
 
 extern "C" {
 void SortArray(int a, void *pBase, int count, int size,
-                 int (*pCompare)(Entry_800C3130 *, Entry_800C3130 *),
-                 void (*pSwap)(Entry_800C3130 *, Entry_800C3130 *), int b, int c);
+                 int (*pCompare)(SortListEntry_t *, SortListEntry_t *),
+                 void (*pSwap)(SortListEntry_t *, SortListEntry_t *), int b, int c);
 }
 
 extern "C" {
-extern Block_800BFAD0 *lbl_803EABA8;
+extern PreSnapState_t *_PreSnap_pState;
 }
 
 extern "C" {
-extern unsigned char lbl_803EABB4;
+extern unsigned char _PreSnap_bPlayButtonPressed;
 }
 
 extern "C" {
-extern unsigned char lbl_803EABB8;
+extern unsigned char _GameRestart_bRestarted;
 }
 
 extern "C" {
-extern unsigned char lbl_803EABB9;
+extern unsigned char _GameRestart_bInProgress;
 }
 
 extern "C" {
-extern unsigned char lbl_803EABD4;
+extern unsigned char _GameBreak_bPauseRequested;
 }
 
 extern "C" {
-extern unsigned char lbl_803EABD5;
+extern unsigned char _GameBreak_bFullReset;
 }
 
 extern "C" {
-extern int lbl_803EABE4;
+extern int _FieldFx_iIndex;
 }
 
 extern "C" {
-extern unsigned char lbl_803EABE8;
+extern unsigned char _FieldFx_bIndexSet;
 }
 
 extern "C" {
@@ -3053,15 +3053,15 @@ extern PreSnapPhase lbl_803EC914;
 }
 
 extern "C" {
-extern int lbl_802D9E90[3];
+extern int _SortList_aiCounts[3];
 }
 
 extern "C" {
-extern Entry_800C3130 lbl_8030FF40[3][50];
+extern SortListEntry_t _SortList_aEntries[3][50];
 }
 
 extern "C" {
-extern Record_800C432C lbl_803103F0[10];
+extern PlyrAnimContactList_t _PlyrAnim_aContactLists[10];
 }
 
 extern "C" {
@@ -3143,11 +3143,11 @@ int ScrmOffenseIsSet(void);
 }
 
 extern "C" {
-extern unsigned char lbl_803EABA0;
+extern unsigned char _PreGame_bNextAudioPosted;
 }
 
 extern "C" {
-extern unsigned char lbl_803EABA3;
+extern unsigned char _PreGame_bIntroTipShown;
 }
 
 extern "C" {
@@ -3163,11 +3163,11 @@ unsigned char fn_80114DD8(Object_80039F5C *p);
 }
 
 extern "C" {
-extern float lbl_802DA6FC[];
+extern float _PlyrMove_afSpeedSteps[];
 }
 
 extern "C" {
-extern float lbl_803EAC78;
+extern float _PlyrContact_fSpanMargin;
 }
 
 extern "C" int MathArcTan(float value);
@@ -3181,7 +3181,7 @@ float Vec2MagnitudeSqr(void *);
 }
 
 extern "C" {
-extern float lbl_803EAC80;
+extern float _PlyrContactCmd_fPlayAngle;
 }
 
 extern "C" {
@@ -3193,7 +3193,7 @@ void HudClearMashPlayers(int,int);
 }
 
 extern "C" {
-extern int lbl_802DA718[4];
+extern int _PlyrContact_aiPendingMsgs[4];
 }
 
 extern "C" {
@@ -3208,11 +3208,11 @@ extern "C" {
 void PlyrContactSendKnock(void);
 }
 
-struct Players_800CD3C0 { Object_80039F5C *mPlayers[7]; };
+struct PlyrContactPlayers_t { Object_80039F5C *mPlayers[7]; };
 
-struct Candidate_800CD3C0 {
-    Players_800CD3C0 mPlayers;
-    Play_800CCEBC *mpPlay;
+struct PlyrContactCandidate_t {
+    PlyrContactPlayers_t mPlayers;
+    PlyrContactPlay_t *mpPlay;
     unsigned short mKey;
     Snapshot_801718E8 mSnapshot;
 };
@@ -3226,11 +3226,11 @@ Object_801BBD5C *AnimFileGetStateData(unsigned short,unsigned short);
 }
 
 extern "C" {
-extern float lbl_803EAC84;
+extern float _PlyrContactCmd_fAnchorPush;
 }
 
 extern "C" {
-extern float lbl_803EAC88;
+extern float _PlyrContactCmd_fAnchorPushKind2;
 }
 
 extern "C" {
@@ -3242,26 +3242,26 @@ float Vec2DistanceSqr(void *,void *);
 }
 
 extern "C" {
-extern float lbl_803EAC74;
+extern float _PlyrContactCmd_fWallAngle;
 }
 
 extern "C" {
-extern float lbl_803EAC7C;
+extern float _PlyrContactCmd_fWallReach;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAC8C;
+extern unsigned char _PlyrContactCmd_bWallDetourCheck;
 }
 
 extern "C" {
-extern float lbl_803EAC90;
+extern float _PlyrContactCmd_fWallDetourRatio;
 }
 
 extern "C" {
 int PlayerActionSegmentsCross(void *,void *,void *,void *);
 }
 
-struct PoseCompare_8009C220 {
+struct PlyrSyncPoseEntry_t {
     char mUnknown0[20];
     Vector_80039F5C *mpUnknown20;
     char mUnknown24[40];
@@ -3333,7 +3333,7 @@ extern char lbl_802EC880[];
 
 extern float gFrameTimeScale;
 
-struct Entry_802D71D8 {
+struct PlayerAnimResidentFile_t {
     int mId;
     union {
         int mUnknown4;
@@ -3354,19 +3354,19 @@ struct Object_8008FF28 {
 
 
 extern "C" {
-extern Entry_802D71D8 lbl_802D71D8[];
+extern PlayerAnimResidentFile_t _PlayerAnim_aResidentFiles[];
 }
 
 extern "C" {
-extern AnimFileConfig_t lbl_802D713C;
+extern AnimFileConfig_t _PlayerAnim_sInGameFileConfig;
 }
 
 extern "C" {
-extern AnimFileConfig_t lbl_802D70D0;
+extern AnimFileConfig_t _PlayerAnim_sFrontEndFileConfig;
 }
 
 extern "C" {
-extern void *lbl_803EA8B0;
+extern void *_PlayerAnim_pPreloadBuffer;
 }
 
 extern "C" {
@@ -3522,15 +3522,15 @@ void BigObjAnimLoadResident(void *);
 }
 
 extern "C" {
-extern int lbl_802D7154[];
+extern int _PlayerAnim_aiEffectBones[];
 }
 
 extern "C" {
-extern int lbl_802D71CC[];
+extern int _PlayerAnim_aiParticleEffects[];
 }
 
 extern "C" {
-extern float lbl_803EA8B4,lbl_803EA8B8;
+extern float _PlayerAnim_fC018MinValue,_PlayerAnim_fC003MinValue;
 }
 
 extern "C" {
@@ -3574,7 +3574,7 @@ void PlayerMoveClear(Object_80039F5C *);
 /* View of the 20-byte sequencer item that AnimSeqncrGetItemPtr returns:
    a ground position (+4, +12) and a pointer whose first word is zero for
    the items that mark the play area. */
-struct Item_80090558 {
+struct AnimSeqItem_t {
     char mUnknown0[4];
     float mUnknown4;
     char mUnknown8[4];
@@ -3587,22 +3587,22 @@ float AnimSeqncrGetLength(Actor_801C009C *pActor);
 }
 
 extern "C" {
-Item_80090558 *AnimSeqncrGetItemPtr(Actor_801C009C *pActor, int index);
+AnimSeqItem_t *AnimSeqncrGetItemPtr(Actor_801C009C *pActor, int index);
 }
 
 extern "C" {
 float ScrmGetEndLineY(void);
 }
 
-extern unsigned char lbl_803EA8C0;
+extern unsigned char _Anms_bPlayersPushed;
 
-extern int lbl_803EA8C4;
+extern int _Anms_iOutlineCount;
 
 extern Vector_80039F5C lbl_8030C0B4[];
 
-extern Vector_80039F5C lbl_802D72A4;
+extern Vector_80039F5C _AnimSeq_vAreaMin;
 
-extern Vector_80039F5C lbl_802D72B0;
+extern Vector_80039F5C _AnimSeq_vAreaMax;
 
 extern "C" {
 int ScrmIsFieldFlipped(void);
@@ -3612,7 +3612,7 @@ extern "C" {
 void PhysSetObjectPosition(BigObj_t *pOwner, float *pPos);
 }
 
-extern int lbl_803EA8CC;
+extern int _Anms_iCastFacingFlip;
 
 extern "C" {
 AnimSeqCamSample_t *AnimSeqCamFindFirstCamera(Actor_801C009C *);
@@ -3631,7 +3631,7 @@ void fn_800D7A0C(Object_80039F5C *p, int a);
 }
 
 extern "C" {
-extern float lbl_803EA8D8;
+extern float _Anms_fMinBallSpeed;
 }
 
 extern "C" {
@@ -3646,7 +3646,7 @@ extern "C" {
 int AnimSeqCamGetFileNum(void);
 }
 
-extern unsigned char lbl_803EA8D5;
+extern unsigned char _Anms_bCastScaled;
 
 /* Saved player scales, seven per team. */
 extern float lbl_8030C12C[14];
@@ -3673,19 +3673,19 @@ extern "C" {
 void InGameOverlayHide(void);
 }
 
-extern unsigned char lbl_803EA8BD;
+extern unsigned char _Anms_bOverlayBusy;
 
-extern unsigned char lbl_803EA8BE;
+extern unsigned char _Anms_bPauseBlocked;
 
-extern unsigned char lbl_803EA8BF;
+extern unsigned char _Anms_bHudIconsHidden;
 
-extern unsigned char lbl_803EA8C8;
+extern unsigned char _Anms_bEndRequested;
 
-extern unsigned int lbl_803EA8D0;
+extern unsigned int _Anms_uSceneFrames;
 
-extern unsigned char lbl_803EA8D4;
+extern unsigned char _Anms_bForceNoCollision;
 
-extern PostPlayPhase *lbl_803EAB84;
+extern PostPlayPhase *gPostPlayPhase;
 
 extern Type_803EA368 *gpReplay;
 
@@ -3707,20 +3707,20 @@ void AnimChanSetMirrored(AnimChannel_t *pChannel, int enable);
 
 /* Per-state scratch at player +336 while handler 10 runs: +11 keeps the
    channel AnimChanStartAnim returned. */
-struct State_80093D20 {
+struct AnmsCastClipState_t {
     unsigned char mUnknown0[11];
     unsigned char mChannel;
 };
 
 extern "C" {
-Entry_8009C684 *PlyrTrackStart(Entry_800AF82C *pEntries, Block_8009C6F4 *pBlock,
+Entry_8009C684 *PlyrTrackStart(PlyrIKEntry_t *pEntries, Block_8009C6F4 *pBlock,
                             void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *),
                             Vector_80039F5C *pVec, int c, int b, int d);
 }
 
-extern float lbl_803EA934;
+extern float _PlyrReach_fBlendFrames;
 
-extern float lbl_803EA938;
+extern float _PlyrReach_fWristRaise;
 
 extern "C" {
 unsigned char *PlyrTrackStartHand(Object_80039F5C *p, void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *),
@@ -3764,18 +3764,18 @@ void Vec2InvMagnitude(void *pVec);
 }
 
 extern "C" {
-extern float lbl_803EA92C;
+extern float _CatchAnim_fPassScoreBonus;
 }
 
 extern "C" {
-extern unsigned char lbl_803EA93D;
+extern unsigned char _CatchAnim_bFilterOffensePass;
 }
 
 extern "C" {
-extern float lbl_803EA940;
+extern float _CatchAnim_fPassReachScale;
 }
 
-extern unsigned char lbl_803EA944;
+extern unsigned char _CatchAnim_uExtraDelay;
 
 extern "C" int AnimChanIsMirrored(AnimChannel_t *entry);
 
@@ -3784,11 +3784,11 @@ extern "C" void AnimChanSetMirrored(AnimChannel_t *entry, int value);
 extern "C" void AnimSeqSetSpeed(void *p, float value);
 
 extern "C" {
-extern float lbl_802D7BA8[];
+extern float _CatchUp_afBoostScale[];
 }
 
 extern "C" {
-extern float lbl_802D7BD0[];
+extern float _CatchUp_afPenaltyScale[];
 }
 
 extern "C" {
@@ -3804,43 +3804,43 @@ Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned 
 }
 
 extern "C" {
-extern float lbl_803EA954;
+extern float _CatchUp_fFumbleOtherScale;
 }
 
 extern "C" {
-extern float lbl_803EA958;
+extern float _CatchUp_fFumbleOwnScale;
 }
 
 extern "C" {
-extern float lbl_803EA95C;
+extern float _CatchUp_fDefendBallOtherScale;
 }
 
 extern "C" {
-extern float lbl_803EA960;
+extern float _CatchUp_fDefendBallOwnScale;
 }
 
 extern "C" {
-extern float lbl_803EA964;
+extern float _CatchUp_fDelayOtherScale;
 }
 
 extern "C" {
-extern float lbl_803EA968;
+extern float _CatchUp_fDelayOwnScale;
 }
 
 extern "C" {
-extern float lbl_803EA96C;
+extern float _CatchUp_fTargetRollOtherScale;
 }
 
 extern "C" {
-extern float lbl_803EA970;
+extern float _CatchUp_fTargetRollOwnScale;
 }
 
 extern "C" {
-extern float lbl_803EA974;
+extern float _CatchUp_fContactOtherScale;
 }
 
 extern "C" {
-extern float lbl_803EA978;
+extern float _CatchUp_fContactOwnScale;
 }
 
 extern "C" {
@@ -3851,7 +3851,7 @@ extern "C" {
 void QuatIdentity(Quat_801EB488 *pRot);
 }
 
-struct Animation_8009C630 {
+struct PlayerAnimSlot_t {
     char mUnknown0[4];
     unsigned short mUnknown4;
     char mUnknown6[74];
@@ -3860,8 +3860,8 @@ struct Animation_8009C630 {
 };
 
 /* The four animation records the player's +792 collection holds. */
-struct AnimSlots_8009C630 {
-    Animation_8009C630 mEntries[4];
+struct PlayerAnimSlots_t {
+    PlayerAnimSlot_t mEntries[4];
 };
 
 extern "C" {
@@ -3873,34 +3873,34 @@ int AssignIsPlayType11To18(void);
 }
 
 extern "C" {
-extern float lbl_803EA9AC;
+extern float _DefCover_fDeepZoneNear;
 }
 
 extern "C" {
-extern float lbl_803EA9B0;
+extern float _DefCover_fShortZoneGoalMargin;
 }
 
 extern "C" {
-extern float lbl_803EA9B4;
+extern float _DefCover_fShortZoneDepth;
 }
 
 extern "C" {
-extern float lbl_803EA9B8;
+extern float _DefCover_fShortZoneNear;
 }
 
 extern "C" {
-extern FieldPoint_t lbl_802DA728[10];
+extern FieldPoint_t _DefCover_aShortZoneSpans[10];
 }
 
 extern "C" {
-extern FieldPoint_t lbl_802DA778[10];
+extern FieldPoint_t _DefCover_aDeepZoneSpans[10];
 }
 
 extern "C" State_8011F4EC *fn_8011F4EC(void);
 
-extern float lbl_803EA9BC;
+extern float _DefPred_fEarlyEngageFrames;
 
-extern float lbl_803EA9C0;
+extern float _DefPred_fEarlyBallChanceScale;
 
 extern "C" {
 unsigned char PlayTrackMatchesGainFlags(FieldPoint_t *pTo);
@@ -3922,11 +3922,11 @@ extern float lbl_803ED6CC;
 
 extern float gPlyrMoveFwdSpeed;
 
-extern float lbl_803EA9C4;
+extern float _DefPred_fLooseBallRange;
 
-extern float lbl_803EA9C8;
+extern float _DefPred_fLooseBallDefChance;
 
-extern float lbl_803EA9CC;
+extern float _DefPred_fLooseBallOffWeight;
 
 extern "C" {
 int AssignGetPlayFlag16(void);
@@ -3936,7 +3936,7 @@ extern "C" {
 void HudShowAlert(const char *pText);
 }
 
-extern unsigned char lbl_803EA9E0;
+extern unsigned char _DefPred_bShowAlerts;
 
 extern "C" {
 void AssignPursueTick(unsigned int);
@@ -4161,11 +4161,11 @@ void ScreenTintFadeTo(int index, unsigned int color, float value, unsigned int c
 }
 
 extern "C" {
-extern unsigned char lbl_802D7D90[][4];
+extern unsigned char _Stadium_aScreenTints[][4];
 }
 
 extern "C" {
-extern int lbl_802D7DC0[];
+extern int _Stadium_aiScreenTintModes[];
 }
 
 extern "C" {
@@ -4193,15 +4193,15 @@ extern char File_EnvrnmtStr[];
 }
 
 extern "C" {
-extern Vector_80039F5C lbl_802D7C70[];
+extern Vector_80039F5C _Stadium_avLightDirs[];
 }
 
 extern "C" {
-extern Vector_80039F5C lbl_802D7D00[];
+extern Vector_80039F5C _Stadium_avSunPositions[];
 }
 
 extern "C" {
-extern unsigned char lbl_802D7DF0[][4];
+extern unsigned char _Stadium_aGamebreakerTints[][4];
 }
 
 extern "C" {
@@ -4229,26 +4229,26 @@ int MathAngleDiff(int from, int to);
 }
 
 extern "C" {
-extern float lbl_802D7EA4[];
+extern float _DefReact_afFastTurnThreshold[];
 }
 
 extern "C" {
-extern float lbl_802D7ED0[];
+extern float _DefReact_afTurnThreshold[];
 }
 
 extern "C" {
-extern float lbl_803EAA04;
+extern float _DefReact_fTurnMinDist;
 }
 
 extern "C" {
-extern float lbl_803EAA08;
+extern float _DefReact_fTurnMaxDist;
 }
 
 extern "C" {
-extern float lbl_803EAA0C;
+extern float _DefReact_fTurnMaxAngle;
 }
 
-struct Keys_800A3C14;
+struct AnimFrameKeys_t;
 
 struct Record_80296754 {
     short mUnknown0;
@@ -4256,7 +4256,7 @@ struct Record_80296754 {
     float mUnknown8;
     unsigned char mUnknownC;
     char padD[0x1F];
-    Keys_800A3C14 *mpKeys2C;
+    AnimFrameKeys_t *mpKeys2C;
     char pad30[4];
     float mUnknown34;
     unsigned char mUnknown38;
@@ -4270,7 +4270,7 @@ int CarrierSpinGetFacing(Object_80039F5C *p);
 }
 
 extern "C" {
-extern float lbl_803EAA10;
+extern float _DefReact_fFacingTargetAngle;
 }
 
 extern "C" {
@@ -4284,8 +4284,8 @@ float PlayTrackGetResult5Rate(void);
 }
 
 extern "C" {
-extern void (*lbl_802D7E20[11])(Object_80039F5C *p, Object_80039F5C *pOther, int index,
-                                 Params_800A4E8C *pParams);
+extern void (*_DefReact_apParamFuncs[11])(Object_80039F5C *p, Object_80039F5C *pOther, int index,
+                                 DefReactParams_t *pParams);
 }
 
 extern "C" {
@@ -4305,7 +4305,7 @@ float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
 }
 
 extern "C" {
-extern unsigned int lbl_803EAA14;
+extern unsigned int _DefReact_uInRangeDistSqr;
 }
 
 extern "C" {
@@ -4321,7 +4321,7 @@ int GamebreakerFind(DbCursor *pCursor, int key, int *pResult);
 }
 
 extern "C" {
-void GamebreakerRead(DbCursor *pCursor, Block_800A70F4 *pOut);
+void GamebreakerRead(DbCursor *pCursor, GamebreakerTeamState_t *pOut);
 }
 
 extern "C" {
@@ -4337,59 +4337,59 @@ void SndgMusicWaitForStart(int frames);
 }
 
 extern "C" {
-extern void (*lbl_803EAA1C[2])(int team);
+extern void (*_Gamebreaker_apApplyFns[2])(int team);
 }
 
 extern "C" {
-extern float lbl_803EAA54;
+extern float _Gamebreaker_fOffBoostRating4;
 }
 
 extern "C" {
-extern float lbl_803EAA58;
+extern float _Gamebreaker_fOffBoostRating3;
 }
 
 extern "C" {
-extern float lbl_803EAA5C;
+extern float _Gamebreaker_fOffBoostRating0;
 }
 
 extern "C" {
-extern float lbl_803EAA60;
+extern float _Gamebreaker_fOffBoostRating6;
 }
 
 extern "C" {
-extern float lbl_803EAA64;
+extern float _Gamebreaker_fOffBoostRating1;
 }
 
 extern "C" {
-extern float lbl_803EAA68;
+extern float _Gamebreaker_fOffBoostRating2;
 }
 
 extern "C" {
-extern float lbl_803EAA6C;
+extern float _Gamebreaker_fOffBoostRating7;
 }
 
 extern "C" {
-extern float lbl_803EAA70;
+extern float _Gamebreaker_fDefBoostRating4;
 }
 
 extern "C" {
-extern float lbl_803EAA74;
+extern float _Gamebreaker_fDefBoostRating8;
 }
 
 extern "C" {
-extern float lbl_803EAA78;
+extern float _Gamebreaker_fDefBoostRating0;
 }
 
 extern "C" {
-extern float lbl_803EAA7C;
+extern float _Gamebreaker_fDefBoostRating5;
 }
 
 extern "C" {
-extern float lbl_803EAA80;
+extern float _Gamebreaker_fDefBoostRating9;
 }
 
 extern "C" {
-extern int lbl_803EAA3C[2];
+extern int _Gamebreaker_aiLeadLevels[2];
 }
 
 struct GamebreakerRecord_t;
@@ -4403,7 +4403,7 @@ int ScrmIsOpponentNearWin(int team);
 }
 
 /* 12-byte per-event records of the table at 0x80297E84. */
-struct Entry_80297E84 {
+struct GamebreakerAward_t {
     unsigned int mUnknown0;
     unsigned int mUnknown4;
     unsigned char mUnknown8;
@@ -4434,15 +4434,15 @@ int SndgCrowdTriggerEvent(int index, int unknown);
 }
 
 extern "C" {
-extern float lbl_802D821C[][2];
+extern float _GameSkill_afLevel2Blend[][2];
 }
 
 extern "C" {
-extern float lbl_802D826C[][2];
+extern float _GameSkill_afLevel1Blend[][2];
 }
 
 /* Block whose four floats at +0x18 GameSkillBoostEngageStrengths scales by the skill level. */
-struct Block_800ABF00 {
+struct GameSkillParams_t {
     unsigned char mUnknown0[0x18];
     float mUnknown18;
     float mUnknown1C;
@@ -4450,24 +4450,24 @@ struct Block_800ABF00 {
     float mUnknown24;
 };
 
-extern float lbl_803EAAA8;
+extern float _GameSkill_fLevel0Scale18;
 
-extern float lbl_803EAAAC;
+extern float _GameSkill_fLevel0Scale1C;
 
-extern float lbl_803EAAB0;
+extern float _GameSkill_fLevel0Scale20;
 
-extern float lbl_803EAAB4;
+extern float _GameSkill_fLevel0Scale24;
 
-extern float lbl_803EAABC;
+extern float _GameSkill_fLevel0Factor;
 
-extern float lbl_803EAAC8;
+extern float _GameSkill_fMoveDelayScale;
 
-extern unsigned short lbl_803EAACC[3];
+extern unsigned short _GameSkill_auTackleTurnLimit[3];
 
 extern "C" float SyncRandGetFloat(int stream);
 
 extern "C" {
-extern AnimBlendList lbl_8030F534;
+extern AnimBlendList _PlyrHand_sBlendList;
 }
 
 struct Ball_t;
@@ -4481,17 +4481,17 @@ int HotRtIsRouteEligible(unsigned char (*pEntries)[4]);
 }
 
 extern "C" {
-void CharIKSolveCCD(Chain_800AF404 *pChain, void *pResult, AnimPose_t *pPose, Item_800AF82C *pLimits,
+void CharIKSolveCCD(PlyrIKChain_t *pChain, void *pResult, AnimPose_t *pPose, PlyrIKLimit_t *pLimits,
                  float *pTarget, int count);
 }
 
 extern "C" {
-void CharIKSolveLookAt(Chain_800AF404 *pChain, void *pResult, AnimPose_t *pPose, Item_800AF82C *pLimits,
+void CharIKSolveLookAt(PlyrIKChain_t *pChain, void *pResult, AnimPose_t *pPose, PlyrIKLimit_t *pLimits,
                  float *pTarget, int *pValue);
 }
 
 extern "C" {
-extern int lbl_803EAB08;
+extern int _PlyrIK_iSolveIterations;
 }
 
 extern "C" {
@@ -4499,15 +4499,15 @@ int CamLerp(float *pValue, float *pSpeed, float dest, float maxSpeed, float acce
 }
 
 extern "C" {
-extern Source_800AF2AC lbl_8030F9FC[];
+extern PlyrIKJointSource_t _PlyrIK_aJoints[];
 }
 
 extern "C" {
-extern Vector_80039F5C lbl_802D870C[];
+extern Vector_80039F5C _PlyrIK_avLerpAccel[];
 }
 
 extern "C" {
-extern Vector_80039F5C lbl_802D8730[];
+extern Vector_80039F5C _PlyrIK_avLerpMax[];
 }
 
 extern "C" {
@@ -4515,7 +4515,7 @@ int PlaySetFindRow(PlayBookFormation_t *pObject, int index, const char **ppNames
 }
 
 extern "C" {
-extern const char *lbl_802D8754[2][5];
+extern const char *_PlayMotion_aSlotNames[2][5];
 }
 
 extern "C" {
@@ -4566,7 +4566,7 @@ float PenaltyCalcLineToGain(float value);
 
 /* The steering input at +544 of the player object: two enable flags, a
    facing change and a movement vector. */
-struct Input_800B2A14 {
+struct PlyrSteerInput_t {
     unsigned char mTurn;
     unsigned char mMove;
     char mUnknown2[2];
@@ -4575,7 +4575,7 @@ struct Input_800B2A14 {
 };
 
 extern "C" {
-extern int lbl_803EAB30;
+extern int _PlayCall_iLastHuddleScene;
 }
 
 extern "C" {
@@ -4590,7 +4590,7 @@ extern "C" {
 short MiniGameAdjustRating(int team, int index, short value);
 }
 
-struct Record_800B4DE4 {
+struct PlyrDbRecord_t {
     float mUnknown0;
     float mUnknown4;
     unsigned short mUnknown8;
@@ -4659,35 +4659,35 @@ int MathRLerp(int a, int b, float t);
 }
 
 extern "C" {
-extern float lbl_803EAB48;
+extern float _PlyrCtrl_fSwitchFarScale;
 }
 
 extern "C" {
-extern float lbl_803EAB4C;
+extern float _PlyrCtrl_fSwitchNearScale;
 }
 
 extern "C" {
-extern float lbl_803EAB50;
+extern float _PlyrCtrl_fSwitchAheadWeight;
 }
 
 extern "C" {
-extern float lbl_803EAB54;
+extern float _PlyrCtrl_fSwitchDirBlend;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB58;
+extern unsigned char _PlyrCtrl_uHoldFrames;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB59;
+extern unsigned char _PlyrCtrl_bFirstSideMove;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB5A;
+extern unsigned char _PlyrCtrl_bSecondSideMove;
 }
 
 extern "C" {
-extern float lbl_803EAB5C;
+extern float _PlyrCtrl_fSideMoveAngle;
 }
 
 extern "C" {
@@ -4772,27 +4772,27 @@ void fn_802345C4(EngineParamWords *pDesc, int count);
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB64;
+extern unsigned char _PlyrCtrl_uPursuitMinAngle;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAB65;
+extern unsigned char _PlyrCtrl_uPursuitMaxAngle;
 }
 
 extern "C" {
-extern short lbl_803EAB66;
+extern short _PlyrCtrl_iPursuitMinDist;
 }
 
 extern "C" {
-extern short lbl_803EAB68;
+extern short _PlyrCtrl_iPursuitMaxDist;
 }
 
 extern "C" {
-extern short lbl_803EAB6A;
+extern short _PlyrCtrl_iPursuitAngleSlack;
 }
 
 extern "C" {
-extern short lbl_803EAB6C;
+extern short _PlyrCtrl_iPursuitRangeSlack;
 }
 
 extern "C" {
@@ -4846,7 +4846,7 @@ extern "C" {
 void ScrmSetPlayTurnovers(int value);
 }
 
-struct Record_800BAE7C;
+struct PreGameIntroScene_t;
 
 extern "C" {
 void AnimStCutToCurrentState(void *pA, void *pB, void *pC, Object_80039F5C *p);
@@ -4905,11 +4905,11 @@ void HudShowEvent31(int index);
 }
 
 extern "C" {
-extern unsigned char lbl_803EABA2;
+extern unsigned char _PreGame_bOutroFadeStarted;
 }
 
 extern "C" {
-extern float lbl_803EABAC[2];
+extern float _PreSnap_afMenuTimer[2];
 }
 
 extern "C" {
@@ -4973,15 +4973,15 @@ void HudHideEvent3D(int index);
 }
 
 extern "C" {
-extern unsigned char lbl_803EABB5;
+extern unsigned char _PreSnap_uRumbleOnTime;
 }
 
 extern "C" {
-extern unsigned char lbl_803EABB6;
+extern unsigned char _PreSnap_uRumbleOffTime;
 }
 
 extern "C" {
-extern unsigned char lbl_803EABB7;
+extern unsigned char _PreSnap_uRumbleDuration;
 }
 
 extern "C" {
@@ -5139,35 +5139,35 @@ void PlayerActionAnimBuildAlignCommand(Object_80039F5C *p, Block_800DE3B0 *pBloc
 }
 
 extern "C" {
-extern int lbl_802D9D10[10][3][2];
+extern int _PlyrSwing9_aiJointLimits[10][3][2];
 }
 
 extern "C" {
-extern int lbl_802D9E00[6][3][2];
+extern int _PlyrSwing5_aiJointLimits[6][3][2];
 }
 
 extern "C" {
-extern float lbl_803EABBC;
+extern float _PlyrSwing_fSwing9SwayScale;
 }
 
 extern "C" {
-extern float lbl_803EABC0;
+extern float _PlyrSwing_fSwing9TiltScale;
 }
 
 extern "C" {
-extern float lbl_803EABC4;
+extern float _PlyrSwing_fSwing9Damping;
 }
 
 extern "C" {
-extern float lbl_803EABC8;
+extern float _PlyrSwing_fSwing5SwayScale;
 }
 
 extern "C" {
-extern float lbl_803EABCC;
+extern float _PlyrSwing_fSwing5TiltScale;
 }
 
 extern "C" {
-extern float lbl_803EABD0;
+extern float _PlyrSwing_fSwing5Damping;
 }
 
 extern "C" {
@@ -5183,15 +5183,15 @@ int AnimChanIsMirrored(AnimChannel_t *pChannel);
 }
 
 extern "C" {
-extern float lbl_803EABD8;
+extern float _PlyrContact_fWallFacingAngle;
 }
 
 extern "C" {
-extern float lbl_803EABDC;
+extern float _PlyrContact_fWallReach;
 }
 
 extern "C" {
-extern float lbl_803EABE0;
+extern float _PlyrContact_fWallReachLong;
 }
 
 extern "C" {
@@ -5203,39 +5203,39 @@ int PlyrContactSendCarrierAction(Object_80039F5C *p, int kind);
 }
 
 extern "C" {
-extern float lbl_802DA364[14];
+extern float _PlyrSurface_afMomentum[14];
 }
 
 extern "C" {
-extern float lbl_802DA63C[14];
+extern float _Surface_afCoverage[14];
 }
 
 extern "C" {
-extern short lbl_803EABEA;
+extern short _PlyrContact_iSlipRatingMax;
 }
 
 extern "C" {
-extern float lbl_803EABEC;
+extern float _PlyrContact_fSlipFallChance;
 }
 
 extern "C" {
-extern float lbl_803EABF0;
+extern float _PlyrContact_fSlipStumbleChance;
 }
 
 extern "C" {
-extern float lbl_803EABFC;
+extern float _PlyrContact_fEvenHitMaxAngle;
 }
 
 extern "C" {
-extern float lbl_803EAC00;
+extern float _PlyrContact_fEvenHitSideMinAngle;
 }
 
 extern "C" {
-extern float lbl_803EAC04;
+extern float _PlyrContact_fEvenHitSideMaxAngle;
 }
 
 extern "C" {
-extern float lbl_803EAC08;
+extern float _PlyrContact_fEvenHitSidelineMargin;
 }
 
 extern "C" {
@@ -5283,47 +5283,47 @@ float Vec2DistanceSqr(void *, void *);
 }
 
 extern "C" {
-extern Object_80039F5C *lbl_80317AD8[7];
+extern Object_80039F5C *_PlyrContact_apTacklers[7];
 }
 
 extern "C" {
-extern float lbl_803EABF4;
+extern float _PlyrContact_fBallNearRange;
 }
 
 extern "C" {
-extern unsigned int lbl_803EABF8;
+extern unsigned int _PlyrContact_uTackleChanceDivisor;
 }
 
 extern "C" {
-extern float lbl_803EAC0C;
+extern float _PlyrContact_fStripChance;
 }
 
 extern "C" {
-extern float lbl_803EAC10;
+extern float _PlyrContact_fWallQueryAngle;
 }
 
 extern "C" {
-extern float lbl_803EAC14;
+extern float _PlyrContact_fWallQueryValue;
 }
 
 extern "C" {
-extern float lbl_803EAC18;
+extern float _PlyrContact_fWallSidelineMargin;
 }
 
 extern "C" {
-extern float lbl_803EAC1C;
+extern float _PlyrContact_fBallApproachAngle;
 }
 
 extern "C" {
-extern float lbl_803EAC20;
+extern float _PlyrContact_fTackleRangeScale;
 }
 
 extern "C" {
-extern float lbl_803EAC24;
+extern float _PlyrContact_fDiveSpeedScale;
 }
 
 extern "C" {
-extern float lbl_803EAC28;
+extern float _PlyrContact_fDiveReachScale;
 }
 
 extern "C" {
@@ -5355,76 +5355,76 @@ void AnimSeqSetSpeed(void *p, float value);
 }
 
 extern "C" {
-extern float lbl_802DA69C[];
+extern float _Player_afActionScale[];
 }
 
 extern "C" {
-extern Record_800C432C lbl_80317AF4;
+extern PlyrAnimContactList_t _PlyrTurnAnim_sState143List;
 }
 
 extern "C" {
-extern Record_800C432C lbl_803186D8;
+extern PlyrAnimContactList_t _PlyrTurnAnim_sState144List;
 }
 
 extern "C" {
-extern float lbl_803EAC2C;
+extern float _FocusSlots_fAheadBonus;
 }
 
 extern "C" {
-extern float lbl_803EAC30;
+extern float _FocusSlots_fSlottedBonus;
 }
 
 extern "C" {
-extern float lbl_803EAC34;
+extern float _FocusSlots_fFlaggedPenalty;
 }
 
 extern "C" {
-extern float lbl_803EAC38;
+extern float _FocusSlots_fStatePenalty;
 }
 
 extern "C" {
-extern Table_80089904 *lbl_803EAC44;
+extern Table_80089904 *_PlyrTurnAnim_pTable;
 }
 
 extern "C" {
-extern FieldPoint_t lbl_803EAC50;
+extern FieldPoint_t _PlyrTurnAnim_sTarget;
 }
 
 extern "C" {
-extern int lbl_803EAC58;
+extern int _PlyrTurnAnim_iTargetAngle;
 }
 
 extern "C" {
-extern int lbl_803EAC5C;
+extern int _PlyrTurnAnim_iTurnDelta;
 }
 
 extern "C" {
-extern float lbl_803EAC60;
+extern float _PlyrTurnAnim_fSpeedRatio;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAC64;
+extern unsigned char _PlyrTurnAnim_bBeyond;
 }
 
 extern "C" {
-extern unsigned char lbl_803EAC65;
+extern unsigned char _PlyrTurnAnim_bNoDrift;
 }
 
 extern "C" {
-extern float lbl_803EAC68;
+extern float _PlyrTurnAnim_fInPlaceTime;
 }
 
 extern "C" {
-extern float lbl_803EAC6C;
+extern float _PlyrTurnAnim_fToTargetTime;
 }
 
 extern "C" {
-extern float lbl_803EAC70;
+extern float _PlyrTurnAnim_fFramesPerStep;
 }
 
 /* Turn in place towards a move direction; payload that AnimStGetStateData returns
    for the turn animations 143 and 144. */
-struct Turn_800CBBAC {
+struct PlyrTurnAnimData_t {
     unsigned char mBeyond;
     int mRate;
     short mFrames;
@@ -5491,7 +5491,7 @@ extern "C" int AnimSeqDynSlotAcquire(Params_80092E54 *pRequest, int *pSlot);
 
 extern "C" int AnimSeqVirtualLoad(Params_80092E54 *pRequest, void *pData, int size);
 
-extern "C" void AnimSeqPushPlayersFromArea(Character_80093BCC *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p);
+extern "C" void AnimSeqPushPlayersFromArea(AnmsCharacter_t *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p);
 
 extern "C" void AnmsClearObjectsFromArea(void);
 
@@ -5505,9 +5505,9 @@ extern "C" void AnmsStartSceneCamera(int index);
 
 extern "C" void AnmsStopCamShot(int index);
 
-extern "C" int AnmsGetCameraSpot(Vector_80039F5C *pOut, Character_80093BCC *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p, float time);
+extern "C" int AnmsGetCameraSpot(Vector_80039F5C *pOut, AnmsCharacter_t *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p, float time);
 
-extern "C" void AnmsPlaceBall(Character_80093BCC *pCharacter, Entry_80091644 *pEntry, BigObjInst *pBall);
+extern "C" void AnmsPlaceBall(AnmsCharacter_t *pCharacter, AnmsActorProp_t *pEntry, BigObjInst *pBall);
 
 extern "C" void AnmsPlaceBallObjects(int index);
 
@@ -5519,7 +5519,7 @@ extern "C" int AnmsBindCastProps(int index);
 
 extern "C" void AnimSeqReleaseTaggedBalls(int index);
 
-extern "C" int AnmsSetupCastBalls(Character_80093BCC *pCharacter, Actor_801C009C *pActor);
+extern "C" int AnmsSetupCastBalls(AnmsCharacter_t *pCharacter, Actor_801C009C *pActor);
 
 extern "C" int AnmsGetRemainingTime(int index, float *pOut);
 
@@ -5529,7 +5529,7 @@ extern "C" void AnmsCastDisableCollision(int index, int force);
 
 extern "C" void AnmsCastEnableCollision(int index);
 
-extern "C" void AnmsGetStartSpot(Character_80093BCC *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p, Vector_80039F5C *pOut, int *pAngle);
+extern "C" void AnmsGetStartSpot(AnmsCharacter_t *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p, Vector_80039F5C *pOut, int *pAngle);
 
 extern "C" int AnmsSyncSave(void *p, void *pBuffer);
 
@@ -5543,7 +5543,7 @@ extern "C" float AnmsGetCameraDistance(Object_80039F5C *p, GameCamera_t *pCamera
 
 extern "C" void AnmsHideOccluders(int index, int active);
 
-extern "C" void AnmsSetCastScale(Character_80093BCC *pCharacter, int enable);
+extern "C" void AnmsSetCastScale(AnmsCharacter_t *pCharacter, int enable);
 
 extern "C" void AnmsLoadBanks(void);
 
@@ -5577,13 +5577,13 @@ extern "C" void AnmsLoad(void *p);
 
 extern "C" void AnmsUnload(void);
 
-extern "C" int AnmsGetCastSpot(Character_80093BCC *pCharacter, Object_80039F5C *p, Object_80039F5C *pRef, unsigned short frameIndex, Vector_80039F5C *pOut, int *pAngle);
+extern "C" int AnmsGetCastSpot(AnmsCharacter_t *pCharacter, Object_80039F5C *p, Object_80039F5C *pRef, unsigned short frameIndex, Vector_80039F5C *pOut, int *pAngle);
 
 extern "C" int AnmsGetPlayerFacing(Object_80039F5C *p);
 
 extern "C" Actor_801C009C *AnmsGetScript(int a, int b);
 
-extern "C" Character_80093BCC *AnmsGetScene(unsigned int index);
+extern "C" AnmsCharacter_t *AnmsGetScene(unsigned int index);
 
 extern "C" void *AnmsGetSceneAttachments(unsigned int index);
 
@@ -5663,19 +5663,19 @@ extern "C" unsigned int AnmsFindCelebRows(short *pValues, ScrmPlayResult_t *p, C
 
 extern "C" int AnmsCondRowGetId(CondTable_t *pTable, int index);
 
-extern "C" void AnmsResetContext(Header_80094B78 *p);
+extern "C" void AnmsResetContext(AnmsContext_t *p);
 
 extern "C" void AnmsSetPlayResult(ScrmPlayResult_t *value);
 
-extern "C" void AnmsQueueEntryReset(Entry_80094BC4 *p);
+extern "C" void AnmsQueueEntryReset(AnmsQueueEntry_t *p);
 
-extern "C" void AnmsQueueResetEntries(Entry_80094BC4 *p, int count);
+extern "C" void AnmsQueueResetEntries(AnmsQueueEntry_t *p, int count);
 
-extern "C" int AnimSeqQueueEntryStart(Entry_80094BC4 *p);
+extern "C" int AnimSeqQueueEntryStart(AnmsQueueEntry_t *p);
 
-extern "C" int AnmsQueueEntryUpdate(Entry_80094BC4 *p);
+extern "C" int AnmsQueueEntryUpdate(AnmsQueueEntry_t *p);
 
-extern "C" void AnmsQueueEntryEnd(Entry_80094BC4 *p);
+extern "C" void AnmsQueueEntryEnd(AnmsQueueEntry_t *p);
 
 extern "C" void AnmsQueueFlush(void);
 
@@ -5711,17 +5711,17 @@ extern "C" int AnmsIsCastReady(int index);
 
 extern "C" int AnmsIsCameraReady(int index);
 
-extern "C" Object_80039F5C *AnmsGetSceneFirstPlayer(Character_80093BCC *pCharacter);
+extern "C" Object_80039F5C *AnmsGetSceneFirstPlayer(AnmsCharacter_t *pCharacter);
 
-extern "C" Object_80039F5C *AnmsGetSceneSecondPlayer(Character_80093BCC *pCharacter);
+extern "C" Object_80039F5C *AnmsGetSceneSecondPlayer(AnmsCharacter_t *pCharacter);
 
 extern "C" int AnmsGetPinnedTagIndex(unsigned int id);
 
 extern "C" int AnimPlaybackFindFree(void);
 
-extern "C" int AnimPlaybackSlotAcquire(Playback_80096DA8 *pPlayback, int *pSlot);
+extern "C" int AnimPlaybackSlotAcquire(AnimPlayback_t *pPlayback, int *pSlot);
 
-extern "C" Table_80093BAC *AnimPlaybackGetTable(int index);
+extern "C" AnmsScriptTable_t *AnimPlaybackGetTable(int index);
 
 extern "C" void AnimPlaybackStartCamera(int index);
 
@@ -5741,7 +5741,7 @@ extern "C" int AnimPlaybackUpdate(int index);
 
 extern "C" void AnimPlaybackStop(int index);
 
-extern "C" Playback_80096DA8 *AnimPlaybackGet(unsigned int index);
+extern "C" AnimPlayback_t *AnimPlaybackGet(unsigned int index);
 
 extern "C" Actor_801C009C *AnimPlaybackGetScript(unsigned int a, int b);
 
@@ -5963,7 +5963,7 @@ extern "C" void PlayerAnimStateFillDefaults(int (**pCallbacks)(Table_80089904 *,
 
 extern "C" float PlayerAnimSlotFindValue(Object_80039F5C *p, int id);
 
-extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, Entry_800AF82C *pEntries, void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *), int b, int c);
+extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, PlyrIKEntry_t *pEntries, void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *), int b, int c);
 
 extern "C" int PlyrTrackIsOutsideLimit(Vector_80039F5C *pVec);
 
@@ -6005,15 +6005,15 @@ extern "C" int PlyrTrackUpdateLook(Object_80039F5C *p);
 
 extern "C" int PlyrTrackLookAtPlayer(Object_80039F5C *p, Object_80039F5C *pOther);
 
-extern "C" int GameClockTimerIsExpired(Timer_8009D338 *p);
+extern "C" int GameClockTimerIsExpired(GameClockTimer_t *p);
 
-extern "C" void GameClockTimerDecrement(Timer_8009D338 *p);
+extern "C" void GameClockTimerDecrement(GameClockTimer_t *p);
 
-extern "C" void GameClockTimerCountDown(Timer_8009D338 *p, unsigned int time);
+extern "C" void GameClockTimerCountDown(GameClockTimer_t *p, unsigned int time);
 
-extern "C" void GameClockTimerIncrement(Timer_8009D338 *p);
+extern "C" void GameClockTimerIncrement(GameClockTimer_t *p);
 
-extern "C" void GameClockTimerCountUp(Timer_8009D338 *p, unsigned int time);
+extern "C" void GameClockTimerCountUp(GameClockTimer_t *p, unsigned int time);
 
 extern "C" void GameClockInit(int a, int b);
 
@@ -6141,13 +6141,13 @@ extern "C" void LivePlayPhaseSetActive(LivePlayPhase *pObject);
 
 extern "C" void PlayResultSetRef(int a, int *p, int value);
 
-extern "C" void PlayResultInitState(Record_800A0624 *p);
+extern "C" void PlayResultInitState(PlayResultState_t *p);
 
-extern "C" void PlayResultInit(Record_800A0684 *p);
+extern "C" void PlayResultInit(PlayResultInfo_t *p);
 
-extern "C" void PlayResultApplyEvents(Record_800A0624 *state,ScrmPlayResult_t *out);
+extern "C" void PlayResultApplyEvents(PlayResultState_t *state,ScrmPlayResult_t *out);
 
-extern "C" void PlayResultApplyDowns(Record_800A0624 *state,ScrmPlayResult_t *out);
+extern "C" void PlayResultApplyDowns(PlayResultState_t *state,ScrmPlayResult_t *out);
 
 extern "C" int PlayResultStepCanStart(void *unused);
 
@@ -6349,33 +6349,33 @@ extern "C" int DefReactGetInterceptAngle(Object_80039F5C *p, Object_80039F5C *pT
 
 extern "C" int DefReactGetFlankAngle(Object_80039F5C *p, Object_80039F5C *pTarget);
 
-extern "C" void DefReactParamsBoost(Object_80039F5C *p, Object_80039F5C *pOther, int index, Params_800A4E8C *pParams);
+extern "C" void DefReactParamsBoost(Object_80039F5C *p, Object_80039F5C *pOther, int index, DefReactParams_t *pParams);
 
-extern "C" void DefReactParamsByState(Object_80039F5C *p, Object_80039F5C *pOther, int index, Params_800A4E8C *pParams);
+extern "C" void DefReactParamsByState(Object_80039F5C *p, Object_80039F5C *pOther, int index, DefReactParams_t *pParams);
 
-extern "C" void DefReactParamsByDistance(Object_80039F5C *p, Object_80039F5C *pOther, int index, Params_800A4E8C *pParams);
+extern "C" void DefReactParamsByDistance(Object_80039F5C *p, Object_80039F5C *pOther, int index, DefReactParams_t *pParams);
 
-extern "C" void DefReactParamsAlways(Object_80039F5C *p, Object_80039F5C *pOther, int index, Params_800A4E8C *pParams);
+extern "C" void DefReactParamsAlways(Object_80039F5C *p, Object_80039F5C *pOther, int index, DefReactParams_t *pParams);
 
 extern "C" int DefReactTryStart(Object_80039F5C *p, Object_80039F5C *pOther, int kind, int level);
 
-extern "C" int DefReactTestFirstInView(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, Pair_800A554C *pPair);
+extern "C" int DefReactTestFirstInView(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestDecayChance(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, Pair_800A554C *pPair);
+extern "C" int DefReactTestDecayChance(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestBothInView(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, Pair_800A554C *pPair);
+extern "C" int DefReactTestBothInView(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestByRole(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, Pair_800A554C *pPair);
+extern "C" int DefReactTestByRole(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestNearFacing(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, Pair_800A554C *pPair);
+extern "C" int DefReactTestNearFacing(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestEngaged(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, Pair_800A554C *pPair);
+extern "C" int DefReactTestEngaged(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestInRange(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, Pair_800A554C *pPair);
+extern "C" int DefReactTestInRange(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
 
 extern "C" int DefReactCanReact(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, int index);
 
-extern "C" int DefReactSteerStop(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, Pair_800A554C *pPair);
+extern "C" int DefReactSteerStop(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
 
 extern "C" int DefReactSteerToTarget(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
 
@@ -6393,9 +6393,9 @@ extern "C" int DefReactSteerMatchHeading(Object_80039F5C *p, Object_80039F5C *pT
 
 extern "C" int DefReactSteerNone(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
 
-extern "C" void DefReactInitCounts(Pair_800A554C *pPairs);
+extern "C" void DefReactInitCounts(DefReactCounts_t *pPairs);
 
-extern "C" void DefReactFreeCounts(Pair_800A554C *pPairs);
+extern "C" void DefReactFreeCounts(DefReactCounts_t *pPairs);
 
 extern "C" void DefReactOnOffenseMove(int kind, Object_80039F5C *pTarget, Object_80039F5C *pOther);
 
@@ -6609,13 +6609,13 @@ extern "C" void GameEndLoadNextScene(void);
 
 extern "C" void GameEndPlayLoadedScene(void);
 
-extern "C" void GameEndCastScene(Entry_800AA80C *pEntries, int index);
+extern "C" void GameEndCastScene(GameEndSlot_t *pEntries, int index);
 
-extern "C" void GameEndPostSceneSpeech(Entry_800AA80C *pEntries, int index);
+extern "C" void GameEndPostSceneSpeech(GameEndSlot_t *pEntries, int index);
 
-extern "C" void GameEndSceneOnBegin(Entry_800AA80C *pEntries, int index);
+extern "C" void GameEndSceneOnBegin(GameEndSlot_t *pEntries, int index);
 
-extern "C" void GameEndSceneOnEnd(Entry_800AA80C *pEntries, int index);
+extern "C" void GameEndSceneOnEnd(GameEndSlot_t *pEntries, int index);
 
 extern "C" void GameEndSelectScene(GameEndPhase *p);
 
@@ -6673,7 +6673,7 @@ extern "C" int GameEndIsOutsideSummary(GameEndPhase *p);
 
 extern "C" int GameEndGetSceneParity(void);
 
-extern "C" void GameSkillReadOption(Block_800ABD1C *p);
+extern "C" void GameSkillReadOption(GameSkillState_t *p);
 
 extern "C" void GameSkillInit(void);
 
@@ -6687,7 +6687,7 @@ extern "C" void GameSkillResetUserLevel(void);
 
 extern "C" short GameSkillAdjustRating(int team, int index, short value);
 
-extern "C" void GameSkillBoostEngageStrengths(int team, Block_800ABF00 *p);
+extern "C" void GameSkillBoostEngageStrengths(int team, GameSkillParams_t *p);
 
 extern "C" float GameSkillScaleEngageFade(int team, float value);
 
@@ -6863,7 +6863,7 @@ extern "C" int HotRtIsCalled(int team);
 
 extern "C" void HotRouteClearOffenseCmd31(void);
 
-extern "C" Item_800AF13C *ResHoldFind(int key);
+extern "C" ResHoldItem_t *ResHoldFind(int key);
 
 extern "C" int _ResHoldMatchKey(void *pItem, void *pContext, void *pResult);
 
@@ -6873,13 +6873,13 @@ extern "C" void ResHoldShutdown(void);
 
 extern "C" void ResHoldRelease(int key);
 
-extern "C" void PlyrIKCopyJoints(Chain_800AF404 *pChain, AnimPose_t *pPose, Source_800AF2AC *pSource);
+extern "C" void PlyrIKCopyJoints(PlyrIKChain_t *pChain, AnimPose_t *pPose, PlyrIKJointSource_t *pSource);
 
-extern "C" void PlyrIKBlendJoints(Chain_800AF404 *pChain, AnimPose_t *pPose, Source_800AF2AC *pSource, float t);
+extern "C" void PlyrIKBlendJoints(PlyrIKChain_t *pChain, AnimPose_t *pPose, PlyrIKJointSource_t *pSource, float t);
 
-extern "C" void PlyrIKSolveChain(Entry_800AF82C *p, void *pResult, float *pTarget);
+extern "C" void PlyrIKSolveChain(PlyrIKEntry_t *p, void *pResult, float *pTarget);
 
-extern "C" void PlyrIKUpdateEntry(Entry_800AF82C *p);
+extern "C" void PlyrIKUpdateEntry(PlyrIKEntry_t *p);
 
 extern "C" void PlyrIKInit(void *pRes, unsigned int index, unsigned int count);
 
@@ -6887,19 +6887,19 @@ extern "C" void PlyrIKShutdown(void);
 
 extern "C" void PlyrIKCreateChain(int index, void *p, const char *pNameA, const char *pNameB, int value);
 
-extern "C" void PlyrIKClearEntries(Entry_800AF82C *p);
+extern "C" void PlyrIKClearEntries(PlyrIKEntry_t *p);
 
-extern "C" void PlyrIKSetupEntry(Entry_800AF82C *p, int index, AnimPose_t *pPose, int b, int c);
+extern "C" void PlyrIKSetupEntry(PlyrIKEntry_t *p, int index, AnimPose_t *pPose, int b, int c);
 
-extern "C" void PlyrIKSetTarget(Entry_800AF82C *pEntries, int index, Vector_80039F5C *pTarget, unsigned int count);
+extern "C" void PlyrIKSetTarget(PlyrIKEntry_t *pEntries, int index, Vector_80039F5C *pTarget, unsigned int count);
 
-extern "C" void PlyrIKReleaseTarget(Entry_800AF82C *p, int index, unsigned int count);
+extern "C" void PlyrIKReleaseTarget(PlyrIKEntry_t *p, int index, unsigned int count);
 
-extern "C" void PlyrIKSetParams(Entry_800AF82C *p, int index, int *pValue);
+extern "C" void PlyrIKSetParams(PlyrIKEntry_t *p, int index, int *pValue);
 
-extern "C" int PlyrIKIsActive(Entry_800AF82C *p, int index);
+extern "C" int PlyrIKIsActive(PlyrIKEntry_t *p, int index);
 
-extern "C" void PlyrIKUpdate(Entry_800AF82C *p);
+extern "C" void PlyrIKUpdate(PlyrIKEntry_t *p);
 
 extern "C" int _CallbackListCreate(void *p, int value);
 
@@ -7005,7 +7005,7 @@ extern "C" void OvertimeUpdate(float value);
 
 extern "C" void OvertimeExit(void);
 
-extern "C" void PenaltyCallLoadOdds(Block_800B21D0 *p);
+extern "C" void PenaltyCallLoadOdds(PenaltyState_t *p);
 
 extern "C" int _PenaltyCallCompare(void *p, void *q);
 
@@ -7015,17 +7015,17 @@ extern "C" int _PenaltyCallPromptUpdate(void *p);
 
 extern "C" void _PenaltyCallPromptEnd(void *p);
 
-extern "C" int PenaltyCallEnforce(State_800B19E8 *pState, unsigned int count, ScrmPlayResult_t *pPlay);
+extern "C" int PenaltyCallEnforce(PenaltySyncData_t *pState, unsigned int count, ScrmPlayResult_t *pPlay);
 
-extern "C" int PenaltyCallTryFlag(Block_800B21D0 *p, float value);
+extern "C" int PenaltyCallTryFlag(PenaltyState_t *p, float value);
 
 extern "C" void _PenaltyCallFillFoul(Entry_800B206C *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB);
 
-extern "C" void PenaltyCallAddFoul(Block_800B21D0 *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB);
+extern "C" void PenaltyCallAddFoul(PenaltyState_t *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB);
 
-extern "C" void PenaltyCallAddPending(Block_800B21D0 *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB);
+extern "C" void PenaltyCallAddPending(PenaltyState_t *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB);
 
-extern "C" void PenaltyCallNothing(Block_800B21D0 *p, int index);
+extern "C" void PenaltyCallNothing(PenaltyState_t *p, int index);
 
 extern "C" void PenaltyCallInit(void);
 
@@ -7071,7 +7071,7 @@ extern "C" void MotionSetTurn(Object_800B26B0 *pMotion, int a, int b, float c);
 
 extern "C" void MotionIntegrate(Object_800B26B0 *pMotion);
 
-extern "C" void MotionApplyInput(Object_800B26B0 *pMotion, Input_800B2A14 *pInput);
+extern "C" void MotionApplyInput(Object_800B26B0 *pMotion, PlyrSteerInput_t *pInput);
 
 extern "C" void MotionClampToGround(Object_800B26B0 *pMotion);
 
@@ -7159,7 +7159,7 @@ extern "C" void PlyrAdjustRatings(short *pRatings, int team, int index, float *p
 
 extern "C" void PlyrFetchDbRatings(QueryCursor cursor, int index, short *pRatings, void *pOut);
 
-extern "C" void PlyrRestoreRatings(Record_800B49EC *pDst, const Record_800B49EC *pSrc);
+extern "C" void PlyrRestoreRatings(PlyrRatings_t *pDst, const PlyrRatings_t *pSrc);
 
 extern "C" void PlyrGetAbilityName(int index, char *pDest, int size);
 
@@ -7301,7 +7301,7 @@ extern "C" void TimedSlotsShutdown(void);
 
 extern "C" void TimedSlotsUpdate(void);
 
-extern "C" Record_800B8544 *TimedSlotsGet(int index);
+extern "C" TimedSlot_t *TimedSlotsGet(int index);
 
 extern "C" void PostPlayRequestSkip(int index);
 
@@ -7419,7 +7419,7 @@ extern "C" int PracticeIsLessonVoiceBusy(void);
 
 extern "C" int PracticeGetLessonValue(void);
 
-extern "C" void PreGameIntroStartScene(Record_800BAE7C *p, int index);
+extern "C" void PreGameIntroStartScene(PreGameIntroScene_t *p, int index);
 
 extern "C" int PreGameIntroIsScenePlaying(void);
 
@@ -7461,9 +7461,9 @@ extern "C" void PreGameIntroHidePlayers(void);
 
 extern "C" void PreGameIntroFinish(PreGamePhase *pThis);
 
-extern "C" Object_80039F5C *PreGameIntroPickPlayer(int position, Record_800BAE7C *pRecords, int index, int slot);
+extern "C" Object_80039F5C *PreGameIntroPickPlayer(int position, PreGameIntroScene_t *pRecords, int index, int slot);
 
-extern "C" void PreGameIntroPostSceneAudio(Record_800BAE7C *p);
+extern "C" void PreGameIntroPostSceneAudio(PreGameIntroScene_t *p);
 
 extern "C" void PreGameIntroBindActors(void);
 
@@ -7485,7 +7485,7 @@ extern "C" float PreGameIntroGetSceneValue(void);
 
 extern "C" int PreGameIntroGetSide(void *p);
 
-extern "C" void PreGameIntroPostNextAudio(Record_800BAE7C *pRecords);
+extern "C" void PreGameIntroPostNextAudio(PreGameIntroScene_t *pRecords);
 
 extern "C" void PlyrTeamClearFlag10(int team);
 
@@ -7629,19 +7629,19 @@ extern "C" void PlyrSwing5Update(Object_8003DEC4 *pPlayer, Block_800C2EC0 *pBloc
 
 extern "C" void PlyrSwing5Init(Object_8003DEC4 *pObject, Block_800C2EC0 *pBlock, int a);
 
-extern "C" int _SortListCompare(Entry_800C3130 *pA, Entry_800C3130 *pB);
+extern "C" int _SortListCompare(SortListEntry_t *pA, SortListEntry_t *pB);
 
-extern "C" void _SortListSwap(Entry_800C3130 *pA, Entry_800C3130 *pB);
+extern "C" void _SortListSwap(SortListEntry_t *pA, SortListEntry_t *pB);
 
 extern "C" int _SortListTestBody(Block_80170E64 *p, Block_80170E64 *pOther, float *pBest, int maxAngle, float range, float radiusSq);
 
 extern "C" void SortListReset(void);
 
-extern "C" void SortListAdd(Item_800C2F94 *pItem, short a, unsigned short b, int index);
+extern "C" void SortListAdd(SortListItem_t *pItem, short a, unsigned short b, int index);
 
 extern "C" void SortListSortAll(void);
 
-extern "C" Entry_800C3130 *SortListFindClosest(Object_80039F5C *p, float *pDistance, int maxAngle, float range, float radius);
+extern "C" SortListEntry_t *SortListFindClosest(Object_80039F5C *p, float *pDistance, int maxAngle, float range, float radius);
 
 extern "C" void PlyrCheckSidelineNeighbor(Object_80039F5C *p);
 
@@ -7669,19 +7669,19 @@ extern "C" void FieldFxSetIndex(int value);
 
 extern "C" void FieldFxClearIndex(void);
 
-extern "C" void StepSeqClear(Sequence_800C4460 *p);
+extern "C" void StepSeqClear(StepSeq_t *p);
 
-extern "C" void StepSeqStart(Sequence_800C4460 *p);
+extern "C" void StepSeqStart(StepSeq_t *p);
 
-extern "C" void StepSeqUpdateStep(Sequence_800C4460 *p);
+extern "C" void StepSeqUpdateStep(StepSeq_t *p);
 
-extern "C" void StepSeqEndStep(Sequence_800C4460 *p);
+extern "C" void StepSeqEndStep(StepSeq_t *p);
 
-extern "C" void StepSeqUpdate(Sequence_800C4460 *p, float dt);
+extern "C" void StepSeqUpdate(StepSeq_t *p, float dt);
 
-extern "C" Step_800C4460 *StepSeqNewStep(Sequence_800C4460 *p);
+extern "C" StepSeqStep_t *StepSeqNewStep(StepSeq_t *p);
 
-extern "C" void StepSeqCommitStep(Sequence_800C4460 *p);
+extern "C" void StepSeqCommitStep(StepSeq_t *p);
 
 extern "C" void FieldCreateObjects(int handle);
 
@@ -7743,15 +7743,15 @@ extern "C" int PlyrContactCanHit(Object_80039F5C *p, Object_80039F5C *pOther);
 
 extern "C" void PlyrContactGetAnimIds(Object_80039F5C *p, int value, int *pA, int *pB, int *pC);
 
-extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, Object_800C6640 *pSource, Object_80039F5C *pOther, int value);
+extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, PlyrContactDodgeInfo_t *pSource, Object_80039F5C *pOther, int value);
 
-extern "C" int PlyrContactGetDodgeChance(Object_80039F5C *p, Object_800C6640 *pSource, Object_80039F5C *pOther, int value, int chance);
+extern "C" int PlyrContactGetDodgeChance(Object_80039F5C *p, PlyrContactDodgeInfo_t *pSource, Object_80039F5C *pOther, int value, int chance);
 
 extern "C" int PlyrContactCanTackle(Object_80039F5C *p, Object_80039F5C *pOther);
 
 extern "C" void PlyrContactNothing(Object_80039F5C *p, Object_80039F5C *pOther, int value);
 
-extern "C" int PlyrContactIsCompatible(Object_800C6640 *pSource, int value);
+extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int value);
 
 extern "C" int PlyrContactTryReaction(Object_80039F5C *p, Object_80039F5C *pOther, int type);
 
@@ -7911,9 +7911,9 @@ extern "C" int PlyrTurnAnimCheckSide(Object_80039F5C *p, Info_80089904 *pInfo, i
 
 extern "C" int PlyrTurnAnimCheckFoot(Object_80039F5C *p, Info_80089904 *pInfo, int angle);
 
-extern "C" void PlyrTurnAnimStartInPlace(Object_80039F5C *p, int key, AnimChannel_t *pRecords, Turn_800CBBAC *pTurn, Info_80089904 *pInfo);
+extern "C" void PlyrTurnAnimStartInPlace(Object_80039F5C *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn, Info_80089904 *pInfo);
 
-extern "C" void PlyrTurnAnimStartToTarget(Object_80039F5C *p, int key, AnimChannel_t *pRecords, Turn_800CBBAC *pTurn, Info_80089904 *pInfo);
+extern "C" void PlyrTurnAnimStartToTarget(Object_80039F5C *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn, Info_80089904 *pInfo);
 
 extern "C" int PlyrTurnAnimTestTarget(Object_80039F5C *p, Info_80089904 *pInfo, int angle, FieldPoint_t target, float limit);
 
@@ -7961,45 +7961,45 @@ extern "C" int _PlyrContactFilterKind3(Object_80039F5C *p);
 
 extern "C" int PlyrContactQueryFilter(Group_800CC98C *pGroup, int index);
 
-extern "C" void PlyrContactPlayGetEntry(Set_800CCBA0 *pSet, Entry_800CCBA0 **pOut, int kind, int index);
+extern "C" void PlyrContactPlayGetEntry(PlyrContactSet_t *pSet, PlyrContactEntry_t **pOut, int kind, int index);
 
-extern "C" void PlyrContactPlayFindEntry(Set_800CCBA0 *pSet, Entry_800CCBA0 **pOut, int kind, int key);
+extern "C" void PlyrContactPlayFindEntry(PlyrContactSet_t *pSet, PlyrContactEntry_t **pOut, int kind, int key);
 
-extern "C" int PlyrContactPlayCountEntries(Set_800CCBA0 *pSet, int kind);
+extern "C" int PlyrContactPlayCountEntries(PlyrContactSet_t *pSet, int kind);
 
-extern "C" int PlyrContactPlayTestAngle(Group_800CC98C *pGroup, Play_800CCEBC *pPlay);
+extern "C" int PlyrContactPlayTestAngle(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay);
 
-extern "C" int PlyrContactPlayTestDistance(Group_800CC98C *p, Play_800CCEBC *pPlay);
+extern "C" int PlyrContactPlayTestDistance(Group_800CC98C *p, PlyrContactPlay_t *pPlay);
 
-extern "C" int PlyrContactPlayTestNodes(Group_800CC98C *pGroup, Play_800CCEBC *pPlay);
+extern "C" int PlyrContactPlayTestNodes(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay);
 
 extern "C" int PlyrContactPlayHitsWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vector_80039F5C *pPoint, int angle);
 
-extern "C" int PlyrContactPlayPlaceAtWall(Group_800CC98C *p, Play_800CCEBC *pPlay, int key);
+extern "C" int PlyrContactPlayPlaceAtWall(Group_800CC98C *p, PlyrContactPlay_t *pPlay, int key);
 
 extern "C" int PlyrContactIsOutsideSpan(Delta_800CC6A8 *pA, Delta_800CC6A8 *pB, Delta_800CC6A8 *pC);
 
-extern "C" int PlyrContactPlayIsValid(Group_800CC98C *pGroup, Play_800CCEBC *pPlay, int a);
+extern "C" int PlyrContactPlayIsValid(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay, int a);
 
 extern "C" int PlyrContactIsShallowPath(int mode, Object_80039F5C *p);
 
 extern "C" int PlyrContactRatePath(int mode, Object_80039F5C *p);
 
-extern "C" Play_800CCEBC *PlyrContactFindPlay(Group_800CC98C *p, Play_800CCEBC *pOut, unsigned short *pKey);
+extern "C" PlyrContactPlay_t *PlyrContactFindPlay(Group_800CC98C *p, PlyrContactPlay_t *pOut, unsigned short *pKey);
 
-extern "C" Play_800CCEBC *PlyrContactFindPlayInRange(Group_800CC98C *p, Play_800CCEBC *pOut, unsigned short *pIndex);
+extern "C" PlyrContactPlay_t *PlyrContactFindPlayInRange(Group_800CC98C *p, PlyrContactPlay_t *pOut, unsigned short *pIndex);
 
-extern "C" void PlyrContactStartAttacker(Group_800CC98C *p, Play_800CCEBC *pPlay, unsigned int index);
+extern "C" void PlyrContactStartAttacker(Group_800CC98C *p, PlyrContactPlay_t *pPlay, unsigned int index);
 
-extern "C" void PlyrContactStartTargets(Group_800CC98C *p, Play_800CCEBC *pPlay, unsigned int index);
+extern "C" void PlyrContactStartTargets(Group_800CC98C *p, PlyrContactPlay_t *pPlay, unsigned int index);
 
-extern "C" void PlyrContactStartPlay(Group_800CC98C *p, Play_800CCEBC *pPlay, int index);
+extern "C" void PlyrContactStartPlay(Group_800CC98C *p, PlyrContactPlay_t *pPlay, int index);
 
-extern "C" void PlyrContactStartPair(Group_800CC98C *p, Play_800CCEBC *pPlay, int index);
+extern "C" void PlyrContactStartPair(Group_800CC98C *p, PlyrContactPlay_t *pPlay, int index);
 
-extern "C" void PlyrContactStartTriple(Group_800CC98C *p, Play_800CCEBC *pPlay, unsigned int index);
+extern "C" void PlyrContactStartTriple(Group_800CC98C *p, PlyrContactPlay_t *pPlay, unsigned int index);
 
-extern "C" void PlyrContactBuildPairRecords(Group_800CC98C *p, Play_800CCEBC *pPlay, Record_800CE608 *pA, Record_800CE608 *pB, int index);
+extern "C" void PlyrContactBuildPairRecords(Group_800CC98C *p, PlyrContactPlay_t *pPlay, Record_800CE608 *pA, Record_800CE608 *pB, int index);
 
 extern "C" void PlyrContactSetGroupMirror(Group_800CC98C *p);
 
@@ -8059,7 +8059,7 @@ extern "C" int PlyrContactGetWallKind(Object_80039F5C *p);
 
 
 
-/* Enter, update and exit wrappers of the game-mode table lbl_80297FC8; only the table takes their
+/* Enter, update and exit wrappers of the game-mode table _GamePlay_aModeHandlers; only the table takes their
    addresses, so they are emitted as out-of-line inlines at the end of the unit. */
 extern "C" {
 static inline void _PreSnapPhaseEnter(float dt);
@@ -8097,7 +8097,7 @@ void PlayerMoveAnimUpdateStand(Object_80039F5C *p);
 }
 
 /* Movement-state handlers indexed by the player's movement state (PlayerMoveAnimUpdateState). */
-static void (*const lbl_80297D68[11])(Object_80039F5C *) = {
+static void (*const _PlayerMoveAnim_apStateFuncs[11])(Object_80039F5C *) = {
     PlayerMoveAnimUpdateStand,
     PlayerMoveAnimUpdateMove,
     PlayerMoveAnimUpdateMove,
@@ -8114,7 +8114,7 @@ static void (*const lbl_80297D68[11])(Object_80039F5C *) = {
 
 extern "C" void PlayerMoveAnimUpdateState(Object_80039F5C *p)
 {
-    lbl_80297D68[p->mUnknown512.mUnknown14](p);
+    _PlayerMoveAnim_apStateFuncs[p->mUnknown512.mUnknown14](p);
 }
 
 extern "C" void PlayerMoveAnimUpdateTurn(Object_80039F5C *p)
@@ -8154,8 +8154,8 @@ extern "C" void PlayerMoveAnimUpdateTurn(Object_80039F5C *p)
 extern "C" void PlayerAnimLoadResident(int id,int flag,void *data)
 {
     int i=0;
-    while(lbl_802D71D8[i].mId!=-1 && lbl_802D71D8[i].mId!=id) ++i;
-    if(lbl_802D71D8[i].mId==id) AnimFileLoadResidentData(lbl_802D71D8[i].mHandle,data);
+    while(_PlayerAnim_aResidentFiles[i].mId!=-1 && _PlayerAnim_aResidentFiles[i].mId!=id) ++i;
+    if(_PlayerAnim_aResidentFiles[i].mId==id) AnimFileLoadResidentData(_PlayerAnim_aResidentFiles[i].mHandle,data);
     else if(flag) AnimFileLoadResidentAsync(id,data);
     else AnimFileLoadResident(id,data);
 }
@@ -8250,9 +8250,9 @@ extern "C" int PlayerAnimUserOpcodeCallback(void *object,int event,unsigned int 
             short bone=(short)(AnimSeqGetOpcodeParameter()-1);
             short effect=(short)(AnimSeqGetOpcodeParameter()-1);
             float position[4];int angles[3];Quat_801EB488 rotation;
-            PlyrPoseGetBoneTransform((Object_8003DEC4 *)p->mpUnknown4,lbl_802D7154[bone],position,angles);
+            PlyrPoseGetBoneTransform((Object_8003DEC4 *)p->mpUnknown4,_PlayerAnim_aiEffectBones[bone],position,angles);
             QuatFromEuler(&rotation,angles[2],angles[1],angles[0]);
-            ParticlesSpawnAt(lbl_802D71CC[effect],position,&rotation.mX,0);
+            ParticlesSpawnAt(_PlayerAnim_aiParticleEffects[effect],position,&rotation.mX,0);
             result=1;break;
         }
         case 0xC022:ParticleTrailStopAfterimage((Object_8003DEC4 *)p->mpUnknown4);result=1;break;
@@ -8294,11 +8294,11 @@ extern "C" int PlayerAnimUserOpcodeCallback(void *object,int event,unsigned int 
     case 0xC011:PlyrHandOpcodeSetBothPoses(0);result=1;break;
     case 0xC012:AnimSeqGetOpcodeParameter();AnimSeqGetOpcodeParameter();AnimSeqGetOpcodeParameter();result=1;break;
     case 0xC003:
-        if(p->mIdBytes[3]==1 && (key==69 || key==178) && !(PlayerAnimSlotFindValue(p,key)<=lbl_803EA8B8))
+        if(p->mIdBytes[3]==1 && (key==69 || key==178) && !(PlayerAnimSlotFindValue(p,key)<=_PlayerAnim_fC003MinValue))
             p->mFlags|=0x1000;
         result=1;break;
     case 0xC018:
-        if(p->mIdBytes[3]==1 && (key==69 || key==178) && !(PlayerAnimSlotFindValue(p,key)<=lbl_803EA8B4))
+        if(p->mIdBytes[3]==1 && (key==69 || key==178) && !(PlayerAnimSlotFindValue(p,key)<=_PlayerAnim_fC018MinValue))
             p->mFlags|=0x2000;
         result=1;break;
     case 0xC01F:case 0xC023:case 0xD004:AnimSeqGetOpcodeParameter();result=1;break;
@@ -8368,16 +8368,16 @@ extern "C" void PlayerAnimPreloadAlloc(void)
 {
     void *archive=ResOpenDevice(File_AnimdataStr,44);
     int size=0,largest=0;
-    for(int i=0;lbl_802D71D8[i].mId!=-1;++i) {
-        int amount=ResGetSize(archive,lbl_802D71D8[i].mId);
-        if(lbl_802D71D8[i].mUnknown4) {
+    for(int i=0;_PlayerAnim_aResidentFiles[i].mId!=-1;++i) {
+        int amount=ResGetSize(archive,_PlayerAnim_aResidentFiles[i].mId);
+        if(_PlayerAnim_aResidentFiles[i].mUnknown4) {
             if(amount<=largest) amount/=5;
             else {int previous=largest;largest=amount;amount=largest/5+(largest-previous);}
         }
         size+=amount+512;
     }
     ResClose(archive);
-    lbl_803EA8B0=fn_801D2BB0(1,size,2,0);
+    _PlayerAnim_pPreloadBuffer=fn_801D2BB0(1,size,2,0);
 }
 
 extern "C" void PlayerAnimPreloadFiles(void)
@@ -8385,25 +8385,25 @@ extern "C" void PlayerAnimPreloadFiles(void)
     AnimInit(1);AnimSequencerInit(60.0f);
     AnimData *pModule=&gAnimData;
     FlowModulePreStart(pModule);FlowModuleStart(pModule,0);
-    lbl_802D713C.mpArchive=pModule->GetArchive();
+    _PlayerAnim_sInGameFileConfig.mpArchive=pModule->GetArchive();
     AnimSetUserOpcodeCallbacks(PlayerAnimUserOpcodeCallback,PlayerAnimSkipOpcodeCallback);
     AnimFileSetCustomRelocateFunc(AnimExtnRelocateFile);AnimFileSetFreeFunc(AnimExtnFreeFile);
-    AnimFileStart(&lbl_802D713C);ResSync(0);
-    if(lbl_803EA8B0) {fn_801D2BD0(lbl_803EA8B0);lbl_803EA8B0=0;}
-    for(int i=0;lbl_802D71D8[i].mId!=-1;++i)
-        lbl_802D71D8[i].mHandle=AnimFileLoadAllocated(lbl_802D71D8[i].mId,1,2,lbl_802D71D8[i].mUnknown7);
+    AnimFileStart(&_PlayerAnim_sInGameFileConfig);ResSync(0);
+    if(_PlayerAnim_pPreloadBuffer) {fn_801D2BD0(_PlayerAnim_pPreloadBuffer);_PlayerAnim_pPreloadBuffer=0;}
+    for(int i=0;_PlayerAnim_aResidentFiles[i].mId!=-1;++i)
+        _PlayerAnim_aResidentFiles[i].mHandle=AnimFileLoadAllocated(_PlayerAnim_aResidentFiles[i].mId,1,2,_PlayerAnim_aResidentFiles[i].mUnknown7);
     AnimFileStop();AnimSequencerShutdown();AnimShutdown();FlowModuleStop(&gAnimData,0);
 }
 
 extern "C" void PlayerAnimSysInit(int flag)
 {
-    if(flag) lbl_802D713C.mpArchive=gAnimData.GetArchive();
-    else lbl_802D70D0.mpArchive=gAnimData.GetArchive();
+    if(flag) _PlayerAnim_sInGameFileConfig.mpArchive=gAnimData.GetArchive();
+    else _PlayerAnim_sFrontEndFileConfig.mpArchive=gAnimData.GetArchive();
     AnimInit(1);AnimSequencerInit(60.0f);
     AnimSetUserOpcodeCallbacks(PlayerAnimUserOpcodeCallback,PlayerAnimSkipOpcodeCallback);
     AnimFileSetCustomRelocateFunc(AnimExtnRelocateFile);AnimFileSetFreeFunc(AnimExtnFreeFile);
     PlayerAnimFrameCacheCreate();AnimWgtInit(4);
-    if(flag) AnimFileStart(&lbl_802D713C);else AnimFileStart(&lbl_802D70D0);
+    if(flag) AnimFileStart(&_PlayerAnim_sInGameFileConfig);else AnimFileStart(&_PlayerAnim_sFrontEndFileConfig);
     AnimStInit(11);PlayerAnimCacheInit();
 }
 
@@ -8443,7 +8443,7 @@ extern "C" int AnmsGetLeadPlayer(Object_8008FF28 *p,Record_8008FF28 *record)
 
 extern "C" int PlayResultSeqStart(int value, int *pData)
 {
-    Request_8008FF44 *pRequest = (Request_8008FF44 *)pData;
+    PlayResultSeqRequest_t *pRequest = (PlayResultSeqRequest_t *)pData;
     unsigned short *rows[50];
     int started = 0;
     unsigned int pick = 0;
@@ -8451,7 +8451,7 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
     unsigned int count;
     int id;
 
-    lbl_803EA8D5 = 0;
+    _Anms_bCastScaled = 0;
     memset(rows, 0, sizeof(rows));
     lbl_803EC924->mUnknown80.mUnknownE4E = 0;
     if (!PracticeIsActive()) {
@@ -8466,7 +8466,7 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
 
                 pick = SyncRandGetRange(0, count);
                 for (i = 0; i < count; i++) {
-                    if (pick != i && lbl_802D73B8[(short)rows[pick][0]].mUnknown8 > lbl_802D73B8[(short)rows[i][0]].mUnknown8) {
+                    if (pick != i && _Anms_aPostPlayScripts[(short)rows[pick][0]].mUnknown8 > _Anms_aPostPlayScripts[(short)rows[i][0]].mUnknown8) {
                         pick = i;
                     }
                     if ((short)rows[i][2] == 1) {
@@ -8486,9 +8486,9 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
                 id = -1;
             }
             if (id != -1) {
-                pRequest->mRequest.mUnknown0 = lbl_802D73B8[id].mUnknown0;
+                pRequest->mRequest.mUnknown0 = _Anms_aPostPlayScripts[id].mUnknown0;
                 pRequest->mRequest.mUnknown8 = 1;
-                pRequest->mRequest.mUnknownC = lbl_802D73B8[id].mUnknown4;
+                pRequest->mRequest.mUnknownC = _Anms_aPostPlayScripts[id].mUnknown4;
                 pRequest->mRequest.mUnknown4 = 3;
                 if (rows[pick] != 0) {
                     pRequest->mRequest.mUnknown10 = (short)rows[pick][1];
@@ -8505,7 +8505,7 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
                         pRequest->mRequest.mUnknownE0.mUnknown4.mWord = -1;
                         pRequest->mRequest.mUnknownE0.mUnknown8.mWord = -1;
                         pRequest->mRequest.mUnknownE0.mUnknown0 = 0;
-                        lbl_802D73B8[id].mUnknown8++;
+                        _Anms_aPostPlayScripts[id].mUnknown8++;
                         if (AnimSeqCamGetFileFlag(pActor) == 0) {
                             pRequest->mRequest.mUnknownE0.mUnknown4.mWord = 1;
                             pRequest->mRequest.mUnknownE0.mUnknown8.mWord = 0;
@@ -8517,7 +8517,7 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
                             unsigned char type = id;
 
                             if (type == 1) {
-                                PostPlaySetSkipAllowed(lbl_803EAB84, 0, (unsigned char)(id >> 8));
+                                PostPlaySetSkipAllowed(gPostPlayPhase, 0, (unsigned char)(id >> 8));
                                 lbl_803EC924->mUnknown80.mUnknownE4F[0] = type;
                                 AudmonEventPostId(128, &p->mMotion.mPos, p->mId, pRequest->mRequest.mUnknownC, 0, 0);
                             }
@@ -8525,11 +8525,11 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
                     }
                     started = 1;
                     PlyrObjsSetDrawFlag(0);
-                    lbl_803EA8BC = ParticleTrailSetEnabled(0);
+                    _Anms_bSavedTrails = ParticleTrailSetEnabled(0);
                 }
             }
         }
-        AnmsResetContext((Header_80094B78 *)lbl_803EC924->mUnknown80.mUnknownE40);
+        AnmsResetContext((AnmsContext_t *)lbl_803EC924->mUnknown80.mUnknownE40);
     }
     return started;
 }
@@ -8546,7 +8546,7 @@ extern "C" int AnmsCelebUpdate(int *p)
 
 extern "C" void AnmsCelebStop(int *pData)
 {
-    Request_8008FF44 *pRequest = (Request_8008FF44 *)pData;
+    PlayResultSeqRequest_t *pRequest = (PlayResultSeqRequest_t *)pData;
     Actor_801C009C *pActor;
     unsigned short i = 0;
 
@@ -8568,8 +8568,8 @@ extern "C" void AnmsCelebStop(int *pData)
         }
     }
     PlyrObjsSetDrawFlag(1);
-    ParticleTrailSetEnabled(lbl_803EA8BC);
-    lbl_803EA8C4 = 0;
+    ParticleTrailSetEnabled(_Anms_bSavedTrails);
+    _Anms_iOutlineCount = 0;
 }
 
 extern "C" void AnmsCelebGetTime(int *p)
@@ -8630,66 +8630,66 @@ extern "C" int AnimSeqVirtualLoad(Params_80092E54 *pRequest, void *pData, int si
 /* Builds the play-area outline for character's actor: the spots of p, the
    actor's start sample, its marker items (turned by p's facing and placed
    at p) and its end sample go into lbl_8030C0B4 (at most ten, closed back
-   to the first spot) while lbl_802D72A4/lbl_802D72B0 track their minimum
+   to the first spot) while _AnimSeq_vAreaMin/_AnimSeq_vAreaMax track their minimum
    and maximum, widened by 2. Every other player of either team inside that
    box, and not one of character's own players, is pushed out past the far
    side by a random 2 to 7 units; for character kinds up to 2 the player is
    first stopped. */
-extern "C" void AnimSeqPushPlayersFromArea(Character_80093BCC *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p)
+extern "C" void AnimSeqPushPlayersFromArea(AnmsCharacter_t *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p)
 {
     float length = AnimSeqncrGetLength(pActor);
     unsigned char i;
     unsigned char team;
 
-    lbl_802D72A4.mX = p->mMotion.mPos.mX;
-    lbl_802D72A4.mY = p->mMotion.mPos.mY;
-    lbl_803EA8C4 = 0;
-    lbl_802D72B0.mX = p->mMotion.mPos.mX;
-    lbl_802D72B0.mY = p->mMotion.mPos.mY;
-    if (GamePlayGetMode() == 4 && AnmsGetCameraSpot(&lbl_8030C0B4[lbl_803EA8C4], pCharacter, pActor, p, 0.0f)) {
-        int index = lbl_803EA8C4++;
+    _AnimSeq_vAreaMin.mX = p->mMotion.mPos.mX;
+    _AnimSeq_vAreaMin.mY = p->mMotion.mPos.mY;
+    _Anms_iOutlineCount = 0;
+    _AnimSeq_vAreaMax.mX = p->mMotion.mPos.mX;
+    _AnimSeq_vAreaMax.mY = p->mMotion.mPos.mY;
+    if (GamePlayGetMode() == 4 && AnmsGetCameraSpot(&lbl_8030C0B4[_Anms_iOutlineCount], pCharacter, pActor, p, 0.0f)) {
+        int index = _Anms_iOutlineCount++;
 
-        lbl_802D72B0.mX = lbl_802D72A4.mX = lbl_8030C0B4[index].mX;
-        lbl_802D72B0.mY = lbl_802D72A4.mY = lbl_8030C0B4[index].mY;
+        _AnimSeq_vAreaMax.mX = _AnimSeq_vAreaMin.mX = lbl_8030C0B4[index].mX;
+        _AnimSeq_vAreaMax.mY = _AnimSeq_vAreaMin.mY = lbl_8030C0B4[index].mY;
     }
-    for (i = 0; i < pActor->mUnknownC[0] && (unsigned int)lbl_803EA8C4 < 10; i++) {
-        Item_80090558 *pItem = AnimSeqncrGetItemPtr(pActor, i);
+    for (i = 0; i < pActor->mUnknownC[0] && (unsigned int)_Anms_iOutlineCount < 10; i++) {
+        AnimSeqItem_t *pItem = AnimSeqncrGetItemPtr(pActor, i);
 
         if (*pItem->mpUnknown10 == 0) {
-            lbl_8030C0B4[lbl_803EA8C4].mX = pItem->mUnknown4;
-            lbl_8030C0B4[lbl_803EA8C4].mY = -pItem->mUnknownC;
-            Vec2Rotate(&lbl_8030C0B4[lbl_803EA8C4], &lbl_8030C0B4[lbl_803EA8C4], p->mMotion.mFacing + 0x400000);
-            lbl_8030C0B4[lbl_803EA8C4].mX += p->mMotion.mPos.mX;
-            lbl_8030C0B4[lbl_803EA8C4].mY += p->mMotion.mPos.mY;
-            if (lbl_803EA8C4 == 0) {
-                lbl_802D72B0.mX = lbl_802D72A4.mX = lbl_8030C0B4[0].mX;
-                lbl_802D72B0.mY = lbl_802D72A4.mY = lbl_8030C0B4[0].mY;
+            lbl_8030C0B4[_Anms_iOutlineCount].mX = pItem->mUnknown4;
+            lbl_8030C0B4[_Anms_iOutlineCount].mY = -pItem->mUnknownC;
+            Vec2Rotate(&lbl_8030C0B4[_Anms_iOutlineCount], &lbl_8030C0B4[_Anms_iOutlineCount], p->mMotion.mFacing + 0x400000);
+            lbl_8030C0B4[_Anms_iOutlineCount].mX += p->mMotion.mPos.mX;
+            lbl_8030C0B4[_Anms_iOutlineCount].mY += p->mMotion.mPos.mY;
+            if (_Anms_iOutlineCount == 0) {
+                _AnimSeq_vAreaMax.mX = _AnimSeq_vAreaMin.mX = lbl_8030C0B4[0].mX;
+                _AnimSeq_vAreaMax.mY = _AnimSeq_vAreaMin.mY = lbl_8030C0B4[0].mY;
             } else {
-                lbl_802D72A4.mX = lbl_8030C0B4[lbl_803EA8C4].mX <= lbl_802D72A4.mX ? lbl_8030C0B4[lbl_803EA8C4].mX : lbl_802D72A4.mX;
-                lbl_802D72A4.mY = lbl_8030C0B4[lbl_803EA8C4].mY <= lbl_802D72A4.mY ? lbl_8030C0B4[lbl_803EA8C4].mY : lbl_802D72A4.mY;
-                lbl_802D72B0.mX = lbl_8030C0B4[lbl_803EA8C4].mX >= lbl_802D72B0.mX ? lbl_8030C0B4[lbl_803EA8C4].mX : lbl_802D72B0.mX;
-                lbl_802D72B0.mY = lbl_8030C0B4[lbl_803EA8C4].mY >= lbl_802D72B0.mY ? lbl_8030C0B4[lbl_803EA8C4].mY : lbl_802D72B0.mY;
+                _AnimSeq_vAreaMin.mX = lbl_8030C0B4[_Anms_iOutlineCount].mX <= _AnimSeq_vAreaMin.mX ? lbl_8030C0B4[_Anms_iOutlineCount].mX : _AnimSeq_vAreaMin.mX;
+                _AnimSeq_vAreaMin.mY = lbl_8030C0B4[_Anms_iOutlineCount].mY <= _AnimSeq_vAreaMin.mY ? lbl_8030C0B4[_Anms_iOutlineCount].mY : _AnimSeq_vAreaMin.mY;
+                _AnimSeq_vAreaMax.mX = lbl_8030C0B4[_Anms_iOutlineCount].mX >= _AnimSeq_vAreaMax.mX ? lbl_8030C0B4[_Anms_iOutlineCount].mX : _AnimSeq_vAreaMax.mX;
+                _AnimSeq_vAreaMax.mY = lbl_8030C0B4[_Anms_iOutlineCount].mY >= _AnimSeq_vAreaMax.mY ? lbl_8030C0B4[_Anms_iOutlineCount].mY : _AnimSeq_vAreaMax.mY;
             }
-            lbl_803EA8C4++;
+            _Anms_iOutlineCount++;
         }
     }
-    if (GamePlayGetMode() == 4 && AnmsGetCameraSpot(&lbl_8030C0B4[lbl_803EA8C4], pCharacter, pActor, p, length - 1.0f)) {
-        int index = lbl_803EA8C4;
+    if (GamePlayGetMode() == 4 && AnmsGetCameraSpot(&lbl_8030C0B4[_Anms_iOutlineCount], pCharacter, pActor, p, length - 1.0f)) {
+        int index = _Anms_iOutlineCount;
 
-        lbl_802D72A4.mX = lbl_8030C0B4[index].mX <= lbl_802D72A4.mX ? lbl_8030C0B4[index].mX : lbl_802D72A4.mX;
-        lbl_802D72A4.mY = lbl_8030C0B4[index].mY <= lbl_802D72A4.mY ? lbl_8030C0B4[index].mY : lbl_802D72A4.mY;
-        lbl_802D72B0.mX = lbl_8030C0B4[index].mX >= lbl_802D72B0.mX ? lbl_8030C0B4[index].mX : lbl_802D72B0.mX;
-        lbl_802D72B0.mY = lbl_8030C0B4[index].mY >= lbl_802D72B0.mY ? lbl_8030C0B4[index].mY : lbl_802D72B0.mY;
-        lbl_803EA8C4++;
+        _AnimSeq_vAreaMin.mX = lbl_8030C0B4[index].mX <= _AnimSeq_vAreaMin.mX ? lbl_8030C0B4[index].mX : _AnimSeq_vAreaMin.mX;
+        _AnimSeq_vAreaMin.mY = lbl_8030C0B4[index].mY <= _AnimSeq_vAreaMin.mY ? lbl_8030C0B4[index].mY : _AnimSeq_vAreaMin.mY;
+        _AnimSeq_vAreaMax.mX = lbl_8030C0B4[index].mX >= _AnimSeq_vAreaMax.mX ? lbl_8030C0B4[index].mX : _AnimSeq_vAreaMax.mX;
+        _AnimSeq_vAreaMax.mY = lbl_8030C0B4[index].mY >= _AnimSeq_vAreaMax.mY ? lbl_8030C0B4[index].mY : _AnimSeq_vAreaMax.mY;
+        _Anms_iOutlineCount++;
         if (lbl_8030C0B4[index].mX != lbl_8030C0B4[0].mX || lbl_8030C0B4[index].mY != lbl_8030C0B4[0].mY) {
-            lbl_8030C0B4[lbl_803EA8C4++] = lbl_8030C0B4[0];
+            lbl_8030C0B4[_Anms_iOutlineCount++] = lbl_8030C0B4[0];
         }
     }
-    lbl_802D72A4.mX -= 2.0f;
-    lbl_802D72B0.mX += 2.0f;
-    lbl_802D72B0.mY += 2.0f;
-    lbl_802D72A4.mY -= 2.0f;
-    lbl_803EA8C0 = 1;
+    _AnimSeq_vAreaMin.mX -= 2.0f;
+    _AnimSeq_vAreaMax.mX += 2.0f;
+    _AnimSeq_vAreaMax.mY += 2.0f;
+    _AnimSeq_vAreaMin.mY -= 2.0f;
+    _Anms_bPlayersPushed = 1;
     for (team = 0; team < 2; team++) {
         unsigned int count = ScrmGetTeamPlayerCount(team);
         unsigned short j;
@@ -8722,24 +8722,24 @@ extern "C" void AnimSeqPushPlayersFromArea(Character_80093BCC *pCharacter, Actor
             }
             pos.mX = pPlayer->mMotion.mPos.mX;
             pos.mY = pPlayer->mMotion.mPos.mY;
-            if (pos.mX < lbl_802D72A4.mX || pos.mX > lbl_802D72B0.mX || pos.mY < lbl_802D72A4.mY ||
-                pos.mY > lbl_802D72B0.mY) {
+            if (pos.mX < _AnimSeq_vAreaMin.mX || pos.mX > _AnimSeq_vAreaMax.mX || pos.mY < _AnimSeq_vAreaMin.mY ||
+                pos.mY > _AnimSeq_vAreaMax.mY) {
                 continue;
             }
             offset = ((float)SyncRandGetRange(0, 50) * 0.05f + 1.0f) * 2.0f;
-            if (lbl_802D72B0.mX - pos.mX <= pos.mX - lbl_802D72A4.mX) {
-                pos.mX = lbl_802D72A4.mX - offset <= pos.mX ? lbl_802D72A4.mX - offset : pos.mX;
+            if (_AnimSeq_vAreaMax.mX - pos.mX <= pos.mX - _AnimSeq_vAreaMin.mX) {
+                pos.mX = _AnimSeq_vAreaMin.mX - offset <= pos.mX ? _AnimSeq_vAreaMin.mX - offset : pos.mX;
             } else {
-                pos.mX = lbl_802D72B0.mX + offset >= pos.mX ? lbl_802D72B0.mX + offset : pos.mX;
+                pos.mX = _AnimSeq_vAreaMax.mX + offset >= pos.mX ? _AnimSeq_vAreaMax.mX + offset : pos.mX;
             }
             offset = ((float)SyncRandGetRange(0, 50) * 0.05f + 1.0f) * 2.0f;
-            if (lbl_802D72B0.mY - pos.mY <= pos.mY - lbl_802D72A4.mY) {
-                pos.mY = lbl_802D72A4.mY - offset <= pos.mY ? lbl_802D72A4.mY - offset : pos.mY;
+            if (_AnimSeq_vAreaMax.mY - pos.mY <= pos.mY - _AnimSeq_vAreaMin.mY) {
+                pos.mY = _AnimSeq_vAreaMin.mY - offset <= pos.mY ? _AnimSeq_vAreaMin.mY - offset : pos.mY;
             } else {
-                pos.mY = lbl_802D72B0.mY + offset >= pos.mY ? lbl_802D72B0.mY + offset : pos.mY;
+                pos.mY = _AnimSeq_vAreaMax.mY + offset >= pos.mY ? _AnimSeq_vAreaMax.mY + offset : pos.mY;
             }
             if (pos.mY >= ScrmGetEndLineY()) {
-                pos.mY = lbl_802D72A4.mY - offset;
+                pos.mY = _AnimSeq_vAreaMin.mY - offset;
             }
             pPlayer->mMotion.mPos.mX = pos.mX;
             pPlayer->mMotion.mPos.mY = pos.mY;
@@ -8759,12 +8759,12 @@ extern "C" void AnmsClearObjectsFromArea(void)
     float pos[3];
     int i;
 
-    lo[0] = ScrmIsFieldFlipped() ? -lbl_802D72A4.mX : lbl_802D72A4.mX;
-    lo[1] = ScrmIsFieldFlipped() ? -lbl_802D72A4.mY : lbl_802D72A4.mY;
-    lo[2] = lbl_802D72A4.mZ;
-    hi[0] = ScrmIsFieldFlipped() ? -lbl_802D72B0.mX : lbl_802D72B0.mX;
-    hi[1] = ScrmIsFieldFlipped() ? -lbl_802D72B0.mY : lbl_802D72B0.mY;
-    hi[2] = lbl_802D72B0.mZ;
+    lo[0] = ScrmIsFieldFlipped() ? -_AnimSeq_vAreaMin.mX : _AnimSeq_vAreaMin.mX;
+    lo[1] = ScrmIsFieldFlipped() ? -_AnimSeq_vAreaMin.mY : _AnimSeq_vAreaMin.mY;
+    lo[2] = _AnimSeq_vAreaMin.mZ;
+    hi[0] = ScrmIsFieldFlipped() ? -_AnimSeq_vAreaMax.mX : _AnimSeq_vAreaMax.mX;
+    hi[1] = ScrmIsFieldFlipped() ? -_AnimSeq_vAreaMax.mY : _AnimSeq_vAreaMax.mY;
+    hi[2] = _AnimSeq_vAreaMax.mZ;
     for (i = 0; i < BigObjGetCount(); i++) {
         BigObjInst *pObject = BigObjInstGet(i);
 
@@ -8803,7 +8803,7 @@ extern "C" void AnmsClearObjectsFromArea(void)
 
 extern "C" int AnmsPlaceCast(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     Object_80039F5C *p = pCharacter->mUnknown14[0];
     unsigned short i;
@@ -8812,8 +8812,8 @@ extern "C" int AnmsPlaceCast(int index)
         if (GamePlayGetMode() == 1 || GamePlayGetMode() == 7) {
             p->mMotion.mPos.mX = 0.0f;
             p->mMotion.mPos.mY = 0.0f;
-            p->mMotion.mFacing = lbl_803EA8CC != 0 ? 0x800000 : 0;
-            lbl_803EA8CC = (lbl_803EA8CC + 1) & 1;
+            p->mMotion.mFacing = _Anms_iCastFacingFlip != 0 ? 0x800000 : 0;
+            _Anms_iCastFacingFlip = (_Anms_iCastFacingFlip + 1) & 1;
         } else {
             int kind = pCharacter->mUnknown4;
 
@@ -8890,7 +8890,7 @@ extern "C" int AnmsPlaceCast(int index)
 
 extern "C" void AnmsCastStartState(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     unsigned short i;
 
@@ -8917,14 +8917,14 @@ extern "C" void AnmsCastStartState(int index)
 
 extern "C" Actor_801C009C *AnmsGetSceneScript(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
 
     return AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
 }
 
 extern "C" void AnmsStartSceneCamera(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     unsigned char selected;
 
@@ -8954,7 +8954,7 @@ extern "C" void AnmsStartSceneCamera(int index)
 
 extern "C" void AnmsStopCamShot(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
 
     if (pCharacter != 0 && (pCharacter->mUnknown8 & 1)) {
@@ -8974,7 +8974,7 @@ extern "C" void AnmsStopCamShot(int index)
    negated z curves (scaled by p's scale unless actor flag 0x200 is set),
    taken relative to the actor's first frame, turned by the camera and p's
    facing and placed at p. Returns whether character has a selection. */
-extern "C" int AnmsGetCameraSpot(Vector_80039F5C *pOut, Character_80093BCC *pCharacter, Actor_801C009C *pActor,
+extern "C" int AnmsGetCameraSpot(Vector_80039F5C *pOut, AnmsCharacter_t *pCharacter, Actor_801C009C *pActor,
                            Object_80039F5C *p, float time)
 {
     int result = 0;
@@ -9009,7 +9009,7 @@ extern "C" int AnmsGetCameraSpot(Vector_80039F5C *pOut, Character_80093BCC *pCha
     return result;
 }
 
-extern "C" void AnmsPlaceBall(Character_80093BCC *pCharacter, Entry_80091644 *pEntry, BigObjInst *pBall)
+extern "C" void AnmsPlaceBall(AnmsCharacter_t *pCharacter, AnmsActorProp_t *pEntry, BigObjInst *pBall)
 {
     Vector_80039F5C pos;
     int angle;
@@ -9035,7 +9035,7 @@ extern "C" void AnmsPlaceBall(Character_80093BCC *pCharacter, Entry_80091644 *pE
 
 extern "C" void AnmsPlaceBallObjects(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     unsigned int i = 0;
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
 
@@ -9050,7 +9050,7 @@ extern "C" void AnmsPlaceBallObjects(int index)
 
 extern "C" int AnmsStartBallAnims(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     unsigned int i = 0;
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
 
@@ -9068,7 +9068,7 @@ extern "C" int AnmsStartBallAnims(int index)
 
 extern "C" void AnmsStopBallAnims(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     unsigned int i = 0;
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
 
@@ -9090,7 +9090,7 @@ extern "C" void AnmsStopBallAnims(int index)
 
 extern "C" int AnmsBindCastProps(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     unsigned short i = 0;
     int result = 1;
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
@@ -9143,7 +9143,7 @@ extern "C" int AnmsBindCastProps(int index)
 
 extern "C" void AnimSeqReleaseTaggedBalls(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     unsigned short i = 0;
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
 
@@ -9165,7 +9165,7 @@ extern "C" void AnimSeqReleaseTaggedBalls(int index)
     }
 }
 
-extern "C" int AnmsSetupCastBalls(Character_80093BCC *pCharacter, Actor_801C009C *pActor)
+extern "C" int AnmsSetupCastBalls(AnmsCharacter_t *pCharacter, Actor_801C009C *pActor)
 {
     if (BallsExist()) {
         unsigned char found;
@@ -9188,12 +9188,12 @@ extern "C" int AnmsSetupCastBalls(Character_80093BCC *pCharacter, Actor_801C009C
                         BallReleaseStill(pBall, 5, 0);
                         BallGetVelocity(pBall, &velocity);
                         speed = Vec3Magnitude(&velocity);
-                        if (speed < lbl_803EA8D8) {
+                        if (speed < _Anms_fMinBallSpeed) {
                             if (speed != 0.0f) {
-                                Vec3Scale(&velocity, &velocity, lbl_803EA8D8 / speed);
+                                Vec3Scale(&velocity, &velocity, _Anms_fMinBallSpeed / speed);
                             } else {
                                 BallGetPosition(pBall, &pos);
-                                Vec2FromAngle((Vec2_t *)&direction, p->mMotion.mFacing, lbl_803EA8D8);
+                                Vec2FromAngle((Vec2_t *)&direction, p->mMotion.mFacing, _Anms_fMinBallSpeed);
                                 direction.mZ = 0.0f;
                                 BallSetVelocity(pBall, &direction);
                             }
@@ -9220,7 +9220,7 @@ extern "C" int AnmsSetupCastBalls(Character_80093BCC *pCharacter, Actor_801C009C
 
 extern "C" int AnmsGetRemainingTime(int index, float *pOut)
 {
-    Character_80093BCC *pCharacter;
+    AnmsCharacter_t *pCharacter;
     int result = 0;
 
     pCharacter = AnmsGetScene(index);
@@ -9248,10 +9248,10 @@ extern "C" int AnmsShouldEndEarly(void)
     if (FELoopIsMainFEActive() == 0) {
         switch (GamePlayGetMode()) {
         case 4:
-            result = PostPlayGetSkipState(lbl_803EAB84) != 0;
+            result = PostPlayGetSkipState(gPostPlayPhase) != 0;
             break;
         case 2:
-            result = lbl_803EABA4->IsSkipRequested();
+            result = gPreSnapPhase->IsSkipRequested();
             break;
         }
     }
@@ -9260,7 +9260,7 @@ extern "C" int AnmsShouldEndEarly(void)
 
 extern "C" void AnmsCastDisableCollision(int index, int force)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
 
     if (pActor->mUnknown4 > 1 || !(pActor->mUnknown8 & 0x10) || force == 1) {
@@ -9274,7 +9274,7 @@ extern "C" void AnmsCastDisableCollision(int index, int force)
 
 extern "C" void AnmsCastEnableCollision(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     unsigned short i;
 
@@ -9293,7 +9293,7 @@ extern "C" void AnmsCastEnableCollision(int index)
    and 7, a fixed spot written back to the frame; other sub-kinds take the
    spot from frame +0x34 and -(+0x3C). Actor flags 1/2 with a
    negative x/y mirror the facing. */
-extern "C" void AnmsGetStartSpot(Character_80093BCC *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p,
+extern "C" void AnmsGetStartSpot(AnmsCharacter_t *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p,
                             Vector_80039F5C *pOut, int *pAngle)
 {
     int mirror = 0;
@@ -9344,31 +9344,31 @@ extern "C" void AnmsGetStartSpot(Character_80093BCC *pCharacter, Actor_801C009C 
 
 extern "C" int AnmsSyncSave(void *p, void *pBuffer)
 {
-    memcpy(pBuffer, p, sizeof(Block_800925F0));
+    memcpy(pBuffer, p, sizeof(AnmsState_t));
     return 1;
 }
 
 extern "C" int AnmsSyncRestore(void *p, void *pBuffer)
 {
-    ((Block_800925F0 *)p)->mUnknown80 = ((Block_800925F0 *)pBuffer)->mUnknown80;
+    ((AnmsState_t *)p)->mUnknown80 = ((AnmsState_t *)pBuffer)->mUnknown80;
     return 1;
 }
 
 extern "C" int AnmsSyncGetSize(void *p)
 {
-    return sizeof(Block_800925F0);
+    return sizeof(AnmsState_t);
 }
 
 extern "C" int AnmsSyncCompare(void *p, void *q)
 {
-    Block_800925F0 *pBlock = (Block_800925F0 *)p;
-    Block_800925F0 *pOther = (Block_800925F0 *)q;
+    AnmsState_t *pBlock = (AnmsState_t *)p;
+    AnmsState_t *pOther = (AnmsState_t *)q;
     int result;
 
     if (pOther != 0) {
-        result = memcmp(&pBlock->mUnknown80, &pOther->mUnknown80, sizeof(Block_800920EC));
+        result = memcmp(&pBlock->mUnknown80, &pOther->mUnknown80, sizeof(AnmsSyncData_t));
     } else {
-        result = Crc32Update(&pBlock->mUnknown80, sizeof(Block_800920EC), 0);
+        result = Crc32Update(&pBlock->mUnknown80, sizeof(AnmsSyncData_t), 0);
     }
     return result;
 }
@@ -9394,7 +9394,7 @@ extern "C" void AnmsHideOccluders(int index, int active)
     int side;
 
     if (active != 0) {
-        Character_80093BCC *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
+        AnmsCharacter_t *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
         Object_80039F5C *pTarget = AnmsGetSceneFirstPlayer(pCharacter);
 
         AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
@@ -9435,14 +9435,14 @@ extern "C" void AnmsHideOccluders(int index, int active)
    rescales them by 1.03 over the scale of character's first object, then
    sets that character's objects to 1.03. With enable clear (and applied),
    restores the saved scales. */
-extern "C" void AnmsSetCastScale(Character_80093BCC *pCharacter, int enable)
+extern "C" void AnmsSetCastScale(AnmsCharacter_t *pCharacter, int enable)
 {
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     unsigned int side;
     unsigned int i;
 
     if (enable != 0) {
-        if (pActor != 0 && lbl_803EA8D5 == 0) {
+        if (pActor != 0 && _Anms_bCastScaled == 0) {
             float ratio = 1.03f / pCharacter->mUnknown14[0]->mUnknown768;
 
             for (side = 0; side <= 1; side++) {
@@ -9460,9 +9460,9 @@ extern "C" void AnmsSetCastScale(Character_80093BCC *pCharacter, int enable)
             for (i = 0; i < pActor->mUnknown4; i++) {
                 PlyrSetScale(pCharacter->mUnknown14[i], 1.03f);
             }
-            lbl_803EA8D5 = 1;
+            _Anms_bCastScaled = 1;
         }
-    } else if (pActor != 0 && lbl_803EA8D5 != 0) {
+    } else if (pActor != 0 && _Anms_bCastScaled != 0) {
         for (side = 0; side <= 1; side++) {
             unsigned int count = ScrmGetTeamPlayerCount((unsigned char)side);
 
@@ -9470,7 +9470,7 @@ extern "C" void AnmsSetCastScale(Character_80093BCC *pCharacter, int enable)
                 PlyrSetScale(PlyrGet((unsigned char)side, i), lbl_8030C12C[side * 7 + i]);
             }
         }
-        lbl_803EA8D5 = 0;
+        _Anms_bCastScaled = 0;
     }
 }
 
@@ -9499,35 +9499,35 @@ extern "C" void AnmsUnloadBanks(void)
 
 extern "C" void AnmsInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EC924, sizeof(Block_800925F0), 0, 0x616E6D73);
+    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EC924, sizeof(AnmsState_t), 0, 0x616E6D73);
 
     SyncStateSetCallbacks(pHandle, 0, 0, 0, AnmsSyncCompare);
     SyncStateSetSaveCallbacks(pHandle, AnmsSyncSave, AnmsSyncGetSize, AnmsSyncRestore);
     SyncStateCommit(pHandle);
-    lbl_803EA8BC = 0;
-    lbl_803EA8BD = 0;
-    lbl_803EA8BE = 0;
-    lbl_803EA8BF = 0;
-    lbl_803EA8C0 = 0;
-    lbl_803EA8C4 = 0;
-    lbl_803EA8C8 = 0;
-    lbl_803EA8D5 = 0;
-    lbl_803EA8CC = 0;
-    lbl_803EA8D4 = 0;
+    _Anms_bSavedTrails = 0;
+    _Anms_bOverlayBusy = 0;
+    _Anms_bPauseBlocked = 0;
+    _Anms_bHudIconsHidden = 0;
+    _Anms_bPlayersPushed = 0;
+    _Anms_iOutlineCount = 0;
+    _Anms_bEndRequested = 0;
+    _Anms_bCastScaled = 0;
+    _Anms_iCastFacingFlip = 0;
+    _Anms_bForceNoCollision = 0;
     AnimSeqDynSlotsReset();
 }
 
 extern "C" void AnmsReset(void)
 {
-    lbl_803EA8BC = 0;
-    lbl_803EA8BD = 0;
-    lbl_803EA8BE = 0;
-    lbl_803EA8BF = 0;
-    lbl_803EA8C0 = 0;
-    lbl_803EA8C4 = 0;
-    lbl_803EA8C8 = 0;
-    lbl_803EA8D5 = 0;
-    lbl_803EA8CC = 0;
+    _Anms_bSavedTrails = 0;
+    _Anms_bOverlayBusy = 0;
+    _Anms_bPauseBlocked = 0;
+    _Anms_bHudIconsHidden = 0;
+    _Anms_bPlayersPushed = 0;
+    _Anms_iOutlineCount = 0;
+    _Anms_bEndRequested = 0;
+    _Anms_bCastScaled = 0;
+    _Anms_iCastFacingFlip = 0;
     AnimSeqDynSlotsReset();
 }
 
@@ -9547,7 +9547,7 @@ extern "C" int AnmsFindFreeScene(void)
 
 extern "C" int AnmsIsSceneActive(unsigned char index)
 {
-    Character_80093BCC *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
+    AnmsCharacter_t *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
     int result = 0;
 
     if (pCharacter->mUnknown0 != -1 && pCharacter->mUnknown38C != 8) {
@@ -9558,7 +9558,7 @@ extern "C" int AnmsIsSceneActive(unsigned char index)
 
 extern "C" int AnmsIsScenePlaying(unsigned char index)
 {
-    Character_80093BCC *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
+    AnmsCharacter_t *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
     int result = 0;
 
     if (pCharacter->mUnknown0 != -1) {
@@ -9569,7 +9569,7 @@ extern "C" int AnmsIsScenePlaying(unsigned char index)
 
 extern "C" int AnmsIsSceneLoaded(unsigned char index)
 {
-    Character_80093BCC *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
+    AnmsCharacter_t *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
     int result = 0;
 
     if (pCharacter->mUnknownD8.mWord < 0) {
@@ -9607,7 +9607,7 @@ extern "C" int AnmsIsSceneLoaded(unsigned char index)
    calls TimeScaleSet(1.0f). */
 extern "C" int AnmsUpdateScene(int index)
 {
-    Character_80093BCC *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
+    AnmsCharacter_t *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
     int result = 1;
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     int single = pCharacter->mUnknown4 == 1;
@@ -9615,31 +9615,31 @@ extern "C" int AnmsUpdateScene(int index)
 
     switch (pCharacter->mUnknown38C) {
     case 0:
-        lbl_803EA8C8 = 0;
+        _Anms_bEndRequested = 0;
         if (AnmsIsSceneLoaded(index) == 0) {
             break;
         }
-        lbl_803EA8D0 = 0;
+        _Anms_uSceneFrames = 0;
         pCharacter->mUnknown38C = 1;
     case 1: {
         int mode = GamePlayGetMode();
         int ready;
 
-        lbl_803EA8D0++;
+        _Anms_uSceneFrames++;
         if (AnmsShouldEndEarly() != 0 && pCharacter->mUnknown4 != 0) {
             result = 0;
             break;
         }
-        if (lbl_803EA8BE == 0 && pCharacter->mUnknown4 != 4 &&
+        if (_Anms_bPauseBlocked == 0 && pCharacter->mUnknown4 != 4 &&
             (pCharacter->mUnknown4 != 2 || pCharacter->mUnknown0 != 1)) {
             PauseBlock();
-            lbl_803EA8BE = 1;
+            _Anms_bPauseBlocked = 1;
         }
         ready = AnmsIsCastReady(index);
         if (single) {
             ready = 1;
         }
-        if (ready == 0 || (mode == 4 && lbl_803EA8D0 <= 120)) {
+        if (ready == 0 || (mode == 4 && _Anms_uSceneFrames <= 120)) {
             break;
         }
         CelebrationSetReplayPrompt(0);
@@ -9661,7 +9661,7 @@ extern "C" int AnmsUpdateScene(int index)
         } else if ((pCharacter->mUnknown4 != 1 && GamePlayGetMode() == 4) || GamePlayGetMode() == 2) {
             InGameOverlayOpen(pCharacter->mUnknown4 == 0);
             pCharacter->mUnknown38C = 3;
-            lbl_803EA8BD = 1;
+            _Anms_bOverlayBusy = 1;
         } else {
             pCharacter->mUnknown38C = 4;
         }
@@ -9682,7 +9682,7 @@ extern "C" int AnmsUpdateScene(int index)
                 if ((pCharacter->mUnknown4 != 1 && GamePlayGetMode() == 4) || GamePlayGetMode() == 2) {
                     InGameOverlayOpen(pCharacter->mUnknown4 == 0);
                     pCharacter->mUnknown38C = 3;
-                    lbl_803EA8BD = 1;
+                    _Anms_bOverlayBusy = 1;
                 } else {
                     pCharacter->mUnknown38C = 4;
                 }
@@ -9699,23 +9699,23 @@ extern "C" int AnmsUpdateScene(int index)
                 HudPost3AOff();
                 InGameOverlayShow();
                 pCharacter->mUnknown38C = 4;
-                lbl_803EA8BD = 0;
+                _Anms_bOverlayBusy = 0;
             }
             break;
         }
     case 4:
         RouteArrowSetEnabled(0);
         PassIconObjSetEnabled(0);
-        lbl_803EA8BF = 1;
+        _Anms_bHudIconsHidden = 1;
         if (lbl_803EC924->mUnknown80.mUnknownE4F[0] != 0) {
             int team = 2;
-            Character_80093BCC *pOther = AnmsGetScene(index);
+            AnmsCharacter_t *pOther = AnmsGetScene(index);
             Object_80039F5C *pPlayer = (Object_80039F5C *)AnmsGetLeadPlayer((Object_8008FF28 *)pOther, (Record_8008FF28 *)AnmsGetScript(pOther->mUnknown0, pOther->mUnknown4));
 
             if (pPlayer != 0 && PlyrCtrlGetTeamPad(pPlayer->mIdBytes[2]) != 0xFF) {
                 team = pPlayer->mIdBytes[2];
             }
-            PostPlaySetSkipAllowed(lbl_803EAB84, 1, team);
+            PostPlaySetSkipAllowed(gPostPlayPhase, 1, team);
             lbl_803EC924->mUnknown80.mUnknownE4F[0] = 0;
         }
         if (AnmsBindCastProps(index) == 0 || AnmsSetupCastBalls(pCharacter, pActor) == 0 || AnmsStartBallAnims(index) == 0 ||
@@ -9725,7 +9725,7 @@ extern "C" int AnmsUpdateScene(int index)
         }
         AnmsClearObjectsFromArea();
         AnmsCastStartState(index);
-        AnmsCastDisableCollision(index, lbl_803EA8D4);
+        AnmsCastDisableCollision(index, _Anms_bForceNoCollision);
         pCharacter->mUnknown38C = 5;
         AnmsSetCastScale(pCharacter, 1);
         AnmsStartSceneCamera(index);
@@ -9733,7 +9733,7 @@ extern "C" int AnmsUpdateScene(int index)
     case 5:
         if (AnmsShouldEndEarly() != 0 || AnmsGetRemainingTime(index, &remaining) == 0) {
             if ((pCharacter->mUnknown4 != 1 && GamePlayGetMode() == 4) || GamePlayGetMode() == 2) {
-                if (lbl_803EA8C8 == 0 && AnmsShouldEndEarly() != 0 && InGameOverlayGetState() != 3) {
+                if (_Anms_bEndRequested == 0 && AnmsShouldEndEarly() != 0 && InGameOverlayGetState() != 3) {
                     break;
                 }
                 if (InGameOverlayGetState() != 0) {
@@ -9743,7 +9743,7 @@ extern "C" int AnmsUpdateScene(int index)
                     AudmonEventPostId(0x82, 0, 0, 0, 0, 0);
                 }
                 pCharacter->mUnknown38C = 6;
-                lbl_803EA8BD = 1;
+                _Anms_bOverlayBusy = 1;
             } else {
                 pCharacter->mUnknown38C = 8;
                 result = 0;
@@ -9751,14 +9751,14 @@ extern "C" int AnmsUpdateScene(int index)
         } else if (((pCharacter->mUnknown4 != 1 && GamePlayGetMode() == 4) || GamePlayGetMode() == 2) &&
                    InGameOverlayGetState() != 0 && remaining < 15.0f) {
             InGameOverlayHide();
-            lbl_803EA8C8 = 1;
+            _Anms_bEndRequested = 1;
         }
         break;
     case 6:
         if (InGameOverlayGetState() == 1) {
             InGameOverlayReset();
             pCharacter->mUnknown38C = 8;
-            lbl_803EA8BD = 0;
+            _Anms_bOverlayBusy = 0;
             result = 0;
         }
         break;
@@ -9777,8 +9777,8 @@ extern "C" int AnmsUpdateScene(int index)
             }
         }
         result = 0;
-        lbl_803EA8BD = 0;
-        lbl_803EA8C0 = 0;
+        _Anms_bOverlayBusy = 0;
+        _Anms_bPlayersPushed = 0;
         break;
     }
     if (result == 0) {
@@ -9822,7 +9822,7 @@ extern "C" int AnmsStartScene(Params_80092E54 *pParams, void *pBuffer, int size)
 extern "C" void AnmsCastStartedScene(int handle)
 {
     if (handle != -1) {
-        Character_80093BCC *pCharacter = AnmsGetScene(handle);
+        AnmsCharacter_t *pCharacter = AnmsGetScene(handle);
         unsigned char found;
 
         AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
@@ -9876,7 +9876,7 @@ extern "C" int AnmsRequestScene(Params_80092E54 *pRequest)
 
 extern "C" void AnmsReleaseCastStates(int team)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(team);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(team);
 
     if (pCharacter != 0) {
         Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
@@ -9900,13 +9900,13 @@ extern "C" void AnmsReleaseCastStates(int team)
    once its table entry's use count drops to zero. */
 extern "C" void AnmsEndScene(int handle)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(handle);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(handle);
 
     if (pCharacter != 0) {
         Actor_801C009C *pActor;
         unsigned short i;
 
-        lbl_803EA8BD = 0;
+        _Anms_bOverlayBusy = 0;
         pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
         (lbl_803EC924->mUnknown80.mCharacters + handle)->mUnknown38C = 8;
         lbl_803EC924->mUnknown80.mUnknownE4E = 0;
@@ -9954,10 +9954,10 @@ extern "C" void AnmsEndScene(int handle)
         AnmsHideOccluders(handle, 0);
         if (pCharacter->mUnknownD8.mWord & 0x80000000) {
             AnimFileUnloadSlotVirtual(pCharacter->mUnknownD8.mParts[1]);
-            memset(&lbl_803EC924->mUnknown80.mCharacters[handle], 0, sizeof(Character_80093BCC));
+            memset(&lbl_803EC924->mUnknown80.mCharacters[handle], 0, sizeof(AnmsCharacter_t));
             lbl_803EC924->mUnknown80.mCharacters[handle].mUnknown0 = -1;
         } else if (--lbl_8030C164[pCharacter->mUnknownD8.mWord].mUnknown4 == 0) {
-            memset(&lbl_803EC924->mUnknown80.mCharacters[handle], 0, sizeof(Character_80093BCC));
+            memset(&lbl_803EC924->mUnknown80.mCharacters[handle], 0, sizeof(AnmsCharacter_t));
             lbl_803EC924->mUnknown80.mCharacters[handle].mUnknown0 = -1;
         } else {
             (lbl_803EC924->mUnknown80.mCharacters + handle)->mUnknown38C = 0;
@@ -9972,33 +9972,33 @@ extern "C" void AnmsEndScene(int handle)
 
 extern "C" void AnmsLoad(void *p)
 {
-    Block_800925F0 *pBlock = lbl_803EC924;
+    AnmsState_t *pBlock = lbl_803EC924;
     unsigned char i;
     unsigned short j;
 
-    AnmsResetContext((Header_80094B78 *)pBlock->mUnknown80.mUnknownE40);
+    AnmsResetContext((AnmsContext_t *)pBlock->mUnknown80.mUnknownE40);
     pBlock->mUnknown80.mUnknownE4E = 0;
     if (CelebrationBlockExists(0)) {
-        CelebrationBlocksSetEntry(0, &lbl_802D72C8);
+        CelebrationBlocksSetEntry(0, &_Anms_sCelebBlockEntry);
     }
     pBlock->mpUnknown7C = p;
     for (i = 0; i < 4; i++) {
-        memset(&pBlock->mUnknown80.mCharacters[i], 0, sizeof(Character_80093BCC));
+        memset(&pBlock->mUnknown80.mCharacters[i], 0, sizeof(AnmsCharacter_t));
         pBlock->mUnknown80.mCharacters[i].mUnknown0 = -1;
     }
     pBlock->mpUnknown0 = (CondTable_t *)ResLoad(p, 2, 1);
     for (j = 0; j < 66; j++) {
-        lbl_802D73B8[j].mUnknownC = 0;
+        _Anms_aPostPlayScripts[j].mUnknownC = 0;
     }
     for (j = 0; j < pBlock->mpUnknown0->mUnknown8; j++) {
         int index = AnmsCondRowGetId(pBlock->mpUnknown0, j);
 
         if (index != -1) {
-            lbl_802D73B8[index].mUnknownC = 1;
+            _Anms_aPostPlayScripts[index].mUnknownC = 1;
         }
     }
-    lbl_802D72BC.mUnknown0 = 0;
-    lbl_802D72BC.mUnknown2 = 0;
+    _Anms_sCastOverride.mUnknown0 = 0;
+    _Anms_sCastOverride.mUnknown2 = 0;
     AnmsLoadBanks();
 }
 
@@ -10021,7 +10021,7 @@ extern "C" void AnmsUnload(void)
    of the array at actor +0x1C. Only fields below +0x30 (+0x18..+0x24) are
    read from that frame, and those offsets line up in both, so the
    Frame_80141210 view is used for it. */
-extern "C" int AnmsGetCastSpot(Character_80093BCC *pCharacter, Object_80039F5C *p, Object_80039F5C *pRef,
+extern "C" int AnmsGetCastSpot(AnmsCharacter_t *pCharacter, Object_80039F5C *p, Object_80039F5C *pRef,
                            unsigned short frameIndex, Vector_80039F5C *pOut, int *pAngle)
 {
     Vector_80039F5C spot;
@@ -10134,10 +10134,10 @@ extern "C" Actor_801C009C *AnmsGetScript(int a, int b)
     return lbl_803EC924->mEntries[b].mpUnknown0->mpUnknown8[a];
 }
 
-extern "C" Character_80093BCC *AnmsGetScene(unsigned int index)
+extern "C" AnmsCharacter_t *AnmsGetScene(unsigned int index)
 {
-    Block_800925F0 *pBlock = lbl_803EC924;
-    Character_80093BCC *pCharacter = 0;
+    AnmsState_t *pBlock = lbl_803EC924;
+    AnmsCharacter_t *pCharacter = 0;
 
     if (pBlock != 0 && index <= 3 && pBlock->mUnknown80.mCharacters[index].mUnknown0 != -1) {
         pCharacter = &pBlock->mUnknown80.mCharacters[index];
@@ -10202,7 +10202,7 @@ extern "C" int AnmsCastClipHandler(Table_80089904 *pTable, unsigned short key, v
                            unsigned int mode)
 {
     if (mode == 0) {
-        State_80093D20 *pState = (State_80093D20 *)&pC->mUnknown336Block;
+        AnmsCastClipState_t *pState = (AnmsCastClipState_t *)&pC->mUnknown336Block;
         unsigned char index = pC->mUnknown1008.mUnknown2;
         unsigned char anim = pC->mUnknown1011;
         Frame_800DF7CC *pFrame = AnimSeqncrGetPlayerPtr(AnmsGetScript(pC->mUnknown1008.mUnknown0, pC->mUnknown1008.mUnknown1), index);
@@ -10227,7 +10227,7 @@ extern "C" int AnmsCastClipHandler(Table_80089904 *pTable, unsigned short key, v
 
 extern "C" int AnmsCelebGetScriptId(int index)
 {
-    return lbl_802D73B8[index].mUnknown0;
+    return _Anms_aPostPlayScripts[index].mUnknown0;
 }
 
 extern "C" int AnmsBankGetEntryParam(int kind, int index)
@@ -10239,16 +10239,16 @@ extern "C" int AnmsBankGetEntryParam(int kind, int index)
     case 1:
         break;
     case 3:
-        result = lbl_802D73B8[index].mUnknown4;
+        result = _Anms_aPostPlayScripts[index].mUnknown4;
         break;
     case 4:
-        result = lbl_802D72D8[index].mUnknown4;
+        result = _Anms_aPreGameScripts[index].mUnknown4;
         break;
     case 5:
-        result = lbl_802D7808[index].mUnknown4;
+        result = _Anms_aStoryScripts[index].mUnknown4;
         break;
     case 2:
-        result = lbl_802D77D8[index].mUnknown4;
+        result = _Anms_aPostGameScripts[index].mUnknown4;
         break;
     }
     return result;
@@ -10264,24 +10264,24 @@ extern "C" int AnmsBankFindEntryParam(int kind, int value)
         break;
     case 3:
         for (i = 0; i < AnmsGetBankScriptCount(kind); i++) {
-            if (lbl_802D73B8[i].mUnknown0 == value) {
-                result = lbl_802D73B8[i].mUnknown4;
+            if (_Anms_aPostPlayScripts[i].mUnknown0 == value) {
+                result = _Anms_aPostPlayScripts[i].mUnknown4;
                 break;
             }
         }
         break;
     case 4:
         for (i = 0; i < AnmsGetBankScriptCount(kind); i++) {
-            if (lbl_802D72D8[i].mUnknown0 == value) {
-                result = lbl_802D72D8[i].mUnknown4;
+            if (_Anms_aPreGameScripts[i].mUnknown0 == value) {
+                result = _Anms_aPreGameScripts[i].mUnknown4;
                 break;
             }
         }
         break;
     case 5:
         for (i = 0; i < AnmsGetBankScriptCount(kind); i++) {
-            if (lbl_802D7808[i].mUnknown0 == value) {
-                result = lbl_802D7808[i].mUnknown4;
+            if (_Anms_aStoryScripts[i].mUnknown0 == value) {
+                result = _Anms_aStoryScripts[i].mUnknown4;
                 break;
             }
         }
@@ -10296,10 +10296,10 @@ extern "C" int AnmsFindPoidPair(int key, int *pA, int *pB)
     int i;
 
     for (i = 0; i <= 12; i++) {
-        if (lbl_802D78D8[i].mUnknown0 == key) {
+        if (_Anms_aPoidPairs[i].mUnknown0 == key) {
             found = 1;
-            *pA = lbl_802D78D8[i].mUnknown4;
-            *pB = lbl_802D78D8[i].mUnknown8;
+            *pA = _Anms_aPoidPairs[i].mUnknown4;
+            *pB = _Anms_aPoidPairs[i].mUnknown8;
             break;
         }
     }
@@ -10329,12 +10329,12 @@ extern "C" int AnmsFindPlayerPair(int key, Object_80039F5C **ppA, Object_80039F5
 
 extern "C" void AnmsCelebSetEnabled(unsigned short index, unsigned char value)
 {
-    lbl_802D73B8[index].mUnknownC = value;
+    _Anms_aPostPlayScripts[index].mUnknownC = value;
 }
 
 extern "C" void AnmsStopCastAnims(int handle)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(handle);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(handle);
 
     if (pCharacter != 0) {
         unsigned short i = 0;
@@ -10363,37 +10363,37 @@ extern "C" void AnimSeqDynSlotsReset(void)
 
 extern "C" void AnmsPauseUnblock(void)
 {
-    if (lbl_803EA8BE) {
+    if (_Anms_bPauseBlocked) {
         PauseUnblock();
-        lbl_803EA8BE = 0;
+        _Anms_bPauseBlocked = 0;
     }
 }
 
 extern "C" void AnmsRestoreHudIcons(void)
 {
-    if (lbl_803EA8BF) {
+    if (_Anms_bHudIconsHidden) {
         RouteArrowSetEnabled(1);
         PassIconObjSetEnabled(1);
-        lbl_803EA8BF = 0;
+        _Anms_bHudIconsHidden = 0;
     }
 }
 
 extern "C" int AnmsIsCastOverride(void)
 {
-    return lbl_802D72BC.mUnknown0;
+    return _Anms_sCastOverride.mUnknown0;
 }
 
 extern "C" void AnmsLoadBank(int index)
 {
     void *pData;
 
-    lbl_803EC924->mEntries[index].mUnknown10 = lbl_802D7A10[index].mUnknown1C;
-    lbl_803EC924->mEntries[index].mUnknown8 = lbl_802D7A10[index].mUnknown14;
-    lbl_803EC924->mEntries[index].mUnknownC = lbl_802D7A10[index].mUnknown18;
+    lbl_803EC924->mEntries[index].mUnknown10 = _Anms_aBankFiles[index].mUnknown1C;
+    lbl_803EC924->mEntries[index].mUnknown8 = _Anms_aBankFiles[index].mUnknown14;
+    lbl_803EC924->mEntries[index].mUnknownC = _Anms_aBankFiles[index].mUnknown18;
     pData = lbl_803EC924->mpUnknown7C;
-    lbl_803EC924->mEntries[index].mpUnknown0 = (Table_80093BAC *)ResLoad(pData, lbl_802D7A10[index].mUnknown14, 1);
+    lbl_803EC924->mEntries[index].mpUnknown0 = (AnmsScriptTable_t *)ResLoad(pData, _Anms_aBankFiles[index].mUnknown14, 1);
     AnimSeqncrRelocateSeqFile((struct AnimSeqncrFile_t *)lbl_803EC924->mEntries[index].mpUnknown0);
-    lbl_803EC924->mEntries[index].mUnknown4 = ResLoad(pData, lbl_802D7A10[index].mUnknown18, 1);
+    lbl_803EC924->mEntries[index].mUnknown4 = ResLoad(pData, _Anms_aBankFiles[index].mUnknown18, 1);
     AnimSeqncrRelocateTable((struct AnimSeqncrTable_t *)lbl_803EC924->mEntries[index].mUnknown4);
 }
 
@@ -10412,7 +10412,7 @@ extern "C" void AnmsUnloadBank(int index)
 
 extern "C" int AnmsGetBankScriptCount(int index)
 {
-    Table_80093BAC *pTable = lbl_803EC924->mEntries[index].mpUnknown0;
+    AnmsScriptTable_t *pTable = lbl_803EC924->mEntries[index].mpUnknown0;
     int count = 0;
 
     if (pTable != 0) {
@@ -10428,20 +10428,20 @@ extern "C" int AnmsGetBankFileBase(int index)
 
 extern "C" int AnmsIsScenePaused(int index)
 {
-    Character_80093BCC *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
+    AnmsCharacter_t *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
 
     return pCharacter->mUnknown38C == 7;
 }
 
 extern "C" int AnmsIsOverlayBusy(void)
 {
-    return lbl_803EA8BD;
+    return _Anms_bOverlayBusy;
 }
 
 extern "C" void AnmsPostOpcodeAudio(void)
 {
     if (GamePlayGetMode() == 1) {
-        AudmonEventPostArgs(108, 0, PreGameIntroGetSide(lbl_803EAB90), 0, 0);
+        AudmonEventPostArgs(108, 0, PreGameIntroGetSide(gPreGamePhase), 0, 0);
     } else if (GamePlayGetMode() == 7) {
         AudmonEventPostArgs(108, 0, GameEndGetSceneParity(), 0, 0);
     } else {
@@ -10459,7 +10459,7 @@ extern "C" float AnmsGetSceneRemaining(int index)
 
 extern "C" unsigned int AnmsGetOutlineCount(void)
 {
-    return lbl_803EA8C4;
+    return _Anms_iOutlineCount;
 }
 
 extern "C" Vector_80039F5C *AnmsGetOutlinePoint(int index)
@@ -10474,10 +10474,10 @@ extern "C" int AnmsCelebRollChance(int kind)
     if ((MiniGameIsEnabled() != 0 && MiniGameGetCurrent()->mUnknown8[12] == 0) || ScrmGetWinner() != 2 || ChallengeIsActive() != 0) {
         result = 0;
     } else if (kind != 14) {
-        if ((kind == 1 && ScrmGetPlayDown() != 4) || lbl_802D79D8[kind] == 0) {
+        if ((kind == 1 && ScrmGetPlayDown() != 4) || _Anms_aiCelebChance[kind] == 0) {
             result = 0;
         } else {
-            result = lbl_802D79D8[kind] > SyncRandGetRange(0, 100) + 1;
+            result = _Anms_aiCelebChance[kind] > SyncRandGetRange(0, 100) + 1;
         }
     }
     return result;
@@ -10488,14 +10488,14 @@ extern "C" int AnmsGetLineupId(unsigned int a, unsigned int b)
     int result = -1;
 
     if (a <= 4 && b <= 4) {
-        result = lbl_802D7974[a][b];
+        result = _Anms_aiLineupIds[a][b];
     }
     return result;
 }
 
 extern "C" void AnmsWaitSceneLoad(int index)
 {
-    Character_80093BCC *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
+    AnmsCharacter_t *pCharacter = &lbl_803EC924->mUnknown80.mCharacters[index];
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     int id = AnmsGetBankFileBase(pCharacter->mUnknown4) + pActor->mUnknown2;
     int handle = AnimFileGetResFile();
@@ -10506,7 +10506,7 @@ extern "C" void AnmsWaitSceneLoad(int index)
 
 extern "C" void AnmsSetForceNoCollision(unsigned char value)
 {
-    lbl_803EA8D4 = value;
+    _Anms_bForceNoCollision = value;
 }
 
 extern "C" Object_80039F5C *AnmsPreviewCastLead(unsigned short id)
@@ -10692,18 +10692,18 @@ extern "C" int AnmsCondRowGetId(CondTable_t *pTable, int index)
     int result = -1;
 
     pRow += index * (pTable->mUnknownC + pTable->mUnknown10);
-    Cell_80094B34 *pCell = (Cell_80094B34 *)(pRow + pTable->mUnknownC);
+    AnmsCondCell_t *pCell = (AnmsCondCell_t *)(pRow + pTable->mUnknownC);
     if (pCell->mValue > 0) {
         result = pRow[0];
     }
     return result;
 }
 
-extern "C" void AnmsResetContext(Header_80094B78 *p)
+extern "C" void AnmsResetContext(AnmsContext_t *p)
 {
-    memset(p, 0, sizeof(Header_80094B78));
+    memset(p, 0, sizeof(AnmsContext_t));
     lbl_803EC928 = 0;
-    p->mUnknown2 = sizeof(Header_80094B78);
+    p->mUnknown2 = sizeof(AnmsContext_t);
 }
 
 extern "C" void AnmsSetPlayResult(ScrmPlayResult_t *value)
@@ -10711,7 +10711,7 @@ extern "C" void AnmsSetPlayResult(ScrmPlayResult_t *value)
     lbl_803EC928 = value;
 }
 
-extern "C" void AnmsQueueEntryReset(Entry_80094BC4 *p)
+extern "C" void AnmsQueueEntryReset(AnmsQueueEntry_t *p)
 {
     p->mpUnknown0 = 0;
     p->mUnknown8 = -1;
@@ -10726,7 +10726,7 @@ extern "C" void AnmsQueueEntryReset(Entry_80094BC4 *p)
     p->mUnknown24 = 0;
 }
 
-extern "C" void AnmsQueueResetEntries(Entry_80094BC4 *p, int count)
+extern "C" void AnmsQueueResetEntries(AnmsQueueEntry_t *p, int count)
 {
     int i;
 
@@ -10741,7 +10741,7 @@ extern "C" void AnmsQueueResetEntries(Entry_80094BC4 *p, int count)
    degrees, flag 2 moves it to the entry's spot. Returns whether a handle
    was granted. */
 
-extern "C" int AnimSeqQueueEntryStart(Entry_80094BC4 *p)
+extern "C" int AnimSeqQueueEntryStart(AnmsQueueEntry_t *p)
 {
     Object_80039F5C *pFirst = PlyrRefGetPlayer((int *)&p->mpUnknown0);
     Params_80092E54 request;
@@ -10775,12 +10775,12 @@ extern "C" int AnimSeqQueueEntryStart(Entry_80094BC4 *p)
     return p->mUnknown8 != -1;
 }
 
-extern "C" int AnmsQueueEntryUpdate(Entry_80094BC4 *p)
+extern "C" int AnmsQueueEntryUpdate(AnmsQueueEntry_t *p)
 {
     return AnmsUpdateScene(p->mUnknown8);
 }
 
-extern "C" void AnmsQueueEntryEnd(Entry_80094BC4 *p)
+extern "C" void AnmsQueueEntryEnd(AnmsQueueEntry_t *p)
 {
     AnmsEndScene(p->mUnknown8);
     p->mUnknown8 = -1;
@@ -10788,12 +10788,12 @@ extern "C" void AnmsQueueEntryEnd(Entry_80094BC4 *p)
 
 extern "C" void AnmsQueueFlush(void)
 {
-    Entry_80094BC4 *p;
+    AnmsQueueEntry_t *p;
     int count;
     int i;
 
 retry:
-    p = lbl_803EA8DC;
+    p = _Anms_pQueue;
     count = 0;
     for (i = 0; i < 10; i++) {
         switch (p->mUnknown24) {
@@ -10819,9 +10819,9 @@ retry:
 
 extern "C" void AnmsSysInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EA8DC, 10 * sizeof(Entry_80094BC4), 0, 0x616E6D6D);
+    void *pHandle = SyncStateRegister(0, (void **)&_Anms_pQueue, 10 * sizeof(AnmsQueueEntry_t), 0, 0x616E6D6D);
 
-    AnmsQueueResetEntries((Entry_80094BC4 *)SyncStateGetData(pHandle), 10);
+    AnmsQueueResetEntries((AnmsQueueEntry_t *)SyncStateGetData(pHandle), 10);
     SyncStateCommit(pHandle);
     AnmsInit();
 }
@@ -10831,7 +10831,7 @@ extern "C" void AnmsQueueUpdate(void)
     int i;
 
     for (i = 0; i < 10; i++) {
-        Entry_80094BC4 *p = &lbl_803EA8DC[i];
+        AnmsQueueEntry_t *p = &_Anms_pQueue[i];
 
         switch (p->mUnknown24) {
         case 0:
@@ -10870,10 +10870,10 @@ extern "C" void AnmsQueueUpdate(void)
 
 extern "C" void AnmsSysShutdown(void)
 {
-    if (lbl_803EA8DC != 0) {
+    if (_Anms_pQueue != 0) {
         AnmsQueueFlush();
         AnmsPauseUnblock();
-        AnmsQueueResetEntries(lbl_803EA8DC, 10);
+        AnmsQueueResetEntries(_Anms_pQueue, 10);
     }
     AnmsReset();
 }
@@ -11005,51 +11005,51 @@ extern "C" void AnmsGetPlayersByRole(unsigned int position, Object_80039F5C **pp
 
     switch (position) {
     case 0x51425F5F: /* 'QB__' */
-        pSlots = lbl_803EA8E0;
+        pSlots = _Anms_aQbSlots;
         team = ScrmGetSnapOffense();
         break;
     case 0x48425F5F: /* 'HB__' */
-        pSlots = lbl_803EA8E8;
+        pSlots = _Anms_aHbSlots;
         team = ScrmGetSnapOffense();
         break;
     case 0x46425F5F: /* 'FB__' */
-        pSlots = lbl_803EA8F0;
+        pSlots = _Anms_aFbSlots;
         team = ScrmGetSnapOffense();
         break;
     case 0x54455F5F: /* 'TE__' */
-        pSlots = lbl_803EA8F8;
+        pSlots = _Anms_aTeSlots;
         team = ScrmGetSnapOffense();
         break;
     case 0x57525F5F: /* 'WR__' */
-        pSlots = lbl_803EA900;
+        pSlots = _Anms_aWrSlots;
         team = ScrmGetSnapOffense();
         break;
     case 0x4B5F5F5F: /* 'K___' */
-        pSlots = lbl_803EA908;
+        pSlots = _Anms_aKSlots;
         team = ScrmGetSnapOffense();
         break;
     case 0x505F5F5F: /* 'P___' */
-        pSlots = lbl_803EA910;
+        pSlots = _Anms_aPSlots;
         team = ScrmGetSnapOffense();
         break;
     case 0x4F4C5F5F: /* 'OL__' */
-        pSlots = lbl_802D7B64;
+        pSlots = _Anms_aiOLineSlots;
         team = ScrmGetSnapOffense();
         break;
     case 0x444C5F5F: /* 'DL__' */
-        pSlots = lbl_802D7B7C;
+        pSlots = _Anms_aiDLineSlots;
         team = ScrmGetSnapDefense();
         break;
     case 0x4C425F5F: /* 'LB__' */
-        pSlots = lbl_802D7B8C;
+        pSlots = _Anms_aiLinebackerSlots;
         team = ScrmGetSnapDefense();
         break;
     case 0x44425F5F: /* 'DB__' */
-        pSlots = lbl_802D7B9C;
+        pSlots = _Anms_aiDBackSlots;
         team = ScrmGetSnapDefense();
         break;
     case 0x53535F5F: /* 'SS__' */
-        pSlots = lbl_803EA918;
+        pSlots = _Anms_aSsSlots;
         team = ScrmGetSnapDefense();
         break;
     default:
@@ -11451,7 +11451,7 @@ extern "C" int AnmsCastScene(Params_80092E54 *pRequest, int flag)
 
 extern "C" int AnmsIsCastReady(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     int result = 1;
     int i;
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
@@ -11467,7 +11467,7 @@ extern "C" int AnmsIsCastReady(int index)
 
 extern "C" int AnmsIsCameraReady(int index)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(index);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(index);
     int result = 1;
 
     AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
@@ -11477,12 +11477,12 @@ extern "C" int AnmsIsCameraReady(int index)
     return result;
 }
 
-extern "C" Object_80039F5C *AnmsGetSceneFirstPlayer(Character_80093BCC *pCharacter)
+extern "C" Object_80039F5C *AnmsGetSceneFirstPlayer(AnmsCharacter_t *pCharacter)
 {
     return pCharacter->mUnknown14[0];
 }
 
-extern "C" Object_80039F5C *AnmsGetSceneSecondPlayer(Character_80093BCC *pCharacter)
+extern "C" Object_80039F5C *AnmsGetSceneSecondPlayer(AnmsCharacter_t *pCharacter)
 {
     Object_80039F5C *p = 0;
 
@@ -11557,12 +11557,12 @@ extern "C" int AnimPlaybackFindFree(void)
     return result;
 }
 
-extern "C" int AnimPlaybackSlotAcquire(Playback_80096DA8 *pPlayback, int *pSlot)
+extern "C" int AnimPlaybackSlotAcquire(AnimPlayback_t *pPlayback, int *pSlot)
 {
     int load = 1;
     unsigned int i = 0;
     Actor_801C009C *pActor = AnimPlaybackGetScript(pPlayback->mUnknown0, pPlayback->mUnknown4);
-    int id = pActor->mUnknown2 + lbl_803EA924[pPlayback->mUnknown4];
+    int id = pActor->mUnknown2 + _AnimPlayback_aiSlotBase[pPlayback->mUnknown4];
 
     for (i = 0; i < 2; i++) {
         if (lbl_8030C2A8[i].mUnknown0 == id) {
@@ -11589,9 +11589,9 @@ extern "C" int AnimPlaybackSlotAcquire(Playback_80096DA8 *pPlayback, int *pSlot)
     return i < 2;
 }
 
-extern "C" Table_80093BAC *AnimPlaybackGetTable(int index)
+extern "C" AnmsScriptTable_t *AnimPlaybackGetTable(int index)
 {
-    return lbl_803EA920->mpUnknown0[index];
+    return _AnimPlayback_pSys->mpUnknown0[index];
 }
 
 extern "C" void AnimPlaybackStartCamera(int index)
@@ -11618,7 +11618,7 @@ extern "C" int AnimPlaybackIsSkipped(void)
 extern "C" int AnimPlaybackIsRunning(unsigned int index)
 {
     int result = 0;
-    Playback_80096DA8 *pPlayback = AnimPlaybackGet(index);
+    AnimPlayback_t *pPlayback = AnimPlaybackGet(index);
 
     if (pPlayback->mUnknown0 != -1) {
         float limit = pPlayback->mUnknown2C * 0.059999995f;
@@ -11643,7 +11643,7 @@ extern "C" int AnimPlaybackIsRunning(unsigned int index)
    Clears *pFlag. */
 extern "C" void AnimPlaybackGetCameraSpot(int index, FieldPoint_t *pOut, int *pFlag)
 {
-    Playback_80096DA8 *pPlayback = AnimPlaybackGet(index);
+    AnimPlayback_t *pPlayback = AnimPlaybackGet(index);
     FieldPoint_t spot = ScrmGetBallSpot();
 
     if (pPlayback->mUnknownC & 8) {
@@ -11671,19 +11671,19 @@ extern "C" void AnimPlaybackSysInit(void *pData)
 {
     unsigned int i;
 
-    lbl_803EA920 = (Block_80096954 *)fn_801D2B7C(sizeof(Block_80096954), 0, 0);
-    lbl_803EA920->mpUnknown0[0] = (Table_80093BAC *)ResLoad(pData, 3, 1);
-    AnimSeqncrRelocateSeqFile((struct AnimSeqncrFile_t *)lbl_803EA920->mpUnknown0[0]);
-    lbl_803EA920->mpUnknown8 = pData;
+    _AnimPlayback_pSys = (AnimPlaybackSys_t *)fn_801D2B7C(sizeof(AnimPlaybackSys_t), 0, 0);
+    _AnimPlayback_pSys->mpUnknown0[0] = (AnmsScriptTable_t *)ResLoad(pData, 3, 1);
+    AnimSeqncrRelocateSeqFile((struct AnimSeqncrFile_t *)_AnimPlayback_pSys->mpUnknown0[0]);
+    _AnimPlayback_pSys->mpUnknown8 = pData;
     for (i = 0; i < 2; i++) {
-        Playback_80096DA8 *pEntry;
+        AnimPlayback_t *pEntry;
 
-        memset(&lbl_803EA920->mUnknown10[i], 0, sizeof(Playback_80096DA8));
+        memset(&_AnimPlayback_pSys->mUnknown10[i], 0, sizeof(AnimPlayback_t));
         // FAKEMATCH: &mUnknown10[i] spelled as integer arithmetic (offset + block, then +0x10) for the target's address order
-        pEntry = (Playback_80096DA8 *)(i * sizeof(Playback_80096DA8) + (unsigned int)lbl_803EA920 + 0x10);
+        pEntry = (AnimPlayback_t *)(i * sizeof(AnimPlayback_t) + (unsigned int)_AnimPlayback_pSys + 0x10);
         pEntry->mUnknown28 = 0xFFFF;
         pEntry->mUnknown2A = 0xFFFF;
-        lbl_803EA920->mUnknown10[i].mUnknown0 = -1;
+        _AnimPlayback_pSys->mUnknown10[i].mUnknown0 = -1;
         lbl_8030C2A8[i].mUnknown0 = 0;
         lbl_8030C2A8[i].mUnknown4 = 0;
     }
@@ -11691,21 +11691,21 @@ extern "C" void AnimPlaybackSysInit(void *pData)
 
 extern "C" void AnimPlaybackSysShutdown(void)
 {
-    ResUnLoad(lbl_803EA920->mpUnknown8, 3);
-    fn_801D2BD0(lbl_803EA920);
+    ResUnLoad(_AnimPlayback_pSys->mpUnknown8, 3);
+    fn_801D2BD0(_AnimPlayback_pSys);
 }
 
-/* The request is the 48-byte Playback_80096DA8 record that is stored into
+/* The request is the 48-byte AnimPlayback_t record that is stored into
    the free slot. */
 extern "C" int AnimPlaybackStart(Params_80096A58 *pParams)
 {
-    Playback_80096DA8 *pPlayback = (Playback_80096DA8 *)pParams;
+    AnimPlayback_t *pPlayback = (AnimPlayback_t *)pParams;
     int index = AnimPlaybackFindFree();
 
     if (index != -1) {
         AnimPlaybackGetScript(pPlayback->mUnknown0, pPlayback->mUnknown4);
         if (AnimPlaybackSlotAcquire(pPlayback, &index) != 0) {
-            lbl_803EA920->mUnknown10[index] = *pPlayback;
+            _AnimPlayback_pSys->mUnknown10[index] = *pPlayback;
         } else {
             index = -1;
         }
@@ -11716,7 +11716,7 @@ extern "C" int AnimPlaybackStart(Params_80096A58 *pParams)
 extern "C" int AnimPlaybackUpdate(int index)
 {
     int result = 1;
-    Playback_80096DA8 *pPlayback = AnimPlaybackGet(index);
+    AnimPlayback_t *pPlayback = AnimPlaybackGet(index);
 
     switch (pPlayback->mUnknown10) {
     case 0:
@@ -11766,32 +11766,32 @@ extern "C" int AnimPlaybackUpdate(int index)
 
 extern "C" void AnimPlaybackStop(int index)
 {
-    Playback_80096DA8 *p = AnimPlaybackGet(index);
+    AnimPlayback_t *p = AnimPlaybackGet(index);
 
     if (p != 0) {
         if (lbl_8030C2A8[index].mUnknown4 != 0) {
             lbl_8030C2A8[index].mUnknown4--;
-            memset(&lbl_803EA920->mUnknown10[index], 0, sizeof(Playback_80096DA8));
-            lbl_803EA920->mUnknown10[index].mUnknown0 = -1;
+            memset(&_AnimPlayback_pSys->mUnknown10[index], 0, sizeof(AnimPlayback_t));
+            _AnimPlayback_pSys->mUnknown10[index].mUnknown0 = -1;
         }
         p->mUnknown10 = 3;
         BannerClear(7);
     }
 }
 
-extern "C" Playback_80096DA8 *AnimPlaybackGet(unsigned int index)
+extern "C" AnimPlayback_t *AnimPlaybackGet(unsigned int index)
 {
-    Playback_80096DA8 *p = 0;
+    AnimPlayback_t *p = 0;
 
     if (index <= 1) {
-        p = &lbl_803EA920->mUnknown10[index];
+        p = &_AnimPlayback_pSys->mUnknown10[index];
     }
     return p;
 }
 
 extern "C" Actor_801C009C *AnimPlaybackGetScript(unsigned int a, int b)
 {
-    Table_80093BAC *pTable = AnimPlaybackGetTable(b);
+    AnmsScriptTable_t *pTable = AnimPlaybackGetTable(b);
     Actor_801C009C *pActor;
 
     if (a < pTable->mUnknown4) {
@@ -11807,7 +11807,7 @@ extern "C" void AnimPlaybackStopAll(void)
     unsigned int i;
 
     for (i = 0; i <= 1; i++) {
-        if (lbl_803EA920->mUnknown10[i].mUnknown0 != -1) {
+        if (_AnimPlayback_pSys->mUnknown10[i].mUnknown0 != -1) {
             AnimPlaybackStop(i);
         }
     }
@@ -11822,7 +11822,7 @@ static void _ReachClearTarget(Object_80039F5C *p, Vector_80039F5C *pOut, Data_80
 }
 
 /* PlyrTrackStartHand callback: puts pOut at the wrist joint of the side pData
-   names (1 = right), raised by lbl_803EA938, and once pData's end time has
+   names (1 = right), raised by _PlyrReach_fWristRaise, and once pData's end time has
    passed calls PlyrTrackRelease on that side's +200 (right) or +108 block. The
    clamped progress t is computed but never used. */
 
@@ -11847,10 +11847,10 @@ extern "C" void PlyrReachTrackWrist(Object_80039F5C *p, Vector_80039F5C *pOut, D
     PlyrGetJointWorldPos(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, wrist), &wristPos, &angles);
     PlyrGetJointWorldPos(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, shoulder), &shoulderPos, &angles);
     now = SyncTimeGetGameTime() + 2;
-    t = (float)(pData->mUnknown0 - now) / lbl_803EA934;
+    t = (float)(pData->mUnknown0 - now) / _PlyrReach_fBlendFrames;
     t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
     *pOut = wristPos;
-    pOut->mZ += lbl_803EA938;
+    pOut->mZ += _PlyrReach_fWristRaise;
     if (pData->mUnknown0 <= SyncTimeGetGameTime()) {
         done = 1;
     }
@@ -11861,7 +11861,7 @@ extern "C" void PlyrReachTrackWrist(Object_80039F5C *p, Vector_80039F5C *pOut, D
 
 extern "C" void PlyrReachHoldWrists(Object_80039F5C *p)
 {
-    PlyrReachSetWristTargets(p, lbl_803EA934);
+    PlyrReachSetWristTargets(p, _PlyrReach_fBlendFrames);
 }
 
 /* Returns whether the slots the current state-28 handle selects (+0x6C/+0xC8)
@@ -11875,7 +11875,7 @@ extern "C" unsigned char PlyrReachIsActive(Object_80039F5C *p)
     int handle;
     unsigned char result;
 
-    if (lbl_803EA93C != 0 && p->mpState->mId == 28) {
+    if (_PlyrReach_bEnabled != 0 && p->mpState->mId == 28) {
         CatchAnimUnpackHandle(p->mpState->mUnknown1, p->mpState->mUnknown2, &unknown, &handle);
         kind = CatchAnimGetSide(handle);
         switch (kind) {
@@ -12405,7 +12405,7 @@ extern "C" int CatchAnimSearch(Object_80039F5C *p, Vector_80039F5C *pPos, int fa
                 if (state == 4 && pItem->mUnknown6[1] == 1) {
                     ok = 0;
                 }
-                if (lbl_803EA93D != 0 && state == 3 && pItem->mUnknown6[1] == 2 && pItem->mUnknown6[0] != 1 &&
+                if (_CatchAnim_bFilterOffensePass != 0 && state == 3 && pItem->mUnknown6[1] == 2 && pItem->mUnknown6[0] != 1 &&
                     p->mIdBytes[2] == ScrmGetOffenseTeam()) {
                     ok = 0;
                 }
@@ -12501,7 +12501,7 @@ extern "C" int CatchAnimSearch(Object_80039F5C *p, Vector_80039F5C *pPos, int fa
                 }
                 Vec2Sub(&delta, &landing, &reach);
                 if (pItem->mUnknown6[1] != 2 && state == 3) {
-                    maxDist = Vec2Magnitude(&pItem->mUnknown14) * lbl_803EA940 + 0.55f;
+                    maxDist = Vec2Magnitude(&pItem->mUnknown14) * _CatchAnim_fPassReachScale + 0.55f;
                 } else {
                     maxDist = Vec2Magnitude(&pItem->mUnknown14) * 0.25f + reachMax;
                 }
@@ -12531,7 +12531,7 @@ extern "C" int CatchAnimSearch(Object_80039F5C *p, Vector_80039F5C *pPos, int fa
                     score += 0.5f;
                 }
                 if (state == 3 && pItem->mUnknown6[1] != 2) {
-                    score += lbl_803EA92C;
+                    score += _CatchAnim_fPassScoreBonus;
                 }
                 if (p->mIdBytes[2] == team) {
                     if (pItem->mUnknown4 == 6 || pItem->mUnknown4 == 7) {
@@ -12779,7 +12779,7 @@ extern "C" int CatchIsPlayerEligible(Object_80039F5C *p)
         return 1;
     }
     even = ((p->mId >> 16 & 0xFF) + (p->mId >> 8 & 0xFF)) % 2 == 0;
-    if (lbl_803EA930 == 0) {
+    if (_Catch_bEvenParity == 0) {
         return !even;
     }
     if (even) {
@@ -12820,7 +12820,7 @@ extern "C" void CatchSysInit(void)
         lbl_8030C2B8[i].mpUnknownBE8 = 0;
         lbl_8030C2B8[i].mUnknown0 = 0;
     }
-    lbl_803EA930 = 1;
+    _Catch_bEvenParity = 1;
     SyncStateCommit(pHandle);
 }
 
@@ -12919,7 +12919,7 @@ extern "C" int CatchFindLeadInAnim(Object_80039F5C *p, Ball_t *pBall, float rang
                     kind = 4;
                     break;
                 }
-                result = CatchAnimSearch(p, &end, angle, key + lbl_803EA944, pBall, kind, kind, range, pBlock, a, b, c, 1,
+                result = CatchAnimSearch(p, &end, angle, key + _CatchAnim_uExtraDelay, pBall, kind, kind, range, pBlock, a, b, c, 1,
                                      flags);
                 if (pBlock != 0) {
                     if (pBlock->mUnknown8 == last) {
@@ -13035,7 +13035,7 @@ extern "C" int CatchFindLeadInReachAnim(Object_80039F5C *p, Ball_t *pBall, unsig
                 kind = 4;
                 break;
             }
-            result = CatchAnimSearchReach(p, &end, angle, key + lbl_803EA944, pBall, kind, kind, 3, b, 1, flags);
+            result = CatchAnimSearchReach(p, &end, angle, key + _CatchAnim_uExtraDelay, pBall, kind, kind, 3, b, 1, flags);
             if (result != 0x1FFFFFFF) {
                 break;
             }
@@ -13294,7 +13294,7 @@ extern "C" int CatchIsInCatchAnim(Object_80039F5C *p)
 
 extern "C" void CatchToggleParity(void)
 {
-    lbl_803EA930 = !lbl_803EA930;
+    _Catch_bEvenParity = !_Catch_bEvenParity;
 }
 
 extern "C" int CatchCanUseLeadIn(Object_80039F5C *p)
@@ -13358,8 +13358,8 @@ extern "C" void CatchUpComputeHandicap(void)
     unsigned int score1;
     float scale;
 
-    lbl_803EA948->mUnknown0[1] = lbl_803EA948->mUnknown0[0] = handicap;
-    if (lbl_803EA948->mUnknown8 == 0) {
+    _CatchUp_pState->mUnknown0[1] = _CatchUp_pState->mUnknown0[0] = handicap;
+    if (_CatchUp_pState->mUnknown8 == 0) {
         return;
     }
     switch (GameOptionsGet(14)) {
@@ -13399,17 +13399,17 @@ extern "C" void CatchUpComputeHandicap(void)
         }
         if (high == score0) {
             if (PlyrCtrlGetTeamPad(1) != 0xFF && PlyrCtrlGetTeamPad(0) == 0xFF) {
-                lbl_803EA948->mUnknown0[1] = handicap;
+                _CatchUp_pState->mUnknown0[1] = handicap;
             }
         } else if (PlyrCtrlGetTeamPad(0) != 0xFF && PlyrCtrlGetTeamPad(1) == 0xFF) {
-            lbl_803EA948->mUnknown0[0] = handicap;
+            _CatchUp_pState->mUnknown0[0] = handicap;
         }
     }
 }
 
 extern "C" void CatchUpInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EA948, sizeof(Block_8009AB34), 0, 0x63747570);
+    void *pHandle = SyncStateRegister(0, (void **)&_CatchUp_pState, sizeof(Block_8009AB34), 0, 0x63747570);
     Block_8009AB34 *p = (Block_8009AB34 *)SyncStateGetData(pHandle);
 
     p->mUnknown0[1] = p->mUnknown0[0] = 0.0f;
@@ -13428,9 +13428,9 @@ extern "C" void CatchUpShutdown(void)
 extern "C" void CatchUpRefresh(void)
 {
     if (GameOptionsGet(8) != 0 && PracticeIsActive() == 0) {
-        lbl_803EA948->mUnknown8 = 1;
+        _CatchUp_pState->mUnknown8 = 1;
     } else {
-        lbl_803EA948->mUnknown8 = 0;
+        _CatchUp_pState->mUnknown8 = 0;
     }
     CatchUpComputeHandicap();
 }
@@ -13443,14 +13443,14 @@ extern "C" short CatchUpAdjustRating(int team, int index, short value)
     if (team == 1) {
         other = 0;
     }
-    if (lbl_803EA948->mUnknown0[team] != 0.0f) {
-        result = value * (lbl_803EA948->mUnknown0[team] * lbl_802D7BA8[index] + 1.0f);
+    if (_CatchUp_pState->mUnknown0[team] != 0.0f) {
+        result = value * (_CatchUp_pState->mUnknown0[team] * _CatchUp_afBoostScale[index] + 1.0f);
         if (result > 255.0f) {
             result = 255.0f;
         }
         value = result;
-    } else if (lbl_803EA948->mUnknown0[other] != 0.0f) {
-        result = value * (1.0f - lbl_803EA948->mUnknown0[other] * lbl_802D7BD0[index]);
+    } else if (_CatchUp_pState->mUnknown0[other] != 0.0f) {
+        result = value * (1.0f - _CatchUp_pState->mUnknown0[other] * _CatchUp_afPenaltyScale[index]);
         if (result < 1.0f) {
             result = 1.0f;
         }
@@ -13479,10 +13479,10 @@ extern "C" int CatchUpAdjustFumbleChance(int team, int value)
     if (team == 1) {
         other = 0;
     }
-    if (lbl_803EA948->mUnknown0[team] != 0.0f) {
-        value -= (int)(value * lbl_803EA948->mUnknown0[team] * lbl_803EA958);
-    } else if (lbl_803EA948->mUnknown0[other] != 0.0f) {
-        value += (int)(value * (lbl_803EA954 * lbl_803EA948->mUnknown0[other]));
+    if (_CatchUp_pState->mUnknown0[team] != 0.0f) {
+        value -= (int)(value * _CatchUp_pState->mUnknown0[team] * _CatchUp_fFumbleOwnScale);
+    } else if (_CatchUp_pState->mUnknown0[other] != 0.0f) {
+        value += (int)(value * (_CatchUp_fFumbleOtherScale * _CatchUp_pState->mUnknown0[other]));
     }
     return value;
 }
@@ -13494,10 +13494,10 @@ extern "C" int CatchUpAdjustDefendBallChance(int team, int value)
     if (team == 1) {
         other = 0;
     }
-    if (lbl_803EA948->mUnknown0[team] != 0.0f) {
-        value -= (int)(value * lbl_803EA948->mUnknown0[team] * lbl_803EA960);
-    } else if (lbl_803EA948->mUnknown0[other] != 0.0f) {
-        value += (int)(value * (lbl_803EA95C * lbl_803EA948->mUnknown0[other]));
+    if (_CatchUp_pState->mUnknown0[team] != 0.0f) {
+        value -= (int)(value * _CatchUp_pState->mUnknown0[team] * _CatchUp_fDefendBallOwnScale);
+    } else if (_CatchUp_pState->mUnknown0[other] != 0.0f) {
+        value += (int)(value * (_CatchUp_fDefendBallOtherScale * _CatchUp_pState->mUnknown0[other]));
     }
     return value;
 }
@@ -13509,10 +13509,10 @@ extern "C" signed char CatchUpAdjustReactDelay(int team, signed char value)
     if (team == 1) {
         other = 0;
     }
-    if (lbl_803EA948->mUnknown0[team] != 0.0f) {
-        value -= (int)(value * lbl_803EA948->mUnknown0[team] * lbl_803EA968);
-    } else if (lbl_803EA948->mUnknown0[other] != 0.0f) {
-        value += (int)(value * (lbl_803EA964 * lbl_803EA948->mUnknown0[other]));
+    if (_CatchUp_pState->mUnknown0[team] != 0.0f) {
+        value -= (int)(value * _CatchUp_pState->mUnknown0[team] * _CatchUp_fDelayOwnScale);
+    } else if (_CatchUp_pState->mUnknown0[other] != 0.0f) {
+        value += (int)(value * (_CatchUp_fDelayOtherScale * _CatchUp_pState->mUnknown0[other]));
     }
     return value;
 }
@@ -13524,10 +13524,10 @@ extern "C" int CatchUpAdjustTargetRoll(int team, int value)
     if (team == 1) {
         other = 0;
     }
-    if (lbl_803EA948->mUnknown0[team] != 0.0f) {
-        value -= (int)(value * lbl_803EA948->mUnknown0[team] * lbl_803EA970);
-    } else if (lbl_803EA948->mUnknown0[other] != 0.0f) {
-        value += (int)(value * (lbl_803EA96C * lbl_803EA948->mUnknown0[other]));
+    if (_CatchUp_pState->mUnknown0[team] != 0.0f) {
+        value -= (int)(value * _CatchUp_pState->mUnknown0[team] * _CatchUp_fTargetRollOwnScale);
+    } else if (_CatchUp_pState->mUnknown0[other] != 0.0f) {
+        value += (int)(value * (_CatchUp_fTargetRollOtherScale * _CatchUp_pState->mUnknown0[other]));
     }
     return value;
 }
@@ -13539,10 +13539,10 @@ extern "C" int CatchUpAdjustContactChance(int team, int value)
     if (team == 1) {
         other = 0;
     }
-    if (lbl_803EA948->mUnknown0[team] != 0.0f) {
-        value -= (int)(value * lbl_803EA948->mUnknown0[team] * lbl_803EA978);
-    } else if (lbl_803EA948->mUnknown0[other] != 0.0f) {
-        value += (int)(value * (lbl_803EA974 * lbl_803EA948->mUnknown0[other]));
+    if (_CatchUp_pState->mUnknown0[team] != 0.0f) {
+        value -= (int)(value * _CatchUp_pState->mUnknown0[team] * _CatchUp_fContactOwnScale);
+    } else if (_CatchUp_pState->mUnknown0[other] != 0.0f) {
+        value += (int)(value * (_CatchUp_fContactOtherScale * _CatchUp_pState->mUnknown0[other]));
     }
     return value;
 }
@@ -13566,10 +13566,10 @@ extern "C" int CelebrationReplayStart(int value, int *pState)
     if (result) {
         ReplayHandleCommand(gpReplay, 3, 0);
         if (InGameIsDemo() == 0) {
-            PerPollSingleDevice(ConGetChannelInfo(lbl_803EA990, 0));
+            PerPollSingleDevice(ConGetChannelInfo(_Celebration_iReplayChannel, 0));
         }
-        if (PerGetDeviceStatus(ConGetChannelInfo(lbl_803EA990, 0)) == 2) {
-            ReplayHandleControl(gpReplay, 10, lbl_803EA990);
+        if (PerGetDeviceStatus(ConGetChannelInfo(_Celebration_iReplayChannel, 0)) == 2) {
+            ReplayHandleControl(gpReplay, 10, _Celebration_iReplayChannel);
         }
         *pState = 0;
         result = 1;
@@ -13603,7 +13603,7 @@ extern "C" int CelebrationReplayUpdate(unsigned int *pState)
         }
         break;
     case 2:
-        if (PostPlayGetSkipState(lbl_803EAB84) == 2) {
+        if (PostPlayGetSkipState(gPostPlayPhase) == 2) {
             ReplayHandleControl(gpReplay, 9, 0);
         }
         if (ReplayIsShowing(gpReplay) == 0) {
@@ -13635,7 +13635,7 @@ extern "C" void CelebrationReplayStop(int *pState)
 
 extern "C" void CelebrationBlocksInstallReplay(Block_8009B720 *p)
 {
-    CelebrationBlocksSetEntry(1, &lbl_802D7BF8);
+    CelebrationBlocksSetEntry(1, &_Celebration_sReplayBlockEntry);
     AnmsLoad(p->mpUnknown0);
 }
 
@@ -13648,12 +13648,12 @@ extern "C" void CelebrationBlocksRemoveReplay(Block_8009B720 *p)
 extern "C" int CelebrationBlocksTryStart(int value, int index)
 {
     int result = 0;
-    int *pData = lbl_803EA984[index]->mUnknown4.mUnknown28;
+    int *pData = _Celebration_apBlocks[index]->mUnknown4.mUnknown28;
 
-    if (lbl_803EA984[index]->mUnknown4.mEntries[index].mpCallback0 != 0
-        && lbl_803EA984[index]->mUnknown4.mEntries[index].mpCallback0(value, pData)) {
-        lbl_803EA984[index]->mUnknown4.mUnknown0 = index;
-        lbl_803EA984[index]->mUnknown4.mUnknown24 = 0;
+    if (_Celebration_apBlocks[index]->mUnknown4.mEntries[index].mpCallback0 != 0
+        && _Celebration_apBlocks[index]->mUnknown4.mEntries[index].mpCallback0(value, pData)) {
+        _Celebration_apBlocks[index]->mUnknown4.mUnknown0 = index;
+        _Celebration_apBlocks[index]->mUnknown4.mUnknown24 = 0;
         result = 1;
     }
     return result;
@@ -13665,25 +13665,25 @@ extern "C" int CelebrationBlocksUpdate(int)
     unsigned int i;
 
     for (i = 0; i <= 1; i++) {
-        int *pData = lbl_803EA984[i]->mUnknown4.mUnknown28;
+        int *pData = _Celebration_apBlocks[i]->mUnknown4.mUnknown28;
 
         if (CelebrationBlockIsActive(i)) {
-            int index = lbl_803EA984[i]->mUnknown4.mUnknown0;
+            int index = _Celebration_apBlocks[i]->mUnknown4.mUnknown0;
 
             if (CelebrationBlockGetFrames(i) < 900) {
-                lbl_803EA984[i]->mUnknown4.mUnknown24++;
-                if (lbl_803EA984[i]->mUnknown4.mEntries[index].mpCallback4(pData)) {
+                _Celebration_apBlocks[i]->mUnknown4.mUnknown24++;
+                if (_Celebration_apBlocks[i]->mUnknown4.mEntries[index].mpCallback4(pData)) {
                     result = 1;
                 } else {
-                    lbl_803EA984[i]->mUnknown4.mEntries[index].mpCallback8(pData);
+                    _Celebration_apBlocks[i]->mUnknown4.mEntries[index].mpCallback8(pData);
                     result = 0;
                 }
             } else {
-                lbl_803EA984[i]->mUnknown4.mEntries[index].mpCallback8(pData);
+                _Celebration_apBlocks[i]->mUnknown4.mEntries[index].mpCallback8(pData);
                 result = 0;
             }
             if (result == 0) {
-                CelebrationBlockReset(lbl_803EA984[i]);
+                CelebrationBlockReset(_Celebration_apBlocks[i]);
             }
         }
     }
@@ -13731,9 +13731,9 @@ extern "C" void CelebrationBlocksInit(void *pData)
     Block_8009B720 *pBlock = 0;
     unsigned int i;
 
-    lbl_803EA98C = 0;
+    _Celebration_bUnusedFlag = 0;
     for (i = 0; i <= 1; i++) {
-        void *pHandle = SyncStateRegister(0, (void **)&lbl_803EA984[i], sizeof(Block_8009B720), 0, 0x63656C62);
+        void *pHandle = SyncStateRegister(0, (void **)&_Celebration_apBlocks[i], sizeof(Block_8009B720), 0, 0x63656C62);
 
         SyncStateSetCallbacks(pHandle, 0, 0, 0, CelebrationBlockCompare);
         SyncStateSetSaveCallbacks(pHandle, CelebrationBlockSave, CelebrationBlockGetSaveSize, CelebrationBlockLoad);
@@ -13750,15 +13750,15 @@ extern "C" void CelebrationBlocksShutdown(void)
     unsigned int i;
 
     for (i = 0; i <= 1; i++) {
-        int *pData = lbl_803EA984[i]->mUnknown4.mUnknown28;
+        int *pData = _Celebration_apBlocks[i]->mUnknown4.mUnknown28;
 
         if (CelebrationBlockIsActive(i)) {
-            lbl_803EA984[i]->mUnknown4.mEntries[lbl_803EA984[i]->mUnknown4.mUnknown0].mpCallback8(pData);
-            lbl_803EA984[i]->mUnknown4.mUnknown127 = 0;
-            CelebrationBlockReset(lbl_803EA984[i]);
+            _Celebration_apBlocks[i]->mUnknown4.mEntries[_Celebration_apBlocks[i]->mUnknown4.mUnknown0].mpCallback8(pData);
+            _Celebration_apBlocks[i]->mUnknown4.mUnknown127 = 0;
+            CelebrationBlockReset(_Celebration_apBlocks[i]);
         }
     }
-    CelebrationBlocksRemoveReplay(lbl_803EA984[i]);
+    CelebrationBlocksRemoveReplay(_Celebration_apBlocks[i]);
 }
 
 extern "C" void CelebrationBlocksSetEntry(int index, Entry_8009B87C *pEntry)
@@ -13766,7 +13766,7 @@ extern "C" void CelebrationBlocksSetEntry(int index, Entry_8009B87C *pEntry)
     unsigned int i;
 
     for (i = 0; i <= 1; i++) {
-        lbl_803EA984[i]->mUnknown4.mEntries[index] = *pEntry;
+        _Celebration_apBlocks[i]->mUnknown4.mEntries[index] = *pEntry;
     }
 }
 
@@ -13775,15 +13775,15 @@ extern "C" void CelebrationBlocksClearEntry(int index)
     unsigned int i;
 
     for (i = 0; i <= 1; i++) {
-        lbl_803EA984[i]->mUnknown4.mEntries[index].mpCallback0 = 0;
-        lbl_803EA984[i]->mUnknown4.mEntries[index].mpCallback4 = 0;
-        lbl_803EA984[i]->mUnknown4.mEntries[index].mpCallback8 = 0;
+        _Celebration_apBlocks[i]->mUnknown4.mEntries[index].mpCallback0 = 0;
+        _Celebration_apBlocks[i]->mUnknown4.mEntries[index].mpCallback4 = 0;
+        _Celebration_apBlocks[i]->mUnknown4.mEntries[index].mpCallback8 = 0;
     }
 }
 
 extern "C" unsigned int CelebrationBlockGetFrames(int index)
 {
-    return lbl_803EA984[index]->mUnknown4.mUnknown24;
+    return _Celebration_apBlocks[index]->mUnknown4.mUnknown24;
 }
 
 extern "C" void CelebrationBlocksStopAll(void)
@@ -13791,18 +13791,18 @@ extern "C" void CelebrationBlocksStopAll(void)
     unsigned int i;
 
     for (i = 0; i <= 1; i++) {
-        int *pData = lbl_803EA984[i]->mUnknown4.mUnknown28;
+        int *pData = _Celebration_apBlocks[i]->mUnknown4.mUnknown28;
 
         if (CelebrationBlockIsActive(i)) {
-            lbl_803EA984[i]->mUnknown4.mEntries[lbl_803EA984[i]->mUnknown4.mUnknown0].mpCallback8(pData);
-            lbl_803EA984[i]->mUnknown4.mUnknown127 = 0;
+            _Celebration_apBlocks[i]->mUnknown4.mEntries[_Celebration_apBlocks[i]->mUnknown4.mUnknown0].mpCallback8(pData);
+            _Celebration_apBlocks[i]->mUnknown4.mUnknown127 = 0;
         }
     }
 }
 
 extern "C" int CelebrationBlockIsActive(int index)
 {
-    return lbl_803EA984[index]->mUnknown4.mUnknown127;
+    return _Celebration_apBlocks[index]->mUnknown4.mUnknown127;
 }
 
 extern "C" int CelebrationBlocksIsReplayRunning(void)
@@ -13810,7 +13810,7 @@ extern "C" int CelebrationBlocksIsReplayRunning(void)
     unsigned int i;
 
     for (i = 0; i <= 1; i++) {
-        if (lbl_803EA984[i]->mUnknown4.mUnknown0 == 1) {
+        if (_Celebration_apBlocks[i]->mUnknown4.mUnknown0 == 1) {
             return 1;
         }
     }
@@ -13819,7 +13819,7 @@ extern "C" int CelebrationBlocksIsReplayRunning(void)
 
 extern "C" int CelebrationBlockExists(int index)
 {
-    return lbl_803EA984[index] != 0;
+    return _Celebration_apBlocks[index] != 0;
 }
 
 extern "C" void CelebrationSetReplayPrompt(int value)
@@ -13828,19 +13828,19 @@ extern "C" void CelebrationSetReplayPrompt(int value)
 
     args[0] = 0;
     args[2] = 2;
-    lbl_8030E6D0.mpText = lbl_803EA994;
+    lbl_8030E6D0.mpText = _Celebration_szReplay;
     args[1] = value;
     args[3] = (int)&lbl_8030E6D0;
-    lbl_8030E6D0.mLength = strlen(lbl_803EA994);
+    lbl_8030E6D0.mLength = strlen(_Celebration_szReplay);
     if (VptManagerGetPassIcons()) {
         UISProcessHint(gUISMainInfo, 0x80000019, 4, args);
     }
-    lbl_803EA99B = value;
+    _Celebration_bReplayPrompt = value;
 }
 
 extern "C" unsigned char CelebrationGetReplayPrompt(void)
 {
-    return lbl_803EA99B;
+    return _Celebration_bReplayPrompt;
 }
 
 extern "C" void CelebrationBlocksStartForPlay(int value)
@@ -13848,19 +13848,19 @@ extern "C" void CelebrationBlocksStartForPlay(int value)
     RecordList_8002E7C0 list;
     unsigned int i;
 
-    lbl_803EA98C = 0;
+    _Celebration_bUnusedFlag = 0;
     for (i = 0; i <= 1; i++) {
-        lbl_803EA984[i]->mUnknown4.mUnknown128 = value;
+        _Celebration_apBlocks[i]->mUnknown4.mUnknown128 = value;
     }
     ReplayShotListClear(&list);
     if (CelebrationBlocksTryStart(value, 0)) {
-        lbl_803EA984[0]->mUnknown4.mUnknown127 = 1;
+        _Celebration_apBlocks[0]->mUnknown4.mUnknown127 = 1;
     }
     ReplayHandleCommand(gpReplay, 3, 0);
     ReplayUpdate(gpReplay);
     for (i = 0; i <= 1; i++) {
-        if (lbl_803EA984[i]->mUnknown4.mUnknown127 == 0) {
-            CelebrationBlockReset(lbl_803EA984[i]);
+        if (_Celebration_apBlocks[i]->mUnknown4.mUnknown127 == 0) {
+            CelebrationBlockReset(_Celebration_apBlocks[i]);
         }
     }
 }
@@ -13882,7 +13882,7 @@ static float _StrippedPositiveToCount(float x, int i)
 extern "C" float CelebrationBlockGetTimeLeft(int index)
 {
     float result = 900 - CelebrationBlockGetFrames(index);
-    Block_8009B720 *pBlock = lbl_803EA984[index];
+    Block_8009B720 *pBlock = _Celebration_apBlocks[index];
 
     if (pBlock->mUnknown4.mEntries[index].mpCallbackC != 0) {
         result = pBlock->mUnknown4.mEntries[index].mpCallbackC(pBlock->mUnknown4.mUnknown28);
@@ -13893,18 +13893,18 @@ extern "C" float CelebrationBlockGetTimeLeft(int index)
 extern "C" void CelebrationBlocksStartReplay(int value)
 {
     if (CelebrationBlocksTryStart(value, 1)) {
-        lbl_803EA984[1]->mUnknown4.mUnknown127 = 1;
+        _Celebration_apBlocks[1]->mUnknown4.mUnknown127 = 1;
         if (ChallengeIsActive()) {
             GameClockPauseTimer(4);
         }
     } else {
-        lbl_803EA984[1]->mUnknown4.mUnknown127 = 0;
+        _Celebration_apBlocks[1]->mUnknown4.mUnknown127 = 0;
     }
 }
 
 extern "C" void CelebrationSetReplayChannel(int value)
 {
-    lbl_803EA990 = value;
+    _Celebration_iReplayChannel = value;
 }
 
 extern "C" void PlyrObjectInit(Object_80039F5C *p, Block_80170E64 *pBlock)
@@ -13920,7 +13920,7 @@ extern "C" void PlyrObjectInit(Object_80039F5C *p, Block_80170E64 *pBlock)
     p->mUnknown9[2] = 1;
     p->mUnknown778 = -1;
     PlyrTurnReset(p);
-    PlyrIKClearEntries((Entry_800AF82C *)p->mUnknown816);
+    PlyrIKClearEntries((PlyrIKEntry_t *)p->mUnknown816);
     PlyrTrackInit((Block_8009C6F4 *)&p->mUnknown16, &pBlock->mUnknown44);
     PlyrTrackInit((Block_8009C6F4 *)&p->mUnknown108, &pBlock->mUnknown44);
     PlyrTrackInit((Block_8009C6F4 *)&p->mUnknown200, &pBlock->mUnknown44);
@@ -14073,7 +14073,7 @@ extern "C" void PlyrResetPose(Object_80039F5C *p, int reset)
         memset(&p->mUnknown108, 0, 92);
         memset(&p->mUnknown200, 0, 92);
         memset(p->mUnknown816, 0, sizeof(p->mUnknown816));
-        PlyrIKClearEntries((Entry_800AF82C *)p->mUnknown816);
+        PlyrIKClearEntries((PlyrIKEntry_t *)p->mUnknown816);
         pBlock = p->mpUnknown4;
         if (pBlock != 0) {
             PlyrApplyPose(p);
@@ -14091,8 +14091,8 @@ extern "C" void PlyrResetPose(Object_80039F5C *p, int reset)
 
 extern "C" int PlyrSyncComparePoseEntries(void *pA, void *pB)
 {
-    PoseCompare_8009C220 *p = (PoseCompare_8009C220 *)pA;
-    PoseCompare_8009C220 *pOther = (PoseCompare_8009C220 *)pB;
+    PlyrSyncPoseEntry_t *p = (PlyrSyncPoseEntry_t *)pA;
+    PlyrSyncPoseEntry_t *pOther = (PlyrSyncPoseEntry_t *)pB;
     int result = 0;
     for (int i = 0; i < 3; i++) {
         result |= SyncStateCompareBytes(&p[i], &pOther[i], 20);
@@ -14210,18 +14210,18 @@ extern "C" float PlayerAnimSlotFindValue(Object_80039F5C *p, int id)
 {
     float result = 0.0f;
     for (unsigned int i = 0; i <= 3; i++) {
-        Animation_8009C630 *pRec = &((AnimSlots_8009C630 *)p->mpUnknown792)->mEntries[i];
+        PlayerAnimSlot_t *pRec = &((PlayerAnimSlots_t *)p->mpUnknown792)->mEntries[i];
 
         if (pRec->mUnknown4 == id) {
             // FAKEMATCH: the float is re-indexed instead of read through pRec, for the target's addi/lfsx order
-            result = ((AnimSlots_8009C630 *)p->mpUnknown792)->mEntries[i].mUnknown80;
+            result = ((PlayerAnimSlots_t *)p->mpUnknown792)->mEntries[i].mUnknown80;
             break;
         }
     }
     return result;
 }
 
-extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, Entry_800AF82C *pEntries,
+extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, PlyrIKEntry_t *pEntries,
                            void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *), int b, int c)
 {
     memset(pEntry->mUnknown10, 0, 8);
@@ -14233,7 +14233,7 @@ extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, Entry_800AF82C *pEntrie
     return 2;
 }
 
-extern "C" Entry_8009C684 *PlyrTrackStart(Entry_800AF82C *pEntries, Block_8009C6F4 *pBlock,
+extern "C" Entry_8009C684 *PlyrTrackStart(PlyrIKEntry_t *pEntries, Block_8009C6F4 *pBlock,
                                        void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *),
                                        Vector_80039F5C *pVec, int c, int b, int d)
 {
@@ -14262,7 +14262,7 @@ extern "C" int PlyrTrackIsOutsideLimit(Vector_80039F5C *pVec)
     angle = (point.Heading() - 0x400000) << 8 >> 8;
 
     angle = abs(angle);
-    return angle > lbl_803EA9A4;
+    return angle > _PlyrTrack_iLookLimit;
 }
 
 extern "C" unsigned char PlyrTrackCheckHeadLimit(Object_80039F5C *p, Block_8009C6F4 *pBlock)
@@ -14283,12 +14283,12 @@ extern "C" unsigned char PlyrTrackUpdate(Object_80039F5C *p, Block_8009C6F4 *pBl
     case 1:
         break;
     case 4:
-        if (PlyrIKIsActive((Entry_800AF82C *)p->mUnknown816, pBlock->mUnknown6) == 0) {
+        if (PlyrIKIsActive((PlyrIKEntry_t *)p->mUnknown816, pBlock->mUnknown6) == 0) {
             pBlock->mUnknown0 = 0;
         }
         break;
     case 3:
-        if (PlyrIKIsActive((Entry_800AF82C *)p->mUnknown816, pBlock->mUnknown6) == 0) {
+        if (PlyrIKIsActive((PlyrIKEntry_t *)p->mUnknown816, pBlock->mUnknown6) == 0) {
             pBlock->mUnknown0 = 1;
         }
         break;
@@ -14335,10 +14335,10 @@ extern "C" void PlyrTrackTurnBone(Object_80039F5C *p, Vector_80039F5C *pTarget, 
     MatPop();
     angle = -MathArcTan2(dir.mZ, dir.mX);
     angle += 0x400000;
-    if (angle > lbl_803EA9A0) {
-        angle = lbl_803EA9A0;
-    } else if (angle < lbl_803EA99C) {
-        angle = lbl_803EA99C;
+    if (angle > _PlyrTrack_iMaxTurnYaw) {
+        angle = _PlyrTrack_iMaxTurnYaw;
+    } else if (angle < _PlyrTrack_iMinTurnYaw) {
+        angle = _PlyrTrack_iMinTurnYaw;
     }
     angle >>= 8;
     rot = angle;
@@ -14392,7 +14392,7 @@ extern "C" void PlyrTrackGetHeadPos(Object_80039F5C *p, Vector_80039F5C *pOut)
 
     MatPush();
     MatLoad((float *)pObject->mUnknown44.mUnknown52[13]);
-    Vec3Mat34Mul(pOut, &lbl_802D7C20);
+    Vec3Mat34Mul(pOut, &_PlyrTrack_vHeadOffset);
     MatPop();
 }
 
@@ -14404,7 +14404,7 @@ extern "C" unsigned char *PlyrTrackStartHead(Object_80039F5C *p,
                                       void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *), int a,
                                       int b)
 {
-    Entry_800AF82C *pEntries = (Entry_800AF82C *)p->mUnknown816;
+    PlyrIKEntry_t *pEntries = (PlyrIKEntry_t *)p->mUnknown816;
     Block_8009C6F4 *pBlock = (Block_8009C6F4 *)&p->mUnknown16;
     Vector_80039F5C pos;
     Entry_8009C684 *pEntry;
@@ -14415,9 +14415,9 @@ extern "C" unsigned char *PlyrTrackStartHead(Object_80039F5C *p,
     PlyrTrackGetHeadPos(p, &pos);
     pEntry = PlyrTrackStart(pEntries, pBlock, pCallback, &pos, a, 0, b);
     if (p->mIdBytes[3] == 1) {
-        PlyrIKSetParams(pEntries, 0, lbl_802D7C08);
+        PlyrIKSetParams(pEntries, 0, _PlyrTrack_aiHeadIKParamsSide1);
     } else {
-        PlyrIKSetParams(pEntries, 0, lbl_802D7C14);
+        PlyrIKSetParams(pEntries, 0, _PlyrTrack_aiHeadIKParamsSide2);
     }
     PlyrPoseStartBlink((Object_8003DEC4 *)p->mpUnknown4);
     pBlock->mUnknownE = pBlock->mUnknownC = pBlock->mUnknown8 = 0;
@@ -14430,13 +14430,13 @@ extern "C" unsigned char *PlyrTrackStartHand(Object_80039F5C *p,
 {
     Vector_80039F5C pos = {0.0f};
     Quat_801EB488 angles;
-    Entry_800AF82C *pEntries;
+    PlyrIKEntry_t *pEntries;
     Block_8009C6F4 *pBlock;
     const char *pName;
     int side;
     Entry_8009C684 *pEntry;
 
-    pEntries = (Entry_800AF82C *)p->mUnknown816;
+    pEntries = (PlyrIKEntry_t *)p->mUnknown816;
     if (right == 0) {
         pBlock = (Block_8009C6F4 *)&p->mUnknown108;
         pName = "lwrist";
@@ -14470,7 +14470,7 @@ extern "C" void PlyrTrackUpdateAll(Object_80039F5C *p)
     active |= PlyrTrackUpdate(p, (Block_8009C6F4 *)&p->mUnknown200);
     PlyrTurnUpdateTwist(p);
     if (active) {
-        PlyrIKUpdate((Entry_800AF82C *)p->mUnknown816);
+        PlyrIKUpdate((PlyrIKEntry_t *)p->mUnknown816);
     }
     PlyrTrackApplyHands(p);
     PlyrTrackApplyHeadTurn(p);
@@ -14482,7 +14482,7 @@ extern "C" void PlyrTrackRelease(Object_80039F5C *p, Block_8009C6F4 *pBlock, int
         pBlock->mUnknown4 = pBlock->mUnknown4 == 0;
         pBlock->mEntries[pBlock->mUnknown4].mpCallback0 = 0;
         pBlock->mUnknown0 = 3;
-        PlyrIKReleaseTarget((Entry_800AF82C *)p->mUnknown816, pBlock->mUnknown6, a);
+        PlyrIKReleaseTarget((PlyrIKEntry_t *)p->mUnknown816, pBlock->mUnknown6, a);
     }
 }
 
@@ -14515,7 +14515,7 @@ extern "C" void PlyrTrackDisable(Object_80039F5C *p, Block_8009C6F4 *pBlock, int
         pBlock->mUnknown4 = pBlock->mUnknown4 == 0;
         pBlock->mEntries[pBlock->mUnknown4].mpCallback0 = 0;
         pBlock->mUnknown0 = 4;
-        PlyrIKReleaseTarget((Entry_800AF82C *)p->mUnknown816, pBlock->mUnknown6, a);
+        PlyrIKReleaseTarget((PlyrIKEntry_t *)p->mUnknown816, pBlock->mUnknown6, a);
         break;
     case 3:
         pBlock->mUnknown0 = 4;
@@ -14566,7 +14566,7 @@ extern "C" void PlyrTrackPickLookTarget(Object_80039F5C *p)
         PracticeIsActive();
         i = 0;
         index = SyncRandGetRange(0, count);
-        pTable = lbl_802D7C2C;
+        pTable = _PlyrTrack_aiLookTargets;
         pRef = &pTable[index];
         while (i < count) {
             Object_80039F5C *pOther;
@@ -14632,18 +14632,18 @@ extern "C" int PlyrTrackLookAtPlayer(Object_80039F5C *p, Object_80039F5C *pOther
     return p->mUnknown292 == 0;
 }
 
-extern "C" int GameClockTimerIsExpired(Timer_8009D338 *p)
+extern "C" int GameClockTimerIsExpired(GameClockTimer_t *p)
 {
     return p->mUnknown8 == 0;
 }
 
-extern "C" void GameClockTimerDecrement(Timer_8009D338 *p)
+extern "C" void GameClockTimerDecrement(GameClockTimer_t *p)
 {
     p->mUnknown8--;
     p->mUnknown10 = p->mUnknown4;
 }
 
-extern "C" void GameClockTimerCountDown(Timer_8009D338 *p, unsigned int time)
+extern "C" void GameClockTimerCountDown(GameClockTimer_t *p, unsigned int time)
 {
     if (!(p->mUnknown14 & 1)) {
         while (time >= p->mUnknown10) {
@@ -14658,13 +14658,13 @@ extern "C" void GameClockTimerCountDown(Timer_8009D338 *p, unsigned int time)
     }
 }
 
-extern "C" void GameClockTimerIncrement(Timer_8009D338 *p)
+extern "C" void GameClockTimerIncrement(GameClockTimer_t *p)
 {
     p->mUnknown8++;
     p->mUnknown10 = p->mUnknown4;
 }
 
-extern "C" void GameClockTimerCountUp(Timer_8009D338 *p, unsigned int time)
+extern "C" void GameClockTimerCountUp(GameClockTimer_t *p, unsigned int time)
 {
     while (time >= p->mUnknown10) {
         if (p->mUnknown8 <= 86399) {
@@ -14682,7 +14682,7 @@ extern "C" void GameClockTimerCountUp(Timer_8009D338 *p, unsigned int time)
 
 extern "C" void GameClockInit(int a, int b)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EA9A8, sizeof(Block_8009D474), 0, 0x636C636B);
+    void *pHandle = SyncStateRegister(0, (void **)&_GameClock_pState, sizeof(Block_8009D474), 0, 0x636C636B);
     Block_8009D474 *p = (Block_8009D474 *)SyncStateGetData(pHandle);
 
     p->mUnknown0 = 0;
@@ -14724,16 +14724,16 @@ extern "C" int GameClockUpdate(unsigned int time)
 {
     int flags = 0;
 
-    if (lbl_803EA9A8->mEntries[1].mUnknown0 == 1) {
-        int old = lbl_803EA9A8->mEntries[1].mUnknown8;
+    if (_GameClock_pState->mEntries[1].mUnknown0 == 1) {
+        int old = _GameClock_pState->mEntries[1].mUnknown8;
 
-        GameClockTimerCountDown((Timer_8009D338 *)&lbl_803EA9A8->mEntries[1], time);
-        if (lbl_803EA9A8->mEntries[1].mUnknown8 != old) {
+        GameClockTimerCountDown((GameClockTimer_t *)&_GameClock_pState->mEntries[1], time);
+        if (_GameClock_pState->mEntries[1].mUnknown8 != old) {
             ScrmStatAddPossessionTime(1);
         }
     }
     if (ScrmIsTimed() != 0) {
-        if (GameClockTimerIsExpired((Timer_8009D338 *)&lbl_803EA9A8->mEntries[1]) != 0) {
+        if (GameClockTimerIsExpired((GameClockTimer_t *)&_GameClock_pState->mEntries[1]) != 0) {
             if (PracticeIsActive() != 0) {
                 GameClockSetTimer(1, GameClockGetTimerStart(1));
             } else {
@@ -14743,9 +14743,9 @@ extern "C" int GameClockUpdate(unsigned int time)
     } else if (ScrmGetWinner() != 2) {
         flags |= 1;
     }
-    if (lbl_803EA9A8->mEntries[0].mUnknown0 == 1) {
-        GameClockTimerCountDown((Timer_8009D338 *)&lbl_803EA9A8->mEntries[0], time);
-        if (GameClockTimerIsExpired((Timer_8009D338 *)&lbl_803EA9A8->mEntries[0]) != 0) {
+    if (_GameClock_pState->mEntries[0].mUnknown0 == 1) {
+        GameClockTimerCountDown((GameClockTimer_t *)&_GameClock_pState->mEntries[0], time);
+        if (GameClockTimerIsExpired((GameClockTimer_t *)&_GameClock_pState->mEntries[0]) != 0) {
             if (PracticeIsActive() != 0) {
                 GameClockSetTimer(0, GameClockGetTimerStart(0));
             } else {
@@ -14753,22 +14753,22 @@ extern "C" int GameClockUpdate(unsigned int time)
             }
         }
     }
-    if (lbl_803EA9A8->mEntries[2].mUnknown0 == 1) {
-        GameClockTimerCountUp((Timer_8009D338 *)&lbl_803EA9A8->mEntries[2], time);
+    if (_GameClock_pState->mEntries[2].mUnknown0 == 1) {
+        GameClockTimerCountUp((GameClockTimer_t *)&_GameClock_pState->mEntries[2], time);
     }
-    if (lbl_803EA9A8->mEntries[3].mUnknown0 == 1) {
-        GameClockTimerCountDown((Timer_8009D338 *)&lbl_803EA9A8->mEntries[3], time);
+    if (_GameClock_pState->mEntries[3].mUnknown0 == 1) {
+        GameClockTimerCountDown((GameClockTimer_t *)&_GameClock_pState->mEntries[3], time);
     }
-    if (lbl_803EA9A8->mEntries[5].mUnknown0 == 1) {
-        GameClockTimerCountDown((Timer_8009D338 *)&lbl_803EA9A8->mEntries[5], time);
+    if (_GameClock_pState->mEntries[5].mUnknown0 == 1) {
+        GameClockTimerCountDown((GameClockTimer_t *)&_GameClock_pState->mEntries[5], time);
     }
     if (ChallengeIsActive() != 0) {
         int mode = GamePlayGetMode();
 
-        if (lbl_803EA9A8->mEntries[4].mUnknown0 == 1) {
-            GameClockTimerCountDown((Timer_8009D338 *)&lbl_803EA9A8->mEntries[4], time);
+        if (_GameClock_pState->mEntries[4].mUnknown0 == 1) {
+            GameClockTimerCountDown((GameClockTimer_t *)&_GameClock_pState->mEntries[4], time);
         }
-        if (GameClockTimerIsExpired((Timer_8009D338 *)&lbl_803EA9A8->mEntries[4]) != 0 && GamePlayGetMode() != 1) {
+        if (GameClockTimerIsExpired((GameClockTimer_t *)&_GameClock_pState->mEntries[4]) != 0 && GamePlayGetMode() != 1) {
             flags |= 1;
             if (mode == 3) {
                 ScrmEndPlay();
@@ -14776,7 +14776,7 @@ extern "C" int GameClockUpdate(unsigned int time)
                 PlayCallRequestClose(1);
             }
         }
-        if ((unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84) != 0 && mode == 4 && ClockRuleTestFlags(0x10) == 0
+        if ((unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase) != 0 && mode == 4 && ClockRuleTestFlags(0x10) == 0
             && ChallengeIsDecided(0) != 0) {
             flags |= 1;
         }
@@ -14802,31 +14802,31 @@ extern "C" int GameClockUpdate(unsigned int time)
     if (GameClockGetPeriod() == 5 && ScrmGetTeamScore(0) != ScrmGetTeamScore(1)) {
         flags |= 1;
     }
-    lbl_803EA9A8->mUnknown94 = flags;
+    _GameClock_pState->mUnknown94 = flags;
     return flags;
 }
 
 extern "C" void GameClockSetPeriod(int state)
 {
-    int previous = lbl_803EA9A8->mUnknown0;
+    int previous = _GameClock_pState->mUnknown0;
 
-    lbl_803EA9A8->mUnknown0 = state;
-    lbl_803EA9A8->mUnknown98 = previous;
+    _GameClock_pState->mUnknown0 = state;
+    _GameClock_pState->mUnknown98 = previous;
     TDbCompilePerformOp(0, "update 'FNIG' set 'RTQG' = \x85\n", state);
-    lbl_803EA9A8->mUnknown94 &= ~1;
+    _GameClock_pState->mUnknown94 &= ~1;
 }
 
 extern "C" int GameClockGetPeriod(void)
 {
-    if (lbl_803EA9A8 != 0) {
-        return lbl_803EA9A8->mUnknown0;
+    if (_GameClock_pState != 0) {
+        return _GameClock_pState->mUnknown0;
     }
     return 0;
 }
 
 extern "C" void GameClockStartTimer(int index, int value)
 {
-    Entry_8009D964 *pEntry = &lbl_803EA9A8->mEntries[index];
+    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
 
     if (value != 0) {
         GameClockSetTimer(index, value);
@@ -14836,7 +14836,7 @@ extern "C" void GameClockStartTimer(int index, int value)
 
 extern "C" void GameClockStopTimer(int index)
 {
-    Block_8009D474 *p = lbl_803EA9A8;
+    Block_8009D474 *p = _GameClock_pState;
     Entry_8009D964 *pEntry = &p->mEntries[index];
 
     if (p != 0) {
@@ -14848,21 +14848,21 @@ extern "C" void GameClockStopTimer(int index)
 
 extern "C" void GameClockPauseTimer(int index)
 {
-    Entry_8009D964 *pEntry = &lbl_803EA9A8->mEntries[index];
+    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
 
     pEntry->mUnknown14 |= 1;
 }
 
 extern "C" void GameClockResumeTimer(int index)
 {
-    Entry_8009D964 *pEntry = &lbl_803EA9A8->mEntries[index];
+    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
 
     pEntry->mUnknown14 &= ~1;
 }
 
 extern "C" void GameClockSetTimer(int index, int value)
 {
-    Entry_8009D964 *p = &lbl_803EA9A8->mEntries[index];
+    Entry_8009D964 *p = &_GameClock_pState->mEntries[index];
 
     p->mUnknown8 = value;
     p->mUnknown10 = p->mUnknown4;
@@ -14870,40 +14870,40 @@ extern "C" void GameClockSetTimer(int index, int value)
 
 extern "C" void GameClockSetGameLength(int value)
 {
-    lbl_803EA9A8->mEntries[1].mUnknownC = value;
+    _GameClock_pState->mEntries[1].mUnknownC = value;
 }
 
 extern "C" unsigned int GameClockGetTimerValue(int index)
 {
-    Entry_8009D964 *pEntry = &lbl_803EA9A8->mEntries[index];
+    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
 
     return pEntry->mUnknown8;
 }
 
 extern "C" int GameClockGetTimerStart(int index)
 {
-    Entry_8009D964 *pEntry = &lbl_803EA9A8->mEntries[index];
+    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
 
     return pEntry->mUnknownC;
 }
 
 extern "C" int GameClockGetTimerRate(int index)
 {
-    Entry_8009D964 *pEntry = &lbl_803EA9A8->mEntries[index];
+    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
 
     return pEntry->mUnknown4;
 }
 
 extern "C" int GameClockIsTimerRunning(int index)
 {
-    Entry_8009D964 *pEntry = &lbl_803EA9A8->mEntries[index];
+    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
 
     return pEntry->mUnknown0 == 1;
 }
 
 extern "C" int GameClockGetTimerTicks(int index)
 {
-    Entry_8009D964 *pEntry = &lbl_803EA9A8->mEntries[index];
+    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
 
     return pEntry->mUnknown10;
 }
@@ -15314,9 +15314,9 @@ extern "C" void DefCoverBuildZones(void)
     offset = pos.mX * 0.25f;
     for (i = 0; i < 10; i++) {
         pBoxes[i].mUnknown0 = ScrmGetEndLineY();
-        pBoxes[i].mUnknown4 = ball.mY + lbl_803EA9AC;
-        pBoxes[i].mUnknown8 = lbl_802DA778[i].mX * ScrmGetSidelineX();
-        pBoxes[i].mUnknownC = lbl_802DA778[i].mY * ScrmGetSidelineX();
+        pBoxes[i].mUnknown4 = ball.mY + _DefCover_fDeepZoneNear;
+        pBoxes[i].mUnknown8 = _DefCover_aDeepZoneSpans[i].mX * ScrmGetSidelineX();
+        pBoxes[i].mUnknownC = _DefCover_aDeepZoneSpans[i].mY * ScrmGetSidelineX();
     }
     if (ball.mY < ScrmGetGoalLineY() - 5.0f) {
         pBoxes[10].mUnknown0 = pBoxes[11].mUnknown0 = ball.mY + 10.5f;
@@ -15339,12 +15339,12 @@ extern "C" void DefCoverBuildZones(void)
     pBoxes[13].mUnknown8 = offset + 8.0f;
     pBoxes[13].mUnknownC = ScrmGetSidelineX();
     for (i = 14; i < 24; i++) {
-        pBoxes[i].mUnknown4 = ball.mY + lbl_803EA9B8;
-        pBoxes[i].mUnknown0 = ball.mY + lbl_803EA9B4 > ScrmGetGoalLineY() + lbl_803EA9B0
-                                  ? ScrmGetGoalLineY() + lbl_803EA9B0
-                                  : ball.mY + lbl_803EA9B4;
-        pBoxes[i].mUnknown8 = lbl_802DA728[i - 14].mX;
-        pBoxes[i].mUnknownC = lbl_802DA728[i - 14].mY;
+        pBoxes[i].mUnknown4 = ball.mY + _DefCover_fShortZoneNear;
+        pBoxes[i].mUnknown0 = ball.mY + _DefCover_fShortZoneDepth > ScrmGetGoalLineY() + _DefCover_fShortZoneGoalMargin
+                                  ? ScrmGetGoalLineY() + _DefCover_fShortZoneGoalMargin
+                                  : ball.mY + _DefCover_fShortZoneDepth;
+        pBoxes[i].mUnknown8 = _DefCover_aShortZoneSpans[i - 14].mX;
+        pBoxes[i].mUnknownC = _DefCover_aShortZoneSpans[i - 14].mY;
         pBoxes[i].mUnknown8 = pBoxes[i].mUnknown8 < -ScrmGetSidelineX() ? -ScrmGetSidelineX() : pBoxes[i].mUnknown8;
         pBoxes[i].mUnknownC = pBoxes[i].mUnknownC > ScrmGetSidelineX() ? ScrmGetSidelineX() : pBoxes[i].mUnknownC;
     }
@@ -15603,7 +15603,7 @@ extern "C" float DefCoverGetInterceptTime(Vector_80039F5C *p, Pair_802270A4 *pVe
    p not on the target's mark gets 1700 when facing the ball. In states 40
    and 92 the chance is 350 when facing, twice the landing time capped at 35
    while the ball descends, otherwise 2400. The chance is adjusted by
-   DefCoverScaleBallChance, CatchUpAdjustDefendBallChance and GameSkillScaleDefendChance and scaled by lbl_803EA9C0 under
+   DefCoverScaleBallChance, CatchUpAdjustDefendBallChance and GameSkillScaleDefendChance and scaled by _DefPred_fEarlyBallChanceScale under
    the AssignEngageSysGetFrames threshold, then rolled against rating 8. With no current
    target it returns 1. */
 extern "C" int DefCoverRollPlayBall(Object_80039F5C *p)
@@ -15669,8 +15669,8 @@ extern "C" int DefCoverRollPlayBall(Object_80039F5C *p)
             DefCoverScaleBallChance(&chance);
             chance = CatchUpAdjustDefendBallChance(ScrmGetDefenseTeam(), chance);
             GameSkillScaleDefendChance(ScrmGetDefenseTeam(), &chance);
-            if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 0xFF && (float)AssignEngageSysGetFrames() < lbl_803EA9BC) {
-                chance = (unsigned int)(chance * lbl_803EA9C0);
+            if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 0xFF && (float)AssignEngageSysGetFrames() < _DefPred_fEarlyEngageFrames) {
+                chance = (unsigned int)(chance * _DefPred_fEarlyBallChanceScale);
             }
             if (SyncRandGetRange(0, chance) < rating) {
                 result = 1;
@@ -15887,8 +15887,8 @@ static inline void _DefPredAssert(int)
 #define DEFPRED_ASSERT(e) _DefPredAssert(e)
 
 /* Rolls whether p reacts to a loose ball (ball state 4 with play bit 24, 11
-   or 12) within lbl_803EA9C4 of it: a p on the ScrmGetDefenseTeam() side rolls
-   rating 8 against lbl_803EA9C8 and sends message 24; otherwise p rolls
+   or 12) within _DefPred_fLooseBallRange of it: a p on the ScrmGetDefenseTeam() side rolls
+   rating 8 against _DefPred_fLooseBallDefChance and sends message 24; otherwise p rolls
    rating 3 against a distance-weighted chance and sends message 23 with
    the ball index. Returns whether a message was sent. */
 
@@ -15903,15 +15903,15 @@ extern "C" int DefCoverTryPlayLandingBall(Object_80039F5C *p)
 
         BallGetLandingPoint(pBall, &spot);
         distance = Vec2Distance(&spot, &p->mMotion.mPos);
-        if (distance < lbl_803EA9C4) {
+        if (distance < _DefPred_fLooseBallRange) {
             Message_800F01CC message;
 
             if (p->mIdBytes[2] == ScrmGetDefenseTeam()) {
                 short rating = p->mRatings[8];
 
                 // FAKEMATCH: compiled-out assert that the reaction chance is at most 1; its 1.0f enters the pool before 255.0f
-                DEFPRED_ASSERT(lbl_803EA9C8 <= 1.0f);
-                if (SyncRandGetRange(0, (unsigned int)(lbl_803EA9C8 * 255.0f)) < rating) {
+                DEFPRED_ASSERT(_DefPred_fLooseBallDefChance <= 1.0f);
+                if (SyncRandGetRange(0, (unsigned int)(_DefPred_fLooseBallDefChance * 255.0f)) < rating) {
                     memset(&message, 0, sizeof(message));
                     sent = 1;
                     message.mId = 24;
@@ -15920,7 +15920,7 @@ extern "C" int DefCoverTryPlayLandingBall(Object_80039F5C *p)
                 }
             } else {
                 short rating = p->mRatings[3];
-                float chance = ((1.0f - (lbl_803EA9C4 - distance) / lbl_803EA9C4) * lbl_803EA9CC + 1.0f) * 255.0f;
+                float chance = ((1.0f - (_DefPred_fLooseBallRange - distance) / _DefPred_fLooseBallRange) * _DefPred_fLooseBallOffWeight + 1.0f) * 255.0f;
 
                 if (SyncRandGetRange(0, (unsigned int)chance) < rating) {
                     memset(&message, 0, sizeof(message));
@@ -15941,8 +15941,8 @@ extern "C" int DefCoverRollAnticipate(Object_80039F5C *p, Object_80039F5C *pOthe
     short *pRatings = pOther->mRatings;
     int value = p->mRatings[8] - (pRatings[0] / 8 + pRatings[3] / 8);
 
-    value = value < lbl_803EA9D4 ? lbl_803EA9D4 : (value > lbl_803EA9D8 ? lbl_803EA9D8 : value);
-    if (SyncRandGetRange(0, lbl_803EA9D0) < value) {
+    value = value < _DefPred_iReactMinChance ? _DefPred_iReactMinChance : (value > _DefPred_iReactMaxChance ? _DefPred_iReactMaxChance : value);
+    if (SyncRandGetRange(0, _DefPred_iReactRollRange) < value) {
         result = 1;
     }
     return result;
@@ -15974,7 +15974,7 @@ extern "C" int DefCoverIsMatchupMan(Object_80039F5C *p)
 
 ModuleDependency *DefPred::GetDependencies()
 {
-    return (ModuleDependency *)&lbl_803EA9DC;
+    return (ModuleDependency *)&_DefPred_aDependencies;
 }
 
 ModuleDependency *DefPred::GetLinks()
@@ -16026,7 +16026,7 @@ extern "C" unsigned int DefPredGetGuess(void)
 
 /* Scores the play prediction stored by DefPredSetGuess (1 run, 2
    pass, 3 trick) into the value DefPredSetResult stores, printing the result
-   while lbl_803EA9E0 is set. */
+   while _DefPred_bShowAlerts is set. */
 extern "C" void DefPredScoreGuess(void)
 {
     switch (DefPredGetGuess()) {
@@ -16036,12 +16036,12 @@ extern "C" void DefPredScoreGuess(void)
     case 1:
         if (AssignIsPlayType11To18() && !AssignGetPlayFlag16()) {
             DefPredSetResult(1);
-            if (lbl_803EA9E0) {
+            if (_DefPred_bShowAlerts) {
                 HudShowAlert("Correctly Predicted Run");
             }
         } else {
             DefPredSetResult(2);
-            if (lbl_803EA9E0) {
+            if (_DefPred_bShowAlerts) {
                 HudShowAlert("Incorrectly Predicted Run");
             }
         }
@@ -16049,12 +16049,12 @@ extern "C" void DefPredScoreGuess(void)
     case 2:
         if (AssignPlayHasSlots() && !AssignGetPlayFlag16()) {
             DefPredSetResult(4);
-            if (lbl_803EA9E0) {
+            if (_DefPred_bShowAlerts) {
                 HudShowAlert("Correctly Predicted Pass");
             }
         } else {
             DefPredSetResult(5);
-            if (lbl_803EA9E0) {
+            if (_DefPred_bShowAlerts) {
                 HudShowAlert("Incorrectly Predicted Pass");
             }
         }
@@ -16062,12 +16062,12 @@ extern "C" void DefPredScoreGuess(void)
     case 3:
         if (AssignGetPlayFlag16()) {
             DefPredSetResult(4);
-            if (lbl_803EA9E0) {
+            if (_DefPred_bShowAlerts) {
                 HudShowAlert("Correctly Predicted Trick");
             }
         } else {
             DefPredSetResult(5);
-            if (lbl_803EA9E0) {
+            if (_DefPred_bShowAlerts) {
                 HudShowAlert("Incorrectly Predicted Trick");
             }
         }
@@ -16076,12 +16076,12 @@ extern "C" void DefPredScoreGuess(void)
 }
 
 /* Per-kind rating multipliers of DefPredGetRatingScale, ten per table. */
-static const float lbl_80297D94[10] = {1.0f, 1.0f, 1.0f, 1.0f, 1.05f, 1.5f, 1.0f, 1.0f, 1.0f, 2.0f};
-static const float lbl_80297DBC[10] = {1.0f, 1.0f, 1.0f, 1.0f, 0.95f, 0.85f, 1.0f, 1.0f, 0.5f, 0.5f};
-static const float lbl_80297DE4[10] = {1.0f, 1.0f, 1.0f, 1.0f, 1.05f, 1.25f, 1.0f, 1.0f, 1.75f, 2.0f};
-static const float lbl_80297E0C[10] = {1.0f, 1.0f, 1.0f, 1.0f, 0.95f, 0.85f, 1.0f, 1.0f, 0.5f, 0.5f};
-static const float lbl_80297E34[10] = {1.0f, 1.0f, 1.0f, 1.0f, 1.05f, 1.5f, 1.0f, 1.0f, 1.5f, 1.5f};
-static const float lbl_80297E5C[10] = {1.0f, 1.0f, 1.0f, 1.0f, 0.95f, 0.85f, 1.0f, 1.0f, 0.75f, 0.75f};
+static const float _DefPred_afRatingScale1[10] = {1.0f, 1.0f, 1.0f, 1.0f, 1.05f, 1.5f, 1.0f, 1.0f, 1.0f, 2.0f};
+static const float _DefPred_afRatingScale2[10] = {1.0f, 1.0f, 1.0f, 1.0f, 0.95f, 0.85f, 1.0f, 1.0f, 0.5f, 0.5f};
+static const float _DefPred_afRatingScale4[10] = {1.0f, 1.0f, 1.0f, 1.0f, 1.05f, 1.25f, 1.0f, 1.0f, 1.75f, 2.0f};
+static const float _DefPred_afRatingScale5[10] = {1.0f, 1.0f, 1.0f, 1.0f, 0.95f, 0.85f, 1.0f, 1.0f, 0.5f, 0.5f};
+static const float _DefPred_afRatingScale6[10] = {1.0f, 1.0f, 1.0f, 1.0f, 1.05f, 1.5f, 1.0f, 1.0f, 1.5f, 1.5f};
+static const float _DefPred_afRatingScale7[10] = {1.0f, 1.0f, 1.0f, 1.0f, 0.95f, 0.85f, 1.0f, 1.0f, 0.75f, 0.75f};
 
 extern "C" float DefPredGetRatingScale(int team,int unused,int index)
 {
@@ -16089,12 +16089,12 @@ extern "C" float DefPredGetRatingScale(int team,int unused,int index)
     unsigned int kind=DefPredGetResult();
     if(team==ScrmGetDefenseTeam()) {
         switch(kind) {
-        case 1:result=lbl_80297D94[index];break;
-        case 2:result=lbl_80297DBC[index];break;
-        case 4:result=lbl_80297DE4[index];break;
-        case 5:result=lbl_80297E0C[index];break;
-        case 6:result=lbl_80297E34[index];break;
-        case 7:result=lbl_80297E5C[index];break;
+        case 1:result=_DefPred_afRatingScale1[index];break;
+        case 2:result=_DefPred_afRatingScale2[index];break;
+        case 4:result=_DefPred_afRatingScale4[index];break;
+        case 5:result=_DefPred_afRatingScale5[index];break;
+        case 6:result=_DefPred_afRatingScale6[index];break;
+        case 7:result=_DefPred_afRatingScale7[index];break;
         }
     }
     return result;
@@ -16122,7 +16122,7 @@ extern "C" void DefPredApplyQbRunMod(void)
 {
     if(DefPredGetGuess()==1) {
         DefPredSetResult(3);
-        if(lbl_803EA9E0)HudShowAlert("QB LOS Run Modif.");
+        if(_DefPred_bShowAlerts)HudShowAlert("QB LOS Run Modif.");
     }
 }
 
@@ -16132,8 +16132,8 @@ extern "C" void DefPredRefreshRatings(void)
         int count = ScrmGetTeamPlayerCount((unsigned char)team);
         for (int i = 0; i < count; i++) {
             Object_80039F5C *p = PlyrGet((unsigned char)team, (unsigned short)i);
-            PlyrRestoreRatings((Record_800B49EC *)p->mRatings,
-                         (const Record_800B49EC *)p->mUnknown3020);
+            PlyrRestoreRatings((PlyrRatings_t *)p->mRatings,
+                         (const PlyrRatings_t *)p->mUnknown3020);
             PlyrAdjustRatings(p->mRatings, (unsigned char)team, (unsigned char)i, &p->mUnknown2900);
         }
         GamebreakerBoostRatings((unsigned char)team);
@@ -16143,15 +16143,15 @@ extern "C" void DefPredRefreshRatings(void)
 extern "C" void LivePlayPhaseSetActive(LivePlayPhase *pObject)
 {
     if (pObject == 0) {
-        lbl_803EA9E4 = &lbl_803EC900;
+        gLivePlayPhase = &_LivePlay_sPhase;
     } else {
-        lbl_803EA9E4 = pObject;
+        gLivePlayPhase = pObject;
     }
 }
 
 void LivePlayPhase::InitState()
 {
-    void *handle = SyncStateRegister(0, (void **)&lbl_803EA9E8, 80, 0, 0x64706C79);
+    void *handle = SyncStateRegister(0, (void **)&_LivePlay_pPadHandlers, 80, 0, 0x64706C79);
 
     SyncStateGetData(handle);
     SyncStateCommit(handle);
@@ -16172,7 +16172,7 @@ void LivePlayPhase::OnEnter(float dt)
     RumbleEnable(1);
     PlyrLineUpClearFlag();
     CatchLoadAnimsForPlayType(PlayBookGetPlay(ScrmGetOffenseTeam())->mUnknown14);
-    PadInputSaveHandlers(lbl_803EA9E8);
+    PadInputSaveHandlers(_LivePlay_pPadHandlers);
     ConSetChannelInfo(-1, 3, lbl_802EC880);
     SndgSpchClearPlayFlags(127);
     SpchIGSetWallTacklePlayer(0);
@@ -16215,7 +16215,7 @@ void LivePlayPhase::OnUpdate(float dt)
 void LivePlayPhase::OnExit()
 {
     PassIconsHide();
-    PadInputRestoreHandlers(lbl_803EA9E8);
+    PadInputRestoreHandlers(_LivePlay_pPadHandlers);
     PadInputResetSlot(-1);
     HandoffCamReset();
 }
@@ -16225,25 +16225,25 @@ extern "C" void PlayResultSetRef(int a, int *p, int value)
     *p = value;
 }
 
-extern "C" void PlayResultInitState(Record_800A0624 *p)
+extern "C" void PlayResultInitState(PlayResultState_t *p)
 {
-    MemFill(p, sizeof(Record_800A0624), 0, 4);
+    MemFill(p, sizeof(PlayResultState_t), 0, 4);
     p->mUnknown0 = 0;
     p->mUnknown4 = 0;
     PlyrRefSetPlayer(0, &p->mUnknownC);
     PlyrRefSetPlayer(0, &p->mUnknown10);
 }
 
-extern "C" void PlayResultInit(Record_800A0684 *p)
+extern "C" void PlayResultInit(PlayResultInfo_t *p)
 {
-    MemFill(p, sizeof(Record_800A0684), 0, 4);
+    MemFill(p, sizeof(PlayResultInfo_t), 0, 4);
     PlyrRefSetPlayer(0, &p->mUnknown0);
     p->mUnknown8 = ScrmGetBallSpot();
     p->mUnknown4 = ScrmGetDown();
     p->mUnknown1C = ScrmGetOffenseTeam();
 }
 
-extern "C" void PlayResultApplyEvents(Record_800A0624 *state,ScrmPlayResult_t *out)
+extern "C" void PlayResultApplyEvents(PlayResultState_t *state,ScrmPlayResult_t *out)
 {
     int team=ScrmGetSnapOffense();
     bool special=false,placed=false,tracked=false;
@@ -16369,7 +16369,7 @@ extern "C" void PlayResultApplyEvents(Record_800A0624 *state,ScrmPlayResult_t *o
     }
 }
 
-extern "C" void PlayResultApplyDowns(Record_800A0624 *state,ScrmPlayResult_t *out)
+extern "C" void PlayResultApplyDowns(PlayResultState_t *state,ScrmPlayResult_t *out)
 {
     Object_80039F5C *ballPlayer=BallGetCurrentHolder();
     bool removed=false,process=true;
@@ -16467,7 +16467,7 @@ extern "C" int PlayResultStepIsBusy(void *unused)
 
 extern "C" void PlayResultStepFinish(void *context)
 {
-    Pair_800A14A8 *p=(Pair_800A14A8 *)context;
+    PlayResultStepArgs_t *p=(PlayResultStepArgs_t *)context;
     PlayResultCommit(p->mpFirst, p->mpSecond);
     RumbleEnable(0);
     AudmonEventPost(124, 0);
@@ -16547,60 +16547,60 @@ extern "C" void PlayResultSetSummaryKind(ScrmPlayResult_t *out)
 {
     int mode=ScrmGetWinner();
     if(mode!=2) {
-        if(ScrmGetOffenseTeam()==1 ? ScrmGetWinner()==1 : ScrmGetWinner()==0)lbl_802D7C64[0].mUnknown0=13;
-        else lbl_802D7C64[0].mUnknown0=16;
+        if(ScrmGetOffenseTeam()==1 ? ScrmGetWinner()==1 : ScrmGetWinner()==0)_PlayResult_aSummary[0].mUnknown0=13;
+        else _PlayResult_aSummary[0].mUnknown0=16;
         return;
     }
     switch(out->mUnknown1D) {
     case 3:
-    case -3:lbl_802D7C64[0].mUnknown0=9;break;
-    case -2:lbl_802D7C64[0].mUnknown0=11;break;
+    case -3:_PlayResult_aSummary[0].mUnknown0=9;break;
+    case -2:_PlayResult_aSummary[0].mUnknown0=11;break;
     case 2:
-        if(ScrmGetOffenseTeam()==ScrmGetSnapOffense())lbl_802D7C64[0].mUnknown0=1;
-        else lbl_802D7C64[0].mUnknown0=15;
+        if(ScrmGetOffenseTeam()==ScrmGetSnapOffense())_PlayResult_aSummary[0].mUnknown0=1;
+        else _PlayResult_aSummary[0].mUnknown0=15;
         break;
     case 6:
     case 9:
-        if(ScrmGetOffenseTeam()==ScrmGetSnapOffense())lbl_802D7C64[0].mUnknown0=0;
-        else lbl_802D7C64[0].mUnknown0=14;
+        if(ScrmGetOffenseTeam()==ScrmGetSnapOffense())_PlayResult_aSummary[0].mUnknown0=0;
+        else _PlayResult_aSummary[0].mUnknown0=14;
         break;
     case 0:
         if(out->mUnknown04==1) {
-            if(out->mUnknown18&0x800)lbl_802D7C64[0].mUnknown0=10;
-            else if(ScrmGetDown()==6)lbl_802D7C64[0].mUnknown0=2;
-            else if(ScrmGetOffenseTeam()!=ScrmGetSnapOffense())lbl_802D7C64[0].mUnknown0=9;
-            else if(out->mUnknown18&0x100)lbl_802D7C64[0].mUnknown0=9;
-            else lbl_802D7C64[0].mUnknown0=3;
+            if(out->mUnknown18&0x800)_PlayResult_aSummary[0].mUnknown0=10;
+            else if(ScrmGetDown()==6)_PlayResult_aSummary[0].mUnknown0=2;
+            else if(ScrmGetOffenseTeam()!=ScrmGetSnapOffense())_PlayResult_aSummary[0].mUnknown0=9;
+            else if(out->mUnknown18&0x100)_PlayResult_aSummary[0].mUnknown0=9;
+            else _PlayResult_aSummary[0].mUnknown0=3;
         } else if(out->mUnknown14>1e-7f) {
-            if(out->mUnknown14>30.0f)lbl_802D7C64[0].mUnknown0=4;
-            else if(out->mUnknown14>15.0f)lbl_802D7C64[0].mUnknown0=5;
-            else lbl_802D7C64[0].mUnknown0=6;
-        } else if((out->mUnknown18&0x18000)==0x8000)lbl_802D7C64[0].mUnknown0=12;
+            if(out->mUnknown14>30.0f)_PlayResult_aSummary[0].mUnknown0=4;
+            else if(out->mUnknown14>15.0f)_PlayResult_aSummary[0].mUnknown0=5;
+            else _PlayResult_aSummary[0].mUnknown0=6;
+        } else if((out->mUnknown18&0x18000)==0x8000)_PlayResult_aSummary[0].mUnknown0=12;
         else {
             Vector_80039F5C pos;
             BallGetPosition(BallGetCurrent(),&pos);
             if(BallGetCurrentHolder()==PlyrGet(ScrmGetSnapOffense(),0) && pos.mX>-ScrmGetSidelineX() && pos.mX<ScrmGetSidelineX() &&
-                pos.mY<ScrmGetBallSpot().mY)lbl_802D7C64[0].mUnknown0=8;
-            else lbl_802D7C64[0].mUnknown0=7;
+                pos.mY<ScrmGetBallSpot().mY)_PlayResult_aSummary[0].mUnknown0=8;
+            else _PlayResult_aSummary[0].mUnknown0=7;
         }
         break;
-    default:lbl_802D7C64[0].mUnknown0=6;break;
+    default:_PlayResult_aSummary[0].mUnknown0=6;break;
     }
     if(MiniGameIsEnabled() && MiniGameGetType()==2) {
-        switch(lbl_802D7C64[0].mUnknown0) {
+        switch(_PlayResult_aSummary[0].mUnknown0) {
         case 4:
         case 5:
-        case 6:lbl_802D7C64[0].mUnknown0=8;break;
+        case 6:_PlayResult_aSummary[0].mUnknown0=8;break;
         }
     }
 }
 
 extern "C" void PlayResultSysInit(void)
 {
-    lbl_803EA9EC = 0;
-    lbl_802D7C64[0].mUnknown4 = 1;
-    lbl_802D7C64[0].mUnknown0 = 18;
-    lbl_802D7C64[0].mUnknown5 = 0;
+    _PlayResult_uEventBits = 0;
+    _PlayResult_aSummary[0].mUnknown4 = 1;
+    _PlayResult_aSummary[0].mUnknown0 = 18;
+    _PlayResult_aSummary[0].mUnknown5 = 0;
 }
 
 extern "C" void PlayResultSysShutdown(void)
@@ -16609,10 +16609,10 @@ extern "C" void PlayResultSysShutdown(void)
 
 extern "C" void PlayResultBuild(ScrmPlayResult_t *pResult, ScrmPlayResult_t *pSaved)
 {
-    Record_800A0624 state;
+    PlayResultState_t state;
 
-    lbl_802D7C64[0].mUnknown4 = 0;
-    PlayResultInit((Record_800A0684 *)pResult);
+    _PlayResult_aSummary[0].mUnknown4 = 0;
+    PlayResultInit((PlayResultInfo_t *)pResult);
     PlayResultInitState(&state);
     PlayResultApplyEvents(&state, pResult);
     PlayResultApplyDowns(&state, pResult);
@@ -16660,8 +16660,8 @@ extern "C" void PlayResultCommit(ScrmPlayResult_t *result,ScrmPlayResult_t *inpu
     unsigned char update=1;
     ScrmPlayResult_t *value=result;
     result=PlayResultSelect(result,input,&update);
-    if(lbl_802D7C64[0].mUnknown5==1) {
-        GameEventClear();lbl_802D7C64[0].mUnknown5=0;
+    if(_PlayResult_aSummary[0].mUnknown5==1) {
+        GameEventClear();_PlayResult_aSummary[0].mUnknown5=0;
     } else {
         if(!PracticeIsActive()) {
             if(result==input)AnmsSetPlayResult(value);
@@ -16707,7 +16707,7 @@ extern "C" void PlayResultCommit(ScrmPlayResult_t *result,ScrmPlayResult_t *inpu
         }
         if(ScrmGetDown()==6)ScrmSetLineToGain(ScrmGetGoalLineY());
         if(PracticeIsActive())PracticeResetField();
-        ClockRuleStopGameClock(result);GameEventClear();PenaltyCallClearFlags();PostPlayQueueDelay(lbl_803EAB84);
+        ClockRuleStopGameClock(result);GameEventClear();PenaltyCallClearFlags();PostPlayQueueDelay(gPostPlayPhase);
         ScrmQuarterEnd();PlayTrackRegister();
         if(HotspotPollCaptured())PauseOpenScreen(3,22,-1);
         GameTipSelectPending();
@@ -16715,28 +16715,28 @@ extern "C" void PlayResultCommit(ScrmPlayResult_t *result,ScrmPlayResult_t *inpu
         else ReplayHandleCommand(gpReplay,3,0);
         HudSetDown();
         if(MiniGameGetType()!=15)MiniGameGetCurrent()->ResetPlayTimer();
-        lbl_802D7C64[0].mUnknown4=1;
+        _PlayResult_aSummary[0].mUnknown4=1;
     }
 }
 
 extern "C" void PlayResultBeginPostPlay(ScrmPlayResult_t *result,ScrmPlayResult_t *value)
 {
-    Step_800C4460 *step;
+    StepSeqStep_t *step;
     PlayResultBuild(result,value);
     FieldPoint_t pos=result->mUnknown08;
     ScrmSetMarkerSpot(pos);
     if(PenaltyCallGetCount())PenaltyCallQueuePrompt(result,value);
     if(!ChallengeIsActive() || GameClockGetTimerValue(4)) {
-        step=(Step_800C4460 *)PostPlayNewStep(lbl_803EAB84);
+        step=(StepSeqStep_t *)PostPlayNewStep(gPostPlayPhase);
         step->mUnknownC=45.0f;
-        PostPlayQueueStep(lbl_803EAB84,step);
+        PostPlayQueueStep(gPostPlayPhase,step);
     }
-    step=(Step_800C4460 *)PostPlayNewStep(lbl_803EAB84);
+    step=(StepSeqStep_t *)PostPlayNewStep(gPostPlayPhase);
     step->mpCallback0=PlayResultStepCanStart;
     step->mpCallback4=PlayResultStepIsBusy;
     step->mpCallback8=PlayResultStepFinish;
     step->mContext.mpFirst=result;step->mContext.mpSecond=value;
-    PostPlayQueueStep(lbl_803EAB84,step);
+    PostPlayQueueStep(gPostPlayPhase,step);
 }
 
 extern "C" void PlayResultAddScore(int team, int delta)
@@ -16756,32 +16756,32 @@ extern "C" void PlayResultAddScore(int team, int delta)
 
 extern "C" int PlayResultIsDone(void)
 {
-    return lbl_802D7C64[0].mUnknown4;
+    return _PlayResult_aSummary[0].mUnknown4;
 }
 
 extern "C" void PlayResultSetSummaryFlag(int value)
 {
-    lbl_802D7C64[0].mUnknown4 = value;
+    _PlayResult_aSummary[0].mUnknown4 = value;
 }
 
 extern "C" int PlayResultGetSummaryKind(void)
 {
-    return lbl_802D7C64[0].mUnknown0;
+    return _PlayResult_aSummary[0].mUnknown0;
 }
 
 extern "C" void PlayResultClearEventBits(void)
 {
-    lbl_803EA9EC = 0;
+    _PlayResult_uEventBits = 0;
 }
 
 extern "C" void PlayResultSetEventBit(int bit)
 {
-    lbl_803EA9EC |= 1 << bit;
+    _PlayResult_uEventBits |= 1 << bit;
 }
 
 extern "C" unsigned char PlayResultTestEventBit(int bit)
 {
-    return lbl_803EA9EC & (1 << bit);
+    return _PlayResult_uEventBits & (1 << bit);
 }
 
 extern "C" void StadiumSetupVenue4(void)
@@ -16935,17 +16935,17 @@ extern "C" void StadiumSetupVenue8(void)
 
 extern "C" int StadiumIsCamPastEndLine(void)
 {
-    return lbl_803EA9F8;
+    return _Stadium_bCamPastEndLine;
 }
 
 extern "C" int StadiumCheckCamPastNearEnd(void)
 {
     if (CamGameGetCamera(5)->mHeader.mUnknown04[1] <= 0.5f - lbl_8030E6E8.mUnknown2C && CamGameGetCurrentSlot() == 0
         && ReplayCamIsActive() == 0 && ScrmIsFieldFlipped() == 0 && (ScrmIsFieldFlipped() != 0 || CamPlayWasOrbitToggled() == 0)) {
-        lbl_803EA9F8 = 1;
+        _Stadium_bCamPastEndLine = 1;
         return 1;
     }
-    lbl_803EA9F8 = 0;
+    _Stadium_bCamPastEndLine = 0;
     return 0;
 }
 
@@ -16953,10 +16953,10 @@ extern "C" int StadiumCheckCamPastFarEnd(void)
 {
     if (CamGameGetCamera(5)->mHeader.mUnknown04[1] > lbl_8030E6E8.mUnknown2C - 0.5f && CamGameGetCurrentSlot() == 0
         && ReplayCamIsActive() == 0 && ScrmIsFieldFlipped() != 0 && (ScrmIsFieldFlipped() == 0 || CamPlayWasOrbitToggled() == 0)) {
-        lbl_803EA9F8 = 1;
+        _Stadium_bCamPastEndLine = 1;
         return 1;
     }
-    lbl_803EA9F8 = 0;
+    _Stadium_bCamPastEndLine = 0;
     return 0;
 }
 
@@ -17156,9 +17156,9 @@ extern "C" void StadiumInitEffects(void)
 extern "C" void StadiumApplyScreenTint(int index, int count)
 {
     ScreenTintSetActive(0, 1);
-    ScreenTintFadeTo(0, (lbl_802D7D90[index][2] << 16) + (lbl_802D7D90[index][1] << 8) | lbl_802D7D90[index][0],
-                (unsigned int)lbl_802D7D90[index][3] * (1.0f / 255.0f), count);
-    ScreenTintSetMode(0, lbl_802D7DC0[index]);
+    ScreenTintFadeTo(0, (_Stadium_aScreenTints[index][2] << 16) + (_Stadium_aScreenTints[index][1] << 8) | _Stadium_aScreenTints[index][0],
+                (unsigned int)_Stadium_aScreenTints[index][3] * (1.0f / 255.0f), count);
+    ScreenTintSetMode(0, _Stadium_aiScreenTintModes[index]);
 }
 
 extern "C" void StadiumSetVenue(int value)
@@ -17175,9 +17175,9 @@ extern "C" void StadiumInit(void)
     lbl_8030E6DC.mpCallback0 = 0;
     lbl_8030E6DC.mpCallback4 = 0;
     lbl_8030E6DC.mpCallback8 = 0;
-    lbl_8030E6E8.mVector10 = lbl_802D7C70[lbl_8030E6E8.mUnknown0];
-    lbl_8030E6E8.mUnknown1C = lbl_802D7D00[lbl_8030E6E8.mUnknown0];
-    lbl_803EA9F4 = ResOpenDevice(File_EnvrnmtStr, 44);
+    lbl_8030E6E8.mVector10 = _Stadium_avLightDirs[lbl_8030E6E8.mUnknown0];
+    lbl_8030E6E8.mUnknown1C = _Stadium_avSunPositions[lbl_8030E6E8.mUnknown0];
+    _Stadium_pResDevice = ResOpenDevice(File_EnvrnmtStr, 44);
     LevelLoad();
     GlowInit(FieldGetStaticsArchive());
     GlowSetScale(1.0f - lbl_8030E6E8.mpUnknown8C0->mUnknownC);
@@ -17191,10 +17191,10 @@ extern "C" void StadiumInit(void)
     if (lbl_8030E6DC.mpCallback0 != 0) {
         lbl_8030E6DC.mpCallback0();
     }
-    lbl_8030E6E8.mpUnknown8C8 = lbl_802D7DF0[lbl_8030E6E8.mUnknown0];
+    lbl_8030E6E8.mpUnknown8C8 = _Stadium_aGamebreakerTints[lbl_8030E6E8.mUnknown0];
     StadiumApplyScreenTint(lbl_8030E6E8.mUnknown0, 1);
     EnvRelease();
-    lbl_803EA9F0 = 1;
+    _Stadium_bResOpen = 1;
 }
 
 extern "C" void StadiumShutdown(void)
@@ -17204,12 +17204,12 @@ extern "C" void StadiumShutdown(void)
     if (lbl_8030E6DC.mpCallback4 != 0) {
         lbl_8030E6DC.mpCallback4();
     }
-    ResClose(lbl_803EA9F4);
-    lbl_803EA9F4 = 0;
+    ResClose(_Stadium_pResDevice);
+    _Stadium_pResDevice = 0;
     lbl_8030E6DC.mpCallback0 = 0;
     lbl_8030E6DC.mpCallback4 = 0;
     lbl_8030E6DC.mpCallback8 = 0;
-    lbl_803EA9F0 = 0;
+    _Stadium_bResOpen = 0;
 }
 
 extern "C" void StadiumUpdate(float value)
@@ -17289,7 +17289,7 @@ extern "C" void *StadiumGetGamebreakerTint(void)
 
 extern "C" void *StadiumGetResDevice(void)
 {
-    return lbl_803EA9F4;
+    return _Stadium_pResDevice;
 }
 
 extern "C" int StadiumGetEnvObjResIndex(void)
@@ -17608,10 +17608,10 @@ extern "C" void PlyrOverlayAnimStopAll(Object_80039F5C *p)
 
 extern "C" void PlyrOverlayAnimLoad(void)
 {
-    Listing_800ADE6C listing;
+    AnimStateListing_t listing;
     unsigned int i;
     Object_801BC084 *pRecord;
-    Clip_800ADE6C *pClip;
+    PlyrHandClip_t *pClip;
 
     lbl_803EC948 = 0;
     AnimFileGetStateAnimList(3, 2, &listing.mTable);
@@ -17620,16 +17620,16 @@ extern "C" void PlyrOverlayAnimLoad(void)
             int handle = listing.mTable.mEntries[i].mUnknown0;
             int key = listing.mTable.mEntries[i].mUnknown2;
             pRecord = AnimFileGetPtrFromSlot(handle);
-            pClip = (Clip_800ADE6C *)AnimFileGetAnimation(pRecord, key);
+            pClip = (PlyrHandClip_t *)AnimFileGetAnimation(pRecord, key);
             for (unsigned int j = 0; j < 1; j++)
                 lbl_803EC938 = AnimFileGetFrame(pRecord, pClip->mUnknown2, handle, pClip->mKeys[j]);
         } else {
             lbl_803EC93C = listing.mTable.mEntries[i].mUnknown0;
             lbl_803EC940 = listing.mTable.mEntries[i].mUnknown2;
             pRecord = AnimFileGetPtrFromSlot(lbl_803EC93C);
-            pClip = (Clip_800ADE6C *)AnimFileGetAnimation(pRecord, lbl_803EC940);
-            Keys_800A3C14 *pKeys =
-                (Keys_800A3C14 *)AnimFileGetFrame(pRecord, pClip->mUnknown2, lbl_803EC93C, pClip->mKeys[0]);
+            pClip = (PlyrHandClip_t *)AnimFileGetAnimation(pRecord, lbl_803EC940);
+            AnimFrameKeys_t *pKeys =
+                (AnimFrameKeys_t *)AnimFileGetFrame(pRecord, pClip->mUnknown2, lbl_803EC93C, pClip->mKeys[0]);
             lbl_803EC944 = pKeys;
             for (unsigned int j = 0; j < pKeys->mCount; j++) {
                 pKeys->mKeys[j] &= 0x3F;
@@ -17646,17 +17646,17 @@ extern "C" void PlyrOverlayAnimSetActive(int value)
 
 extern "C" void PlyrOverlayAnimRegisterCallbacks(void)
 {
-    Callback_800A3530 *ppCallback = lbl_8030EFB4;
+    Callback_800A3530 *ppCallback = _PlyrOverlayAnim_apHandlers;
     int i;
 
     for (i = 0; i < 11; i++) {
         *ppCallback++ = PlyrOverlayAnimTableCallback;
     }
-    lbl_8030EFB4[2] = PlyrOverlayAnimPoseCallback;
-    lbl_8030EFB4[3] = PlyrOverlayAnimIndexCallback;
-    lbl_8030EFB4[4] = PlyrOverlayAnimIndexCallback;
-    lbl_8030EFB4[1] = PlyrOverlayAnimIndexCallback;
-    lbl_8030EFB4[5] = PlyrOverlayAnimIndexCallback;
+    _PlyrOverlayAnim_apHandlers[2] = PlyrOverlayAnimPoseCallback;
+    _PlyrOverlayAnim_apHandlers[3] = PlyrOverlayAnimIndexCallback;
+    _PlyrOverlayAnim_apHandlers[4] = PlyrOverlayAnimIndexCallback;
+    _PlyrOverlayAnim_apHandlers[1] = PlyrOverlayAnimIndexCallback;
+    _PlyrOverlayAnim_apHandlers[5] = PlyrOverlayAnimIndexCallback;
 }
 
 extern "C" int DefReactIsTurnKind(int value)
@@ -17720,22 +17720,22 @@ extern "C" int DefReactTryTurn(Object_80039F5C *p, int angle, int unused)
         if (pTarget->mMode == 2 && (p->mpState->mId == 30 || p->mpState->mId == 2))
             angle = 0x400000;
         int turn = MathAngleDiff(p->mMotion.mFacing, angle);
-        if (distance > 0.5f && (float)pTarget->mValue > lbl_802D7ED0[pTarget->mMode]
+        if (distance > 0.5f && (float)pTarget->mValue > _DefReact_afTurnThreshold[pTarget->mMode]
             && turn > 0x1C71C7) {
             PlyrResetAnimKeys(p);
             unsigned char style = 6;
             if (((p->mMotion.mFacing + turn) & 0xFFFFFF) == (angle & 0xFFFFFF))
                 style = 3;
             unsigned char speed = 3;
-            if (!((float)pTarget->mValue >= lbl_802D7EA4[pTarget->mMode]))
+            if (!((float)pTarget->mValue >= _DefReact_afFastTurnThreshold[pTarget->mMode]))
                 speed = 1;
             p->mUnknown1008.mUnknown0 = style;
             p->mUnknown1008.mUnknown1 = speed;
             p->mUnknown1008.mUnknown2 = angle >> 17;
             if (MathAngleDiff(p->mMotion.mFacing, (p->mUnknown1008.mUnknown2 << 17) & 0xFFFFFF) > 0x1C71C7) {
                 p->mTarget.mUnknown10 = 1;
-                if (distance > lbl_803EAA04 && distance < lbl_803EAA08
-                    && turn < (int)(lbl_803EAA0C * 46603.38f)
+                if (distance > _DefReact_fTurnMinDist && distance < _DefReact_fTurnMaxDist
+                    && turn < (int)(_DefReact_fTurnMaxAngle * 46603.38f)
                     && (pTarget->mMode == 4 || pTarget->mMode == 5))
                     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 185, 1.0f, p);
                 else if (pTarget->mMode == 2 && BallGetCurrentHolder() != 0
@@ -17767,7 +17767,7 @@ extern "C" unsigned short PlyrTurnAnimSelectReact(Table_80089904 *table, Object_
     Vec2Sub(&delta, &pOther->mMotion, &p->mMotion);
     int heading = MathArcTan2(delta.mUnknown4, delta.mUnknown0) & 0xFFFFFF;
     int facing = p->mMotion.mUnknown32 & 0xFFFFFF;
-    if (MathAngleDiff(heading, facing) <= (int)(lbl_803EAA10 * 46603.38f)) {
+    if (MathAngleDiff(heading, facing) <= (int)(_DefReact_fFacingTargetAngle * 46603.38f)) {
         p->mUnknown1008.mUnknown1 = 1;
         switch (pTarget->mMode) {
         case 5:
@@ -17932,7 +17932,7 @@ extern "C" int DefReactGetFlankAngle(Object_80039F5C *p, Object_80039F5C *pTarge
 }
 
 extern "C" void DefReactParamsBoost(Object_80039F5C *p, Object_80039F5C *pOther, int index,
-                            Params_800A4E8C *pParams)
+                            DefReactParams_t *pParams)
 {
     pParams->mUnknown4 += pParams->mUnknown4 / 2;
     pParams->mUnknown0 += pParams->mUnknown0 / 2;
@@ -17952,7 +17952,7 @@ extern "C" void DefReactParamsBoost(Object_80039F5C *p, Object_80039F5C *pOther,
 }
 
 extern "C" void DefReactParamsByState(Object_80039F5C *p, Object_80039F5C *pOther, int index,
-                            Params_800A4E8C *pParams)
+                            DefReactParams_t *pParams)
 {
     if (p->mpState->mId == 2 || p->mpState->mId == 30) {
         pParams->mUnknown8 = 400;
@@ -17963,7 +17963,7 @@ extern "C" void DefReactParamsByState(Object_80039F5C *p, Object_80039F5C *pOthe
 
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 
-extern "C" void DefReactParamsByDistance(Object_80039F5C *p, Object_80039F5C *pOther, int index, Params_800A4E8C *pParams)
+extern "C" void DefReactParamsByDistance(Object_80039F5C *p, Object_80039F5C *pOther, int index, DefReactParams_t *pParams)
 {
     FieldPoint_t delta;
     float distance;
@@ -18002,7 +18002,7 @@ extern "C" void DefReactParamsByDistance(Object_80039F5C *p, Object_80039F5C *pO
 }
 
 extern "C" void DefReactParamsAlways(Object_80039F5C *p, Object_80039F5C *pOther, int index,
-                            Params_800A4E8C *pParams)
+                            DefReactParams_t *pParams)
 {
     pParams->mUnknown8 = 100000;
     pParams->mUnknown0 = 30;
@@ -18012,7 +18012,7 @@ extern "C" void DefReactParamsAlways(Object_80039F5C *p, Object_80039F5C *pOther
 
 extern "C" int DefReactTryStart(Object_80039F5C *p, Object_80039F5C *pOther, int kind, int level)
 {
-    Params_800A4E8C params;
+    DefReactParams_t params;
     int result = 0;
 
     if ((p->mFlags & 0x20000) == 0) {
@@ -18021,8 +18021,8 @@ extern "C" int DefReactTryStart(Object_80039F5C *p, Object_80039F5C *pOther, int
         params.mUnknown0 = 20;
         params.mUnknown4 = 10;
         params.mUnknownC = 6;
-        if (lbl_802D7E20[kind] != 0) {
-            lbl_802D7E20[kind](p, pOther, kind, &params);
+        if (_DefReact_apParamFuncs[kind] != 0) {
+            _DefReact_apParamFuncs[kind](p, pOther, kind, &params);
         }
         params.mUnknown8 = GameSkillScaleHitValue(p, params.mUnknown8);
         params.mUnknown8 = CatchUpAdjustTargetRoll(p->mIdBytes[2], params.mUnknown8);
@@ -18067,7 +18067,7 @@ extern "C" int DefReactTryStart(Object_80039F5C *p, Object_80039F5C *pOther, int
 }
 
 extern "C" int DefReactTestFirstInView(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
-                           Pair_800A554C *pPair)
+                           DefReactCounts_t *pPair)
 {
     int result = 0;
 
@@ -18078,7 +18078,7 @@ extern "C" int DefReactTestFirstInView(Object_80039F5C *p, Object_80039F5C *pTar
 }
 
 extern "C" int DefReactTestDecayChance(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
-                           Pair_800A554C *pPair)
+                           DefReactCounts_t *pPair)
 {
     int limit = 256 / (pPair->mUnknown0 + 1);
 
@@ -18086,7 +18086,7 @@ extern "C" int DefReactTestDecayChance(Object_80039F5C *p, Object_80039F5C *pTar
 }
 
 extern "C" int DefReactTestBothInView(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
-                           Pair_800A554C *pPair)
+                           DefReactCounts_t *pPair)
 {
     int result = 0;
 
@@ -18097,7 +18097,7 @@ extern "C" int DefReactTestBothInView(Object_80039F5C *p, Object_80039F5C *pTarg
 }
 
 extern "C" int DefReactTestByRole(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
-                           Pair_800A554C *pPair)
+                           DefReactCounts_t *pPair)
 {
     FieldPoint_t delta;
     int angle;
@@ -18169,7 +18169,7 @@ extern "C" int DefReactTestByRole(Object_80039F5C *p, Object_80039F5C *pTarget, 
 }
 
 extern "C" int DefReactTestNearFacing(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
-                           Pair_800A554C *pPair)
+                           DefReactCounts_t *pPair)
 {
     int result = 0;
 
@@ -18187,7 +18187,7 @@ extern "C" int DefReactTestNearFacing(Object_80039F5C *p, Object_80039F5C *pTarg
 }
 
 extern "C" int DefReactTestEngaged(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
-                           Pair_800A554C *pPair)
+                           DefReactCounts_t *pPair)
 {
     int result = 0;
 
@@ -18204,25 +18204,25 @@ extern "C" int DefReactTestEngaged(Object_80039F5C *p, Object_80039F5C *pTarget,
 }
 
 extern "C" int DefReactTestInRange(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
-                           Pair_800A554C *pPair)
+                           DefReactCounts_t *pPair)
 {
-    return Vec2DistanceSqr(&p->mMotion.mPos, &pTarget->mMotion.mPos) < (float)lbl_803EAA14;
+    return Vec2DistanceSqr(&p->mMotion.mPos, &pTarget->mMotion.mPos) < (float)_DefReact_uInRangeDistSqr;
 }
 
 extern "C" int DefReactCanReact(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
                            int index)
 {
     int result = 1;
-    Pair_800A554C *pPairs = fn_8011F50C();
+    DefReactCounts_t *pPairs = fn_8011F50C();
 
-    if (lbl_802D7E4C[index] != 0) {
-        result = lbl_802D7E4C[index](p, pTarget, pOther, &pPairs[index]);
+    if (_DefReact_apTestFuncs[index] != 0) {
+        result = _DefReact_apTestFuncs[index](p, pTarget, pOther, &pPairs[index]);
     }
     return result;
 }
 
 extern "C" int DefReactSteerStop(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
-                           Pair_800A554C *pPair)
+                           DefReactCounts_t *pPair)
 {
     p->mUnknown512.mUnknown14 = 0;
     return 1;
@@ -18374,7 +18374,7 @@ extern "C" int DefReactSteerNone(Object_80039F5C *p, Object_80039F5C *pTarget, i
     return 0;
 }
 
-extern "C" void DefReactInitCounts(Pair_800A554C *pPairs)
+extern "C" void DefReactInitCounts(DefReactCounts_t *pPairs)
 {
     int i;
 
@@ -18384,14 +18384,14 @@ extern "C" void DefReactInitCounts(Pair_800A554C *pPairs)
     }
 }
 
-extern "C" void DefReactFreeCounts(Pair_800A554C *pPairs)
+extern "C" void DefReactFreeCounts(DefReactCounts_t *pPairs)
 {
 }
 
 extern "C" void DefReactOnOffenseMove(int kind, Object_80039F5C *pTarget, Object_80039F5C *pOther)
 {
     unsigned char i = 0;
-    Pair_800A554C *pPairs = fn_8011F50C();
+    DefReactCounts_t *pPairs = fn_8011F50C();
     int team = ScrmGetDefenseTeam();
     unsigned char level;
     unsigned int count;
@@ -18436,8 +18436,8 @@ extern "C" int DefReactUpdate(Object_80039F5C *p, int a, int b)
         }
         pTarget = PlyrRefGetPlayer(&p->mTarget.mRef);
         if (--p->mTarget.mUnknownC > 0) {
-            if (lbl_802D7E78[p->mTarget.mMode] != 0) {
-                result = lbl_802D7E78[p->mTarget.mMode](p, pTarget, &p->mTarget.mUnknown4);
+            if (_DefReact_apSteerFuncs[p->mTarget.mMode] != 0) {
+                result = _DefReact_apSteerFuncs[p->mTarget.mMode](p, pTarget, &p->mTarget.mUnknown4);
             } else {
                 result = DefReactSteerNone(p, pTarget, 0);
             }
@@ -18475,7 +18475,7 @@ extern "C" int DefReactUpdate(Object_80039F5C *p, int a, int b)
 
 extern "C" void DefReactResetCounts(void)
 {
-    Pair_800A554C *pPairs = fn_8011F50C();
+    DefReactCounts_t *pPairs = fn_8011F50C();
     int i;
 
     for (i = 10; i >= 0; i--) {
@@ -18756,7 +18756,7 @@ extern "C" void GamebreakerRefreshRatings(void)
         for (i = 0; i < count; i++) {
             Object_80039F5C *p = PlyrGet(team, i);
 
-            PlyrRestoreRatings((Record_800B49EC *)p->mRatings, (Record_800B49EC *)p->mUnknown3020);
+            PlyrRestoreRatings((PlyrRatings_t *)p->mRatings, (PlyrRatings_t *)p->mUnknown3020);
             PlyrAdjustRatings(p->mRatings, team, i, &p->mUnknown2900);
         }
         GamebreakerBoostRatings(team);
@@ -18771,7 +18771,7 @@ extern "C" unsigned char GamebreakerRollStrength(int team)
     signed char count;
     int step;
 
-    for (level = 0; level <= 1 && lead <= lbl_803EAA3C[level]; level++) {
+    for (level = 0; level <= 1 && lead <= _Gamebreaker_aiLeadLevels[level]; level++) {
     }
     count = level + 1;
     step = 1;
@@ -18790,10 +18790,10 @@ extern "C" void GamebreakerApplyOffense(int team)
     lbl_803EC954[team]->mUnknown74[2] = 2;
     lbl_803EC954[team]->mUnknown74[0] = 2;
     lbl_803EC954[team]->mUnknown74[1] = 2;
-    lbl_803EC954[team]->mUnknownA0 = lbl_803EAA18;
+    lbl_803EC954[team]->mUnknownA0 = _Gamebreaker_uOffenseLevel11;
     lbl_803EC954[team]->mUnknown74[5] = 2;
-    lbl_8030F404[team][0] = 0;
-    lbl_8030F404[team][1] = 0;
+    _Gamebreaker_apTintedPlayers[team][0] = 0;
+    _Gamebreaker_apTintedPlayers[team][1] = 0;
 }
 
 extern "C" void GamebreakerApplyDefense(int team)
@@ -18804,8 +18804,8 @@ extern "C" void GamebreakerApplyDefense(int team)
     lbl_803EC954[other]->mUnknown74[0] = 0;
     lbl_803EC954[team]->mUnknown74[9] = 2;
     lbl_803EC954[team]->mUnknown74[8] = 2;
-    lbl_8030F404[team][0] = 0;
-    lbl_8030F404[team][1] = 0;
+    _Gamebreaker_apTintedPlayers[team][0] = 0;
+    _Gamebreaker_apTintedPlayers[team][1] = 0;
 }
 
 extern "C" void GamebreakerUpdateOffense(int team)
@@ -18815,22 +18815,22 @@ extern "C" void GamebreakerUpdateOffense(int team)
     Object_8003DEC4 *pObject;
 
     GamebreakerGetPlayers(team, pair);
-    if (pair[0] == lbl_8030F404[team][1] || pair[1] == lbl_8030F404[team][0]) {
+    if (pair[0] == _Gamebreaker_apTintedPlayers[team][1] || pair[1] == _Gamebreaker_apTintedPlayers[team][0]) {
         Object_80039F5C *pSwap = pair[1];
 
         pair[1] = pair[0];
         pair[0] = pSwap;
     }
     for (i = 0; i <= 1; i++) {
-        if (lbl_8030F404[team][i] != pair[i]) {
-            if (lbl_8030F404[team][i] != 0) {
-                pObject = (Object_8003DEC4 *)lbl_8030F404[team][i]->mpUnknown4;
+        if (_Gamebreaker_apTintedPlayers[team][i] != pair[i]) {
+            if (_Gamebreaker_apTintedPlayers[team][i] != 0) {
+                pObject = (Object_8003DEC4 *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
                 ParticleTrailClearTint(&pObject->mUnknown5188);
                 ParticleTrailStopAfterimage(pObject);
             }
-            lbl_8030F404[team][i] = pair[i];
-            if (lbl_8030F404[team][i] != 0) {
-                pObject = (Object_8003DEC4 *)lbl_8030F404[team][i]->mpUnknown4;
+            _Gamebreaker_apTintedPlayers[team][i] = pair[i];
+            if (_Gamebreaker_apTintedPlayers[team][i] != 0) {
+                pObject = (Object_8003DEC4 *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
                 ParticleTrailSetTint(&pObject->mUnknown5188, 20.0f, 20.0f, 20.0f);
             }
         }
@@ -18843,7 +18843,7 @@ extern "C" void GamebreakerUpdateOffense(int team)
             GamebreakerRemoveOffense(team);
             GamebreakerRead(&cursor, lbl_803EC954[team]);
             lbl_803EC954[team]->mUnknown10 = 10000;
-            lbl_803EAA1C[lbl_803EC954[team]->mUnknown8](team);
+            _Gamebreaker_apApplyFns[lbl_803EC954[team]->mUnknown8](team);
         } else {
             GamebreakerDeactivate(team);
         }
@@ -18859,22 +18859,22 @@ extern "C" void GamebreakerUpdateDefense(int team)
     Object_8003DEC4 *pObject;
 
     GamebreakerGetPlayers(team, pair);
-    if (pair[0] == lbl_8030F404[team][1] || pair[1] == lbl_8030F404[team][0]) {
+    if (pair[0] == _Gamebreaker_apTintedPlayers[team][1] || pair[1] == _Gamebreaker_apTintedPlayers[team][0]) {
         Object_80039F5C *pSwap = pair[1];
 
         pair[1] = pair[0];
         pair[0] = pSwap;
     }
     for (i = 0; i <= 1; i++) {
-        if (lbl_8030F404[team][i] != pair[i]) {
-            if (lbl_8030F404[team][i] != 0) {
-                pObject = (Object_8003DEC4 *)lbl_8030F404[team][i]->mpUnknown4;
+        if (_Gamebreaker_apTintedPlayers[team][i] != pair[i]) {
+            if (_Gamebreaker_apTintedPlayers[team][i] != 0) {
+                pObject = (Object_8003DEC4 *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
                 ParticleTrailClearTint(&pObject->mUnknown5188);
                 ParticleTrailStopAfterimage(pObject);
             }
-            lbl_8030F404[team][i] = pair[i];
-            if (lbl_8030F404[team][i] != 0) {
-                pObject = (Object_8003DEC4 *)lbl_8030F404[team][i]->mpUnknown4;
+            _Gamebreaker_apTintedPlayers[team][i] = pair[i];
+            if (_Gamebreaker_apTintedPlayers[team][i] != 0) {
+                pObject = (Object_8003DEC4 *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
                 ParticleTrailSetTint(&pObject->mUnknown5188, 20.0f, 20.0f, 20.0f);
             }
         }
@@ -18887,7 +18887,7 @@ extern "C" void GamebreakerUpdateDefense(int team)
             GamebreakerRemoveDefense(team);
             GamebreakerRead(&cursor, lbl_803EC954[team]);
             lbl_803EC954[team]->mUnknown10 = 10000;
-            lbl_803EAA1C[lbl_803EC954[team]->mUnknown8](team);
+            _Gamebreaker_apApplyFns[lbl_803EC954[team]->mUnknown8](team);
         } else {
             GamebreakerDeactivate(team);
         }
@@ -18960,17 +18960,17 @@ extern "C" void GamebreakerStartCinematic(int team)
 
 extern "C" void GamebreakerBeginActivation(int team)
 {
-    lbl_803EAA4C = team;
-    lbl_803EAA4D = 1;
-    lbl_803EAA4F = 0;
-    PreSnapCloseMenus(lbl_803EABA4);
+    _Gamebreaker_uActiveTeam = team;
+    _Gamebreaker_bCutscenePlaying = 1;
+    _Gamebreaker_bCinemaStarted = 0;
+    PreSnapCloseMenus(gPreSnapPhase);
     GamebreakerSetTutorialHud(0);
     PlyrNameTagEnable(0);
 }
 
 extern "C" void GamebreakerPickCinemaSide(void)
 {
-    lbl_803EAA50 = SyncRandGetRange(0, 2);
+    _Gamebreaker_uCinemaSide = SyncRandGetRange(0, 2);
 }
 
 extern "C" int GamebreakerSelectCinemaType(int team)
@@ -19016,20 +19016,20 @@ extern "C" void GamebreakerBoostRatings(int team)
             if (pair[i] != 0) {
                 switch (GamebreakerGetReadyType(team)) {
                 case 0:
-                    pair[i]->mRatings[0] = lbl_803EAA5C * 255.0f;
-                    pair[i]->mRatings[1] = lbl_803EAA64 * 255.0f;
-                    pair[i]->mRatings[2] = lbl_803EAA68 * 255.0f;
-                    pair[i]->mRatings[3] = lbl_803EAA58 * 255.0f;
-                    pair[i]->mRatings[4] = lbl_803EAA54 * 255.0f;
-                    pair[i]->mRatings[6] = lbl_803EAA60 * 255.0f;
-                    pair[i]->mRatings[7] = lbl_803EAA6C * 255.0f;
+                    pair[i]->mRatings[0] = _Gamebreaker_fOffBoostRating0 * 255.0f;
+                    pair[i]->mRatings[1] = _Gamebreaker_fOffBoostRating1 * 255.0f;
+                    pair[i]->mRatings[2] = _Gamebreaker_fOffBoostRating2 * 255.0f;
+                    pair[i]->mRatings[3] = _Gamebreaker_fOffBoostRating3 * 255.0f;
+                    pair[i]->mRatings[4] = _Gamebreaker_fOffBoostRating4 * 255.0f;
+                    pair[i]->mRatings[6] = _Gamebreaker_fOffBoostRating6 * 255.0f;
+                    pair[i]->mRatings[7] = _Gamebreaker_fOffBoostRating7 * 255.0f;
                     break;
                 case 1:
-                    pair[i]->mRatings[0] = lbl_803EAA78 * 255.0f;
-                    pair[i]->mRatings[4] = lbl_803EAA70 * 255.0f;
-                    pair[i]->mRatings[8] = lbl_803EAA74 * 255.0f;
-                    pair[i]->mRatings[5] = lbl_803EAA7C * 255.0f;
-                    pair[i]->mRatings[9] = lbl_803EAA80 * 255.0f;
+                    pair[i]->mRatings[0] = _Gamebreaker_fDefBoostRating0 * 255.0f;
+                    pair[i]->mRatings[4] = _Gamebreaker_fDefBoostRating4 * 255.0f;
+                    pair[i]->mRatings[8] = _Gamebreaker_fDefBoostRating8 * 255.0f;
+                    pair[i]->mRatings[5] = _Gamebreaker_fDefBoostRating5 * 255.0f;
+                    pair[i]->mRatings[9] = _Gamebreaker_fDefBoostRating9 * 255.0f;
                     break;
                 }
             }
@@ -19042,8 +19042,8 @@ extern "C" void GamebreakerInit(void)
     unsigned char team;
 
     for (team = 0; team <= 1; team++) {
-        void *pHandle = SyncStateRegister(0, (void **)&lbl_803EC954[team], sizeof(Block_800A70F4), 0, 'gbrk' + team);
-        Block_800A70F4 *pBlock = (Block_800A70F4 *)SyncStateGetData(pHandle);
+        void *pHandle = SyncStateRegister(0, (void **)&lbl_803EC954[team], sizeof(GamebreakerTeamState_t), 0, 'gbrk' + team);
+        GamebreakerTeamState_t *pBlock = (GamebreakerTeamState_t *)SyncStateGetData(pHandle);
         unsigned int count;
         unsigned short index;
         unsigned char i;
@@ -19073,12 +19073,12 @@ extern "C" void GamebreakerInit(void)
         SyncStateCommit(pHandle);
     }
     lbl_803EC95C = -1;
-    lbl_803EAA4D = 0;
-    lbl_803EAA50 = 0;
-    lbl_803EAA51 = 0;
+    _Gamebreaker_bCutscenePlaying = 0;
+    _Gamebreaker_uCinemaSide = 0;
+    _Gamebreaker_bForceEnabled = 0;
     GamebreakerClearSavedStates();
     for (team = 0; team <= 1; team++) {
-        AnmsCelebSetEnabled(lbl_802D7EFC[team][0], 1);
+        AnmsCelebSetEnabled(_Gamebreaker_aCinematics[team][0], 1);
     }
     GamebreakerSceneAllocBuffers();
 }
@@ -19089,7 +19089,7 @@ extern "C" void GamebreakerShutdown(void)
         AnmsEndScene(lbl_803EC95C);
         lbl_803EC95C = -1;
     }
-    lbl_803EAA4D = 0;
+    _Gamebreaker_bCutscenePlaying = 0;
     GamebreakerSceneFreeBuffers();
 }
 
@@ -19098,11 +19098,11 @@ extern "C" void GamebreakerUpdateActive(void)
     DbCursor cursor;
     unsigned char team;
 
-    if (lbl_803EAA4D != 0) {
+    if (_Gamebreaker_bCutscenePlaying != 0) {
         GamebreakerSetTutorialHud(1);
     }
-    lbl_803EAA4D = 0;
-    lbl_803EAA4F = 0;
+    _Gamebreaker_bCutscenePlaying = 0;
+    _Gamebreaker_bCinemaStarted = 0;
     for (team = 0; team <= 1; team++) {
         if (lbl_803EC954[team]->mUnknown68 == 2) {
             lbl_803EC954[team]->mUnknown68 = 1;
@@ -19126,7 +19126,7 @@ extern "C" void GamebreakerUpdateActive(void)
             if (GamebreakerFind(&cursor, lbl_803EC954[team]->mUnknown4, 0)) {
                 GameTipClearTriggered(GamebreakerTypeToEffectMask(GamebreakerGetReadyType(team)), team);
                 if (lbl_803EC954[team]->mUnknown68 != 0) {
-                    lbl_803EAA2C[lbl_803EC954[team]->mUnknown8](team);
+                    _Gamebreaker_apRemoveFns[lbl_803EC954[team]->mUnknown8](team);
                 }
                 GamebreakerRead(&cursor, lbl_803EC954[team]);
                 lbl_803EC954[team]->mUnknown10 = 10000;
@@ -19196,7 +19196,7 @@ extern "C" void GamebreakerActivate(int team)
         if (lbl_803EC954[team]->mUnknown68 != 0) {
             int args[2];
 
-            lbl_803EAA1C[lbl_803EC954[team]->mUnknown8](team);
+            _Gamebreaker_apApplyFns[lbl_803EC954[team]->mUnknown8](team);
             GamebreakerRefreshRatings();
             args[0] = team;
             args[1] = 1;
@@ -19228,7 +19228,7 @@ extern "C" void GamebreakerActivate(int team)
 
                         PlaySetGetEntryRoles(pRoster, i, &level, &secondary);
                         pPlayer->mUnknown2914 = level;
-                        PlyrRestoreRatings((Record_800B49EC *)pPlayer->mRatings, (Record_800B49EC *)pPlayer->mUnknown3020);
+                        PlyrRestoreRatings((PlyrRatings_t *)pPlayer->mRatings, (PlyrRatings_t *)pPlayer->mUnknown3020);
                         PlyrAdjustRatings(pPlayer->mRatings, side, i, &pPlayer->mUnknown2900);
                     }
                     GamebreakerBoostRatings(side);
@@ -19243,7 +19243,7 @@ extern "C" void GamebreakerDeactivate(int team)
     int args[4];
 
     if (lbl_803EC954[team]->mUnknown68 != 0) {
-        lbl_803EAA2C[lbl_803EC954[team]->mUnknown8](team);
+        _Gamebreaker_apRemoveFns[lbl_803EC954[team]->mUnknown8](team);
         if (lbl_803EC954[team]->mUnknown68 == 2) {
             AudmonEventPostArgs(12, 0, 0, 0, 0);
         } else if (lbl_803EC954[team == 0]->mUnknown68 == 0) {
@@ -19261,7 +19261,7 @@ extern "C" void GamebreakerDeactivate(int team)
     UISProcessHint(gUISMainInfo, 0x80000016, 2, args);
     StyleTrackerSetMeter(team, 0, 0);
     GamebreakerRefreshRatings();
-    if (lbl_803EAA4D != 0) {
+    if (_Gamebreaker_bCutscenePlaying != 0) {
         GamebreakerSetTutorialHud(1);
     }
     GamebreakerRestoreScreenTint();
@@ -19277,7 +19277,7 @@ extern "C" void GamebreakerCheckEarned(void)
     for (team = 0; team <= 1; team++) {
         if ((lbl_803EC954[team]->mUnknown6C == 0 && StyleTrackerGetMeterFraction(team) >= 0.5f) ||
             (lbl_803EC954[team]->mUnknown6C == 1 && StyleTrackerGetMeterFraction(team) >= 1.0f)) {
-            Block_800A70F4 *pBlock = lbl_803EC954[team];
+            GamebreakerTeamState_t *pBlock = lbl_803EC954[team];
 
             if (pBlock->mUnknown6C == 0) {
                 pBlock->mUnknown5C++;
@@ -19299,7 +19299,7 @@ extern "C" void GamebreakerCheckEarned(void)
             lbl_803EC954[team]->mUnknown10 = 10000;
             if (lbl_803EC95C == -1) {
                 GamebreakerPickCinemaSide();
-                GamebreakerStartCinematic(lbl_802D7EFC[lbl_803EAA50][0]);
+                GamebreakerStartCinematic(_Gamebreaker_aCinematics[_Gamebreaker_uCinemaSide][0]);
             }
             if (StyleTrackerGetMeterFraction(team) >= 1.0f) {
                 lbl_803EC954[team]->mUnknown6C = 2;
@@ -19408,59 +19408,59 @@ extern "C" void GamebreakerUpdateEffects(void)
 
     for (team = 0; team <= 1; team++) {
         if (lbl_803EC954[team]->mUnknown68 != 0) {
-            lbl_803EAA24[lbl_803EC954[team]->mUnknown8](team);
+            _Gamebreaker_apUpdateFns[lbl_803EC954[team]->mUnknown8](team);
         }
     }
 }
 
 extern "C" int GamebreakerIsCutscenePlaying(void)
 {
-    return lbl_803EAA4D;
+    return _Gamebreaker_bCutscenePlaying;
 }
 
 extern "C" int GamebreakerUpdateCutscene(void)
 {
-    Character_80093BCC *pCharacter = 0;
+    AnmsCharacter_t *pCharacter = 0;
     Object_80039F5C *p;
 
     if (lbl_803EC95C == -1) {
-        if (lbl_803EAA4D != 0) {
+        if (_Gamebreaker_bCutscenePlaying != 0) {
             GamebreakerSetTutorialHud(1);
         }
-        lbl_803EAA4D = 0;
+        _Gamebreaker_bCutscenePlaying = 0;
         PlyrObjsSetDrawFlag(1);
-        return lbl_803EAA4D;
-    } else if (lbl_803EAA4F == 0) {
-        lbl_803EAA4F = 1;
+        return _Gamebreaker_bCutscenePlaying;
+    } else if (_Gamebreaker_bCinemaStarted == 0) {
+        _Gamebreaker_bCinemaStarted = 1;
         PlyrObjsSetDrawFlag(0);
         pCharacter = AnmsGetScene(lbl_803EC95C);
-        if (lbl_803EAA50 <= 1) {
+        if (_Gamebreaker_uCinemaSide <= 1) {
             pCharacter->mUnknown14[0] = GamebreakerPickCinemaPlayer(ScrmGetOffenseTeam());
             pCharacter->mUnknown14[1] = GamebreakerPickCinemaPlayer(ScrmGetDefenseTeam());
-        } else if (PlyrCtrlGetTeamPad(lbl_803EAA4C) != 0xFF) {
-            pCharacter->mUnknown14[0] = PlyrCtrlGetPadPlayer(PlyrCtrlGetTeamPad(lbl_803EAA4C));
-            pCharacter->mUnknown14[1] = PlyrCtrlGetPadPlayer(PlyrCtrlFindOtherTeamPad(lbl_803EAA4C));
+        } else if (PlyrCtrlGetTeamPad(_Gamebreaker_uActiveTeam) != 0xFF) {
+            pCharacter->mUnknown14[0] = PlyrCtrlGetPadPlayer(PlyrCtrlGetTeamPad(_Gamebreaker_uActiveTeam));
+            pCharacter->mUnknown14[1] = PlyrCtrlGetPadPlayer(PlyrCtrlFindOtherTeamPad(_Gamebreaker_uActiveTeam));
         } else {
-            unsigned int count = ScrmGetTeamPlayerCount(lbl_803EAA4C);
+            unsigned int count = ScrmGetTeamPlayerCount(_Gamebreaker_uActiveTeam);
 
             pCharacter->mUnknown14[0] =
-                PlyrGet(lbl_803EAA4C, SyncRandGetRange(0, count));
+                PlyrGet(_Gamebreaker_uActiveTeam, SyncRandGetRange(0, count));
             do {
                 pCharacter->mUnknown14[1] =
-                    PlyrGet(lbl_803EAA4C, SyncRandGetRange(0, count));
+                    PlyrGet(_Gamebreaker_uActiveTeam, SyncRandGetRange(0, count));
             } while (pCharacter->mUnknown14[0] == pCharacter->mUnknown14[1]);
         }
-        pCharacter->mUnknownE0.mUnknown8.mWord = lbl_803EAA4C == ScrmGetOffenseTeam() ? 0 : 1;
+        pCharacter->mUnknownE0.mUnknown8.mWord = _Gamebreaker_uActiveTeam == ScrmGetOffenseTeam() ? 0 : 1;
         if (pCharacter->mUnknownE0.mUnknown8.mWord == 0) {
             (pCharacter->mUnknown14[0])->mpUnknown4->mUnknown20 |= 0x400;
             p = pCharacter->mUnknown14[0];
-            AudmonEventPostId(128, &p->mMotion.mPos, p->mId, lbl_802D7EFC[lbl_803EAA50][1], 0, 0);
+            AudmonEventPostId(128, &p->mMotion.mPos, p->mId, _Gamebreaker_aCinematics[_Gamebreaker_uCinemaSide][1], 0, 0);
         } else {
             (pCharacter->mUnknown14[1])->mpUnknown4->mUnknown20 |= 0x400;
             p = pCharacter->mUnknown14[1];
-            AudmonEventPostId(128, &p->mMotion.mPos, p->mId, lbl_802D7EFC[lbl_803EAA50][2], 0, 0);
+            AudmonEventPostId(128, &p->mMotion.mPos, p->mId, _Gamebreaker_aCinematics[_Gamebreaker_uCinemaSide][2], 0, 0);
         }
-        lbl_803EAA4E = ParticleTrailSetEnabled(0);
+        _Gamebreaker_bSavedTrails = ParticleTrailSetEnabled(0);
     } else {
         pCharacter = AnmsGetScene(lbl_803EC95C);
         if (AnmsUpdateScene(lbl_803EC95C) == 0) {
@@ -19472,7 +19472,7 @@ extern "C" int GamebreakerUpdateCutscene(void)
             GamebreakerEndCutscene();
         }
     }
-    return lbl_803EAA4D;
+    return _Gamebreaker_bCutscenePlaying;
 }
 
 extern "C" short GamebreakerAdjustRating(int team, int unused, int index, short value)
@@ -19518,7 +19518,7 @@ extern "C" unsigned char GamebreakerUpdateAiTrigger(int team)
 
 extern "C" int GamebreakerGetReadyId(int team)
 {
-    Block_800A70F4 *pBlock = lbl_803EC954[team];
+    GamebreakerTeamState_t *pBlock = lbl_803EC954[team];
     int result = -1;
 
     if (pBlock->mUnknown6C == 1 || pBlock->mUnknown6C == 2) {
@@ -19529,7 +19529,7 @@ extern "C" int GamebreakerGetReadyId(int team)
 
 extern "C" int GamebreakerGetReadyType(int team)
 {
-    Block_800A70F4 *pBlock = lbl_803EC954[team];
+    GamebreakerTeamState_t *pBlock = lbl_803EC954[team];
     int result = 3;
 
     if (pBlock->mUnknown6C == 1 || pBlock->mUnknown6C == 2) {
@@ -19648,12 +19648,12 @@ extern "C" void GamebreakerOnReplayExit(void)
 
 extern "C" void GamebreakerSetDisabled(int value)
 {
-    lbl_803EAA51 = value;
+    _Gamebreaker_bForceEnabled = value;
 }
 
 extern "C" int GamebreakerIsDisabled(void)
 {
-    if (lbl_803EAA51 != 0) {
+    if (_Gamebreaker_bForceEnabled != 0) {
         return 1;
     }
     if (GameModeTypeGet() == 11 && TutorialGetLesson() == 4) {
@@ -19678,7 +19678,7 @@ extern "C" int GamebreakerIsDisabled(void)
 extern "C" void GamebreakerEndCutscene(void)
 {
     if (GamebreakerIsCutscenePlaying() != 0) {
-        Character_80093BCC *pCharacter = AnmsGetScene(lbl_803EC95C);
+        AnmsCharacter_t *pCharacter = AnmsGetScene(lbl_803EC95C);
 
         ParticleTrailStopAfterimage((Object_8003DEC4 *)(pCharacter->mUnknown14[0])->mpUnknown4);
         ParticleTrailStopAfterimage((Object_8003DEC4 *)(pCharacter->mUnknown14[1])->mpUnknown4);
@@ -19691,13 +19691,13 @@ extern "C" void GamebreakerEndCutscene(void)
              lbl_803EC954[0]->mUnknown68 == 0) ||
             ((lbl_803EC954[1]->mUnknown6C == 1 || lbl_803EC954[1]->mUnknown6C == 2) &&
              lbl_803EC954[1]->mUnknown68 == 0)) {
-            GamebreakerStartCinematic(lbl_802D7EFC[lbl_803EAA50][0]);
+            GamebreakerStartCinematic(_Gamebreaker_aCinematics[_Gamebreaker_uCinemaSide][0]);
         }
-        if (lbl_803EAA4D != 0) {
+        if (_Gamebreaker_bCutscenePlaying != 0) {
             GamebreakerSetTutorialHud(1);
         }
-        lbl_803EAA4D = 0;
-        lbl_803EAA4F = 0;
+        _Gamebreaker_bCutscenePlaying = 0;
+        _Gamebreaker_bCinemaStarted = 0;
         CamGameSelectCamera(0);
         CamGameSetModeAll(1);
         CamMainWarpToDest(CamGameGetCamera(5));
@@ -19705,7 +19705,7 @@ extern "C" void GamebreakerEndCutscene(void)
         if (InGameOverlayGetState() != 4) {
             InGameOverlayReset();
         }
-        ParticleTrailSetEnabled(lbl_803EAA4E);
+        ParticleTrailSetEnabled(_Gamebreaker_bSavedTrails);
         if (lbl_803EC954[0]->mUnknown68 != 0 || lbl_803EC954[1]->mUnknown68 != 0) {
             GamebreakerFadeScreenTint();
         }
@@ -19714,7 +19714,7 @@ extern "C" void GamebreakerEndCutscene(void)
 }
 
 /* Per-event records of GamebreakerOnEvent. */
-static const Entry_80297E84 lbl_80297E84[27] = {
+static const GamebreakerAward_t _Gamebreaker_aAwards[27] = {
     {0, 0, 0, 0},
     {250, 250, 0, 1},
     {250, 250, 0, 1},
@@ -19752,7 +19752,7 @@ extern "C" void GamebreakerOnEvent(int event, int team, Object_80039F5C *p)
     unsigned int amount;
 
     if (GamebreakerIsActive(team)) {
-        if (p != 0 && lbl_80297E84[event].mUnknown9 != 0) {
+        if (p != 0 && _Gamebreaker_aAwards[event].mUnknown9 != 0) {
             GamebreakerGetPlayers(team, pair);
             if (GamebreakerSceneIsRunning() == 0 && (p == pair[0] || p == pair[1])) {
                 ParticleTrailStartAfterimage((Object_8003DEC4 *)p->mpUnknown4);
@@ -19760,9 +19760,9 @@ extern "C" void GamebreakerOnEvent(int event, int team, Object_80039F5C *p)
             }
         }
         if (isUser) {
-            amount = lbl_80297E84[event].mUnknown0 * 2.0f;
+            amount = _Gamebreaker_aAwards[event].mUnknown0 * 2.0f;
         } else {
-            amount = lbl_80297E84[event].mUnknown4 * 2.0f;
+            amount = _Gamebreaker_aAwards[event].mUnknown4 * 2.0f;
         }
         if (GamebreakerGetLevel(team) == 2) {
             amount = amount * 0.5f;
@@ -19780,8 +19780,8 @@ extern "C" void GamebreakerOnEvent(int event, int team, Object_80039F5C *p)
             GamebreakerDeactivate(team);
         }
     }
-    if (lbl_80297E84[event].mUnknown8 != 0 && GamebreakerIsActive(other)) {
-        if (lbl_80297E84[event].mUnknown9 != 0) {
+    if (_Gamebreaker_aAwards[event].mUnknown8 != 0 && GamebreakerIsActive(other)) {
+        if (_Gamebreaker_aAwards[event].mUnknown9 != 0) {
             GamebreakerGetPlayers(other, pair);
             if (GamebreakerSceneIsRunning() == 0 && (p == pair[0] || p == pair[1])) {
                 ParticleTrailStartAfterimage((Object_8003DEC4 *)p->mpUnknown4);
@@ -19789,9 +19789,9 @@ extern "C" void GamebreakerOnEvent(int event, int team, Object_80039F5C *p)
             }
         }
         if (!isUser) {
-            amount = lbl_80297E84[event].mUnknown0 * 2.0f;
+            amount = _Gamebreaker_aAwards[event].mUnknown0 * 2.0f;
         } else {
-            amount = lbl_80297E84[event].mUnknown4 * 2.0f;
+            amount = _Gamebreaker_aAwards[event].mUnknown4 * 2.0f;
         }
         if (GamebreakerGetLevel(other) == 2) {
             amount = amount * 0.5f;
@@ -19835,27 +19835,27 @@ extern "C" void GamebreakerSaveStates(void)
 
     for (team = 0; team <= 1; team++) {
         if (GamebreakerIsActive(team)) {
-            lbl_803EAA44[team] = GamebreakerGetLevel(team);
+            _Gamebreaker_aiSavedState[team] = GamebreakerGetLevel(team);
         } else {
-            lbl_803EAA44[team] = 0;
+            _Gamebreaker_aiSavedState[team] = 0;
         }
     }
 }
 
 extern "C" void GamebreakerClearSavedStates(void)
 {
-    lbl_803EAA44[0] = 0;
-    lbl_803EAA44[1] = 0;
+    _Gamebreaker_aiSavedState[0] = 0;
+    _Gamebreaker_aiSavedState[1] = 0;
 }
 
 extern "C" int GamebreakerGetSavedState(int team)
 {
-    return lbl_803EAA44[team];
+    return _Gamebreaker_aiSavedState[team];
 }
 
 extern "C" int GamebreakerGetActivatingTeam(void)
 {
-    return lbl_803EAA4C;
+    return _Gamebreaker_uActiveTeam;
 }
 
 extern "C" void GamebreakerSceneNullHook(void)
@@ -19892,19 +19892,19 @@ extern "C" void GamebreakerSceneAssignCast(unsigned int step)
             int slot = FormationLineupFindSlot(p->mUnknown2908, isOffense);
 
             if (MiniGameIsEnabled() != 0 && MiniGameGetType() == 4) {
-                if (lbl_8030F42C.mUnknown0 == 7) {
-                    AnmsSetPinnedPlayer(AnmsGetPinnedTagIndex(lbl_802D8064[slot]), (int)p);
-                } else if (lbl_8030F42C.mUnknown0 == 4) {
+                if (_GamebreakerScene_sState.mUnknown0 == 7) {
+                    AnmsSetPinnedPlayer(AnmsGetPinnedTagIndex(_Gamebreaker_aPinTagsScene7[slot]), (int)p);
+                } else if (_GamebreakerScene_sState.mUnknown0 == 4) {
                     if (step > 1) {
-                        AnmsSetPinnedPlayer(AnmsGetPinnedTagIndex(lbl_802D80D4[slot]), (int)p);
+                        AnmsSetPinnedPlayer(AnmsGetPinnedTagIndex(_Gamebreaker_aPinTagsScene4Late[slot]), (int)p);
                     } else {
-                        AnmsSetPinnedPlayer(AnmsGetPinnedTagIndex(lbl_802D809C[slot]), (int)p);
+                        AnmsSetPinnedPlayer(AnmsGetPinnedTagIndex(_Gamebreaker_aPinTagsScene4[slot]), (int)p);
                     }
                 } else {
-                    AnmsSetPinnedPlayer(AnmsGetPinnedTagIndex(lbl_802D802C[slot]), (int)p);
+                    AnmsSetPinnedPlayer(AnmsGetPinnedTagIndex(_Gamebreaker_aPinTagsMiniGame[slot]), (int)p);
                 }
             } else {
-                AnmsSetPinnedPlayer(AnmsGetPinnedTagIndex(lbl_802D7FF4[slot]), (int)p);
+                AnmsSetPinnedPlayer(AnmsGetPinnedTagIndex(_Gamebreaker_aPinTags[slot]), (int)p);
             }
         }
     }
@@ -19914,17 +19914,17 @@ extern "C" int GamebreakerSceneStartStep(void)
 {
     int changed = 0;
 
-    if (MiniGameGetType() == 4 && lbl_8030F42C.mUnknown0 == 4) {
-        changed = lbl_8030F42C.mUnknown4 > 1;
+    if (MiniGameGetType() == 4 && _GamebreakerScene_sState.mUnknown0 == 4) {
+        changed = _GamebreakerScene_sState.mUnknown4 > 1;
     }
-    if (lbl_8030F42C.mUnknown4 == 0 || changed) {
-        GamebreakerSceneAssignCast(lbl_8030F42C.mUnknown4);
+    if (_GamebreakerScene_sState.mUnknown4 == 0 || changed) {
+        GamebreakerSceneAssignCast(_GamebreakerScene_sState.mUnknown4);
     }
-    AnmsCastStartedScene(lbl_8030F42C.mUnknown14[lbl_8030F42C.mUnknownC]);
+    AnmsCastStartedScene(_GamebreakerScene_sState.mUnknown14[_GamebreakerScene_sState.mUnknownC]);
     if (GamebreakerSceneIsStepReady() == 0) {
-        AnmsWaitSceneLoad((unsigned char)lbl_8030F42C.mUnknown14[lbl_8030F42C.mUnknownC]);
+        AnmsWaitSceneLoad((unsigned char)_GamebreakerScene_sState.mUnknown14[_GamebreakerScene_sState.mUnknownC]);
     }
-    return AnmsUpdateScene(lbl_8030F42C.mUnknown14[lbl_8030F42C.mUnknownC]);
+    return AnmsUpdateScene(_GamebreakerScene_sState.mUnknown14[_GamebreakerScene_sState.mUnknownC]);
 }
 
 extern "C" void GamebreakerSceneResetPlayerStates(void)
@@ -19951,23 +19951,23 @@ extern "C" void GamebreakerSceneAllocBuffers(void)
 {
     char *p = (char *)fn_801D2B7C(0x33000, 0, 0);
 
-    lbl_8030F42C.mpUnknown24[0] = p;
-    lbl_8030F42C.mpUnknown24[1] = p + 0x19800;
-    lbl_8030F42C.mpUnknown2C = p;
+    _GamebreakerScene_sState.mpUnknown24[0] = p;
+    _GamebreakerScene_sState.mpUnknown24[1] = p + 0x19800;
+    _GamebreakerScene_sState.mpUnknown2C = p;
 }
 
 extern "C" void GamebreakerSceneFreeBuffers(void)
 {
     GamebreakerSceneEnd(0);
-    fn_801D2BD0(lbl_8030F42C.mpUnknown2C);
-    lbl_8030F42C.mpUnknown2C = 0;
-    lbl_8030F42C.mpUnknown24[0] = 0;
-    lbl_8030F42C.mpUnknown24[1] = 0;
+    fn_801D2BD0(_GamebreakerScene_sState.mpUnknown2C);
+    _GamebreakerScene_sState.mpUnknown2C = 0;
+    _GamebreakerScene_sState.mpUnknown24[0] = 0;
+    _GamebreakerScene_sState.mpUnknown24[1] = 0;
 }
 
 extern "C" int GamebreakerSceneIsQueued(void)
 {
-    return lbl_803EAA84;
+    return _GamebreakerScene_bQueued;
 }
 
 extern "C" void GamebreakerSceneQueue(int mode)
@@ -19977,33 +19977,33 @@ extern "C" void GamebreakerSceneQueue(int mode)
     ReplayHandleCommand(gpReplay, 3, 0);
     ReplayHandleCommand(gpReplay, 1, 0);
     ReplayUpdate(gpReplay);
-    lbl_8030F42C.mUnknown4 = 0;
-    lbl_803EAA84 = 1;
-    lbl_8030F42C.mUnknown8 = 0;
-    lbl_8030F42C.mUnknownC = 0;
-    lbl_8030F42C.mUnknown10 = 0;
-    lbl_803EAA85 = 0;
+    _GamebreakerScene_sState.mUnknown4 = 0;
+    _GamebreakerScene_bQueued = 1;
+    _GamebreakerScene_sState.mUnknown8 = 0;
+    _GamebreakerScene_sState.mUnknownC = 0;
+    _GamebreakerScene_sState.mUnknown10 = 0;
+    _GamebreakerScene_bStarted = 0;
     GamebreakerSceneNullHook();
-    lbl_8030F42C.mUnknown4 = 0;
-    lbl_8030F42C.mUnknown8 = 0;
-    lbl_8030F42C.mUnknownC = 0;
-    lbl_8030F42C.mUnknown10 = 0;
-    lbl_8030F42C.mUnknown0 = mode;
+    _GamebreakerScene_sState.mUnknown4 = 0;
+    _GamebreakerScene_sState.mUnknown8 = 0;
+    _GamebreakerScene_sState.mUnknownC = 0;
+    _GamebreakerScene_sState.mUnknown10 = 0;
+    _GamebreakerScene_sState.mUnknown0 = mode;
     for (i = 0; i <= 1; i++) {
-        int id = lbl_802D7F14[mode][i];
+        int id = _Gamebreaker_aSceneIds[mode][i];
 
         if (id != -1) {
-            lbl_8030F42C.mUnknown14[i] = GamebreakerSceneRequestLoad(1, id, lbl_8030F42C.mpUnknown24[i], 0x19800);
-            lbl_8030F42C.mUnknown1C[i] = 1;
-            lbl_8030F42C.mUnknown8 = i;
-            lbl_8030F42C.mUnknown10 = i;
+            _GamebreakerScene_sState.mUnknown14[i] = GamebreakerSceneRequestLoad(1, id, _GamebreakerScene_sState.mpUnknown24[i], 0x19800);
+            _GamebreakerScene_sState.mUnknown1C[i] = 1;
+            _GamebreakerScene_sState.mUnknown8 = i;
+            _GamebreakerScene_sState.mUnknown10 = i;
         }
     }
 }
 
 extern "C" void GamebreakerSceneEnd(int skipPlayerReset)
 {
-    if (lbl_803EAA84 != 0) {
+    if (_GamebreakerScene_bQueued != 0) {
         int lost = 0;
         unsigned int i;
         unsigned int step;
@@ -20016,17 +20016,17 @@ extern "C" void GamebreakerSceneEnd(int skipPlayerReset)
             lost = 1;
         }
         for (i = 0; i <= 1; i++) {
-            if (lbl_8030F42C.mUnknown1C[i] != 0) {
-                if (AnmsIsSceneLoaded(lbl_8030F42C.mUnknown14[i]) == 0) {
-                    AnmsWaitSceneLoad((unsigned char)lbl_8030F42C.mUnknown14[i]);
+            if (_GamebreakerScene_sState.mUnknown1C[i] != 0) {
+                if (AnmsIsSceneLoaded(_GamebreakerScene_sState.mUnknown14[i]) == 0) {
+                    AnmsWaitSceneLoad((unsigned char)_GamebreakerScene_sState.mUnknown14[i]);
                 }
-                AnmsEndScene(lbl_8030F42C.mUnknown14[i]);
-                lbl_8030F42C.mpUnknown24[i] = 0;
-                lbl_8030F42C.mUnknown1C[i] = 0;
+                AnmsEndScene(_GamebreakerScene_sState.mUnknown14[i]);
+                _GamebreakerScene_sState.mpUnknown24[i] = 0;
+                _GamebreakerScene_sState.mUnknown1C[i] = 0;
             }
         }
-        lbl_803EAA84 = 0;
-        lbl_803EAA85 = 0;
+        _GamebreakerScene_bQueued = 0;
+        _GamebreakerScene_bStarted = 0;
         GamebreakerSceneResetCamera();
         if (skipPlayerReset == 0) {
             GamebreakerSceneHandOffBall();
@@ -20057,12 +20057,12 @@ extern "C" void GamebreakerSceneEnd(int skipPlayerReset)
 
 extern "C" int GamebreakerSceneIsStepReady(void)
 {
-    return AnmsIsSceneLoaded(lbl_8030F42C.mUnknown14[lbl_8030F42C.mUnknownC]);
+    return AnmsIsSceneLoaded(_GamebreakerScene_sState.mUnknown14[_GamebreakerScene_sState.mUnknownC]);
 }
 
 extern "C" int GamebreakerSceneIsRunning(void)
 {
-    return lbl_803EAA85;
+    return _GamebreakerScene_bStarted;
 }
 
 extern "C" void GamebreakerSceneStart(void)
@@ -20074,29 +20074,29 @@ extern "C" void GamebreakerSceneStart(void)
     PlyrCtrlReleaseAll();
     GamebreakerSceneResetPlayerStates();
     GamebreakerSceneStartStep();
-    lbl_803EAA85 = 1;
+    _GamebreakerScene_bStarted = 1;
 }
 
 extern "C" int GamebreakerSceneUpdate(void)
 {
-    int result = AnmsUpdateScene(lbl_8030F42C.mUnknown14[lbl_8030F42C.mUnknownC]);
+    int result = AnmsUpdateScene(_GamebreakerScene_sState.mUnknown14[_GamebreakerScene_sState.mUnknownC]);
 
     if (result == 0) {
-        AnmsStopCastAnims(lbl_8030F42C.mUnknown14[lbl_8030F42C.mUnknownC]);
-        AnmsReleaseCastStates(lbl_8030F42C.mUnknown14[lbl_8030F42C.mUnknownC]);
-        AnmsEndScene(lbl_8030F42C.mUnknown14[lbl_8030F42C.mUnknownC]);
-        lbl_8030F42C.mUnknown1C[lbl_8030F42C.mUnknownC] = result;
-        lbl_8030F42C.mUnknownC = (lbl_8030F42C.mUnknownC + 1) & 1;
-        if (++lbl_8030F42C.mUnknown4 <= 5 &&
-            lbl_802D7F14[lbl_8030F42C.mUnknown0][lbl_8030F42C.mUnknown4] != -1) {
-            lbl_8030F42C.mUnknown8++;
-            lbl_8030F42C.mUnknown10 = (lbl_8030F42C.mUnknown10 + 1) & 1;
-            if (lbl_8030F42C.mUnknown8 <= 5 &&
-                lbl_802D7F14[lbl_8030F42C.mUnknown0][lbl_8030F42C.mUnknown8] != -1) {
-                lbl_8030F42C.mUnknown14[lbl_8030F42C.mUnknown10] =
-                    GamebreakerSceneRequestLoad(1, lbl_802D7F14[lbl_8030F42C.mUnknown0][lbl_8030F42C.mUnknown8],
-                                lbl_8030F42C.mpUnknown24[lbl_8030F42C.mUnknown10], 0x19800);
-                lbl_8030F42C.mUnknown1C[lbl_8030F42C.mUnknown10] = 1;
+        AnmsStopCastAnims(_GamebreakerScene_sState.mUnknown14[_GamebreakerScene_sState.mUnknownC]);
+        AnmsReleaseCastStates(_GamebreakerScene_sState.mUnknown14[_GamebreakerScene_sState.mUnknownC]);
+        AnmsEndScene(_GamebreakerScene_sState.mUnknown14[_GamebreakerScene_sState.mUnknownC]);
+        _GamebreakerScene_sState.mUnknown1C[_GamebreakerScene_sState.mUnknownC] = result;
+        _GamebreakerScene_sState.mUnknownC = (_GamebreakerScene_sState.mUnknownC + 1) & 1;
+        if (++_GamebreakerScene_sState.mUnknown4 <= 5 &&
+            _Gamebreaker_aSceneIds[_GamebreakerScene_sState.mUnknown0][_GamebreakerScene_sState.mUnknown4] != -1) {
+            _GamebreakerScene_sState.mUnknown8++;
+            _GamebreakerScene_sState.mUnknown10 = (_GamebreakerScene_sState.mUnknown10 + 1) & 1;
+            if (_GamebreakerScene_sState.mUnknown8 <= 5 &&
+                _Gamebreaker_aSceneIds[_GamebreakerScene_sState.mUnknown0][_GamebreakerScene_sState.mUnknown8] != -1) {
+                _GamebreakerScene_sState.mUnknown14[_GamebreakerScene_sState.mUnknown10] =
+                    GamebreakerSceneRequestLoad(1, _Gamebreaker_aSceneIds[_GamebreakerScene_sState.mUnknown0][_GamebreakerScene_sState.mUnknown8],
+                                _GamebreakerScene_sState.mpUnknown24[_GamebreakerScene_sState.mUnknown10], 0x19800);
+                _GamebreakerScene_sState.mUnknown1C[_GamebreakerScene_sState.mUnknown10] = 1;
             }
             result = GamebreakerSceneStartStep();
         }
@@ -20121,7 +20121,7 @@ extern "C" void GamebreakerSceneHandOffBall(void)
     int team;
     int index;
 
-    pCarrier = (Object_80039F5C *)AnmsGetPinnedPlayer(AnmsGetPinnedTagIndex(lbl_802D7F14[lbl_8030F42C.mUnknown0][6]));
+    pCarrier = (Object_80039F5C *)AnmsGetPinnedPlayer(AnmsGetPinnedTagIndex(_Gamebreaker_aSceneIds[_GamebreakerScene_sState.mUnknown0][6]));
     BallGiveToPlayer(BallGetCurrent(), pCarrier);
     pCarrier->mFlags &= ~4;
 
@@ -20277,8 +20277,8 @@ static inline void _ScrimAssert(int)
 
 extern "C" void GamebreakerSceneAdjustSpot(FieldPoint_t *pOut)
 {
-    int midRound = lbl_8030F42C.mUnknown0 >= 3 && lbl_8030F42C.mUnknown0 <= 5;
-    int first = lbl_8030F42C.mUnknown4 == 0;
+    int midRound = _GamebreakerScene_sState.mUnknown0 >= 3 && _GamebreakerScene_sState.mUnknown0 <= 5;
+    int first = _GamebreakerScene_sState.mUnknown4 == 0;
     FieldPoint_t pos = ScrmGetBallSpot();
     float y = pos.mY;
     float d;
@@ -20291,10 +20291,10 @@ extern "C" void GamebreakerSceneAdjustSpot(FieldPoint_t *pOut)
         return;
     }
     d = ScrmGetGoalLineY() - y;
-    switch (lbl_8030F42C.mUnknown0) {
+    switch (_GamebreakerScene_sState.mUnknown0) {
     case 5:
         if (d > 6.0f) {
-            if (lbl_8030F42C.mUnknown4 > 2) {
+            if (_GamebreakerScene_sState.mUnknown4 > 2) {
                 pOut->mY += d - 6.0f;
             }
         } else if (d < 0.75f) {
@@ -20315,9 +20315,9 @@ extern "C" void GamebreakerSceneAdjustSpot(FieldPoint_t *pOut)
         break;
     case 7:
         if (d < 10.33f) {
-            if (lbl_8030F42C.mUnknown4 > 4) {
+            if (_GamebreakerScene_sState.mUnknown4 > 4) {
                 pOut->mY -= 10.33f - d;
-            } else if (lbl_8030F42C.mUnknown4 > 3) {
+            } else if (_GamebreakerScene_sState.mUnknown4 > 3) {
                 // FAKEMATCH: compiled-out assert that d is inside the 10.33 band; its 1.0f enters the pool before 0.5f
                 SCRIM_ASSERT(d / 10.33f < 1.0f);
                 pOut->mY -= (10.33f - d) * 0.5f;
@@ -20334,22 +20334,22 @@ extern "C" void GamebreakerSceneAdjustSpot(FieldPoint_t *pOut)
 
 extern "C" char *GamebreakerSceneGetBuffer(int index)
 {
-    return lbl_8030F42C.mpUnknown24[index];
+    return _GamebreakerScene_sState.mpUnknown24[index];
 }
 
 extern "C" void GameEndStopScenes(void)
 {
     ResSync(0);
-    if (lbl_803EAA88->mUnknown8 != -1) {
-        if (lbl_803EAA88->mUnknown4 > 1) {
-            AnmsStopCastAnims(lbl_803EAA88->mUnknown8);
+    if (_GameEnd_pState->mUnknown8 != -1) {
+        if (_GameEnd_pState->mUnknown4 > 1) {
+            AnmsStopCastAnims(_GameEnd_pState->mUnknown8);
         }
-        AnmsEndScene(lbl_803EAA88->mUnknown8);
-        lbl_803EAA88->mUnknown8 = -1;
+        AnmsEndScene(_GameEnd_pState->mUnknown8);
+        _GameEnd_pState->mUnknown8 = -1;
     }
-    if (lbl_803EAA88->mUnknownC != -1) {
-        AnmsEndScene(lbl_803EAA88->mUnknownC);
-        lbl_803EAA88->mUnknownC = -1;
+    if (_GameEnd_pState->mUnknownC != -1) {
+        AnmsEndScene(_GameEnd_pState->mUnknownC);
+        _GameEnd_pState->mUnknownC = -1;
     }
     AudmonEventPostArgs(109, 0, 0, 0, 0);
     AudmonEventPostArgs(109, 0, 1, 0, 0);
@@ -20357,8 +20357,8 @@ extern "C" void GameEndStopScenes(void)
 
 extern "C" void GameEndSetSingleBuffer(int value)
 {
-    lbl_803EAA98 = value;
-    lbl_803EAA94 = 0;
+    _GameEnd_bSingleBuffer = value;
+    _GameEnd_uBufferIndex = 0;
 }
 
 extern "C" void GameEndHideTeams(void)
@@ -20422,14 +20422,14 @@ extern "C" void GameEndLoadScene(int a, int b)
     pBuffer = 0;
     size = 0;
     if (b == 1) {
-        if (lbl_803EAA98 != 0) {
+        if (_GameEnd_bSingleBuffer != 0) {
             pBuffer = lbl_803EC960;
             size = 0x2C000;
         } else {
-            pBuffer = lbl_803EC964[lbl_803EAA94];
+            pBuffer = lbl_803EC964[_GameEnd_uBufferIndex];
             size = 0x16000;
-            if (++lbl_803EAA94 > 1) {
-                lbl_803EAA94 = 0;
+            if (++_GameEnd_uBufferIndex > 1) {
+                _GameEnd_uBufferIndex = 0;
             }
         }
     }
@@ -20439,40 +20439,40 @@ extern "C" void GameEndLoadScene(int a, int b)
     request.mUnknownE0.mUnknown0 = 1;
     request.mUnknownE0.mUnknown4.mWord = 1;
     request.mUnknownE0.mUnknown8.mWord = 0;
-    if (lbl_803EAA88->mUnknown16 >= 0) {
+    if (_GameEnd_pState->mUnknown16 >= 0) {
         request.mUnknown4 = 5;
     } else {
         request.mUnknown4 = 2;
     }
-    lbl_803EAA88->mUnknownC = AnmsStartScene(&request, pBuffer, size);
-    if (lbl_803EAA88->mUnknown16 >= 0) {
+    _GameEnd_pState->mUnknownC = AnmsStartScene(&request, pBuffer, size);
+    if (_GameEnd_pState->mUnknown16 >= 0) {
         ResSync(0);
     }
 }
 
 extern "C" void GameEndLoadNextScene(void)
 {
-    GameEndLoadScene(lbl_803EAA88->mpUnknown0->mEntries[lbl_803EAA90 + 1].mUnknown0,
-                lbl_803EAA88->mpUnknown0->mEntries[lbl_803EAA90 + 1].mUnknown4);
+    GameEndLoadScene(_GameEnd_pState->mpUnknown0->mEntries[_GameEnd_iSceneIndex + 1].mUnknown0,
+                _GameEnd_pState->mpUnknown0->mEntries[_GameEnd_iSceneIndex + 1].mUnknown4);
 }
 
 extern "C" void GameEndPlayLoadedScene(void)
 {
-    if (lbl_803EAA88->mUnknown4 != 13) {
+    if (_GameEnd_pState->mUnknown4 != 13) {
         CamGameResumeAll();
     }
-    AnmsCastStartedScene(lbl_803EAA88->mUnknownC);
-    lbl_803EAA88->mUnknown8 = lbl_803EAA88->mUnknownC;
-    lbl_803EAA88->mUnknownC = -1;
+    AnmsCastStartedScene(_GameEnd_pState->mUnknownC);
+    _GameEnd_pState->mUnknown8 = _GameEnd_pState->mUnknownC;
+    _GameEnd_pState->mUnknownC = -1;
 }
 
-extern "C" void GameEndCastScene(Entry_800AA80C *pEntries, int index)
+extern "C" void GameEndCastScene(GameEndSlot_t *pEntries, int index)
 {
     // FAKEMATCH: redundant zero initializer of the roster index; the second loop sets it again
     unsigned int i = 0;
     int winner = ScrmGetWinner();
 
-    if (!(lbl_803EAA88->mUnknown16 & 0x80)) {
+    if (!(_GameEnd_pState->mUnknown16 & 0x80)) {
         Actor_801C009C *pActor = AnmsGetScript(pEntries[index].mUnknown0, 5);
         GameEndHideTeams();
         for (unsigned int j = 0; j < pActor->mUnknown4; j++) {
@@ -20523,14 +20523,14 @@ extern "C" void GameEndCastScene(Entry_800AA80C *pEntries, int index)
     }
 }
 
-extern "C" void GameEndPostSceneSpeech(Entry_800AA80C *pEntries, int index)
+extern "C" void GameEndPostSceneSpeech(GameEndSlot_t *pEntries, int index)
 {
     Object_80039F5C *pObject = 0;
     Object_80039F5C *pOther = 0;
     Actor_801C009C *pActor;
     int key;
 
-    if (!(lbl_803EAA88->mUnknown16 & 0x80)) {
+    if (!(_GameEnd_pState->mUnknown16 & 0x80)) {
         pActor = AnmsGetScript(pEntries[index].mUnknown0, 5);
         key = AnmsBankGetEntryParam(5, (unsigned short)pEntries[index].mUnknown0);
     } else {
@@ -20541,29 +20541,29 @@ extern "C" void GameEndPostSceneSpeech(Entry_800AA80C *pEntries, int index)
     if (pActor->mUnknown4 > 1) {
         pOther = (Object_80039F5C *)AnmsGetPinnedPlayer(AnmsGetPinnedTagIndex(AnimSeqncrGetPlayerPtr(pActor, 1)->mUnknown0));
     }
-    if (!(lbl_803EAA88->mUnknown16 & 0x80)) {
+    if (!(_GameEnd_pState->mUnknown16 & 0x80)) {
         AnmsFindPlayerPair(key, &pObject, &pOther);
     }
     if (pObject != 0 && key != -1) {
-        AudmonEventPostId(107, &pObject->mMotion.mPos, pObject->mId, key, lbl_803EAA90 & 1,
+        AudmonEventPostId(107, &pObject->mMotion.mPos, pObject->mId, key, _GameEnd_iSceneIndex & 1,
                     pOther != 0 ? pOther->mId : 0);
     }
 }
 
-extern "C" void GameEndSceneOnBegin(Entry_800AA80C *pEntries, int index)
+extern "C" void GameEndSceneOnBegin(GameEndSlot_t *pEntries, int index)
 {
-    if (lbl_803EAA88->mUnknown14 != 0 && lbl_803EC960 != 0) {
-        int id = pEntries[lbl_803EAA90].mUnknown0;
+    if (_GameEnd_pState->mUnknown14 != 0 && lbl_803EC960 != 0) {
+        int id = pEntries[_GameEnd_iSceneIndex].mUnknown0;
 
         if (id != 9999) {
-            GameEndLoadScene(id, pEntries[lbl_803EAA90].mUnknown4);
-            GameEndCastScene(lbl_803EAA88->mpUnknown0->mEntries, index);
-            GameEndPostSceneSpeech(lbl_803EAA88->mpUnknown0->mEntries, index);
+            GameEndLoadScene(id, pEntries[_GameEnd_iSceneIndex].mUnknown4);
+            GameEndCastScene(_GameEnd_pState->mpUnknown0->mEntries, index);
+            GameEndPostSceneSpeech(_GameEnd_pState->mpUnknown0->mEntries, index);
         }
     }
 }
 
-extern "C" void GameEndSceneOnEnd(Entry_800AA80C *pEntries, int index)
+extern "C" void GameEndSceneOnEnd(GameEndSlot_t *pEntries, int index)
 {
     if (SpchIGGetSceneSpeaker() != 0) {
         AudmonEventPostId(109, 0, 0, 0, 0, 0);
@@ -20575,21 +20575,21 @@ extern "C" void GameEndSelectScene(GameEndPhase *p)
 {
     if (ChallengeIsActive() == 1 || p->SkipsCelebration() != 0
         || (ScrmGetWinner() == 2 && ScrmGetTeamScore(0) == ScrmGetTeamScore(1))) {
-        lbl_803EAA88->mUnknown4 = 3;
+        _GameEnd_pState->mUnknown4 = 3;
     } else {
         unsigned int mode = MiniGameGetType();
 
-        lbl_803EAA88->mpUnknown0 = lbl_803EAAA0;
+        _GameEnd_pState->mpUnknown0 = _GameEnd_pDefaultScenes;
         if (mode <= 2) {
-            lbl_803EAA88->mpUnknown0->mEntries[0].mUnknown0 = 2;
+            _GameEnd_pState->mpUnknown0->mEntries[0].mUnknown0 = 2;
         } else {
             int count = AnmsGetBankScriptCount(2);
 
             do {
-                lbl_803EAA88->mpUnknown0->mEntries[0].mUnknown0 = SyncRandGetRange(0, count);
-            } while (lbl_803EAA88->mpUnknown0->mEntries[0].mUnknown0 == 1);
+                _GameEnd_pState->mpUnknown0->mEntries[0].mUnknown0 = SyncRandGetRange(0, count);
+            } while (_GameEnd_pState->mpUnknown0->mEntries[0].mUnknown0 == 1);
         }
-        lbl_803EAA88->mUnknown4 = 0;
+        _GameEnd_pState->mUnknown4 = 0;
     }
 }
 
@@ -20597,17 +20597,17 @@ extern "C" int GameEndSetupStoryScene(void *p)
 {
     int i;
 
-    lbl_803EAA88->mpUnknown0 = &lbl_802D8194;
+    _GameEnd_pState->mpUnknown0 = &_GameEnd_sStoryScene;
     for (i = 0; i <= 4; i++) {
-        int value = AnmsGetLineupId(lbl_803EAA88->mUnknown16, i);
+        int value = AnmsGetLineupId(_GameEnd_pState->mUnknown16, i);
 
         if (value == -1) {
-            lbl_803EAA88->mpUnknown0->mEntries[i].mUnknown0 = 9999;
+            _GameEnd_pState->mpUnknown0->mEntries[i].mUnknown0 = 9999;
         } else {
-            lbl_803EAA88->mpUnknown0->mEntries[i].mUnknown0 = value;
+            _GameEnd_pState->mpUnknown0->mEntries[i].mUnknown0 = value;
         }
     }
-    lbl_803EAA99 = 1;
+    _GameEnd_bStoryScene = 1;
     GameEndSetSingleBuffer(1);
     return 1;
 }
@@ -20630,7 +20630,7 @@ extern "C" void GameEndClearPlayerMessages(void)
 /* Event callback registered through CallbackListAdd; the float is not read. */
 extern "C" void GameEndOnSkipEvent(int a, unsigned int value, float unused)
 {
-    if (lbl_803EAA88->mUnknown15 == 0) {
+    if (_GameEnd_pState->mUnknown15 == 0) {
         switch ((unsigned int)value) {
         case 0:
         case 6:
@@ -20641,17 +20641,17 @@ extern "C" void GameEndOnSkipEvent(int a, unsigned int value, float unused)
         case 11:
         case 12:
         case 13:
-            if (lbl_803EAA88->mUnknown10 > 90) {
-                switch (lbl_803EAA88->mUnknown4) {
+            if (_GameEnd_pState->mUnknown10 > 90) {
+                switch (_GameEnd_pState->mUnknown4) {
                 case 3:
                     break;
                 case 13:
                 case 14:
                 case 15:
-                    if (GameModeTypeIsSpecial() == 0 && lbl_803EAA99 == 0) {
+                    if (GameModeTypeIsSpecial() == 0 && _GameEnd_bStoryScene == 0) {
                         GameEndResetPlayerStates();
                         GameEndStopScenes();
-                        lbl_803EAA88->mUnknown4 = 16;
+                        _GameEnd_pState->mUnknown4 = 16;
                     }
                     break;
                 case 0:
@@ -20660,7 +20660,7 @@ extern "C" void GameEndOnSkipEvent(int a, unsigned int value, float unused)
                     if (GameModeTypeIsSpecial() == 0) {
                         GameEndResetPlayerStates();
                         GameEndStopScenes();
-                        lbl_803EAA88->mUnknown4 = 3;
+                        _GameEnd_pState->mUnknown4 = 3;
                     }
                     break;
                 }
@@ -20673,21 +20673,21 @@ extern "C" void GameEndOnSkipEvent(int a, unsigned int value, float unused)
 extern "C" void GameEndAdvanceScene(void)
 {
     GameEndClearPlayerMessages();
-    AnmsStopCastAnims(lbl_803EAA88->mUnknown8);
-    AnmsReleaseCastStates(lbl_803EAA88->mUnknown8);
-    AnmsEndScene(lbl_803EAA88->mUnknown8);
-    AnmsCastStartedScene(lbl_803EAA88->mUnknownC);
-    lbl_803EAA88->mUnknown8 = lbl_803EAA88->mUnknownC;
-    lbl_803EAA88->mUnknownC = -1;
-    AnmsUpdateScene(lbl_803EAA88->mUnknown8);
-    AnmsUpdateScene(lbl_803EAA88->mUnknown8);
+    AnmsStopCastAnims(_GameEnd_pState->mUnknown8);
+    AnmsReleaseCastStates(_GameEnd_pState->mUnknown8);
+    AnmsEndScene(_GameEnd_pState->mUnknown8);
+    AnmsCastStartedScene(_GameEnd_pState->mUnknownC);
+    _GameEnd_pState->mUnknown8 = _GameEnd_pState->mUnknownC;
+    _GameEnd_pState->mUnknownC = -1;
+    AnmsUpdateScene(_GameEnd_pState->mUnknown8);
+    AnmsUpdateScene(_GameEnd_pState->mUnknown8);
 }
 
 extern "C" int GameEndIsScenePlaying(void)
 {
     int result = 0;
 
-    if (lbl_803EAA88->mUnknown8 != -1 && AnmsUpdateScene(lbl_803EAA88->mUnknown8) != 0) {
+    if (_GameEnd_pState->mUnknown8 != -1 && AnmsUpdateScene(_GameEnd_pState->mUnknown8) != 0) {
         result = 1;
     }
     return result;
@@ -20697,8 +20697,8 @@ extern "C" int GameEndIsNextSceneLoaded(void)
 {
     int result = 1;
 
-    if (lbl_803EAA88->mUnknownC != -1) {
-        result = AnmsIsSceneLoaded(lbl_803EAA88->mUnknownC);
+    if (_GameEnd_pState->mUnknownC != -1) {
+        result = AnmsIsSceneLoaded(_GameEnd_pState->mUnknownC);
     }
     return result;
 }
@@ -20709,9 +20709,9 @@ extern "C" void GameEndInitBuffers(void)
 
     lbl_803EC960 = GamebreakerSceneGetBuffer(0);
     if (lbl_803EC960 != 0) {
-        lbl_803EAA88->mUnknown14 = 1;
+        _GameEnd_pState->mUnknown14 = 1;
     } else {
-        lbl_803EAA88->mUnknown14 = 0;
+        _GameEnd_pState->mUnknown14 = 0;
     }
     unsigned int size = 0x16000;
 
@@ -20762,16 +20762,16 @@ int GameEndPhase::SkipsCelebration()
 extern "C" void GameEndSetPhase(GameEndPhase *pObject)
 {
     if (pObject == 0) {
-        lbl_803EAA8C = &lbl_803EC904;
+        gGameEndPhase = &lbl_803EC904;
     } else {
-        lbl_803EAA8C = pObject;
+        gGameEndPhase = pObject;
     }
 }
 
 void GameEndPhase::InitState()
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAA88, sizeof(Block_800AACD4), 0, 0x67656E64);
-    Block_800AACD4 *pBlock = (Block_800AACD4 *)SyncStateGetData(pHandle);
+    void *pHandle = SyncStateRegister(0, (void **)&_GameEnd_pState, sizeof(GameEndState_t), 0, 0x67656E64);
+    GameEndState_t *pBlock = (GameEndState_t *)SyncStateGetData(pHandle);
 
     pBlock->mUnknown4 = 0;
     pBlock->mpUnknown0 = 0;
@@ -20786,15 +20786,15 @@ void GameEndPhase::Shutdown()
 void GameEndPhase::OnEnter(float dt)
 {
     GameRestartClearFlag();
-    lbl_803EAA99 = 0;
-    lbl_803EAA88->mUnknown10 = 0;
+    _GameEnd_bStoryScene = 0;
+    _GameEnd_pState->mUnknown10 = 0;
     CallbackListAdd(GameEndOnSkipEvent);
     AudmonEventPost(131, 0);
     ReplayHandleCommand(gpReplay, 3, 0);
-    lbl_803EAA88->mUnknown4 = 19;
-    lbl_803EAA88->mUnknown15 = InGameIsDemo();
-    lbl_803EAA88->mUnknown16 = lbl_803EAA88->mUnknownC = lbl_803EAA88->mUnknown8 = -1;
-    lbl_803EAA88->mUnknown17 = 0;
+    _GameEnd_pState->mUnknown4 = 19;
+    _GameEnd_pState->mUnknown15 = InGameIsDemo();
+    _GameEnd_pState->mUnknown16 = _GameEnd_pState->mUnknownC = _GameEnd_pState->mUnknown8 = -1;
+    _GameEnd_pState->mUnknown17 = 0;
     GameEndSelectScene(this);
     PlyrObjsSetDrawFlag(0);
     GameEndInitBuffers();
@@ -20804,23 +20804,23 @@ void GameEndPhase::OnEnter(float dt)
 extern "C" int GameEndStartSceneTable(void *p, float dt)
 {
     int result = 0;
-    Table_800AA80C *pTable;
+    GameEndScene_t *pTable;
 
-    if (lbl_803EAA88->mpUnknown0 != 0) {
-        lbl_803EAA90 = 0;
+    if (_GameEnd_pState->mpUnknown0 != 0) {
+        _GameEnd_iSceneIndex = 0;
         GameEndSetSingleBuffer(0);
-        pTable = lbl_803EAA88->mpUnknown0;
+        pTable = _GameEnd_pState->mpUnknown0;
         if (pTable->mpCallback0 != 0) {
-            pTable->mpCallback0(pTable->mEntries, lbl_803EAA90);
-            if (lbl_803EAA88->mUnknown14 == 0) {
+            pTable->mpCallback0(pTable->mEntries, _GameEnd_iSceneIndex);
+            if (_GameEnd_pState->mUnknown14 == 0) {
                 GameEndResetPlayerStates();
                 return 0;
             }
         }
-        pTable = lbl_803EAA88->mpUnknown0;
+        pTable = _GameEnd_pState->mpUnknown0;
         if (pTable->mpCallback4 != 0) {
             result = 1;
-            pTable->mpCallback4(pTable->mEntries, lbl_803EAA90);
+            pTable->mpCallback4(pTable->mEntries, _GameEnd_iSceneIndex);
         } else {
             result = 2;
         }
@@ -20852,21 +20852,21 @@ extern "C" int GameEndUpdateScenes(void *p, float dt)
     int result = 2;
 
     if (GameEndIsScenePlaying() == 0) {
-        lbl_803EAA90++;
-        if (lbl_803EAA88->mpUnknown0->mEntries[lbl_803EAA90].mUnknown0 == 9999) {
-            Table_800AA80C *pTable;
+        _GameEnd_iSceneIndex++;
+        if (_GameEnd_pState->mpUnknown0->mEntries[_GameEnd_iSceneIndex].mUnknown0 == 9999) {
+            GameEndScene_t *pTable;
 
             AnmsSetForceNoCollision(0);
-            pTable = lbl_803EAA88->mpUnknown0;
+            pTable = _GameEnd_pState->mpUnknown0;
             if (pTable->mpCallback8 != 0) {
-                pTable->mpCallback8(pTable->mEntries, lbl_803EAA90);
+                pTable->mpCallback8(pTable->mEntries, _GameEnd_iSceneIndex);
             }
             result = 0;
         } else {
-            GameEndCastScene(lbl_803EAA88->mpUnknown0->mEntries, lbl_803EAA90);
+            GameEndCastScene(_GameEnd_pState->mpUnknown0->mEntries, _GameEnd_iSceneIndex);
             GameEndAdvanceScene();
             GameEndLoadNextScene();
-            GameEndPostSceneSpeech(lbl_803EAA88->mpUnknown0->mEntries, lbl_803EAA90);
+            GameEndPostSceneSpeech(_GameEnd_pState->mpUnknown0->mEntries, _GameEnd_iSceneIndex);
         }
     }
     return result;
@@ -20875,7 +20875,7 @@ extern "C" int GameEndUpdateScenes(void *p, float dt)
 extern "C" int GameEndHandleChallenge(void *p, float dt)
 {
     if (ChallengeIsActive() != 0) {
-        lbl_803EAA88->mUnknown4 = 16;
+        _GameEnd_pState->mUnknown4 = 16;
         HudPost3AOff();
         if (InGamePauseIsRestart() != 0) {
             GameRestart();
@@ -20922,7 +20922,7 @@ extern "C" int GameEndWaitSummary(GameEndPhase *p, float dt)
 
 extern "C" void GameEndStartFeatAwards(void *p)
 {
-    lbl_803EAA9C = 0;
+    _GameEnd_uFeatIndex = 0;
     FeatAwardAfterGame();
 }
 
@@ -20930,24 +20930,24 @@ extern "C" int GameEndShowFeatAwards(void *p, float dt)
 {
     int result = 0;
 
-    if (lbl_803EAA9C < FeatGetAwardedCount()) {
+    if (_GameEnd_uFeatIndex < FeatGetAwardedCount()) {
         int args[3];
 
         result = 1;
-        FeatGetAwarded(lbl_803EAA9C, &lbl_8030F45C);
-        lbl_8030F504.mpText = lbl_8030F45C.mName;
-        lbl_8030F504.mLength = strlen(lbl_8030F45C.mName);
-        lbl_8030F510.mpText = lbl_8030F45C.mText;
-        lbl_8030F510.mLength = strlen(lbl_8030F45C.mText);
-        args[0] = (int)&lbl_8030F504;
-        args[1] = (int)&lbl_8030F510;
-        args[2] = lbl_8030F45C.mCredits;
+        FeatGetAwarded(_GameEnd_uFeatIndex, &_GameEnd_sFeatAward);
+        _GameEnd_sFeatNameArg.mpText = _GameEnd_sFeatAward.mName;
+        _GameEnd_sFeatNameArg.mLength = strlen(_GameEnd_sFeatAward.mName);
+        _GameEnd_sFeatTextArg.mpText = _GameEnd_sFeatAward.mText;
+        _GameEnd_sFeatTextArg.mLength = strlen(_GameEnd_sFeatAward.mText);
+        args[0] = (int)&_GameEnd_sFeatNameArg;
+        args[1] = (int)&_GameEnd_sFeatTextArg;
+        args[2] = _GameEnd_sFeatAward.mCredits;
         PauseOpenScreenArgs(1, 20, -1, 3, args, 1);
-        lbl_803EAA9C++;
+        _GameEnd_uFeatIndex++;
     } else {
         FeatClearAwarded();
-        lbl_803EAA9A = 0;
-        lbl_803EAA9C = 0;
+        _GameEnd_bFeatAwardsShowing = 0;
+        _GameEnd_uFeatIndex = 0;
         UISUnloadScreen(gUISMainInfo, 1, 20, 1);
     }
     return result;
@@ -20966,7 +20966,7 @@ extern "C" int GameEndUpdateLeaderScene(void *p, float dt)
     int result = 0;
 
     if (InGameEndGameIsOpen() != 0) {
-        if (AnmsUpdateScene(lbl_803EAA88->mUnknown8) == 0) {
+        if (AnmsUpdateScene(_GameEnd_pState->mUnknown8) == 0) {
             Message_800F01CC message;
             Object_80039F5C *pObject;
 
@@ -20987,19 +20987,19 @@ extern "C" int GameEndUpdateLeaderScene(void *p, float dt)
 
 void GameEndPhase::OnUpdate(float dt)
 {
-    lbl_803EAA88->mUnknown10++;
-    switch (lbl_803EAA88->mUnknown4) {
+    _GameEnd_pState->mUnknown10++;
+    switch (_GameEnd_pState->mUnknown4) {
     case 0:
         HudPost3AOff();
         switch (GameEndStartSceneTable(this, dt)) {
         case 0:
-            lbl_803EAA88->mUnknown4 = 3;
+            _GameEnd_pState->mUnknown4 = 3;
             break;
         case 1:
-            lbl_803EAA88->mUnknown4 = 1;
+            _GameEnd_pState->mUnknown4 = 1;
             break;
         case 2:
-            lbl_803EAA88->mUnknown4 = 2;
+            _GameEnd_pState->mUnknown4 = 2;
             break;
         }
         break;
@@ -21007,17 +21007,17 @@ void GameEndPhase::OnUpdate(float dt)
         if (GameEndWaitSceneLoad(this, dt) == 1) {
             break;
         }
-        lbl_803EAA88->mUnknown4 = 2;
+        _GameEnd_pState->mUnknown4 = 2;
     case 2:
         if (GameEndUpdateScenes(this, dt) == 2) {
             break;
         }
-        lbl_803EAA88->mUnknown4 = 3;
+        _GameEnd_pState->mUnknown4 = 3;
     case 3:
         if (GameEndHandleChallenge(this, dt) != 0) {
             break;
         }
-        lbl_803EAA88->mUnknown4 = 4;
+        _GameEnd_pState->mUnknown4 = 4;
     case 4:
         SndgNullHook();
         if (InGameIsDemo() != 0) {
@@ -21028,13 +21028,13 @@ void GameEndPhase::OnUpdate(float dt)
             break;
         }
         HideEndScreen();
-        lbl_803EAA88->mUnknown4 = 5;
+        _GameEnd_pState->mUnknown4 = 5;
     case 5:
         GameEndOpenSummary(this);
         if (SkipsLeaderScene() == 0) {
             GameEndLoadLeaderScene();
         }
-        lbl_803EAA88->mUnknown4 = 6;
+        _GameEnd_pState->mUnknown4 = 6;
         break;
     case 6:
         if (GameEndWaitSummary(this, dt) != 0) {
@@ -21042,40 +21042,40 @@ void GameEndPhase::OnUpdate(float dt)
         }
         if (GameModeTypeIsSpecial() != 0) {
             if (SkipsLeaderScene() != 0) {
-                lbl_803EAA88->mUnknown4 = 13;
+                _GameEnd_pState->mUnknown4 = 13;
             } else {
-                lbl_803EAA88->mUnknown4 = 11;
+                _GameEnd_pState->mUnknown4 = 11;
             }
             break;
         }
-        lbl_803EAA88->mUnknown4 = 7;
+        _GameEnd_pState->mUnknown4 = 7;
     case 7:
         GameEndStartFeatAwards(this);
-        lbl_803EAA88->mUnknown4 = 8;
+        _GameEnd_pState->mUnknown4 = 8;
     case 8:
         if (GameEndShowFeatAwards(this, dt) != 0) {
             break;
         }
         if (SkipsLeaderScene() != 0) {
-            lbl_803EAA88->mUnknown4 = 13;
+            _GameEnd_pState->mUnknown4 = 13;
             break;
         }
-        lbl_803EAA88->mUnknown4 = 11;
+        _GameEnd_pState->mUnknown4 = 11;
     case 11:
         GameEndStartLeaderScene(this);
-        lbl_803EAA88->mUnknown4 = 12;
+        _GameEnd_pState->mUnknown4 = 12;
     case 12:
         if (GameEndUpdateLeaderScene(this, dt) != 0) {
             break;
         }
         if (GameModeTypeGet() != 8) {
-            lbl_803EAA88->mUnknown4 = 13;
+            _GameEnd_pState->mUnknown4 = 13;
         } else {
-            lbl_803EAA88->mUnknown4 = 16;
+            _GameEnd_pState->mUnknown4 = 16;
         }
     case 13:
-        if (lbl_803EAA88->mUnknown4 == 13) {
-            lbl_803EAA88->mUnknown16 = -1;
+        if (_GameEnd_pState->mUnknown4 == 13) {
+            _GameEnd_pState->mUnknown16 = -1;
             if (ScrmGetWinner() == 1) {
                 StevRow_t *pRow = StoryEventsGetCurrentEvent();
 
@@ -21083,10 +21083,10 @@ void GameEndPhase::OnUpdate(float dt)
                     pRow = StoryTournamentGetEvent();
                 }
                 if (pRow != 0) {
-                    lbl_803EAA88->mUnknown16 = pRow->mCsos;
+                    _GameEnd_pState->mUnknown16 = pRow->mCsos;
                 }
             }
-            if (lbl_803EAA88->mUnknown16 >= 0) {
+            if (_GameEnd_pState->mUnknown16 >= 0) {
                 GameEndStopScenes();
                 AnmsSetForceNoCollision(1);
                 if (ScrmIsFieldFlipped() != 0) {
@@ -21095,44 +21095,44 @@ void GameEndPhase::OnUpdate(float dt)
                 if (GameEndSetupStoryScene(this) != 0) {
                     switch (GameEndStartSceneTable(this, dt)) {
                     case 0:
-                        lbl_803EAA88->mUnknown4 = 16;
+                        _GameEnd_pState->mUnknown4 = 16;
                         break;
                     case 1:
-                        lbl_803EAA88->mUnknown4 = 14;
-                        lbl_803EAA88->mUnknown17 = 1;
+                        _GameEnd_pState->mUnknown4 = 14;
+                        _GameEnd_pState->mUnknown17 = 1;
                         break;
                     case 2:
-                        lbl_803EAA88->mUnknown4 = 15;
-                        lbl_803EAA88->mUnknown17 = 1;
+                        _GameEnd_pState->mUnknown4 = 15;
+                        _GameEnd_pState->mUnknown17 = 1;
                         break;
                     }
                 } else {
-                    lbl_803EAA88->mUnknown16 = -1;
+                    _GameEnd_pState->mUnknown16 = -1;
                 }
             }
-            if (lbl_803EAA88->mUnknown16 & 0x80) {
-                lbl_803EAA88->mUnknown4 = 16;
+            if (_GameEnd_pState->mUnknown16 & 0x80) {
+                _GameEnd_pState->mUnknown4 = 16;
             }
             break;
         }
     case 14:
-        if (lbl_803EAA88->mUnknown4 == 14) {
+        if (_GameEnd_pState->mUnknown4 == 14) {
             if (GameEndWaitSceneLoad(this, dt) == 1) {
                 break;
             }
-            lbl_803EAA88->mUnknown4 = 15;
+            _GameEnd_pState->mUnknown4 = 15;
         }
     case 15:
-        if (lbl_803EAA88->mUnknown4 == 15) {
+        if (_GameEnd_pState->mUnknown4 == 15) {
             if (GameEndUpdateScenes(this, dt) == 2) {
                 break;
             }
-            lbl_803EAA88->mUnknown4 = 16;
+            _GameEnd_pState->mUnknown4 = 16;
             break;
         }
     case 16:
         GameEndStopScenes();
-        lbl_803EAA88->mUnknown16 = -1;
+        _GameEnd_pState->mUnknown16 = -1;
         GameEndSetSingleBuffer(0);
         GameEndShowTeams();
         SndgNullHook();
@@ -21145,7 +21145,7 @@ void GameEndPhase::OnUpdate(float dt)
             StoryTournamentOnGameEnd();
             PlyrNameTagEnable(0);
             FieldLinesEnable(0);
-            if (MiniGameGetType() != 15 && lbl_803EAA88->mUnknown17 == 0) {
+            if (MiniGameGetType() != 15 && _GameEnd_pState->mUnknown17 == 0) {
                 PlayerObjSetDrawReady(0);
             }
             InGameStop();
@@ -21153,7 +21153,7 @@ void GameEndPhase::OnUpdate(float dt)
         }
         PlayerObjSetDrawReady(1);
         ScreenTransStart(6, 60, 0, 0);
-        lbl_803EAA88->mUnknown4 = 17;
+        _GameEnd_pState->mUnknown4 = 17;
     case 17:
         GameEndStartExit(this, dt);
         break;
@@ -21180,22 +21180,22 @@ void GameEndPhase::OnExit()
         HudStop();
     }
     GameEndStopScenes();
-    lbl_803EAA99 = 0;
+    _GameEnd_bStoryScene = 0;
     AnmsQueueFlush();
-    GameEndCleanupPhase(lbl_803EAA8C);
+    GameEndCleanupPhase(gGameEndPhase);
     CallbackListRemove(GameEndOnSkipEvent);
     BallGetModel(BallGetCurrent())->mUnknown20 |= 1;
     BallGetModel(BallGetCurrent())->mUnknown20 &= ~2;
     PlyrObjsSetDrawFlag(1);
     AnmsPauseUnblock();
-    lbl_803EAA88->mUnknown4 = 19;
-    lbl_803EAA88->mpUnknown0 = 0;
+    _GameEnd_pState->mUnknown4 = 19;
+    _GameEnd_pState->mpUnknown0 = 0;
 }
 
 extern "C" float GameEndGetNearClip(GameEndPhase *p)
 {
     float result = 0.1f;
-    Table_800AA80C *pTable = lbl_803EAA88->mpUnknown0;
+    GameEndScene_t *pTable = _GameEnd_pState->mpUnknown0;
 
     if (pTable != 0) {
         result = pTable->mUnknown84;
@@ -21264,16 +21264,16 @@ extern "C" void GameEndSetupLeaderScene(void)
     pObject1->mMotion.mPos.mY = 0.75f;
     pObject0->mMotion.mPos.mY = 0.75f;
     PlayerObjSetDrawReady(1);
-    AnmsCastStartedScene(lbl_803EAA88->mUnknownC);
-    lbl_803EAA88->mUnknown8 = lbl_803EAA88->mUnknownC;
-    lbl_803EAA88->mUnknownC = -1;
-    AnmsUpdateScene(lbl_803EAA88->mUnknown8);
-    AnmsUpdateScene(lbl_803EAA88->mUnknown8);
+    AnmsCastStartedScene(_GameEnd_pState->mUnknownC);
+    _GameEnd_pState->mUnknown8 = _GameEnd_pState->mUnknownC;
+    _GameEnd_pState->mUnknownC = -1;
+    AnmsUpdateScene(_GameEnd_pState->mUnknown8);
+    AnmsUpdateScene(_GameEnd_pState->mUnknown8);
 }
 
 extern "C" int GameEndAllowsSimulation(GameEndPhase *p)
 {
-    int value = lbl_803EAA88->mUnknown4;
+    int value = _GameEnd_pState->mUnknown4;
 
     return value <= 2 || value == 6 || value == 7 || value == 8 || value == 9 || value == 10
         || value == 11 || value == 12 || value <= 15;
@@ -21281,23 +21281,23 @@ extern "C" int GameEndAllowsSimulation(GameEndPhase *p)
 
 extern "C" int GameEndIsOutsideSummary(GameEndPhase *p)
 {
-    return lbl_803EAA88->mUnknown4 < 5 || lbl_803EAA88->mUnknown4 > 12;
+    return _GameEnd_pState->mUnknown4 < 5 || _GameEnd_pState->mUnknown4 > 12;
 }
 
 extern "C" int GameEndGetSceneParity(void)
 {
-    return lbl_803EAA90 & 1;
+    return _GameEnd_iSceneIndex & 1;
 }
 
-extern "C" void GameSkillReadOption(Block_800ABD1C *p)
+extern "C" void GameSkillReadOption(GameSkillState_t *p)
 {
     p->mUnknown0 = GameOptionsGet(0);
 }
 
 extern "C" void GameSkillInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAAB8, sizeof(Block_800ABD1C), 0, 0x67736B6C);
-    Block_800ABD1C *p = (Block_800ABD1C *)SyncStateGetData(pHandle);
+    void *pHandle = SyncStateRegister(0, (void **)&_GameSkill_pState, sizeof(GameSkillState_t), 0, 0x67736B6C);
+    GameSkillState_t *p = (GameSkillState_t *)SyncStateGetData(pHandle);
 
     GameSkillReadOption(p);
     p->mUnknown4 = 1;
@@ -21310,7 +21310,7 @@ extern "C" void GameSkillShutdown(void)
 
 extern "C" void GameSkillRefresh(void)
 {
-    GameSkillReadOption(lbl_803EAAB8);
+    GameSkillReadOption(_GameSkill_pState);
 }
 
 extern "C" unsigned int GameSkillGetTeamLevel(int team)
@@ -21319,14 +21319,14 @@ extern "C" unsigned int GameSkillGetTeamLevel(int team)
         return 1;
     }
     if (PlyrCtrlGetTeamPad(team) != 255) {
-        return lbl_803EAAB8->mUnknown4;
+        return _GameSkill_pState->mUnknown4;
     }
-    return lbl_803EAAB8->mUnknown0;
+    return _GameSkill_pState->mUnknown0;
 }
 
 extern "C" void GameSkillResetUserLevel(void)
 {
-    lbl_803EAAB8->mUnknown4 = 1;
+    _GameSkill_pState->mUnknown4 = 1;
 }
 
 extern "C" short GameSkillAdjustRating(int team, int index, short value)
@@ -21338,17 +21338,17 @@ extern "C" short GameSkillAdjustRating(int team, int index, short value)
         case 0:
             break;
         case 1:
-            value = (short)(lbl_802D826C[index][0] * 255.0f + lbl_802D826C[index][1] * value);
+            value = (short)(_GameSkill_afLevel1Blend[index][0] * 255.0f + _GameSkill_afLevel1Blend[index][1] * value);
             break;
         case 2:
-            value = (short)(lbl_802D821C[index][0] * 255.0f + lbl_802D821C[index][1] * value);
+            value = (short)(_GameSkill_afLevel2Blend[index][0] * 255.0f + _GameSkill_afLevel2Blend[index][1] * value);
             break;
         }
     }
     return value;
 }
 
-extern "C" void GameSkillBoostEngageStrengths(int team, Block_800ABF00 *p)
+extern "C" void GameSkillBoostEngageStrengths(int team, GameSkillParams_t *p)
 {
     float d0;
     float d1;
@@ -21357,10 +21357,10 @@ extern "C" void GameSkillBoostEngageStrengths(int team, Block_800ABF00 *p)
 
     switch (GameSkillGetTeamLevel(team)) {
     case 0:
-        d0 = p->mUnknown18 * lbl_803EAAA8;
-        d1 = p->mUnknown1C * lbl_803EAAAC;
-        d2 = p->mUnknown20 * lbl_803EAAB0;
-        d3 = p->mUnknown24 * lbl_803EAAB4;
+        d0 = p->mUnknown18 * _GameSkill_fLevel0Scale18;
+        d1 = p->mUnknown1C * _GameSkill_fLevel0Scale1C;
+        d2 = p->mUnknown20 * _GameSkill_fLevel0Scale20;
+        d3 = p->mUnknown24 * _GameSkill_fLevel0Scale24;
         break;
     case 1:
         d0 = p->mUnknown18 * 0.05f;
@@ -21785,7 +21785,7 @@ extern "C" float GameSkillGetPlayBallThreshold(int team)
 
     switch (GameSkillGetTeamLevel(team)) {
     case 0:
-        result = lbl_803EAABC * 0.5f;
+        result = _GameSkill_fLevel0Factor * 0.5f;
         break;
     case 1:
         result = 0.25f;
@@ -21826,7 +21826,7 @@ extern "C" short GameSkillScaleMoveDelay(Object_80039F5C *p, short value)
     short result;
 
     if (GameSkillGetTeamLevel(p->mIdBytes[2]) == 0) {
-        result = (short)(value * lbl_803EAAC8);
+        result = (short)(value * _GameSkill_fMoveDelayScale);
     } else {
         result = value;
     }
@@ -21845,17 +21845,17 @@ extern "C" int GameSkillGetTackleTurnLimit(Object_80039F5C *p)
     switch (GameSkillGetTeamLevel(team)) {
     case 0:
         if (flag != 0) {
-            return (int)(lbl_803EAACC[0] * 46603.378f);
+            return (int)(_GameSkill_auTackleTurnLimit[0] * 46603.378f);
         }
-        return (int)(lbl_803EAACC[2] * 46603.378f);
+        return (int)(_GameSkill_auTackleTurnLimit[2] * 46603.378f);
     case 2:
         if (flag != 0) {
-            return (int)(lbl_803EAACC[2] * 46603.378f);
+            return (int)(_GameSkill_auTackleTurnLimit[2] * 46603.378f);
         }
-        return (int)(lbl_803EAACC[0] * 46603.378f);
+        return (int)(_GameSkill_auTackleTurnLimit[0] * 46603.378f);
     case 1:
     default:
-        return (int)(lbl_803EAACC[1] * 46603.378f);
+        return (int)(_GameSkill_auTackleTurnLimit[1] * 46603.378f);
     }
 }
 
@@ -22043,7 +22043,7 @@ extern "C" int GameSkillGetVisionAngle(int team, int flag)
 
 extern "C" void GamePlayUpdateFreeze(float dt)
 {
-    Block_800AD634 *p = lbl_803EAAD4;
+    GamePlayState_t *p = _GamePlay_pState;
 
     if (p != 0) {
         if (p->mUnknownC <= 0.0f) {
@@ -22080,7 +22080,7 @@ extern "C" void GamePlayUpdateSimulation(float dt)
     unsigned char active = 1;
 
     if (GamePlayGetMode() == 7) {
-        active = GameEndAllowsSimulation(lbl_803EAA8C);
+        active = GameEndAllowsSimulation(gGameEndPhase);
     }
     if (AnmsIsOverlayBusy() == 0 && active) {
         GamePlayTickObjects(dt);
@@ -22144,7 +22144,7 @@ extern "C" void GamePlayUpdateModels(float dt)
 }
 
 /* Enter, update and exit handlers of each game mode, indexed by mode (GamePlayInit). */
-static const Mode_80297FC8 lbl_80297FC8[11] = {
+static const GamePlayMode_t _GamePlay_aModeHandlers[11] = {
     {0, 0, 0},
     {(void (*)(float))_PreGamePhaseEnter, (void (*)(float))_PreGamePhaseUpdate, (void (*)(float))_PreGamePhaseExit},
     {(void (*)(float))_PreSnapPhaseEnter, (void (*)(float))_PreSnapPhaseUpdate, (void (*)(float))_PreSnapPhaseExit},
@@ -22160,56 +22160,56 @@ static const Mode_80297FC8 lbl_80297FC8[11] = {
 
 extern "C" void GamePlayInit(float dt)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAAD4, sizeof(Block_800AD634), 0, 0x67706C79);
-    Block_800AD634 *pBlock = (Block_800AD634 *)SyncStateGetData(pHandle);
+    void *pHandle = SyncStateRegister(0, (void **)&_GamePlay_pState, sizeof(GamePlayState_t), 0, 0x67706C79);
+    GamePlayState_t *pBlock = (GamePlayState_t *)SyncStateGetData(pHandle);
     void (*pEnter)(float);
 
     pBlock->mUnknown0 = 0;
     pBlock->mUnknown8 = 0;
-    pEnter = lbl_80297FC8[pBlock->mUnknown0].mpEnter;
+    pEnter = _GamePlay_aModeHandlers[pBlock->mUnknown0].mpEnter;
     if (pEnter != 0) {
         pEnter(dt);
     }
     SyncStateCommit(pHandle);
-    lbl_803EAB90->InitState();
-    lbl_803EABA4->InitState();
-    lbl_803EA9E4->InitState();
-    lbl_803EAB84->InitState();
-    lbl_803EAB38->InitState();
+    gPreGamePhase->InitState();
+    gPreSnapPhase->InitState();
+    gLivePlayPhase->InitState();
+    gPostPlayPhase->InitState();
+    gPlayCallPhase->InitState();
     gQuarterEndPhase->InitState();
-    lbl_803EAA8C->InitState();
+    gGameEndPhase->InitState();
     OvertimeInit();
     PlyrTurnAnimInit();
 }
 
 extern "C" void GamePlayShutdown(void)
 {
-    if (lbl_803EAAD4 != 0) {
-        void (*pExit)(float) = lbl_80297FC8[lbl_803EAAD4->mUnknown0].mpExit;
+    if (_GamePlay_pState != 0) {
+        void (*pExit)(float) = _GamePlay_aModeHandlers[_GamePlay_pState->mUnknown0].mpExit;
 
         if (pExit != 0) {
             pExit(1.0f);
         }
     }
-    lbl_803EAB90->Shutdown();
-    lbl_803EABA4->Shutdown();
-    lbl_803EAB38->Shutdown();
-    lbl_803EA9E4->Shutdown();
-    lbl_803EAB84->Shutdown();
-    lbl_803EAA8C->Shutdown();
+    gPreGamePhase->Shutdown();
+    gPreSnapPhase->Shutdown();
+    gPlayCallPhase->Shutdown();
+    gLivePlayPhase->Shutdown();
+    gPostPlayPhase->Shutdown();
+    gGameEndPhase->Shutdown();
     ConSetChannelInfo(-1, 2, (void *)PadInputRead);
 }
 
 extern "C" void GamePlayUpdate(float dt)
 {
-    if (lbl_803EAAD4->mUnknown8 != 0) {
+    if (_GamePlay_pState->mUnknown8 != 0) {
         CamGameProcess();
         GamePlayUpdateFreeze(dt);
     } else {
         void (*pUpdate)(float);
 
         GamePlayUpdateControllers(dt);
-        pUpdate = lbl_80297FC8[lbl_803EAAD4->mUnknown0].mpUpdate;
+        pUpdate = _GamePlay_aModeHandlers[_GamePlay_pState->mUnknown0].mpUpdate;
         if (pUpdate != 0) {
             pUpdate(dt);
         }
@@ -22222,15 +22222,15 @@ extern "C" void GamePlaySetMode(int mode, float dt)
     unsigned char busy = gQuarterEndPhase->IsWaiting();
 
     if (!busy) {
-        void (*pExit)(float) = lbl_80297FC8[lbl_803EAAD4->mUnknown0].mpExit;
+        void (*pExit)(float) = _GamePlay_aModeHandlers[_GamePlay_pState->mUnknown0].mpExit;
         void (*pEnter)(float);
 
         if (pExit != 0) {
             pExit(dt);
         }
-        pEnter = lbl_80297FC8[mode].mpEnter;
-        lbl_803EAAD4->mUnknown4 = lbl_803EAAD4->mUnknown0;
-        lbl_803EAAD4->mUnknown0 = mode;
+        pEnter = _GamePlay_aModeHandlers[mode].mpEnter;
+        _GamePlay_pState->mUnknown4 = _GamePlay_pState->mUnknown0;
+        _GamePlay_pState->mUnknown0 = mode;
         if (pEnter != 0) {
             pEnter(dt);
         }
@@ -22239,12 +22239,12 @@ extern "C" void GamePlaySetMode(int mode, float dt)
 
 extern "C" int GamePlayGetMode(void)
 {
-    return lbl_803EAAD4->mUnknown0;
+    return _GamePlay_pState->mUnknown0;
 }
 
 extern "C" void GamePlayStartFreeze(float value)
 {
-    Block_800AD634 *p = lbl_803EAAD4;
+    GamePlayState_t *p = _GamePlay_pState;
 
     if (p != 0 && value > 0.0f) {
         p->mUnknownC = value;
@@ -22314,7 +22314,7 @@ extern "C" void PlyrHandSetPoseFor(Object_80039F5C *p, int value, unsigned int d
 
 extern "C" void PlyrHandSetPoseByKey(Object_80039F5C *p, int key, unsigned int duration, int index)
 {
-    int value = lbl_802D82D4[key];
+    int value = _PlyrHand_aPoseByKey[key];
 
     if (p != 0) {
         PlyrHandSetPose(((Object_8003DEC4 *)p->mpUnknown4)->mUnknown116, value, duration, index);
@@ -22335,7 +22335,7 @@ extern "C" void PlyrHandOpcodeSetPose(Object_80039F5C *p, int mirror)
     case 1:
     case 2:
     case 3:
-        value = lbl_802D82D4[key];
+        value = _PlyrHand_aPoseByKey[key];
         break;
     }
     if (p != 0 && value == 9 && p->mpState->mId == 15
@@ -22343,7 +22343,7 @@ extern "C" void PlyrHandOpcodeSetPose(Object_80039F5C *p, int mirror)
         value = 5;
     }
     key = AnimSeqGetOpcodeParameter();
-    index = lbl_803EAAD8[key];
+    index = _PlyrHand_auPoseIndex[key];
     duration = AnimSeqGetOpcodeParameter();
     if (mirror != 0) {
         index = index != 1;
@@ -22368,7 +22368,7 @@ extern "C" void PlyrHandOpcodeNull(Object_80039F5C *p)
 extern "C" void PlyrHandOpcodeSetBothPoses(Object_80039F5C *p)
 {
     int key = AnimSeqGetOpcodeParameter();
-    int value = lbl_802D82D4[key];
+    int value = _PlyrHand_aPoseByKey[key];
     unsigned char duration = AnimSeqGetOpcodeParameter();
 
     if (p != 0) {
@@ -22401,7 +22401,7 @@ extern "C" int PlyrHandUpdateBlend(PlyrPosePart_t *pElements, unsigned int index
 
 extern "C" int PlyrHandGetPartIndex(PlyrPosePart_t *pElements, unsigned int index)
 {
-    return lbl_802D82BC[pElements[index].mUnknown4][index];
+    return _PlyrHand_aPartIndex[pElements[index].mUnknown4][index];
 }
 
 extern "C" void PlyrHandInitPose(Object_8003DEC4 *pObject, PlyrPosePart_t *pElement, int a)
@@ -22419,20 +22419,20 @@ extern "C" void PlyrHandInitPose(Object_8003DEC4 *pObject, PlyrPosePart_t *pElem
 
 extern "C" void PlyrHandLoadFrames(void)
 {
-    Listing_800ADE6C listing;
+    AnimStateListing_t listing;
     unsigned int i;
     int handle;
     int key;
     Object_801BC084 *pRecord;
-    Clip_800ADE6C *pClip;
+    PlyrHandClip_t *pClip;
 
     AnimFileGetStateAnimList(4, 1, &listing.mTable);
     handle = listing.mTable.mEntries[0].mUnknown0;
     key = listing.mTable.mEntries[0].mUnknown2;
     pRecord = AnimFileGetPtrFromSlot(handle);
-    pClip = (Clip_800ADE6C *)AnimFileGetAnimation(pRecord, key);
+    pClip = (PlyrHandClip_t *)AnimFileGetAnimation(pRecord, key);
     for (i = 0; i <= 10; i++) {
-        lbl_8030F958[i] = AnimFileGetFrame(pRecord, pClip->mUnknown2, handle, pClip->mKeys[i]);
+        _PlyrHand_apFrames[i] = AnimFileGetFrame(pRecord, pClip->mUnknown2, handle, pClip->mKeys[i]);
     }
 }
 
@@ -22440,7 +22440,7 @@ extern "C" void PlyrHandLoadFrames(void)
    duration. */
 extern "C" AnimBlendList *PlyrHandGetBlend(PlyrPosePart_t *pElements, unsigned int index)
 {
-    AnimBlendList *pBlend = &lbl_8030F534;
+    AnimBlendList *pBlend = &_PlyrHand_sBlendList;
     PlyrPosePart_t *p = &pElements[index];
     unsigned int length = p->mUnknown6 * 16;
     float t = (float)p->mUnknown8 / (float)length;
@@ -22449,10 +22449,10 @@ extern "C" AnimBlendList *PlyrHandGetBlend(PlyrPosePart_t *pElements, unsigned i
     pBlend->mUnknown0 = 2;
     pBlend->mUnknown4[0].mUnknown4 = 1.0f;
     pBlend->mUnknown4[0].mUnknown8 = index == 0;
-    pBlend->mUnknown4[0].mpUnknown40 = lbl_8030F958[(signed char)p->mUnknown5];
+    pBlend->mUnknown4[0].mpUnknown40 = _PlyrHand_apFrames[(signed char)p->mUnknown5];
     pBlend->mUnknown4[1].mUnknown4 = 1.0f - t;
     pBlend->mUnknown4[1].mUnknown8 = index == 0;
-    pBlend->mUnknown4[1].mpUnknown40 = lbl_8030F958[(signed char)p->mUnknown4];
+    pBlend->mUnknown4[1].mpUnknown40 = _PlyrHand_apFrames[(signed char)p->mUnknown4];
     return pBlend;
 }
 
@@ -22473,7 +22473,7 @@ extern "C" void PlyrHandAnimStart(PlyrSlot_t *p, int side, unsigned short key)
 extern "C" void PlyrHandOpcodeStartAnim(Object_80039F5C *p)
 {
     int key = AnimSeqGetOpcodeParameter();
-    int index = lbl_803EAADC[key];
+    int index = _PlyrHand_auAnimIndex[key];
 
     key = AnimSeqGetOpcodeParameter();
     if (p != 0) {
@@ -22486,7 +22486,7 @@ extern "C" void PlyrHandInitCallbacks(void)
     int i;
 
     for (i = 0; i < 6; i++) {
-        lbl_8030F51C[i] = PlyrHandAnimChannelCallback;
+        _PlyrHand_apHandlers[i] = PlyrHandAnimChannelCallback;
     }
 }
 
@@ -22497,7 +22497,7 @@ extern "C" void GameTipOpen(unsigned int index)
     if (InGameIsDemo() != 0 || GameModeTypeIsSpecial() != 0) {
         return;
     }
-    switch (lbl_802D82E0[index].mUnknown10) {
+    switch (_GameTip_aTips[index].mUnknown10) {
     case 0:
         break;
     case 1:
@@ -22507,7 +22507,7 @@ extern "C" void GameTipOpen(unsigned int index)
         side = PlyrCtrlGetTeamPad(ScrmGetDefenseTeam());
         break;
     }
-    lbl_803EAAE9 = 1;
+    _GameTip_bOpen = 1;
     switch (index) {
     case 0:
         PauseOpenScreen(7, 14, side);
@@ -22555,7 +22555,7 @@ extern "C" void GameTipOpen(unsigned int index)
         PauseOpenScreen(7, 15, side);
         break;
     default:
-        lbl_803EAAE9 = 0;
+        _GameTip_bOpen = 0;
         break;
     }
 }
@@ -22584,21 +22584,21 @@ extern "C" void GameTipSelectPending(void)
             lbl_803EC970 = 0;
         }
         for (i = 0; i < 15; i++) {
-            if (lbl_802D82E0[i].mUnknown0 == 0 || lbl_8030F9DC[i] != 0) {
+            if (_GameTip_aTips[i].mUnknown0 == 0 || _GameTip_abShown[i] != 0) {
                 continue;
             }
-            if ((lbl_802D82E0[i].mUnknown10 == 0 && (humanA || humanB)) || (lbl_802D82E0[i].mUnknown10 == 1 && humanA)
-                || (lbl_802D82E0[i].mUnknown10 == 2 && humanB)) {
-                if (lbl_802D82E0[i].mUnknown4 != 0 && lbl_803EC96C >= lbl_802D82E0[i].mUnknown4 && lbl_8030F9EC[i] == 0) {
+            if ((_GameTip_aTips[i].mUnknown10 == 0 && (humanA || humanB)) || (_GameTip_aTips[i].mUnknown10 == 1 && humanA)
+                || (_GameTip_aTips[i].mUnknown10 == 2 && humanB)) {
+                if (_GameTip_aTips[i].mUnknown4 != 0 && lbl_803EC96C >= _GameTip_aTips[i].mUnknown4 && _GameTip_abTriggered[i] == 0) {
                     found = 1;
                 }
-                if (lbl_802D82E0[i].mUnknown8 != 0 && lbl_8030F9EC[i] != 0) {
+                if (_GameTip_aTips[i].mUnknown8 != 0 && _GameTip_abTriggered[i] != 0) {
                     found = 1;
                 }
-                if (lbl_802D82E0[i].mUnknownC != 0 && lbl_8030F9EC[i] == 0 && lbl_803EC970 >= lbl_802D82E0[i].mUnknownC) {
+                if (_GameTip_aTips[i].mUnknownC != 0 && _GameTip_abTriggered[i] == 0 && lbl_803EC970 >= _GameTip_aTips[i].mUnknownC) {
                     found = 1;
                 }
-                if (lbl_803EAAF0 != 0 && lbl_802D82E0[i].mUnknown1 != 0) {
+                if (_GameTip_bSuppressed != 0 && _GameTip_aTips[i].mUnknown1 != 0) {
                     found = 0;
                 }
             }
@@ -22607,27 +22607,27 @@ extern "C" void GameTipSelectPending(void)
             }
         }
     }
-    lbl_803EAAE8 = found;
-    lbl_803EAAEC = i;
+    _GameTip_bPending = found;
+    _GameTip_iPendingIndex = i;
     if (ScrmGetWinner() != 2) {
-        lbl_803EAAE8 = 0;
+        _GameTip_bPending = 0;
     }
     if (ChallengeIsActive() != 0
         && (InGamePauseIsRestart() != 0
             || (ChallengeIsActive() != 0 && ChalGetCurrent()->mUnknown1A4 != 0 && GameClockGetTimerValue(4) == 0))) {
-        lbl_803EAAE8 = 0;
+        _GameTip_bPending = 0;
     }
     if (InGameIsDemo() != 0 || GameModeTypeIsSpecial() != 0) {
-        lbl_803EAAE8 = 0;
+        _GameTip_bPending = 0;
     }
-    if (lbl_803EAAEC == 3) {
+    if (_GameTip_iPendingIndex == 3) {
         if (PlyrCtrlGetTeamPad(0) == 255 && GamebreakerIsEarned(0) == 0) {
-            lbl_803EAAE8 = 0;
-            lbl_8030F9EC[3] = 0;
+            _GameTip_bPending = 0;
+            _GameTip_abTriggered[3] = 0;
         }
         if (PlyrCtrlGetTeamPad(1) == 255 && GamebreakerIsEarned(1) == 0) {
-            lbl_803EAAE8 = 0;
-            lbl_8030F9EC[3] = 0;
+            _GameTip_bPending = 0;
+            _GameTip_abTriggered[3] = 0;
         }
     }
 }
@@ -22651,16 +22651,16 @@ extern "C" void GameTipRumblePads(void)
 
 extern "C" void GameTipShowPending(void)
 {
-    if (lbl_803EAAE8 != 0) {
+    if (_GameTip_bPending != 0) {
         int index;
 
-        GameTipOpen(lbl_803EAAEC);
-        index = lbl_803EAAEC;
+        GameTipOpen(_GameTip_iPendingIndex);
+        index = _GameTip_iPendingIndex;
         lbl_803EC970 = 0;
-        lbl_8030F9DC[index] = 1;
+        _GameTip_abShown[index] = 1;
         if (index == 1 || index == 2) {
-            lbl_8030F9DC[1] = 1;
-            lbl_8030F9DC[2] = 1;
+            _GameTip_abShown[1] = 1;
+            _GameTip_abShown[2] = 1;
         }
     }
 }
@@ -22668,14 +22668,14 @@ extern "C" void GameTipShowPending(void)
 extern "C" void GameTipMarkShown(int index, int team)
 {
     if (PlyrCtrlGetTeamPad(team) != 255) {
-        lbl_8030F9DC[index] = 1;
+        _GameTip_abShown[index] = 1;
     }
 }
 
 extern "C" void GameTipClearTriggered(int index, int team)
 {
-    if (PlyrCtrlGetTeamPad(team) != 255 && lbl_8030F9DC[index] == 0) {
-        lbl_8030F9EC[index] = 0;
+    if (PlyrCtrlGetTeamPad(team) != 255 && _GameTip_abShown[index] == 0) {
+        _GameTip_abTriggered[index] = 0;
     }
 }
 
@@ -22688,11 +22688,11 @@ extern "C" void GameTipTrigger(int index, int team, Object_80039F5C *p)
     if (PlyrCtrlGetTeamPad(team) != 255) {
         int flag = 0;
 
-        if (lbl_802D82E0[index].mUnknown9 == 0 || p == 0 || (p->mFlags & 0x4000) != 0) {
+        if (_GameTip_aTips[index].mUnknown9 == 0 || p == 0 || (p->mFlags & 0x4000) != 0) {
             flag = 1;
         }
-        if (flag && lbl_8030F9EC[index] != 1) {
-            lbl_8030F9EC[index] = 1;
+        if (flag && _GameTip_abTriggered[index] != 1) {
+            _GameTip_abTriggered[index] = 1;
         }
     }
 }
@@ -22701,45 +22701,45 @@ extern "C" void GameTipReset(void)
 {
     lbl_803EC96C = 0;
     lbl_803EC970 = 0;
-    if (lbl_803EAAF1 != 0) {
+    if (_GameTip_bResetHistory != 0) {
         int i;
 
         for (i = 0; i < 15; i++) {
-            lbl_8030F9DC[i] = 0;
-            lbl_8030F9EC[i] = 0;
+            _GameTip_abShown[i] = 0;
+            _GameTip_abTriggered[i] = 0;
         }
-        lbl_803EAAF1 = 1;
+        _GameTip_bResetHistory = 1;
     }
 }
 
 extern "C" void GameTipForceShow(int index)
 {
-    if ((GameOptionsGet(15) != 0 || index == 14) && lbl_8030F9DC[index] == 0) {
-        lbl_803EAAEC = index;
-        lbl_803EAAE8 = 1;
+    if ((GameOptionsGet(15) != 0 || index == 14) && _GameTip_abShown[index] == 0) {
+        _GameTip_iPendingIndex = index;
+        _GameTip_bPending = 1;
         GameTipShowPending();
     }
 }
 
 extern "C" int GameTipWasShown(int index)
 {
-    return lbl_8030F9DC[index];
+    return _GameTip_abShown[index];
 }
 
 extern "C" int GameTipIsPending(void)
 {
-    return lbl_803EAAE8;
+    return _GameTip_bPending;
 }
 
 extern "C" int GameTipIsOpen(void)
 {
-    return lbl_803EAAE9;
+    return _GameTip_bOpen;
 }
 
 extern "C" void GameTipClose(void)
 {
-    lbl_803EAAE8 = 0;
-    lbl_803EAAE9 = 0;
+    _GameTip_bPending = 0;
+    _GameTip_bOpen = 0;
 }
 
 extern "C" float GameTipGetMoveThreshold(void)
@@ -22757,13 +22757,13 @@ extern "C" void GameTipSetSuppressed(void)
         team = ScrmGetSnapDefense();
     }
     if (PlyrCtrlGetTeamPad(team) != 255) {
-        lbl_803EAAF0 = 1;
+        _GameTip_bSuppressed = 1;
     }
 }
 
 extern "C" void GameTipClearSuppressed(void)
 {
-    lbl_803EAAF0 = 0;
+    _GameTip_bSuppressed = 0;
 }
 
 extern "C" int HotRtIsRouteEligible(unsigned char (*pEntries)[4])
@@ -22809,8 +22809,8 @@ extern "C" void HotRtBuildMessages(Object_80039F5C *p, Message_800F01CC *pMessag
 
 extern "C" void HotRtInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAAF4, sizeof(Block_800AEB1C), 0, 0x68727465);
-    Block_800AEB1C *pBlock = (Block_800AEB1C *)SyncStateGetData(pHandle);
+    void *pHandle = SyncStateRegister(0, (void **)&_HotRt_pState, sizeof(HotRouteState_t), 0, 0x68727465);
+    HotRouteState_t *pBlock = (HotRouteState_t *)SyncStateGetData(pHandle);
 
     memset(pBlock->mpObjects, 0, sizeof(pBlock->mpObjects));
     memset(pBlock->mMessages, 0, sizeof(pBlock->mMessages));
@@ -22893,8 +22893,8 @@ extern "C" int HotRtAssignReceiver(int unused)
 
     if (p != 0) {
         result = 1;
-        HotRtBuildMessages(p, lbl_803EAAF4->mMessages[(p->mId >> 8) & 0xFF][(p->mId >> 16) & 0xFF]);
-        lbl_803EAAF4->mpObjects[(p->mId >> 8) & 0xFF][(p->mId >> 16) & 0xFF] = p;
+        HotRtBuildMessages(p, _HotRt_pState->mMessages[(p->mId >> 8) & 0xFF][(p->mId >> 16) & 0xFF]);
+        _HotRt_pState->mpObjects[(p->mId >> 8) & 0xFF][(p->mId >> 16) & 0xFF] = p;
     }
     return result;
 }
@@ -22907,10 +22907,10 @@ extern "C" Message_800F01CC *HotRtGetPlayerMessages(Object_80039F5C *p)
     unsigned char i;
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pObject = lbl_803EAAF4->mpObjects[team][i];
+        Object_80039F5C *pObject = _HotRt_pState->mpObjects[team][i];
 
         if (pObject != 0 && pObject == p) {
-            pFound = lbl_803EAAF4->mMessages[team][i];
+            pFound = _HotRt_pState->mMessages[team][i];
             break;
         }
     }
@@ -22919,14 +22919,14 @@ extern "C" Message_800F01CC *HotRtGetPlayerMessages(Object_80039F5C *p)
 
 extern "C" void HotRtClearTeam(int team)
 {
-    memset(lbl_803EAAF4->mpObjects[team], 0, sizeof(lbl_803EAAF4->mpObjects[team]));
-    memset(lbl_803EAAF4->mMessages[team], 0, sizeof(lbl_803EAAF4->mMessages[team]));
+    memset(_HotRt_pState->mpObjects[team], 0, sizeof(_HotRt_pState->mpObjects[team]));
+    memset(_HotRt_pState->mMessages[team], 0, sizeof(_HotRt_pState->mMessages[team]));
 }
 
 extern "C" void HotRtCancel(int team)
 {
-    if (lbl_803EAAF4->mUnknown268[team] != 0) {
-        lbl_803EAAF4->mUnknown268[team] = 0;
+    if (_HotRt_pState->mUnknown268[team] != 0) {
+        _HotRt_pState->mUnknown268[team] = 0;
     }
     HudHideEvent31(team);
 }
@@ -22937,7 +22937,7 @@ extern "C" void HotRtApplyMessages(Object_80039F5C *p, Message_800F01CC *pMessag
     int result = 0xFFFF;
 
     for (i = 0; i <= 1 && result == 0xFFFF; i++) {
-        result = PlyrStateQueueFind(0, p->mpState, (unsigned char)lbl_803EAAF8[i], 0xFFFF);
+        result = PlyrStateQueueFind(0, p->mpState, (unsigned char)_HotRt_aiRouteCmds[i], 0xFFFF);
     }
     if (result != 0xFFFF) {
         AssignEngageSetMode(p, 0);
@@ -22955,7 +22955,7 @@ extern "C" void HotRtApplyMessages(Object_80039F5C *p, Message_800F01CC *pMessag
 
 extern "C" int HotRtIsCalled(int team)
 {
-    return lbl_803EAAF4->mUnknown268[team];
+    return _HotRt_pState->mUnknown268[team];
 }
 
 extern "C" void HotRouteClearOffenseCmd31(void)
@@ -22965,19 +22965,19 @@ extern "C" void HotRouteClearOffenseCmd31(void)
     unsigned char i;
 
     for (i = 0; i < count; i++) {
-        if (lbl_803EAAF4->mpObjects[team][i] != 0
-            && (lbl_803EAAF4->mMessages[team][i][0].mId == 31 || lbl_803EAAF4->mMessages[team][i][1].mId == 31)) {
-            lbl_803EAAF4->mpObjects[team][i] = 0;
-            memset(lbl_803EAAF4->mMessages[team][i], 0, sizeof(lbl_803EAAF4->mMessages[team][i]));
+        if (_HotRt_pState->mpObjects[team][i] != 0
+            && (_HotRt_pState->mMessages[team][i][0].mId == 31 || _HotRt_pState->mMessages[team][i][1].mId == 31)) {
+            _HotRt_pState->mpObjects[team][i] = 0;
+            memset(_HotRt_pState->mMessages[team][i], 0, sizeof(_HotRt_pState->mMessages[team][i]));
         }
     }
 }
 
-extern "C" Item_800AF13C *ResHoldFind(int key)
+extern "C" ResHoldItem_t *ResHoldFind(int key)
 {
-    Item_800AF13C *pFound;
+    ResHoldItem_t *pFound;
 
-    if (lbl_803EAB00 == 0 || DSSearchList(lbl_803EAB00, 0, &key, &pFound, _ResHoldMatchKey) != 2) {
+    if (_ResHold_pList == 0 || DSSearchList(_ResHold_pList, 0, &key, &pFound, _ResHoldMatchKey) != 2) {
         pFound = 0;
     }
     return pFound;
@@ -22987,8 +22987,8 @@ extern "C" int _ResHoldMatchKey(void *pItem, void *pContext, void *pResult)
 {
     int result = -1;
 
-    if (((Item_800AF13C *)pItem)->mUnknown8 == *(int *)pContext) {
-        *(Item_800AF13C **)pResult = (Item_800AF13C *)pItem;
+    if (((ResHoldItem_t *)pItem)->mUnknown8 == *(int *)pContext) {
+        *(ResHoldItem_t **)pResult = (ResHoldItem_t *)pItem;
         result = 0;
     }
     return result;
@@ -22997,34 +22997,34 @@ extern "C" int _ResHoldMatchKey(void *pItem, void *pContext, void *pResult)
 extern "C" void ResHoldInit(int a, int count)
 {
     lbl_803EC974 = a;
-    lbl_803EAB00 = DSNewList(a, 0, count, sizeof(Item_800AF13C), 0, 0);
+    _ResHold_pList = DSNewList(a, 0, count, sizeof(ResHoldItem_t), 0, 0);
 }
 
 extern "C" void ResHoldShutdown(void)
 {
-    Item_800AF13C *pItem = (Item_800AF13C *)DSGetListNode(lbl_803EAB00, 0);
+    ResHoldItem_t *pItem = (ResHoldItem_t *)DSGetListNode(_ResHold_pList, 0);
 
     while (pItem != 0) {
-        Item_800AF13C *pNext = (Item_800AF13C *)DSNextListNode(lbl_803EAB00, pItem);
+        ResHoldItem_t *pNext = (ResHoldItem_t *)DSNextListNode(_ResHold_pList, pItem);
 
         ResHoldRelease(pItem->mUnknown8);
         pItem = pNext;
     }
-    DSDelList(lbl_803EAB00);
-    lbl_803EAB00 = 0;
+    DSDelList(_ResHold_pList);
+    _ResHold_pList = 0;
 }
 
 extern "C" void ResHoldRelease(int key)
 {
-    Item_800AF13C *pItem = ResHoldFind(key);
+    ResHoldItem_t *pItem = ResHoldFind(key);
 
     if (pItem != 0) {
         ResUnLoad(pItem->mpUnknown0, pItem->mUnknown4);
-        DSDelListNode(lbl_803EAB00, pItem);
+        DSDelListNode(_ResHold_pList, pItem);
     }
 }
 
-extern "C" void PlyrIKCopyJoints(Chain_800AF404 *pChain, AnimPose_t *pPose, Source_800AF2AC *pSource)
+extern "C" void PlyrIKCopyJoints(PlyrIKChain_t *pChain, AnimPose_t *pPose, PlyrIKJointSource_t *pSource)
 {
     unsigned int count = pChain->mUnknown8;
     unsigned int i;
@@ -23039,7 +23039,7 @@ extern "C" void PlyrIKCopyJoints(Chain_800AF404 *pChain, AnimPose_t *pPose, Sour
     }
 }
 
-extern "C" void PlyrIKBlendJoints(Chain_800AF404 *pChain, AnimPose_t *pPose, Source_800AF2AC *pSource, float t)
+extern "C" void PlyrIKBlendJoints(PlyrIKChain_t *pChain, AnimPose_t *pPose, PlyrIKJointSource_t *pSource, float t)
 {
     unsigned int count = pChain->mUnknown8;
     unsigned int i;
@@ -23077,9 +23077,9 @@ static void _StrippedFillZeroLimits(float *p)
 }
 }
 
-extern "C" void PlyrIKSolveChain(Entry_800AF82C *p, void *pResult, float *pTarget)
+extern "C" void PlyrIKSolveChain(PlyrIKEntry_t *p, void *pResult, float *pTarget)
 {
-    Chain_800AF404 *pChain = (Chain_800AF404 *)p->mpUnknown8;
+    PlyrIKChain_t *pChain = (PlyrIKChain_t *)p->mpUnknown8;
 
     pChain->mUnknown8 = 0;
     switch (pChain->mType) {
@@ -23087,31 +23087,31 @@ extern "C" void PlyrIKSolveChain(Entry_800AF82C *p, void *pResult, float *pTarge
         CharIKSolveLookAt(pChain, pResult, p->mpUnknown0, p->mpUnknown4, pTarget, p->mUnknown30);
         break;
     case 1:
-        CharIKSolveCCD(pChain, pResult, p->mpUnknown0, p->mpUnknown4, pTarget, (int)(float)lbl_803EAB08);
+        CharIKSolveCCD(pChain, pResult, p->mpUnknown0, p->mpUnknown4, pTarget, (int)(float)_PlyrIK_iSolveIterations);
         break;
     }
 }
 
-extern "C" void PlyrIKUpdateEntry(Entry_800AF82C *p)
+extern "C" void PlyrIKUpdateEntry(PlyrIKEntry_t *p)
 {
     Vector_80039F5C *pMax;
     Vector_80039F5C *pAccel;
 
     if (p->mpUnknown14 != 0) {
-        PlyrIKSolveChain(p, lbl_8030F9FC, &p->mUnknown18.mX);
+        PlyrIKSolveChain(p, _PlyrIK_aJoints, &p->mUnknown18.mX);
         if (p->mUnknownC == 1.0f) {
-            PlyrIKCopyJoints((Chain_800AF404 *)p->mpUnknown8, p->mpUnknown0, lbl_8030F9FC);
+            PlyrIKCopyJoints((PlyrIKChain_t *)p->mpUnknown8, p->mpUnknown0, _PlyrIK_aJoints);
         } else {
-            PlyrIKBlendJoints((Chain_800AF404 *)p->mpUnknown8, p->mpUnknown0, lbl_8030F9FC, p->mUnknownC);
+            PlyrIKBlendJoints((PlyrIKChain_t *)p->mpUnknown8, p->mpUnknown0, _PlyrIK_aJoints, p->mUnknownC);
         }
-        pMax = &lbl_802D8730[p->mUnknown3D];
-        pAccel = &lbl_802D870C[p->mUnknown3D];
+        pMax = &_PlyrIK_avLerpMax[p->mUnknown3D];
+        pAccel = &_PlyrIK_avLerpAccel[p->mUnknown3D];
         CamLerp(&p->mUnknown18.mX, &p->mUnknown24.mX, p->mpUnknown14->mX, pMax->mX, pAccel->mX);
         CamLerp(&p->mUnknown18.mY, &p->mUnknown24.mY, p->mpUnknown14->mY, pMax->mY, pAccel->mY);
         CamLerp(&p->mUnknown18.mZ, &p->mUnknown24.mZ, p->mpUnknown14->mZ, pMax->mZ, pAccel->mZ);
     } else {
-        PlyrIKSolveChain(p, lbl_8030F9FC, &p->mUnknown18.mX);
-        PlyrIKBlendJoints((Chain_800AF404 *)p->mpUnknown8, p->mpUnknown0, lbl_8030F9FC, 1.0f - p->mUnknownC);
+        PlyrIKSolveChain(p, _PlyrIK_aJoints, &p->mUnknown18.mX);
+        PlyrIKBlendJoints((PlyrIKChain_t *)p->mpUnknown8, p->mpUnknown0, _PlyrIK_aJoints, 1.0f - p->mUnknownC);
     }
     if (p->mUnknown10 != 0.0f) {
         p->mUnknownC += p->mUnknown10;
@@ -23128,19 +23128,19 @@ extern "C" void PlyrIKUpdateEntry(Entry_800AF82C *p)
 extern "C" void PlyrIKInit(void *pRes, unsigned int index, unsigned int count)
 {
     unsigned int size;
-    Item_800AF82C *pItems;
+    PlyrIKLimit_t *pItems;
     unsigned int i;
 
-    lbl_803EAB04 = 1;
-    lbl_803EC978 = (Table_800AF71C *)fn_801D2B7C(sizeof(Table_800AF71C), 0, 0);
-    memset(lbl_803EC978, 0, sizeof(Table_800AF71C));
+    _PlyrIK_bInitialized = 1;
+    lbl_803EC978 = (PlyrIKPool_t *)fn_801D2B7C(sizeof(PlyrIKPool_t), 0, 0);
+    memset(lbl_803EC978, 0, sizeof(PlyrIKPool_t));
     lbl_803EC978->mCount = 3;
     size = ResGetSize(pRes, index);
-    lbl_803EC97C = (Item_800AF82C *)fn_801D2B7C(size * count, 0, 0);
+    lbl_803EC97C = (PlyrIKLimit_t *)fn_801D2B7C(size * count, 0, 0);
     pItems = lbl_803EC97C;
-    lbl_803EC980 = size / sizeof(Item_800AF82C);
+    lbl_803EC980 = size / sizeof(PlyrIKLimit_t);
     for (i = 0; i < count; i++) {
-        memcpy(pItems, lbl_802D840C, lbl_803EC980 * sizeof(Item_800AF82C));
+        memcpy(pItems, _PlyrIK_aDefaultLimits, lbl_803EC980 * sizeof(PlyrIKLimit_t));
         pItems += lbl_803EC980;
     }
     CharIKEnableLimits(1);
@@ -23156,7 +23156,7 @@ extern "C" void PlyrIKShutdown(void)
     }
     fn_801D2BD0(lbl_803EC978);
     fn_801D2BD0(lbl_803EC97C);
-    lbl_803EAB04 = 0;
+    _PlyrIK_bInitialized = 0;
 }
 
 extern "C" void PlyrIKCreateChain(int index, void *p, const char *pNameA, const char *pNameB, int value)
@@ -23167,14 +23167,14 @@ extern "C" void PlyrIKCreateChain(int index, void *p, const char *pNameA, const 
     lbl_803EC978->mpUnknown4[index] = CharIKCreateChain(p, a, b, value);
 }
 
-extern "C" void PlyrIKClearEntries(Entry_800AF82C *p)
+extern "C" void PlyrIKClearEntries(PlyrIKEntry_t *p)
 {
-    memset(p, 0, 3 * sizeof(Entry_800AF82C));
+    memset(p, 0, 3 * sizeof(PlyrIKEntry_t));
 }
 
-extern "C" void PlyrIKSetupEntry(Entry_800AF82C *p, int index, AnimPose_t *pPose, int b, int c)
+extern "C" void PlyrIKSetupEntry(PlyrIKEntry_t *p, int index, AnimPose_t *pPose, int b, int c)
 {
-    Entry_800AF82C *pEntry = p + index;
+    PlyrIKEntry_t *pEntry = p + index;
 
     if (pEntry->mUnknown3C == 0) {
         pEntry->mpUnknown0 = pPose;
@@ -23185,9 +23185,9 @@ extern "C" void PlyrIKSetupEntry(Entry_800AF82C *p, int index, AnimPose_t *pPose
     pEntry->mUnknown3D = c;
 }
 
-extern "C" void PlyrIKSetTarget(Entry_800AF82C *pEntries, int index, Vector_80039F5C *pTarget, unsigned int count)
+extern "C" void PlyrIKSetTarget(PlyrIKEntry_t *pEntries, int index, Vector_80039F5C *pTarget, unsigned int count)
 {
-    Entry_800AF82C *p = &pEntries[index];
+    PlyrIKEntry_t *p = &pEntries[index];
 
     if (p->mpUnknown14 == 0) {
         if (p->mUnknown3C == 0) {
@@ -23207,9 +23207,9 @@ extern "C" void PlyrIKSetTarget(Entry_800AF82C *pEntries, int index, Vector_8003
     p->mpUnknown14 = pTarget;
 }
 
-extern "C" void PlyrIKReleaseTarget(Entry_800AF82C *p, int index, unsigned int count)
+extern "C" void PlyrIKReleaseTarget(PlyrIKEntry_t *p, int index, unsigned int count)
 {
-    Entry_800AF82C *pEntry = p + index;
+    PlyrIKEntry_t *pEntry = p + index;
 
     if (pEntry->mpUnknown14 != 0) {
         pEntry->mUnknownC = pEntry->mUnknown10 = 1.0f / count;
@@ -23218,23 +23218,23 @@ extern "C" void PlyrIKReleaseTarget(Entry_800AF82C *p, int index, unsigned int c
     }
 }
 
-extern "C" void PlyrIKSetParams(Entry_800AF82C *p, int index, int *pValue)
+extern "C" void PlyrIKSetParams(PlyrIKEntry_t *p, int index, int *pValue)
 {
-    Entry_800AF82C *pEntry = p + index;
+    PlyrIKEntry_t *pEntry = p + index;
 
     pEntry->mUnknown30[0] = pValue[0];
     pEntry->mUnknown30[1] = pValue[1];
     pEntry->mUnknown30[2] = pValue[2];
 }
 
-extern "C" int PlyrIKIsActive(Entry_800AF82C *p, int index)
+extern "C" int PlyrIKIsActive(PlyrIKEntry_t *p, int index)
 {
-    Entry_800AF82C *pEntry = p + index;
+    PlyrIKEntry_t *pEntry = p + index;
 
     return pEntry->mUnknown3C;
 }
 
-extern "C" void PlyrIKUpdate(Entry_800AF82C *p)
+extern "C" void PlyrIKUpdate(PlyrIKEntry_t *p)
 {
     unsigned int count = lbl_803EC978->mCount;
     unsigned int i;
@@ -23248,7 +23248,7 @@ extern "C" void PlyrIKUpdate(Entry_800AF82C *p)
 
 extern "C" int _CallbackListCreate(void *p, int value)
 {
-    Block_800AFCB8 *pBlock = (Block_800AFCB8 *)p;
+    CallbackListState_t *pBlock = (CallbackListState_t *)p;
 
     pBlock->mpUnknown4 = DSNewList(fn_801D27A0(), 0, pBlock->mUnknown0, 4, 0, 0);
     return 0;
@@ -23256,14 +23256,14 @@ extern "C" int _CallbackListCreate(void *p, int value)
 
 extern "C" int _CallbackListDestroy(void *p, int value)
 {
-    DSDelList(((Block_800AFCB8 *)p)->mpUnknown4);
+    DSDelList(((CallbackListState_t *)p)->mpUnknown4);
     return 0;
 }
 
 extern "C" int _CallbackListCompare(void *p, void *q)
 {
-    Block_800AFCB8 *pBlock = (Block_800AFCB8 *)p;
-    Block_800AFCB8 *pOther = (Block_800AFCB8 *)q;
+    CallbackListState_t *pBlock = (CallbackListState_t *)p;
+    CallbackListState_t *pOther = (CallbackListState_t *)q;
     int result;
 
     if (pOther != 0) {
@@ -23277,40 +23277,40 @@ extern "C" int _CallbackListCompare(void *p, void *q)
 
 extern "C" int _CallbackListSave(void *p, void *pBuffer)
 {
-    Block_800AFCB8 *pBlock = (Block_800AFCB8 *)p;
+    CallbackListState_t *pBlock = (CallbackListState_t *)p;
     char *pDest = (char *)pBuffer;
 
     // FAKEMATCH: a cast keeps this an ordinary call instead of the inline builtin copy
-    ((void (*)(void *, void *, unsigned int))memcpy)(pDest, pBlock, sizeof(Block_800AFCB8));
-    pDest += sizeof(Block_800AFCB8);
+    ((void (*)(void *, void *, unsigned int))memcpy)(pDest, pBlock, sizeof(CallbackListState_t));
+    pDest += sizeof(CallbackListState_t);
     memcpy(pDest, pBlock->mpUnknown4, DSGetListMemSize(0, pBlock->mUnknown0, 4));
     return 1;
 }
 
 extern "C" int _CallbackListLoad(void *p, void *pBuffer)
 {
-    Block_800AFCB8 *pBlock = (Block_800AFCB8 *)p;
+    CallbackListState_t *pBlock = (CallbackListState_t *)p;
 
-    memcpy(pBlock->mpUnknown4, (char *)pBuffer + sizeof(Block_800AFCB8), DSGetListMemSize(0, pBlock->mUnknown0, 4));
+    memcpy(pBlock->mpUnknown4, (char *)pBuffer + sizeof(CallbackListState_t), DSGetListMemSize(0, pBlock->mUnknown0, 4));
     return 1;
 }
 
 extern "C" int _CallbackListGetSize(void *p)
 {
-    return DSGetListMemSize(0, lbl_803EAB0C->mUnknown0, 4) + sizeof(Block_800AFCB8);
+    return DSGetListMemSize(0, _CallbackList_pState->mUnknown0, 4) + sizeof(CallbackListState_t);
 }
 
 extern "C" int _CallbackListCallNode(void *pItem, void *pContext, void *pResult)
 {
-    Context_800AFC5C *pArgs = (Context_800AFC5C *)pContext;
+    CallbackListArgs_t *pArgs = (CallbackListArgs_t *)pContext;
 
-    ((Item_800AFC5C *)pItem)->mpCallback0(pArgs->mUnknown0, pArgs->mUnknown4, pArgs->mUnknown8);
+    ((CallbackListItem_t *)pItem)->mpCallback0(pArgs->mUnknown0, pArgs->mUnknown4, pArgs->mUnknown8);
     return 1;
 }
 
 extern "C" int _CallbackListMatchNode(void *pItem, void *pContext, void *pResult)
 {
-    if (((Item_800AFC5C *)pItem)->mpCallback0 == ((Item_800AFC5C *)pContext)->mpCallback0) {
+    if (((CallbackListItem_t *)pItem)->mpCallback0 == ((CallbackListItem_t *)pContext)->mpCallback0) {
         *(void **)pResult = pItem;
         return 0;
     }
@@ -23319,11 +23319,11 @@ extern "C" int _CallbackListMatchNode(void *pItem, void *pContext, void *pResult
 
 extern "C" void CallbackListInit(int value)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAB0C, sizeof(Block_800AFCB8), 0, 0x6A6D7367);
+    void *pHandle = SyncStateRegister(0, (void **)&_CallbackList_pState, sizeof(CallbackListState_t), 0, 0x6A6D7367);
 
     SyncStateSetCallbacks(pHandle, _CallbackListCreate, _CallbackListDestroy, 0, _CallbackListCompare);
     SyncStateSetSaveCallbacks(pHandle, _CallbackListSave, _CallbackListGetSize, _CallbackListLoad);
-    ((Block_800AFCB8 *)SyncStateGetData(pHandle))->mUnknown0 = value;
+    ((CallbackListState_t *)SyncStateGetData(pHandle))->mUnknown0 = value;
     SyncStateCommit(pHandle);
 }
 
@@ -23333,10 +23333,10 @@ extern "C" void CallbackListShutdown(void)
 
 extern "C" void CallbackListDispatch(int a, int b, float c)
 {
-    Block_800AFCB8 *pBlock = lbl_803EAB0C;
+    CallbackListState_t *pBlock = _CallbackList_pState;
 
     if (pBlock != 0 && pBlock->mpUnknown4 != 0) {
-        Context_800AFC5C args;
+        CallbackListArgs_t args;
         void *pool;
 
         args.mUnknown0 = a;
@@ -23349,22 +23349,22 @@ extern "C" void CallbackListDispatch(int a, int b, float c)
 
 extern "C" void CallbackListAdd(Callback_800AFC5C pCallback)
 {
-    Item_800AFC5C *pItem = (Item_800AFC5C *)DSNewListNode(lbl_803EAB0C->mpUnknown4);
+    CallbackListItem_t *pItem = (CallbackListItem_t *)DSNewListNode(_CallbackList_pState->mpUnknown4);
 
     pItem->mpCallback0 = pCallback;
-    DSAddListNode(lbl_803EAB0C->mpUnknown4, pItem, 1);
+    DSAddListNode(_CallbackList_pState->mpUnknown4, pItem, 1);
 }
 
 extern "C" void CallbackListRemove(Callback_800AFC5C pCallback)
 {
-    Item_800AFC5C key;
+    CallbackListItem_t key;
     void *pFound;
     void *pool;
 
     key.mpCallback0 = pCallback;
-    pool = lbl_803EAB0C->mpUnknown4;
+    pool = _CallbackList_pState->mpUnknown4;
     DSTraverseList(pool, DSGetListNode(pool, 0), &key, &pFound, _CallbackListMatchNode, 1);
-    DSDelListNode(lbl_803EAB0C->mpUnknown4, pFound);
+    DSDelListNode(_CallbackList_pState->mpUnknown4, pFound);
 }
 
 extern "C" int _PlayMotionIsOffMotionSpot(int group, int index, int ref)
@@ -23373,7 +23373,7 @@ extern "C" int _PlayMotionIsOffMotionSpot(int group, int index, int ref)
     Object_80039F5C *p = PlyrRefGetPlayer(&ref);
 
     if (p != 0) {
-        Entry_800B0CFC *pEntry = &lbl_803EAB14->mEntries[group][index];
+        PlayMotionEntry_t *pEntry = &_PlayMotion_pState->mEntries[group][index];
         FieldPoint_t *pPoint;
 
         if (PlayBookGetFormation(p->mIdBytes[2])->mUnknown8.mUnknownF == 1) {
@@ -23390,7 +23390,7 @@ extern "C" int _PlayMotionIsOffMotionSpot(int group, int index, int ref)
 
 extern "C" int _PlayMotionIsSlotPlayer(int group, int index, int ref)
 {
-    Entry_800B0CFC *pEntry = &lbl_803EAB14->mEntries[group][index];
+    PlayMotionEntry_t *pEntry = &_PlayMotion_pState->mEntries[group][index];
     int none;
 
     PlyrRefSetPlayer(0, &none);
@@ -23407,7 +23407,7 @@ extern "C" int _PlayMotionIsRouteFree(Object_80039F5C *p)
     PlayBookFormation_t *pObject = PlayBookGetFormation(p->mIdBytes[2]);
 
     for (; i <= 3; i++) {
-        if (PlayAlignRouteHasCommand(pRecord, pObject, p, lbl_803EAB10[i]) == 1) {
+        if (PlayAlignRouteHasCommand(pRecord, pObject, p, _PlayMotion_auBlockingCmds[i]) == 1) {
             return 0;
         }
     }
@@ -23421,11 +23421,11 @@ extern "C" void PlayMotionPruneEntries(void)
 
     for (i = 0; i <= 1; i++) {
         for (j = 0; j <= 4; j++) {
-            Entry_800B0CFC *pEntry = &lbl_803EAB14->mEntries[i][j];
+            PlayMotionEntry_t *pEntry = &_PlayMotion_pState->mEntries[i][j];
             Object_80039F5C *p = PlyrRefGetPlayer(&pEntry->mUnknown28[0]);
 
             if (p != 0 && _PlayMotionIsRouteFree(p) == 0) {
-                memset(pEntry, 0, sizeof(Entry_800B0CFC));
+                memset(pEntry, 0, sizeof(PlayMotionEntry_t));
             }
         }
     }
@@ -23457,18 +23457,18 @@ extern "C" void PlayMotionBuildEntries(void)
     unsigned int group;
 
     names[1] = 0;
-    memset(lbl_803EAB14, 0, sizeof(lbl_803EAB14->mEntries));
+    memset(_PlayMotion_pState, 0, sizeof(_PlayMotion_pState->mEntries));
     for (group = 0; group <= 1; group++) {
         unsigned int slot;
 
         for (slot = 0; slot <= 4; slot++) {
-            Entry_800B0CFC *pEntry = &lbl_803EAB14->mEntries[group][slot];
+            PlayMotionEntry_t *pEntry = &_PlayMotion_pState->mEntries[group][slot];
             short i;
 
             for (i = 0; i < count; i++) {
                 int row;
 
-                names[0] = lbl_802D8754[group][slot];
+                names[0] = _PlayMotion_aSlotNames[group][slot];
                 row = PlaySetFindRow(pObject, (unsigned char)i, names);
                 if (row != -1 && pEntry->mUnknown46 <= 4) {
                     Object_80039F5C *pPlayer = PlyrGet(team, i);
@@ -23526,15 +23526,15 @@ extern "C" void PlayMotionSelectFirst(void)
             PlyrRefSetPlayer(PlyrGet(team, i), &ref);
             for (group = 0; group <= 1; group++) {
                 if (_PlayMotionIsSlotPlayer(group, index, ref) != 0 && _PlayMotionIsOffMotionSpot(group, index, ref) != 0) {
-                    lbl_803EAB14->mUnknown2D4 = index;
-                    lbl_803EAB14->mUnknown2D0 = ref;
-                    lbl_803EAB14->mUnknown2D8 = group;
+                    _PlayMotion_pState->mUnknown2D4 = index;
+                    _PlayMotion_pState->mUnknown2D0 = ref;
+                    _PlayMotion_pState->mUnknown2D8 = group;
                     return;
                 }
             }
         }
     }
-    lbl_803EAB14->mUnknown2E4 = 0;
+    _PlayMotion_pState->mUnknown2E4 = 0;
 }
 
 extern "C" void PlayMotionCycleSelection(int direction)
@@ -23544,18 +23544,18 @@ extern "C" void PlayMotionCycleSelection(int direction)
     PlayBookFormation_t *pObject;
     unsigned int count;
     Object_80039F5C *p;
-    Entry_800B0CFC *pEntry;
+    PlayMotionEntry_t *pEntry;
 
     PlyrRefSetPlayer(0, &ref);
-    if (lbl_803EAB14->mUnknown2D0 == ref) {
+    if (_PlayMotion_pState->mUnknown2D0 == ref) {
         PlayMotionSelectFirst();
         return;
     }
     team = ScrmGetOffenseTeam();
     pObject = PlayBookGetFormation(team);
     count = ScrmGetTeamPlayerCount(team);
-    p = PlyrRefGetPlayer(&lbl_803EAB14->mUnknown2D0);
-    pEntry = &lbl_803EAB14->mEntries[lbl_803EAB14->mUnknown2D8][lbl_803EAB14->mUnknown2D4];
+    p = PlyrRefGetPlayer(&_PlayMotion_pState->mUnknown2D0);
+    pEntry = &_PlayMotion_pState->mEntries[_PlayMotion_pState->mUnknown2D8][_PlayMotion_pState->mUnknown2D4];
     if (p != 0 && PlayMotionIsAtSpot(p, pObject->mUnknown8.mUnknownF == 1 ? &pEntry->mpUnknown14[0]->mUnknown18
                                                                     : &pEntry->mpUnknown14[0]->mUnknown10)) {
         int step = 1;
@@ -23565,7 +23565,7 @@ extern "C" void PlayMotionCycleSelection(int direction)
         if (direction == 1) {
             step = -1;
         }
-        slot = lbl_803EAB14->mUnknown2D4;
+        slot = _PlayMotion_pState->mUnknown2D4;
         slot += step;
         if (slot > 4) {
             slot = 0;
@@ -23582,9 +23582,9 @@ extern "C" void PlayMotionCycleSelection(int direction)
                 PlyrRefSetPlayer(PlyrGet(team, i), &ref);
                 for (group = 0; group <= 1; group++) {
                     if (_PlayMotionIsSlotPlayer(group, slot, ref) != 0 && _PlayMotionIsOffMotionSpot(group, slot, ref) != 0) {
-                        lbl_803EAB14->mUnknown2D4 = slot;
-                        lbl_803EAB14->mUnknown2D0 = ref;
-                        lbl_803EAB14->mUnknown2D8 = group;
+                        _PlayMotion_pState->mUnknown2D4 = slot;
+                        _PlayMotion_pState->mUnknown2D0 = ref;
+                        _PlayMotion_pState->mUnknown2D8 = group;
                         return;
                     }
                 }
@@ -23625,37 +23625,37 @@ extern "C" void PlayMotionStartRandom(int index, unsigned char chance)
     for (i = 0; i <= 4; i++) {
         if (roll < chance) {
             if (_PlayMotionIsSlotPlayer(1, i, ref) != 0) {
-                lbl_803EAB14->mUnknown2D4 = i;
-                lbl_803EAB14->mUnknown2D0 = ref;
-                lbl_803EAB14->mUnknown2D8 = 1;
+                _PlayMotion_pState->mUnknown2D4 = i;
+                _PlayMotion_pState->mUnknown2D0 = ref;
+                _PlayMotion_pState->mUnknown2D8 = 1;
                 PlayMotionSendLeft();
                 return;
             }
             if (_PlayMotionIsSlotPlayer(0, i, ref) != 0) {
-                lbl_803EAB14->mUnknown2D4 = i;
-                lbl_803EAB14->mUnknown2D0 = ref;
-                lbl_803EAB14->mUnknown2D8 = 0;
+                _PlayMotion_pState->mUnknown2D4 = i;
+                _PlayMotion_pState->mUnknown2D0 = ref;
+                _PlayMotion_pState->mUnknown2D8 = 0;
                 PlayMotionSendRight();
                 return;
             }
         } else {
             if (_PlayMotionIsSlotPlayer(0, i, ref) != 0) {
-                lbl_803EAB14->mUnknown2D4 = i;
-                lbl_803EAB14->mUnknown2D0 = ref;
-                lbl_803EAB14->mUnknown2D8 = 0;
+                _PlayMotion_pState->mUnknown2D4 = i;
+                _PlayMotion_pState->mUnknown2D0 = ref;
+                _PlayMotion_pState->mUnknown2D8 = 0;
                 PlayMotionSendRight();
                 return;
             }
             if (_PlayMotionIsSlotPlayer(1, i, ref) != 0) {
-                lbl_803EAB14->mUnknown2D4 = i;
-                lbl_803EAB14->mUnknown2D0 = ref;
-                lbl_803EAB14->mUnknown2D8 = 1;
+                _PlayMotion_pState->mUnknown2D4 = i;
+                _PlayMotion_pState->mUnknown2D0 = ref;
+                _PlayMotion_pState->mUnknown2D8 = 1;
                 PlayMotionSendLeft();
                 return;
             }
         }
     }
-    lbl_803EAB14->mUnknown2E4 = 0;
+    _PlayMotion_pState->mUnknown2E4 = 0;
 }
 
 extern "C" void PlayMotionMovePlayers(Object_80039F5C *p, int group)
@@ -23663,7 +23663,7 @@ extern "C" void PlayMotionMovePlayers(Object_80039F5C *p, int group)
     int found = 0;
     int alternate = 0;
     PlayBookFormation_t *pObject;
-    Entry_800B0CFC *pEntry;
+    PlayMotionEntry_t *pEntry;
     unsigned int slot;
     int ref;
 
@@ -23673,7 +23673,7 @@ extern "C" void PlayMotionMovePlayers(Object_80039F5C *p, int group)
     pObject = PlayBookGetFormation(p->mIdBytes[2]);
     PlyrRefSetPlayer(p, &ref);
     for (slot = 0; slot <= 4; slot++) {
-        pEntry = &lbl_803EAB14->mEntries[group][slot];
+        pEntry = &_PlayMotion_pState->mEntries[group][slot];
         if (pEntry->mUnknown28[0] == ref) {
             break;
         }
@@ -23685,17 +23685,17 @@ extern "C" void PlayMotionMovePlayers(Object_80039F5C *p, int group)
                                                                : &pEntry->mpUnknown14[0]->mUnknown10)) {
             if (!PlayMotionIsAtSpot(p, pObject->mUnknown8.mUnknownF == 1 ? &pEntry->mpUnknown0[0]->mUnknown18
                                                                    : &pEntry->mpUnknown0[0]->mUnknown10)) {
-                if (group != lbl_803EAB14->mUnknown2D8) {
+                if (group != _PlayMotion_pState->mUnknown2D8) {
                     alternate = 1;
                 }
             } else {
                 found = 0;
             }
         } else {
-            lbl_803EAB14->mUnknown2D8 = group;
+            _PlayMotion_pState->mUnknown2D8 = group;
         }
     } else {
-        pEntry = &lbl_803EAB14->mEntries[lbl_803EAB14->mUnknown2D8][lbl_803EAB14->mUnknown2D4];
+        pEntry = &_PlayMotion_pState->mEntries[_PlayMotion_pState->mUnknown2D8][_PlayMotion_pState->mUnknown2D4];
         p = PlyrRefGetPlayer(&pEntry->mUnknown28[0]);
         if (!PlayMotionIsAtSpot(p, pObject->mUnknown8.mUnknownF == 1 ? &pEntry->mpUnknown14[0]->mUnknown18
                                                                : &pEntry->mpUnknown14[0]->mUnknown10)) {
@@ -23730,7 +23730,7 @@ extern "C" void PlayMotionMovePlayers(Object_80039F5C *p, int group)
                     PlaySetSwapRow(pObject, row, p->mIdBytes[1]);
                     PlaySetGetEntry(pObject, p->mIdBytes[1], 0);
                     PlyrStateQueueClear(0, p->mpState);
-                    lbl_803EAB14->mUnknown2E5 = 1;
+                    _PlayMotion_pState->mUnknown2E5 = 1;
                     if (p->mFlags & 0x40000) {
                         PlyrSnapperSetStore(PlyrGet(p->mIdBytes[2], 0), 1, 0);
                         memset(&message, 0, sizeof(message));
@@ -23753,7 +23753,7 @@ extern "C" void PlayMotionUpdateNothing(void)
 
 extern "C" int PlayMotionCanSend(Object_80039F5C *p, int value)
 {
-    if (p == 0 || lbl_803EAB14->mUnknown2E4 == 0) {
+    if (p == 0 || _PlayMotion_pState->mUnknown2E4 == 0) {
         return 0;
     }
 
@@ -23771,19 +23771,19 @@ extern "C" int PlayMotionCanSend(Object_80039F5C *p, int value)
     }
     if (result) {
         if (p->mpState->mId == 61) {
-            if (lbl_803EAB14->mUnknown2E0 == value) {
+            if (_PlayMotion_pState->mUnknown2E0 == value) {
                 result = 0;
             } else {
-                lbl_803EAB14->mUnknown2E0 = 2;
+                _PlayMotion_pState->mUnknown2E0 = 2;
             }
             if (MiniGameGetType() == 2) {
                 result = 0;
             }
-        } else if (lbl_803EAB14->mUnknown2E0 != value && lbl_803EAB14->mUnknown2E0 == 2) {
+        } else if (_PlayMotion_pState->mUnknown2E0 != value && _PlayMotion_pState->mUnknown2E0 == 2) {
             if (p->mMotion.mPos.mX < ScrmGetBallSpot().mX + -4.0f) {
-                lbl_803EAB14->mUnknown2E0 = 1;
+                _PlayMotion_pState->mUnknown2E0 = 1;
             } else if (p->mMotion.mPos.mX > ScrmGetBallSpot().mX + 4.0f) {
-                lbl_803EAB14->mUnknown2E0 = 0;
+                _PlayMotion_pState->mUnknown2E0 = 0;
             }
         }
     }
@@ -23795,7 +23795,7 @@ extern "C" void PlayMotionUpdateActive(void)
     int team = ScrmGetOffenseTeam();
     unsigned char count = 0;
 
-    if (lbl_803EAB14->mUnknown2E5 != 0) {
+    if (_PlayMotion_pState->mUnknown2E5 != 0) {
         unsigned char i = 0;
         unsigned int n = ScrmGetTeamPlayerCount(team);
 
@@ -23806,19 +23806,19 @@ extern "C" void PlayMotionUpdateActive(void)
         }
     }
     if (count == 0) {
-        lbl_803EAB14->mUnknown2E5 = count;
+        _PlayMotion_pState->mUnknown2E5 = count;
     }
 }
 
 extern "C" int _PlayMotionCompare(void *p, void *q)
 {
-    Block_800B0CFC *pBlock = (Block_800B0CFC *)p;
+    PlayMotionState_t *pBlock = (PlayMotionState_t *)p;
     int result;
     int i;
     int j;
 
     if (q != 0) {
-        result = SyncStateCompareBytes(p, q, sizeof(Block_800B0CFC));
+        result = SyncStateCompareBytes(p, q, sizeof(PlayMotionState_t));
     } else {
         result = Crc32Update(&pBlock->mUnknown2D0, 22, 0);
         for (i = 0; i <= 1; i++) {
@@ -23832,12 +23832,12 @@ extern "C" int _PlayMotionCompare(void *p, void *q)
 
 extern "C" void PlayMotionInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAB14, sizeof(Block_800B0CFC), 0, 0x6D6D6F74);
-    Block_800B0CFC *pBlock;
+    void *pHandle = SyncStateRegister(0, (void **)&_PlayMotion_pState, sizeof(PlayMotionState_t), 0, 0x6D6D6F74);
+    PlayMotionState_t *pBlock;
 
     SyncStateSetCallbacks(pHandle, 0, 0, 0, _PlayMotionCompare);
-    pBlock = (Block_800B0CFC *)SyncStateGetData(pHandle);
-    memset(pBlock, 0, sizeof(Block_800B0CFC));
+    pBlock = (PlayMotionState_t *)SyncStateGetData(pHandle);
+    memset(pBlock, 0, sizeof(PlayMotionState_t));
     PlyrRefSetPlayer(0, &pBlock->mUnknown2D0);
     pBlock->mUnknown2E4 = 1;
     pBlock->mUnknown2D4 = 0;
@@ -23854,14 +23854,14 @@ extern "C" void PlayMotionReset(void)
 {
     PlayBookFormation_t *pObject;
 
-    memset(lbl_803EAB14, 0, sizeof(Block_800B0CFC));
-    PlyrRefSetPlayer(0, &lbl_803EAB14->mUnknown2D0);
-    lbl_803EAB14->mUnknown2D4 = 0;
-    lbl_803EAB14->mUnknown2E4 = 1;
-    lbl_803EAB14->mUnknown2E5 = 0;
+    memset(_PlayMotion_pState, 0, sizeof(PlayMotionState_t));
+    PlyrRefSetPlayer(0, &_PlayMotion_pState->mUnknown2D0);
+    _PlayMotion_pState->mUnknown2D4 = 0;
+    _PlayMotion_pState->mUnknown2E4 = 1;
+    _PlayMotion_pState->mUnknown2E5 = 0;
     pObject = PlayBookGetFormation(ScrmGetOffenseTeam());
     if (pObject != 0) {
-        lbl_803EAB14->mUnknown2DC = pObject->mUnknown8.mUnknown8;
+        _PlayMotion_pState->mUnknown2DC = pObject->mUnknown8.mUnknown8;
     }
 }
 
@@ -23871,7 +23871,7 @@ extern "C" void PlayMotionUpdate(void)
 
     PlayMotionUpdateActive();
     PlayMotionUpdateNothing();
-    if (pObject->mUnknown8.mUnknown8 != lbl_803EAB14->mUnknown2DC) {
+    if (pObject->mUnknown8.mUnknown8 != _PlayMotion_pState->mUnknown2DC) {
         PlayMotionReset();
     }
 }
@@ -23879,37 +23879,37 @@ extern "C" void PlayMotionUpdate(void)
 extern "C" void PlayMotionBegin(void)
 {
     PlayMotionBuildEntries();
-    if (lbl_803EAB14->mUnknown2E4 != 0 && lbl_803EAB14->mUnknown2E5 == 0) {
+    if (_PlayMotion_pState->mUnknown2E4 != 0 && _PlayMotion_pState->mUnknown2E5 == 0) {
         PlayMotionCycleSelection(0);
-        lbl_803EAB14->mUnknown2E0 = 2;
+        _PlayMotion_pState->mUnknown2E0 = 2;
     }
 }
 
 extern "C" void PlayMotionSendRight(void)
 {
-    Object_80039F5C *p = PlyrRefGetPlayer(&lbl_803EAB14->mUnknown2D0);
+    Object_80039F5C *p = PlyrRefGetPlayer(&_PlayMotion_pState->mUnknown2D0);
 
-    if (PlayMotionCanSend(p, 0) != 0 && lbl_803EAB14->mUnknown2E0 != 0) {
+    if (PlayMotionCanSend(p, 0) != 0 && _PlayMotion_pState->mUnknown2E0 != 0) {
         PlayMotionBuildEntries();
         PlayMotionMovePlayers(p, 0);
-        lbl_803EAB14->mUnknown2E0 = 0;
+        _PlayMotion_pState->mUnknown2E0 = 0;
     }
 }
 
 extern "C" void PlayMotionSendLeft(void)
 {
-    Object_80039F5C *p = PlyrRefGetPlayer(&lbl_803EAB14->mUnknown2D0);
+    Object_80039F5C *p = PlyrRefGetPlayer(&_PlayMotion_pState->mUnknown2D0);
 
-    if (PlayMotionCanSend(p, 1) != 0 && lbl_803EAB14->mUnknown2E0 != 1) {
+    if (PlayMotionCanSend(p, 1) != 0 && _PlayMotion_pState->mUnknown2E0 != 1) {
         PlayMotionBuildEntries();
         PlayMotionMovePlayers(p, 1);
-        lbl_803EAB14->mUnknown2E0 = 1;
+        _PlayMotion_pState->mUnknown2E0 = 1;
     }
 }
 
 extern "C" int PlayMotionGetSelectedRef(void)
 {
-    return lbl_803EAB14->mUnknown2D0;
+    return _PlayMotion_pState->mUnknown2D0;
 }
 
 static inline void _PointCopy(FieldPoint_t *pDst, const FieldPoint_t *pSrc)
@@ -23997,7 +23997,7 @@ static inline void PickPlay(void)
     if (play <= 2) {
         play = SyncRandGetRange(0, 2) + 3;
     }
-    lbl_803EABA4->SetSnapTime(play);
+    gPreSnapPhase->SetSnapTime(play);
 }
 
 extern "C" int PlayMotionCheckSnap(void)
@@ -24009,7 +24009,7 @@ extern "C" int PlayMotionCheckSnap(void)
     if (PlyrCtrlGetTeamPad(team) != 0xFF || AssignIsPlayType21() != 0 || AssignIsPlayType16() != 0) {
         return 1;
     }
-    if (lbl_803EAB14->mUnknown2E5 == 0) {
+    if (_PlayMotion_pState->mUnknown2E5 == 0) {
         return 1;
     }
     if (GameClockGetTimerValue(0) <= 2) {
@@ -24031,7 +24031,7 @@ extern "C" int PlayMotionCheckSnap(void)
         }
     }
 
-    float x = PlyrRefGetPlayer(&lbl_803EAB14->mUnknown2D0)->mMotion.mPos.mX;
+    float x = PlyrRefGetPlayer(&_PlayMotion_pState->mUnknown2D0)->mMotion.mPos.mX;
     FieldPoint_t los;
     los = ScrmGetBallSpot();
 
@@ -24058,7 +24058,7 @@ extern "C" int PlayMotionCheckSnap(void)
 
 extern "C" int PlayMotionIsActive(void)
 {
-    return lbl_803EAB14->mUnknown2E5;
+    return _PlayMotion_pState->mUnknown2E5;
 }
 
 extern "C" void GameEventInit(void)
@@ -24068,27 +24068,27 @@ extern "C" void GameEventInit(void)
     args.mNumRecords = 75;
     args.mRecordSize = 28;
     args.mNumListeners = 1;
-    lbl_803EAB18 = EvMonCreate(&args);
+    _GameEvent_iMonitor = EvMonCreate(&args);
 }
 
 extern "C" void GameEventShutdown(void)
 {
-    EvMonDestroy(lbl_803EAB18);
-    lbl_803EAB18 = 0xFF;
+    EvMonDestroy(_GameEvent_iMonitor);
+    _GameEvent_iMonitor = 0xFF;
 }
 
 extern "C" void GameEventClear(void)
 {
-    EvMonClear(lbl_803EAB18);
+    EvMonClear(_GameEvent_iMonitor);
 }
 
 extern "C" void GameEventCommit(void)
 {
-    if (EvMonGetCount(lbl_803EAB18) < 74) {
-        Record_800B15FC *pRecord = (Record_800B15FC *)EvMonGetRecord(lbl_803EAB18, EvMonGetCount(lbl_803EAB18));
+    if (EvMonGetCount(_GameEvent_iMonitor) < 74) {
+        Record_800B15FC *pRecord = (Record_800B15FC *)EvMonGetRecord(_GameEvent_iMonitor, EvMonGetCount(_GameEvent_iMonitor));
 
         pRecord->mUnknown18 = GameClockGetTimerValue(1);
-        EvMonFire(lbl_803EAB18, pRecord->mUnknown14 <= 61);
+        EvMonFire(_GameEvent_iMonitor, pRecord->mUnknown14 <= 61);
         StyleTrackerHandleGameEvent(pRecord);
     }
 }
@@ -24107,12 +24107,12 @@ extern "C" void GameEventPost(int a, const float *pPos)
 
 extern "C" unsigned short GameEventGetCount(void)
 {
-    return EvMonGetCount(lbl_803EAB18);
+    return EvMonGetCount(_GameEvent_iMonitor);
 }
 
 extern "C" Record_800B15FC *GameEventNewRecord(void)
 {
-    Record_800B15FC *pRecord = (Record_800B15FC *)EvMonGetCurrentRecord(lbl_803EAB18);
+    Record_800B15FC *pRecord = (Record_800B15FC *)EvMonGetCurrentRecord(_GameEvent_iMonitor);
 
     memset(pRecord, 0, sizeof(Record_800B15FC));
     PlyrRefSetPlayer(0, &pRecord->mUnknown0);
@@ -24121,12 +24121,12 @@ extern "C" Record_800B15FC *GameEventNewRecord(void)
 
 extern "C" Record_800B15FC *GameEventGetRecord(unsigned short index)
 {
-    return (Record_800B15FC *)EvMonGetRecord(lbl_803EAB18, index);
+    return (Record_800B15FC *)EvMonGetRecord(_GameEvent_iMonitor, index);
 }
 
 extern "C" void GameEventAddListener(int value)
 {
-    EvMonAddListener(lbl_803EAB18, value);
+    EvMonAddListener(_GameEvent_iMonitor, value);
 }
 
 extern "C" void GameEventPostTackle(Object_80039F5C *pA, Object_80039F5C *pB)
@@ -24160,7 +24160,7 @@ extern "C" void GameEventPostNothing(int a, unsigned int b, float c)
 
 extern "C" void OvertimeInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAB1C, sizeof(int), 0, 0x6F767274);
+    void *pHandle = SyncStateRegister(0, (void **)&_Overtime_pState, sizeof(int), 0, 0x6F767274);
     int *pState = (int *)SyncStateGetData(pHandle);
 
     *pState = 1;
@@ -24170,35 +24170,35 @@ extern "C" void OvertimeInit(void)
 extern "C" void OvertimeEnter(void)
 {
     GameEventClear();
-    *lbl_803EAB1C = 0;
+    *_Overtime_pState = 0;
     CallbackListAdd(GameEventPostNothing);
     ScrmQuarterEnd();
 }
 
 extern "C" void OvertimeUpdate(float value)
 {
-    switch (*lbl_803EAB1C) {
+    switch (*_Overtime_pState) {
     case 0:
         if (ClockRuleIsOvertime()) {
-            *lbl_803EAB1C = 1;
+            *_Overtime_pState = 1;
         } else {
-            *lbl_803EAB1C = 4;
+            *_Overtime_pState = 4;
         }
         break;
     case 1:
         ScrmSetDown(1);
         CoinTossStart();
-        *lbl_803EAB1C = 2;
+        *_Overtime_pState = 2;
         break;
     case 2:
         if (CoinTossUpdate() == 0) {
-            *lbl_803EAB1C = 3;
+            *_Overtime_pState = 3;
         }
         break;
     case 3:
         CoinTossApplyResult();
         CoinTossFinish();
-        *lbl_803EAB1C = 4;
+        *_Overtime_pState = 4;
         break;
     case 4:
         BallResetToSpot();
@@ -24214,7 +24214,7 @@ extern "C" void OvertimeExit(void)
     ScrmQuarterEnd();
 }
 
-extern "C" void PenaltyCallLoadOdds(Block_800B21D0 *p)
+extern "C" void PenaltyCallLoadOdds(PenaltyState_t *p)
 {
     int codes[11] = {
         'SFPO', 'OHPO', 'MFPO', 'POPO', 'PDPO', 'IPPO',
@@ -24230,22 +24230,22 @@ extern "C" void PenaltyCallLoadOdds(Block_800B21D0 *p)
 
 extern "C" int _PenaltyCallCompare(void *p, void *q)
 {
-    Block_800B21D0 *pBlock = (Block_800B21D0 *)p;
-    Block_800B21D0 *pOther = (Block_800B21D0 *)q;
+    PenaltyState_t *pBlock = (PenaltyState_t *)p;
+    PenaltyState_t *pOther = (PenaltyState_t *)q;
     int result;
 
     if (pOther != 0) {
-        result = SyncStateCompareBytes(&pBlock->mUnknown4, &pOther->mUnknown4, sizeof(State_800B19E8));
+        result = SyncStateCompareBytes(&pBlock->mUnknown4, &pOther->mUnknown4, sizeof(PenaltySyncData_t));
     } else {
-        result = Crc32Update(&pBlock->mUnknown4, sizeof(State_800B19E8), 0);
+        result = Crc32Update(&pBlock->mUnknown4, sizeof(PenaltySyncData_t), 0);
     }
     return result;
 }
 
 extern "C" int _PenaltyCallPromptStart(void *p)
 {
-    Pair_800A14A8 *pPair = (Pair_800A14A8 *)p;
-    int result = PenaltyCallEnforce(&lbl_803EAB20->mUnknown4, 1, pPair->mpSecond);
+    PlayResultStepArgs_t *pPair = (PlayResultStepArgs_t *)p;
+    int result = PenaltyCallEnforce(&_PenaltyCall_pState->mUnknown4, 1, pPair->mpSecond);
 
     if ((PenaltyGetKindFlags(PenaltyCallGetKind(0)) & 4) || result != 0) {
         TeamPromptSetResult(0);
@@ -24259,7 +24259,7 @@ extern "C" int _PenaltyCallPromptStart(void *p)
 
 extern "C" int _PenaltyCallPromptUpdate(void *p)
 {
-    Pair_800A14A8 *pPair = (Pair_800A14A8 *)p;
+    PlayResultStepArgs_t *pPair = (PlayResultStepArgs_t *)p;
     int result = 1;
 
     if (TeamPromptGetResult() != -1) {
@@ -24267,13 +24267,13 @@ extern "C" int _PenaltyCallPromptUpdate(void *p)
             TeamPromptEnd();
         }
         if (TeamPromptGetResult() == 0) {
-            lbl_803EAB20->mUnknown4.mUnknown5C |= 2;
+            _PenaltyCall_pState->mUnknown4.mUnknown5C |= 2;
         } else {
-            lbl_803EAB20->mUnknown4.mUnknown48 = 0.0f;
+            _PenaltyCall_pState->mUnknown4.mUnknown48 = 0.0f;
             PenaltyCallClearDefenseFoul();
         }
-        if (lbl_803EAB20->mUnknown4.mUnknown5C & 2) {
-            unsigned char team = lbl_803EAB20->mUnknown4.mUnknown0[0].mUnknown4Bytes[2];
+        if (_PenaltyCall_pState->mUnknown4.mUnknown5C & 2) {
+            unsigned char team = _PenaltyCall_pState->mUnknown4.mUnknown0[0].mUnknown4Bytes[2];
             float line = pPair->mpSecond->mUnknown08.mY;
             int handle;
 
@@ -24284,28 +24284,28 @@ extern "C" int _PenaltyCallPromptUpdate(void *p)
             PlyrRefSetPlayer(0, &handle);
             ScrmStatAddPenalty(team, (short)yards, handle);
         } else {
-            lbl_803EAB20->mUnknown4.mUnknown48 = 0.0f;
+            _PenaltyCall_pState->mUnknown4.mUnknown48 = 0.0f;
         }
         result = 0;
-        lbl_803EAB20->mUnknown4.mUnknown5A = 0;
-        lbl_803EAB20->mUnknown4.mUnknown5B = 0;
+        _PenaltyCall_pState->mUnknown4.mUnknown5A = 0;
+        _PenaltyCall_pState->mUnknown4.mUnknown5B = 0;
     }
     return result;
 }
 
 extern "C" void _PenaltyCallPromptEnd(void *p)
 {
-    lbl_803EAB20->mpUnknown0 = 0;
+    _PenaltyCall_pState->mpUnknown0 = 0;
     GameEventFlagsSetFlag1(0);
 }
 
-extern "C" int PenaltyCallEnforce(State_800B19E8 *pState, unsigned int count, ScrmPlayResult_t *pPlay)
+extern "C" int PenaltyCallEnforce(PenaltySyncData_t *pState, unsigned int count, ScrmPlayResult_t *pPlay)
 {
     int result = 0;
     unsigned char i = 0;
 
-    lbl_803EAB20->mUnknown4.mUnknown5C &= ~6;
-    lbl_803EAB20->mUnknown4.mUnknown48 = 0.0f;
+    _PenaltyCall_pState->mUnknown4.mUnknown5C &= ~6;
+    _PenaltyCall_pState->mUnknown4.mUnknown48 = 0.0f;
     pPlay->mUnknown18 = 0;
     signed char previous = pPlay->mUnknown1D;
     pPlay->mUnknown1D = 0;
@@ -24333,7 +24333,7 @@ extern "C" int PenaltyCallEnforce(State_800B19E8 *pState, unsigned int count, Sc
         }
         out.mUnknownC = 0.0f;
         PenaltyEnforce(pState->mUnknown0[0].mUnknown0, &in, &out);
-        lbl_803EAB20->mUnknown4.mUnknown48 = out.mUnknownC;
+        _PenaltyCall_pState->mUnknown4.mUnknown48 = out.mUnknownC;
         pPlay->mUnknown10 = out.mUnknown8;
         pPlay->mUnknown08.mX = ScrmGetMarkerSpot().mX;
         pPlay->mUnknown08.mY = out.mUnknown0;
@@ -24401,10 +24401,10 @@ extern "C" int PenaltyCallEnforce(State_800B19E8 *pState, unsigned int count, Sc
     return result;
 }
 
-extern "C" int PenaltyCallTryFlag(Block_800B21D0 *p, float value)
+extern "C" int PenaltyCallTryFlag(PenaltyState_t *p, float value)
 {
     unsigned char count = p->mUnknown4.mUnknown5A;
-    State_800B19E8 *pState = &p->mUnknown4;
+    PenaltySyncData_t *pState = &p->mUnknown4;
     int result = 0;
     unsigned char order;
 
@@ -24443,7 +24443,7 @@ extern "C" void _PenaltyCallFillFoul(Entry_800B206C *p, Object_80039F5C *pA, int
     PlyrRefSetPlayer(pB, &p->mUnknown8);
     p->mUnknownC = pA->mMotion.mPos.mX;
     p->mUnknown10 = pA->mMotion.mPos.mY;
-    p->mUnknown14 = lbl_803EAB24++;
+    p->mUnknown14 = _PenaltyCall_iFoulSerial++;
     p->mUnknown18 = GamePlayGetMode();
     p->mUnknown1C = ScrmGetPlayTurnovers();
     p->mUnknown22 = pA->mIdBytes[2] == ScrmGetOffenseTeam();
@@ -24451,7 +24451,7 @@ extern "C" void _PenaltyCallFillFoul(Entry_800B206C *p, Object_80039F5C *pA, int
     p->mUnknown21 = ScrmTestPlayFlag(15);
 }
 
-extern "C" void PenaltyCallAddFoul(Block_800B21D0 *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB)
+extern "C" void PenaltyCallAddFoul(PenaltyState_t *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB)
 {
     _PenaltyCallFillFoul(&p->mUnknown4.mUnknown0[p->mUnknown4.mUnknown5A], pA, kind, pB);
     if (p->mUnknown4.mUnknown0[p->mUnknown4.mUnknown5A].mUnknown22 == 0) {
@@ -24460,24 +24460,24 @@ extern "C" void PenaltyCallAddFoul(Block_800B21D0 *p, Object_80039F5C *pA, int k
     p->mUnknown4.mUnknown5A++;
 }
 
-extern "C" void PenaltyCallAddPending(Block_800B21D0 *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB)
+extern "C" void PenaltyCallAddPending(PenaltyState_t *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB)
 {
     _PenaltyCallFillFoul(&p->mUnknown4.mUnknown24[p->mUnknown4.mUnknown5B], pA, kind, pB);
     p->mUnknown4.mUnknown5B++;
 }
 
-extern "C" void PenaltyCallNothing(Block_800B21D0 *p, int index)
+extern "C" void PenaltyCallNothing(PenaltyState_t *p, int index)
 {
 }
 
 extern "C" void PenaltyCallInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAB20, sizeof(Block_800B21D0), 0, 0x70656E6C);
-    Block_800B21D0 *p;
+    void *pHandle = SyncStateRegister(0, (void **)&_PenaltyCall_pState, sizeof(PenaltyState_t), 0, 0x70656E6C);
+    PenaltyState_t *p;
     unsigned char i;
 
     SyncStateSetCallbacks(pHandle, 0, 0, 0, _PenaltyCallCompare);
-    p = (Block_800B21D0 *)SyncStateGetData(pHandle);
+    p = (PenaltyState_t *)SyncStateGetData(pHandle);
     p->mUnknown4.mUnknown5A = 0;
     p->mUnknown4.mUnknown5B = 0;
     p->mUnknown4.mUnknown5D = 0;
@@ -24491,57 +24491,57 @@ extern "C" void PenaltyCallInit(void)
         PlyrRefSetPlayer(0, &p->mUnknown4.mUnknown24[i].mUnknown4);
     }
     p->mpUnknown0 = 0;
-    lbl_803EAB24 = 0;
+    _PenaltyCall_iFoulSerial = 0;
     PenaltyCallLoadOdds(p);
     SyncStateCommit(pHandle);
 }
 
 extern "C" void PenaltyCallShutdown(void)
 {
-    lbl_803EAB20 = 0;
+    _PenaltyCall_pState = 0;
 }
 
 extern "C" void PenaltyCallInitOdds(void)
 {
-    PenaltyCallLoadOdds(lbl_803EAB20);
+    PenaltyCallLoadOdds(_PenaltyCall_pState);
 }
 
 extern "C" void PenaltyCallClearFlags(void)
 {
-    lbl_803EAB20->mUnknown4.mUnknown5C = 0;
+    _PenaltyCall_pState->mUnknown4.mUnknown5C = 0;
 }
 
 extern "C" int PenaltyCallGetFlags(void)
 {
-    return lbl_803EAB20->mUnknown4.mUnknown5C;
+    return _PenaltyCall_pState->mUnknown4.mUnknown5C;
 }
 
 extern "C" int PenaltyCallGetCount(void)
 {
-    return lbl_803EAB20->mUnknown4.mUnknown5A;
+    return _PenaltyCall_pState->mUnknown4.mUnknown5A;
 }
 
 extern "C" int PenaltyCallGetKind(int index)
 {
-    return lbl_803EAB20->mUnknown4.mUnknown0[index].mUnknown0;
+    return _PenaltyCall_pState->mUnknown4.mUnknown0[index].mUnknown0;
 }
 
 extern "C" Object_80039F5C *PenaltyCallGetPlayer(int index)
 {
-    return PlyrRefGetPlayer(&lbl_803EAB20->mUnknown4.mUnknown0[index].mUnknown4);
+    return PlyrRefGetPlayer(&_PenaltyCall_pState->mUnknown4.mUnknown0[index].mUnknown4);
 }
 
 extern "C" void PenaltyCallReportFoul(Object_80039F5C *pA, int kind, Object_80039F5C *pB, float value)
 {
-    Block_800B21D0 *p = lbl_803EAB20;
+    PenaltyState_t *p = _PenaltyCall_pState;
 
     if (p->mUnknown4.mUnknown5E != 0 && p->mUnknown4.mUnknown5A == 0) {
-        lbl_8030FAFC = *p;
-        PenaltyCallAddFoul(lbl_803EAB20, pA, kind, pB);
-        if (PenaltyCallTryFlag(lbl_803EAB20, value) == 0) {
-            *lbl_803EAB20 = lbl_8030FAFC;
-            if (lbl_803EAB20->mUnknown4.mUnknown5B == 0) {
-                PenaltyCallAddPending(lbl_803EAB20, pA, kind, pB);
+        _PenaltyCall_sSaved = *p;
+        PenaltyCallAddFoul(_PenaltyCall_pState, pA, kind, pB);
+        if (PenaltyCallTryFlag(_PenaltyCall_pState, value) == 0) {
+            *_PenaltyCall_pState = _PenaltyCall_sSaved;
+            if (_PenaltyCall_pState->mUnknown4.mUnknown5B == 0) {
+                PenaltyCallAddPending(_PenaltyCall_pState, pA, kind, pB);
             }
         } else {
             GameEventFlagsSetFlag1(1);
@@ -24553,41 +24553,41 @@ extern "C" void PenaltyCallCheckPending(void)
 {
     unsigned char i;
 
-    for (i = 0; i < lbl_803EAB20->mUnknown4.mUnknown5B; i++) {
-        Object_80039F5C *pObject = PlyrRefGetPlayer(&lbl_803EAB20->mUnknown4.mUnknown24[i].mUnknown8);
+    for (i = 0; i < _PenaltyCall_pState->mUnknown4.mUnknown5B; i++) {
+        Object_80039F5C *pObject = PlyrRefGetPlayer(&_PenaltyCall_pState->mUnknown4.mUnknown24[i].mUnknown8);
 
-        if (pObject != 0 && fn_8010A254(pObject, lbl_803EAB20->mUnknown4.mUnknown24[i].mUnknown0) != 0) {
-            PenaltyCallNothing(lbl_803EAB20, i);
+        if (pObject != 0 && fn_8010A254(pObject, _PenaltyCall_pState->mUnknown4.mUnknown24[i].mUnknown0) != 0) {
+            PenaltyCallNothing(_PenaltyCall_pState, i);
         }
     }
-    lbl_803EAB20->mUnknown4.mUnknown5B = 0;
+    _PenaltyCall_pState->mUnknown4.mUnknown5B = 0;
 }
 
 extern "C" void PenaltyCallQueuePrompt(ScrmPlayResult_t *pFirst, ScrmPlayResult_t *pSecond)
 {
-    Step_800C4460 *pDelay = (Step_800C4460 *)PostPlayNewStep(lbl_803EAB84);
-    Step_800C4460 *pStep;
+    StepSeqStep_t *pDelay = (StepSeqStep_t *)PostPlayNewStep(gPostPlayPhase);
+    StepSeqStep_t *pStep;
 
     pDelay->mUnknownC = 60.0f;
-    PostPlayQueueStep(lbl_803EAB84, pDelay);
-    pStep = (Step_800C4460 *)PostPlayNewStep(lbl_803EAB84);
+    PostPlayQueueStep(gPostPlayPhase, pDelay);
+    pStep = (StepSeqStep_t *)PostPlayNewStep(gPostPlayPhase);
     pStep->mpCallback0 = _PenaltyCallPromptStart;
     pStep->mpCallback4 = _PenaltyCallPromptUpdate;
     pStep->mpCallback8 = _PenaltyCallPromptEnd;
     pStep->mContext.mpFirst = pFirst;
     pStep->mContext.mpSecond = pSecond;
-    PostPlayQueueStep(lbl_803EAB84, pStep);
-    lbl_803EAB20->mpUnknown0 = pStep;
+    PostPlayQueueStep(gPostPlayPhase, pStep);
+    _PenaltyCall_pState->mpUnknown0 = pStep;
 }
 
 extern "C" int PenaltyCallGetChance(void)
 {
-    return lbl_803EAB20->mUnknown4.mUnknown4C;
+    return _PenaltyCall_pState->mUnknown4.mUnknown4C;
 }
 
 extern "C" void PenaltyCallSetChance(short value)
 {
-    lbl_803EAB20->mUnknown4.mUnknown4C = value;
+    _PenaltyCall_pState->mUnknown4.mUnknown4C = value;
 }
 
 extern "C" float PenaltyCallGetFrequency(int type)
@@ -24597,26 +24597,26 @@ extern "C" float PenaltyCallGetFrequency(int type)
 
 extern "C" int PenaltyCallHasDefenseFoul(void)
 {
-    return lbl_803EAB20->mUnknown4.mUnknown5D;
+    return _PenaltyCall_pState->mUnknown4.mUnknown5D;
 }
 
 extern "C" void PenaltyCallClearDefenseFoul(void)
 {
-    lbl_803EAB20->mUnknown4.mUnknown5D = 0;
+    _PenaltyCall_pState->mUnknown4.mUnknown5D = 0;
 }
 
 extern "C" void PenaltyCallSetFlags(int mask, int set)
 {
     if (set != 0) {
-        lbl_803EAB20->mUnknown4.mUnknown5C |= mask;
+        _PenaltyCall_pState->mUnknown4.mUnknown5C |= mask;
     } else {
-        lbl_803EAB20->mUnknown4.mUnknown5C &= ~mask;
+        _PenaltyCall_pState->mUnknown4.mUnknown5C &= ~mask;
     }
 }
 
 extern "C" void PenaltyCallSetAllowFlag(unsigned char value)
 {
-    lbl_803EAB20->mUnknown4.mUnknown5E = value;
+    _PenaltyCall_pState->mUnknown4.mUnknown5E = value;
 }
 
 // FAKEMATCH: invented body; only its constant pool is evidenced
@@ -24728,7 +24728,7 @@ extern "C" void MotionIntegrate(Object_800B26B0 *pMotion)
     pTail->mUnknown76 = pMotion->mUnknown32 = pMotion->mUnknown32 & 0xFFFFFF;
 }
 
-extern "C" void MotionApplyInput(Object_800B26B0 *pMotion, Input_800B2A14 *pInput)
+extern "C" void MotionApplyInput(Object_800B26B0 *pMotion, PlyrSteerInput_t *pInput)
 {
     MotionTail_800B26B0 *pTail = (MotionTail_800B26B0 *)pMotion;
 
@@ -24834,13 +24834,13 @@ extern "C" void MotionAlignToFacing(Object_800B26B0 *pMotion)
 
 extern "C" void PlayCallPlaceHuddle(void)
 {
-    if (lbl_803EAB34->mUnknown1F == 0) {
+    if (_PlayCall_pState->mUnknown1F == 0) {
         if (ScrmGetDown() != 0) {
             ScrmTeamPlaceInHuddle(ScrmGetOffenseTeam());
             ScrmTeamPlaceInHuddle(ScrmGetDefenseTeam());
             CamMainWarpToDest(CamGameGetCamera(5));
         }
-        lbl_803EAB34->mUnknown1F = 1;
+        _PlayCall_pState->mUnknown1F = 1;
     }
 }
 
@@ -24850,7 +24850,7 @@ extern "C" void PlayCallPickCpuPlays(void)
 
     PlayBookSetLoadFlags(3);
     team = ScrmGetOffenseTeam();
-    if (PracticeIsActive() == 0 && !(lbl_803EAB34->mUnknown8 & 2)) {
+    if (PracticeIsActive() == 0 && !(_PlayCall_pState->mUnknown8 & 2)) {
         PlayCallScriptRunOffense(0);
     }
     PlayBookLoadCurrentPlay((unsigned char)team);
@@ -24862,7 +24862,7 @@ extern "C" void PlayCallPickCpuPlays(void)
         if (PracticeIsDefenseOff() != 0) {
             PlayCallScriptRunDefense(0);
         }
-    } else if (PlyrCtrlGetTeamPad(team) == 255 || !(lbl_803EAB34->mUnknown8 & 4)) {
+    } else if (PlyrCtrlGetTeamPad(team) == 255 || !(_PlayCall_pState->mUnknown8 & 4)) {
         PlayCallScriptRunDefense(0);
     }
     PlayBookLoadCurrentPlay((unsigned char)team);
@@ -24881,18 +24881,18 @@ extern "C" int PlayCallIsDone(void)
     if (PracticeIsActive() != 0) {
         int idle = PracticeIsDefenseOff() == 0;
         if (PlyrCtrlGetTeamPad(team) != 0xFF && PlyrCtrlGetTeamPad(other) == 0xFF && !idle) {
-            result = (lbl_803EAB34->mUnknown8 >> 1) & 1;
+            result = (_PlayCall_pState->mUnknown8 >> 1) & 1;
         } else {
-            unsigned int flags = lbl_803EAB34->mUnknown8 & 6;
+            unsigned int flags = _PlayCall_pState->mUnknown8 & 6;
             result = flags == 6;
         }
-    } else if (lbl_803EAB34->mUnknown8 & 2) {
-        if ((lbl_803EAB34->mUnknown8 & 4) || PlyrCtrlGetTeamPad(other) == 0xFF) {
+    } else if (_PlayCall_pState->mUnknown8 & 2) {
+        if ((_PlayCall_pState->mUnknown8 & 4) || PlyrCtrlGetTeamPad(other) == 0xFF) {
             result = 1;
-        } else if (lbl_803EAB34->mUnknownC == 0 && ScrmGetDown() != 0) {
+        } else if (_PlayCall_pState->mUnknownC == 0 && ScrmGetDown() != 0) {
             result = 1;
         }
-    } else if (PlyrCtrlGetTeamPad(team) == 0xFF && (lbl_803EAB34->mUnknown8 & 4)) {
+    } else if (PlyrCtrlGetTeamPad(team) == 0xFF && (_PlayCall_pState->mUnknown8 & 4)) {
         result = 1;
     }
     return result;
@@ -24932,13 +24932,13 @@ extern "C" void PlayCallOpenMenu(void)
         UISLoadScreen(gUISMainInfo, 3, 2, 0, 0);
         UISActivateScreen(gUISMainInfo, 3, 2);
     }
-    lbl_803EAB34->mUnknown8 |= 1;
+    _PlayCall_pState->mUnknown8 |= 1;
     PauseUnblock();
 }
 
 extern "C" void PlayCallCloseMenu(int a)
 {
-    lbl_803EAB34->mUnknown8 &= ~16;
+    _PlayCall_pState->mUnknown8 &= ~16;
     if (PracticeIsActive() != 0) {
         PlayCallCloseHook();
         PlayCallSetMenuByte(0);
@@ -24955,7 +24955,7 @@ extern "C" void PlayCallCloseMenu(int a)
             }
         }
     }
-    lbl_803EAB34->mUnknown8 = (lbl_803EAB34->mUnknown8 & ~1) | 8;
+    _PlayCall_pState->mUnknown8 = (_PlayCall_pState->mUnknown8 & ~1) | 8;
     PlayArtStop();
     PlayArtResetAll();
 }
@@ -24968,19 +24968,19 @@ extern "C" void PlayCallUpdateHuddle(float dt)
     if (PracticeIsActive() == 0
         && (PlyrCtrlGetTeamPad(0) != 0xFF || PlyrCtrlGetTeamPad(1) != 0xFF || PracticeIsActive() != 0)) {
         if (PlyrCtrlGetTeamPad(other) == 0xFF) {
-            PlayBookSetIndices(other, lbl_803EAB34->mUnknown34[0], lbl_803EAB34->mUnknown34[1],
-                        lbl_803EAB34->mUnknown34[2]);
+            PlayBookSetIndices(other, _PlayCall_pState->mUnknown34[0], _PlayCall_pState->mUnknown34[1],
+                        _PlayCall_pState->mUnknown34[2]);
         }
         if (PlyrCtrlGetTeamPad(team) == 0xFF) {
-            PlayBookSetIndices(team, lbl_803EAB34->mUnknown34[0], lbl_803EAB34->mUnknown34[1],
-                        lbl_803EAB34->mUnknown34[2]);
+            PlayBookSetIndices(team, _PlayCall_pState->mUnknown34[0], _PlayCall_pState->mUnknown34[1],
+                        _PlayCall_pState->mUnknown34[2]);
         }
     }
-    if (lbl_803EAB34->mUnknown41 == 0) {
+    if (_PlayCall_pState->mUnknown41 == 0) {
         PlayCallPickCpuPlays();
         PlayBookLoadAudibles(0);
         PlayBookLoadAudibles(1);
-        lbl_803EAB34->mUnknown41 = 1;
+        _PlayCall_pState->mUnknown41 = 1;
         PlayCallSetupOffense();
         PlayCallSetupDefense();
     }
@@ -25004,7 +25004,7 @@ extern "C" void PlayCallPickDefense(void)
 
     PlayCallScriptRunDefense(0);
     PlayBookLoadCurrentPlay(team);
-    lbl_803EAB34->mUnknown24 = PlayBookGetPlay(team)->mUnknown4;
+    _PlayCall_pState->mUnknown24 = PlayBookGetPlay(team)->mUnknown4;
 }
 
 extern "C" void PlayCallCloseHook(void)
@@ -25024,16 +25024,16 @@ extern "C" void PlayCallSetupDefense(void)
 extern "C" void PlayCallStartHuddleScene(void)
 {
     Params_80096A58 params;
-    int pick = lbl_803EAB30;
+    int pick = _PlayCall_iLastHuddleScene;
 
-    lbl_803EAB34->mUnknown14 = -1;
+    _PlayCall_pState->mUnknown14 = -1;
     memset(&params, 0, sizeof(params));
     params.mUnknown40 = 0xFFFF;
     params.mUnknown42 = 0xFFFF;
     params.mUnknown20 = 2;
     params.mUnknown0 = 27;
     params.mUnknown24 = 0;
-    while (lbl_803EAB30 == pick) {
+    while (_PlayCall_iLastHuddleScene == pick) {
         pick = SyncRandGetRange(1, 11);
         params.mUnknown28 = pick;
     }
@@ -25042,13 +25042,13 @@ extern "C" void PlayCallStartHuddleScene(void)
     } else {
         params.mUnknown12 |= 0x200;
     }
-    lbl_803EAB30 = pick;
+    _PlayCall_iLastHuddleScene = pick;
     params.mUnknown32 = 60.0f;
-    lbl_803EAB34->mUnknown14 = AnimPlaybackStart(&params);
+    _PlayCall_pState->mUnknown14 = AnimPlaybackStart(&params);
     ResSync(0);
     if ((PlyrCtrlGetTeamPad(0) != 0xFF || PlyrCtrlGetTeamPad(1) != 0xFF || PracticeIsActive() != 0)
-        && lbl_803EAB34->mUnknown14 != -1) {
-        AnimPlaybackUpdate(lbl_803EAB34->mUnknown14);
+        && _PlayCall_pState->mUnknown14 != -1) {
+        AnimPlaybackUpdate(_PlayCall_pState->mUnknown14);
     }
 }
 
@@ -25066,11 +25066,11 @@ extern "C" int PlayCallUpdateHuddleScene(void)
 {
     int result = 0;
 
-    if (lbl_803EAB34->mUnknown14 != -1) {
-        result = AnimPlaybackUpdate(lbl_803EAB34->mUnknown14);
+    if (_PlayCall_pState->mUnknown14 != -1) {
+        result = AnimPlaybackUpdate(_PlayCall_pState->mUnknown14);
         if (result == 0) {
-            AnimPlaybackStop(lbl_803EAB34->mUnknown14);
-            lbl_803EAB34->mUnknown14 = -1;
+            AnimPlaybackStop(_PlayCall_pState->mUnknown14);
+            _PlayCall_pState->mUnknown14 = -1;
         }
     }
     return result;
@@ -25079,16 +25079,16 @@ extern "C" int PlayCallUpdateHuddleScene(void)
 extern "C" void PlayCallSetPhase(PlayCallPhase *p)
 {
     if (p == 0) {
-        lbl_803EAB38 = &lbl_803EC908;
+        gPlayCallPhase = &lbl_803EC908;
     } else {
-        lbl_803EAB38 = p;
+        gPlayCallPhase = p;
     }
 }
 
 void PlayCallPhase::InitState()
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAB34, sizeof(Block_800B3660), 0, 0x7063616C);
-    Block_800B3660 *p = (Block_800B3660 *)SyncStateGetData(pHandle);
+    void *pHandle = SyncStateRegister(0, (void **)&_PlayCall_pState, sizeof(PlayCallState_t), 0, 0x7063616C);
+    PlayCallState_t *p = (PlayCallState_t *)SyncStateGetData(pHandle);
 
     p->mUnknown18 = 0;
     p->mUnknown1C = 0;
@@ -25112,7 +25112,7 @@ void PlayCallPhase::Shutdown()
 
 void PlayCallPhase::OnEnter(float dt)
 {
-    lbl_803EAB28 = -1;
+    _PlayCall_iShownClock = -1;
     GameClockStartTimer(3, GetPlayCallTime());
     GameClockPauseTimer(3);
     if (ChallengeIsActive() != 0) {
@@ -25129,39 +25129,39 @@ void PlayCallPhase::OnEnter(float dt)
     PassIconsHide();
     int team = ScrmGetOffenseTeam();
     int other = ScrmGetDefenseTeam();
-    lbl_803EAB34->mUnknownC = 0;
-    lbl_803EAB34->mUnknown8 = 0;
-    lbl_803EAB34->mUnknown4 = 0;
-    lbl_803EAB34->mUnknown10 = 0;
-    lbl_803EAB34->mUnknown1F = 0;
+    _PlayCall_pState->mUnknownC = 0;
+    _PlayCall_pState->mUnknown8 = 0;
+    _PlayCall_pState->mUnknown4 = 0;
+    _PlayCall_pState->mUnknown10 = 0;
+    _PlayCall_pState->mUnknown1F = 0;
     if (PracticeIsActive() == 0) {
         PlayCallSetTimer(2);
         PlayBookSetLoadFlags(3);
         PlayCallSetFormationTypes(team, other);
         PlayCallSetSelectMode(0);
         PlayCallScriptRunOffense(0);
-        lbl_803EAB34->mUnknown8 |= 0x20;
+        _PlayCall_pState->mUnknown8 |= 0x20;
         if (PlyrCtrlGetTeamPad(team) == 0xFF) {
-            lbl_803EAB34->mUnknown1C = 1;
+            _PlayCall_pState->mUnknown1C = 1;
         }
         PlayBookClearLoadFlags(3);
-        lbl_803EAB34->mUnknown10 = lbl_803EAB34->mUnknown30;
+        _PlayCall_pState->mUnknown10 = _PlayCall_pState->mUnknown30;
         if (PlyrCtrlGetTeamPad(team) == 0xFF && ScrmGetDown() != 0) {
-            lbl_803EAB34->mUnknownC = 600;
+            _PlayCall_pState->mUnknownC = 600;
         }
         if (PlyrCtrlGetTeamPad(team) == 0xFF) {
-            lbl_803EAB34->mUnknown8 |= 2;
+            _PlayCall_pState->mUnknown8 |= 2;
         }
         if (PlyrCtrlGetTeamPad(other) == 0xFF) {
-            lbl_803EAB34->mUnknown8 |= 4;
+            _PlayCall_pState->mUnknown8 |= 4;
         }
         PlayBookLoadCurrentPlay(team);
         PlayBookPlay_t *pRecord = PlayBookGetPlay(team);
         PlayBookGetFormation(team);
-        lbl_803EAB34->mUnknown20 = pRecord->mUnknown4;
-        lbl_803EAB34->mUnknown34[0] = PlayBookGetFormationIndex(team);
-        lbl_803EAB34->mUnknown34[1] = PlayBookGetSetIndex(team);
-        lbl_803EAB34->mUnknown34[2] = PlayBookGetPlayIndex(team);
+        _PlayCall_pState->mUnknown20 = pRecord->mUnknown4;
+        _PlayCall_pState->mUnknown34[0] = PlayBookGetFormationIndex(team);
+        _PlayCall_pState->mUnknown34[1] = PlayBookGetSetIndex(team);
+        _PlayCall_pState->mUnknown34[2] = PlayBookGetPlayIndex(team);
         PlayCallPickDefense();
     }
     PlayCallStartHuddleScene();
@@ -25170,23 +25170,23 @@ void PlayCallPhase::OnEnter(float dt)
         PlayCallSetFormationTypes(team, other);
     }
     if (ScrmGetDown() != 0) {
-        lbl_803EAB34->mUnknown1D = 1;
+        _PlayCall_pState->mUnknown1D = 1;
     }
     AssignClearAllMsg62();
     ScrmTeamToHuddle(team);
     ScrmTeamToHuddle(other);
     AudmonEventPostArgs(111, 0, team, 0, 0);
-    lbl_803EAB34->mUnknown40 = GameClockIsTimerRunning(1);
-    lbl_803EAB34->mUnknown42 = 1;
-    lbl_803EAB34->mUnknown41 = 0;
-    lbl_803EAB34->mUnknown44 = 0;
-    lbl_803EAB34->mUnknown8 &= ~8;
+    _PlayCall_pState->mUnknown40 = GameClockIsTimerRunning(1);
+    _PlayCall_pState->mUnknown42 = 1;
+    _PlayCall_pState->mUnknown41 = 0;
+    _PlayCall_pState->mUnknown44 = 0;
+    _PlayCall_pState->mUnknown8 &= ~8;
     if (ScrmGetDown() != 0) {
-        lbl_803EAB34->mUnknown1D = 1;
+        _PlayCall_pState->mUnknown1D = 1;
     }
     if (PlyrCtrlGetTeamPad(team) == 0xFF) {
-        PlayBookPickPage(team, (signed char)lbl_803EAB34->mUnknown34[0], (signed char)lbl_803EAB34->mUnknown34[1],
-                    (signed char)lbl_803EAB34->mUnknown34[2]);
+        PlayBookPickPage(team, (signed char)_PlayCall_pState->mUnknown34[0], (signed char)_PlayCall_pState->mUnknown34[1],
+                    (signed char)_PlayCall_pState->mUnknown34[2]);
     }
     if (PlyrCtrlGetTeamPad(other) == 0xFF) {
         PlayBookPickPage(other, -1, -1, -1);
@@ -25216,17 +25216,17 @@ extern "C" void PlayCallResume(void)
     int other = ScrmGetDefenseTeam();
     if (PracticeIsActive() != 0
         || (PlyrCtrlGetTeamPad(0) == 0xFF && PlyrCtrlGetTeamPad(1) == 0xFF && PracticeIsActive() == 0)) {
-        lbl_803EAB34->mUnknownC = 0;
-        lbl_803EAB34->mUnknown8 = 0;
-        lbl_803EAB34->mUnknown4 = 0;
-        lbl_803EAB34->mUnknown10 = 0;
+        _PlayCall_pState->mUnknownC = 0;
+        _PlayCall_pState->mUnknown8 = 0;
+        _PlayCall_pState->mUnknown4 = 0;
+        _PlayCall_pState->mUnknown10 = 0;
     }
     if (PlyrCtrlGetTeamPad(team) == 0xFF && PlyrCtrlGetTeamPad(other) == 0xFF) {
         PauseUnblock();
     } else {
         if (PlyrCtrlGetTeamPad(team) == 0xFF) {
-            PlayBookPickPage(team, (signed char)lbl_803EAB34->mUnknown34[0], (signed char)lbl_803EAB34->mUnknown34[1],
-                        (signed char)lbl_803EAB34->mUnknown34[2]);
+            PlayBookPickPage(team, (signed char)_PlayCall_pState->mUnknown34[0], (signed char)_PlayCall_pState->mUnknown34[1],
+                        (signed char)_PlayCall_pState->mUnknown34[2]);
         }
         if (MiniGameGetType() != 2) {
             PlayCallBegin();
@@ -25236,29 +25236,29 @@ extern "C" void PlayCallResume(void)
     }
     PlayCallEnterHook();
     AudmonEventPostArgs(111, 0, team, 0, 0);
-    lbl_803EAB34->mUnknown40 = GameClockIsTimerRunning(1);
-    lbl_803EAB34->mUnknown42 = 1;
-    lbl_803EAB34->mUnknown41 = 0;
-    lbl_803EAB34->mUnknown8 &= ~8;
+    _PlayCall_pState->mUnknown40 = GameClockIsTimerRunning(1);
+    _PlayCall_pState->mUnknown42 = 1;
+    _PlayCall_pState->mUnknown41 = 0;
+    _PlayCall_pState->mUnknown8 &= ~8;
 }
 
 extern "C" void PlayCallRequestClockStart(void)
 {
-    lbl_803EAB2C = 1;
-    lbl_803EAB2D = 0;
+    _PlayCall_bResumeClockPending = 1;
+    _PlayCall_bClockHeld = 0;
 }
 
 void PlayCallPhase::OnUpdate(float dt)
 {
-    if (lbl_803EAB2C != 0 && lbl_803EAB2D == 0) {
+    if (_PlayCall_bResumeClockPending != 0 && _PlayCall_bClockHeld == 0) {
         GameClockResumeTimer(3);
-        lbl_803EAB2C = 0;
+        _PlayCall_bResumeClockPending = 0;
     }
 
     int count = GameClockGetTimerValue(3);
-    if (count != lbl_803EAB28 && count >= 0) {
+    if (count != _PlayCall_iShownClock && count >= 0) {
         Arg_8021D7B8 arg;
-        lbl_803EAB28 = count;
+        _PlayCall_iShownClock = count;
         arg.i = count;
         UISProcessHint(gUISMainInfo, 0x80000007, 1, &arg);
         if (count <= 5) {
@@ -25276,11 +25276,11 @@ void PlayCallPhase::OnUpdate(float dt)
     } else {
         limit = 20;
     }
-    if (lbl_803EAB34->mUnknown10 != 0) {
-        lbl_803EAB34->mUnknown10 -= (int)dt;
+    if (_PlayCall_pState->mUnknown10 != 0) {
+        _PlayCall_pState->mUnknown10 -= (int)dt;
     }
     if (PlyrCtrlGetTeamPad(0) == 0xFF && PlyrCtrlGetTeamPad(1) == 0xFF && PracticeIsActive() == 0
-        && lbl_803EAB34->mUnknown41 == 0) {
+        && _PlayCall_pState->mUnknown41 == 0) {
         PlayCallPickCpuPlays();
         PlayBookLoadAudibles(0);
         PlayBookLoadAudibles(1);
@@ -25294,20 +25294,20 @@ void PlayCallPhase::OnUpdate(float dt)
                 PlayCallSetupDefense();
             }
         }
-        lbl_803EAB34->mUnknown41 = 1;
+        _PlayCall_pState->mUnknown41 = 1;
     }
     PlayCallUpdateHuddleScene();
-    if (PracticeIsActive() != 0 && (lbl_803EAB34->mUnknown8 & 6) && PracticeIsDefenseOff() != 0) {
+    if (PracticeIsActive() != 0 && (_PlayCall_pState->mUnknown8 & 6) && PracticeIsDefenseOff() != 0) {
         PlayCallRequestClose(0);
     }
     if (PlayCallIsDone() != 0) {
-        lbl_803EAB34->mUnknown4 += (int)dt;
-        if (lbl_803EAB34->mUnknown4 > limit) {
-            lbl_803EAB34->mUnknown1F = 0;
+        _PlayCall_pState->mUnknown4 += (int)dt;
+        if (_PlayCall_pState->mUnknown4 > limit) {
+            _PlayCall_pState->mUnknown1F = 0;
             PlayCallRequestClose(0);
         }
     }
-    if (lbl_803EAB34->mUnknown8 & 8) {
+    if (_PlayCall_pState->mUnknown8 & 8) {
         PlayCallUpdateHuddle(dt);
     }
 }
@@ -25349,16 +25349,16 @@ void PlayCallPhase::OnExit(float dt)
     if (ChallengeIsActive() != 0) {
         GameClockResumeTimer(4);
     }
-    if (lbl_803EAB34->mUnknown42 == 1) {
+    if (_PlayCall_pState->mUnknown42 == 1) {
         PlayCallRequestClose(1);
         AudmonEventPostArgs(0x70, 0, ScrmGetOffenseTeam(), 0, 0);
     }
     PracticeSavePlays();
     PlayBookSaveSelection(0);
     PlayBookSaveSelection(1);
-    lbl_803EAB34->mUnknown1C = 0;
+    _PlayCall_pState->mUnknown1C = 0;
     PlayCallSetSelectMode(0);
-    lbl_803EAB34->mUnknown42 = 0;
+    _PlayCall_pState->mUnknown42 = 0;
     BannerClear(0);
     PlayCallStopHuddleScene();
 }
@@ -25366,18 +25366,18 @@ void PlayCallPhase::OnExit(float dt)
 extern "C" void PlayCallSetMenuByte(unsigned char value)
 {
     PlayCallPlaceHuddle();
-    lbl_803EAB34->mUnknown43 = value;
+    _PlayCall_pState->mUnknown43 = value;
 }
 
 extern "C" void PlayCallSuspend(void)
 {
-    if (lbl_803EAB34->mUnknown42 == 1) {
+    if (_PlayCall_pState->mUnknown42 == 1) {
         PauseBlock();
-        if (lbl_803EAB34->mUnknown8 & 1) {
+        if (_PlayCall_pState->mUnknown8 & 1) {
             PlayCallCloseMenu(0);
         }
         PlayArtStop();
-        lbl_803EAB34->mUnknown42 = 0;
+        _PlayCall_pState->mUnknown42 = 0;
         PauseUnblock();
         AudmonEventPostArgs(0x70, 0, ScrmGetOffenseTeam(), 0, 0);
     }
@@ -25385,8 +25385,8 @@ extern "C" void PlayCallSuspend(void)
 
 extern "C" void PlayCallRequestClose(int a)
 {
-    if (lbl_803EAB34->mUnknown8 & 1) {
-        lbl_803EAB34->mUnknown8 |= 16;
+    if (_PlayCall_pState->mUnknown8 & 1) {
+        _PlayCall_pState->mUnknown8 |= 16;
         PlayCallCloseMenu(a);
     }
 }
@@ -25398,16 +25398,16 @@ extern "C" void PlayCallSetTeamPicked(int team)
     ScrmGetDefenseTeam();
     own = ScrmGetOffenseTeam();
     if (team == own) {
-        lbl_803EAB34->mUnknown8 |= 2;
-        lbl_803EAB34->mUnknown10 = 0;
-        lbl_803EAB34->mUnknownC = 600;
+        _PlayCall_pState->mUnknown8 |= 2;
+        _PlayCall_pState->mUnknown10 = 0;
+        _PlayCall_pState->mUnknownC = 600;
         GameClockPauseTimer(0);
         GameClockPauseTimer(1);
     } else {
-        lbl_803EAB34->mUnknown8 |= 4;
+        _PlayCall_pState->mUnknown8 |= 4;
     }
     if (team == own) {
-        lbl_803EAB34->mUnknown44 = 0;
+        _PlayCall_pState->mUnknown44 = 0;
     }
 }
 
@@ -25415,18 +25415,18 @@ extern "C" void PlayCallLoadPlay(int enable, int own)
 {
     if (own != 0) {
         if (enable != 0) {
-            lbl_803EAB34->mUnknown28 = PlayBookLoadPlayById(ScrmGetOffenseTeam(), lbl_803EAB34->mUnknown20, 1);
+            _PlayCall_pState->mUnknown28 = PlayBookLoadPlayById(ScrmGetOffenseTeam(), _PlayCall_pState->mUnknown20, 1);
         } else {
-            lbl_803EAB34->mUnknown28 = -1;
+            _PlayCall_pState->mUnknown28 = -1;
         }
     } else if (enable != 0) {
-        if (lbl_803EAB34->mUnknown44 == 0) {
+        if (_PlayCall_pState->mUnknown44 == 0) {
             PlayCallPickDefense();
-            lbl_803EAB34->mUnknown44 = 1;
+            _PlayCall_pState->mUnknown44 = 1;
         }
-        lbl_803EAB34->mUnknown2C = PlayBookLoadPlayById(ScrmGetDefenseTeam(), lbl_803EAB34->mUnknown24, 1);
+        _PlayCall_pState->mUnknown2C = PlayBookLoadPlayById(ScrmGetDefenseTeam(), _PlayCall_pState->mUnknown24, 1);
     } else {
-        lbl_803EAB34->mUnknown2C = -1;
+        _PlayCall_pState->mUnknown2C = -1;
     }
 }
 
@@ -25434,17 +25434,17 @@ extern "C" void PlayCallSetTimer(int mode)
 {
     switch (mode) {
     case 0:
-        lbl_803EAB34->mUnknown30 = 120;
+        _PlayCall_pState->mUnknown30 = 120;
         break;
     case 1:
-        lbl_803EAB34->mUnknown30 = 600;
+        _PlayCall_pState->mUnknown30 = 600;
         break;
     case 2:
-        lbl_803EAB34->mUnknown30 = 240;
+        _PlayCall_pState->mUnknown30 = 240;
         break;
     }
-    lbl_803EAB34->mUnknown30 += (4 - GameOptionsGet(0)) * 60;
-    lbl_803EAB34->mUnknown30 += SyncRandGetRange(0, 4) * 60;
+    _PlayCall_pState->mUnknown30 += (4 - GameOptionsGet(0)) * 60;
+    _PlayCall_pState->mUnknown30 += SyncRandGetRange(0, 4) * 60;
 }
 
 extern "C" int PlayCallGetDefaultByte(void)
@@ -25454,19 +25454,19 @@ extern "C" int PlayCallGetDefaultByte(void)
 
 extern "C" void PlayCallSetSelectMode(int value)
 {
-    lbl_803EAB34->mUnknown18 = value;
+    _PlayCall_pState->mUnknown18 = value;
 }
 
 extern "C" void PlayCallClearDownFlag(void)
 {
-    lbl_803EAB34->mUnknown1D = 0;
+    _PlayCall_pState->mUnknown1D = 0;
 }
 
 extern "C" void PlayCallStopHuddleScene(void)
 {
-    if (lbl_803EAB34->mUnknown14 != -1) {
-        AnimPlaybackStop(lbl_803EAB34->mUnknown14);
-        lbl_803EAB34->mUnknown14 = -1;
+    if (_PlayCall_pState->mUnknown14 != -1) {
+        AnimPlaybackStop(_PlayCall_pState->mUnknown14);
+        _PlayCall_pState->mUnknown14 = -1;
         AnimPlaybackStopAll();
     }
 }
@@ -25484,7 +25484,7 @@ int PlayCallPhase::GetPlayCallTime()
 
 extern "C" void PlayCallClearTeamPicked(void)
 {
-    lbl_803EAB34->mUnknown8 &= ~6;
+    _PlayCall_pState->mUnknown8 &= ~6;
 }
 
 // FAKEMATCH: never-called inline helper; it stands in for the .data table that this unit does not compile
@@ -25614,14 +25614,14 @@ extern "C" void PlyrFetchDbRatings(QueryCursor cursor, int index, short *pRating
     }
 }
 
-extern "C" void PlyrRestoreRatings(Record_800B49EC *pDst, const Record_800B49EC *pSrc)
+extern "C" void PlyrRestoreRatings(PlyrRatings_t *pDst, const PlyrRatings_t *pSrc)
 {
     *pDst = *pSrc;
 }
 
 extern "C" void PlyrGetAbilityName(int index, char *pDest, int size)
 {
-    strnzcpy(pDest, lbl_802D87A4[index], size);
+    strnzcpy(pDest, _PlyrRatings_aAttrNames[index], size);
 }
 
 // FAKEMATCH: never-called inline helper; only the string is evidenced
@@ -25637,142 +25637,142 @@ extern "C" void PlyrRegisterRatingsChannel(void)
 
 extern "C" void PlyrAnimInstallGameHandlers(void)
 {
-    PlayerAnimStateFillDefaults(lbl_8030FB60, 248);
-    lbl_8030FB60[74] = PlayerLocoCyclePhase;
-    lbl_8030FB60[77] = PlayerLocoMoveCmdPhase;
-    lbl_8030FB60[73] = PlayerActionAnimTurnPhase;
-    lbl_8030FB60[84] = PlayerActionAnimFacingCallback;
-    lbl_8030FB60[91] = PlayerActionAnimDepthPhase;
-    lbl_8030FB60[203] = PlayerActionAnimIdlePhase;
-    lbl_8030FB60[193] = PlayerLocoHandleMomentumState;
-    lbl_8030FB60[157] = PlayerActionAnimSpeedBlendPhase;
-    lbl_8030FB60[236] = PlayerPassAnimFacingCallback;
-    lbl_8030FB60[86] = PlayerActionAnimReactionPhase;
-    lbl_8030FB60[176] = PlyrTakeSnapSelectAnim;
-    lbl_8030FB60[68] = fn_800F2CB4;
-    lbl_8030FB60[192] = fn_800D7E9C;
-    lbl_8030FB60[204] = fn_8010680C;
-    lbl_8030FB60[48] = LooseBallAnimEvent;
-    lbl_8030FB60[43] = PlayerLocoHandleMomentumState;
-    lbl_8030FB60[44] = PlayerLocoHandleMomentumState;
-    lbl_8030FB60[165] = PlayerLocoHandleMomentumState;
-    lbl_8030FB60[160] = PlayerActionAnimSpeedBlendPhase;
-    lbl_8030FB60[159] = PlayerActionAnimSpeedBlendPhase;
-    lbl_8030FB60[67] = CatchAnimStateUpdate;
-    lbl_8030FB60[227] = CatchAnimStateUpdate;
-    lbl_8030FB60[69] = PlayerPassAnimFacingCallback;
-    lbl_8030FB60[178] = PlayerPassAnimFacingCallback;
-    lbl_8030FB60[85] = PlayerActionAnimReactionPhase;
-    lbl_8030FB60[37] = PlyrTakeSnapSelectAnim;
-    lbl_8030FB60[100] = PlayerActionAnimTurnInPlacePhase;
-    lbl_8030FB60[47] = PlayerActionAnimTurnInPlacePhase;
-    lbl_8030FB60[70] = fn_800D7E9C;
-    lbl_8030FB60[207] = fn_800D7E9C;
-    lbl_8030FB60[116] = PlayerActionAnimTurnInPlacePhase;
-    lbl_8030FB60[201] = PlayerActionAnimTurnInPlacePhase;
-    lbl_8030FB60[82] = PlayerActionAnimTurnInPlacePhase;
-    lbl_8030FB60[153] = PlayerActionAnimTurnInPlacePhase;
-    lbl_8030FB60[188] = fn_80110C70;
-    lbl_8030FB60[185] = PlyrTurnAnimCallback;
-    lbl_8030FB60[189] = PlyrAlignTurnPhase;
-    lbl_8030FB60[206] = fn_8010BC90;
-    lbl_8030FB60[239] = PlayerActionAnimTurnInPlacePhase;
-    lbl_8030FB60[177] = PlayerActionAnimDirectionPhase;
-    lbl_8030FB60[154] = fn_80110C70;
-    lbl_8030FB60[155] = PlyrTurnAnimCallback;
-    lbl_8030FB60[217] = PlayerActionAnimTurnInPlacePhase;
-    lbl_8030FB60[93] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[94] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[95] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[164] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[96] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[30] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[31] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[202] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[200] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[66] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[172] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[238] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[173] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[175] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[174] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[181] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[186] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[183] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[182] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[184] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[234] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[247] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[135] = PlayerActionAnimDirectionPhase;
-    lbl_8030FB60[191] = PlayerActionAnimDirectionPhase;
-    lbl_8030FB60[196] = PlyrAnimPairAlignHandler;
-    lbl_8030FB60[225] = CatchAnimStateUpdate;
-    lbl_8030FB60[235] = PlyrAnimPairAlignHandler;
-    lbl_8030FB60[210] = PlyrAnimPairAlignHandler;
-    lbl_8030FB60[197] = PlyrAnimPairAlignHandler;
-    lbl_8030FB60[195] = PlyrAnimPairAlignHandler;
-    lbl_8030FB60[224] = PlyrAnimPairAlignHandler;
-    lbl_8030FB60[228] = PlyrAnimPairAlignHandler;
-    lbl_8030FB60[230] = PlyrAnimPairAlignHandler;
-    lbl_8030FB60[229] = PlyrAnimPairAlignHandler;
-    lbl_8030FB60[237] = PlyrAnimPairAlignHandler;
-    lbl_8030FB60[79] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[25] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[49] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[52] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[55] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[50] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[53] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[54] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[51] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[106] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[107] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[243] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[59] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[60] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[56] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[61] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[150] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[149] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[151] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[148] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[147] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[146] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[62] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[63] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[214] = FEPlyrPoseTransitionCallback;
-    lbl_8030FB60[161] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[144] = PlyrTurnAnimHandler;
-    lbl_8030FB60[10] = (Handler_800B4D7C)AnmsCastClipHandler;
-    lbl_8030FB60[123] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[120] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[121] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[119] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[125] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[118] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[131] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[130] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[124] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[122] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[231] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[233] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[241] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[242] = PlayerActionAnimGenericPhase;
-    lbl_8030FB60[143] = PlyrTurnAnimHandler;
+    PlayerAnimStateFillDefaults(_PlyrAnim_apHandlers, 248);
+    _PlyrAnim_apHandlers[74] = PlayerLocoCyclePhase;
+    _PlyrAnim_apHandlers[77] = PlayerLocoMoveCmdPhase;
+    _PlyrAnim_apHandlers[73] = PlayerActionAnimTurnPhase;
+    _PlyrAnim_apHandlers[84] = PlayerActionAnimFacingCallback;
+    _PlyrAnim_apHandlers[91] = PlayerActionAnimDepthPhase;
+    _PlyrAnim_apHandlers[203] = PlayerActionAnimIdlePhase;
+    _PlyrAnim_apHandlers[193] = PlayerLocoHandleMomentumState;
+    _PlyrAnim_apHandlers[157] = PlayerActionAnimSpeedBlendPhase;
+    _PlyrAnim_apHandlers[236] = PlayerPassAnimFacingCallback;
+    _PlyrAnim_apHandlers[86] = PlayerActionAnimReactionPhase;
+    _PlyrAnim_apHandlers[176] = PlyrTakeSnapSelectAnim;
+    _PlyrAnim_apHandlers[68] = fn_800F2CB4;
+    _PlyrAnim_apHandlers[192] = fn_800D7E9C;
+    _PlyrAnim_apHandlers[204] = fn_8010680C;
+    _PlyrAnim_apHandlers[48] = LooseBallAnimEvent;
+    _PlyrAnim_apHandlers[43] = PlayerLocoHandleMomentumState;
+    _PlyrAnim_apHandlers[44] = PlayerLocoHandleMomentumState;
+    _PlyrAnim_apHandlers[165] = PlayerLocoHandleMomentumState;
+    _PlyrAnim_apHandlers[160] = PlayerActionAnimSpeedBlendPhase;
+    _PlyrAnim_apHandlers[159] = PlayerActionAnimSpeedBlendPhase;
+    _PlyrAnim_apHandlers[67] = CatchAnimStateUpdate;
+    _PlyrAnim_apHandlers[227] = CatchAnimStateUpdate;
+    _PlyrAnim_apHandlers[69] = PlayerPassAnimFacingCallback;
+    _PlyrAnim_apHandlers[178] = PlayerPassAnimFacingCallback;
+    _PlyrAnim_apHandlers[85] = PlayerActionAnimReactionPhase;
+    _PlyrAnim_apHandlers[37] = PlyrTakeSnapSelectAnim;
+    _PlyrAnim_apHandlers[100] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[47] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[70] = fn_800D7E9C;
+    _PlyrAnim_apHandlers[207] = fn_800D7E9C;
+    _PlyrAnim_apHandlers[116] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[201] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[82] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[153] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[188] = fn_80110C70;
+    _PlyrAnim_apHandlers[185] = PlyrTurnAnimCallback;
+    _PlyrAnim_apHandlers[189] = PlyrAlignTurnPhase;
+    _PlyrAnim_apHandlers[206] = fn_8010BC90;
+    _PlyrAnim_apHandlers[239] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[177] = PlayerActionAnimDirectionPhase;
+    _PlyrAnim_apHandlers[154] = fn_80110C70;
+    _PlyrAnim_apHandlers[155] = PlyrTurnAnimCallback;
+    _PlyrAnim_apHandlers[217] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[93] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[94] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[95] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[164] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[96] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[30] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[31] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[202] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[200] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[66] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[172] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[238] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[173] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[175] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[174] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[181] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[186] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[183] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[182] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[184] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[234] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[247] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[135] = PlayerActionAnimDirectionPhase;
+    _PlyrAnim_apHandlers[191] = PlayerActionAnimDirectionPhase;
+    _PlyrAnim_apHandlers[196] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[225] = CatchAnimStateUpdate;
+    _PlyrAnim_apHandlers[235] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[210] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[197] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[195] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[224] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[228] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[230] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[229] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[237] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[79] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[25] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[49] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[52] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[55] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[50] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[53] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[54] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[51] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[106] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[107] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[243] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[59] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[60] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[56] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[61] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[150] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[149] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[151] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[148] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[147] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[146] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[62] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[63] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[214] = FEPlyrPoseTransitionCallback;
+    _PlyrAnim_apHandlers[161] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[144] = PlyrTurnAnimHandler;
+    _PlyrAnim_apHandlers[10] = (Handler_800B4D7C)AnmsCastClipHandler;
+    _PlyrAnim_apHandlers[123] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[120] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[121] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[119] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[125] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[118] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[131] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[130] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[124] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[122] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[231] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[233] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[241] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[242] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[143] = PlyrTurnAnimHandler;
 }
 
 extern "C" void PlyrAnimInstallFrontEndHandlers(void)
 {
-    PlayerAnimStateFillDefaults(lbl_8030FB60, 248);
-    lbl_8030FB60[82] = PlayerActionAnimIdlePhase;
-    lbl_8030FB60[74] = PlayerLocoCyclePhase;
-    lbl_8030FB60[10] = (Handler_800B4D7C)AnmsCastClipHandler;
-    lbl_8030FB60[214] = FEPlyrPoseTransitionCallback;
+    PlayerAnimStateFillDefaults(_PlyrAnim_apHandlers, 248);
+    _PlyrAnim_apHandlers[82] = PlayerActionAnimIdlePhase;
+    _PlyrAnim_apHandlers[74] = PlayerLocoCyclePhase;
+    _PlyrAnim_apHandlers[10] = (Handler_800B4D7C)AnmsCastClipHandler;
+    _PlyrAnim_apHandlers[214] = FEPlyrPoseTransitionCallback;
 }
 
 extern "C" void PlyrLoadDbRecord(QueryCursor cursor, int index, void *pData)
 {
-    Record_800B4DE4 *pOut = (Record_800B4DE4 *)pData;
+    PlyrDbRecord_t *pOut = (PlyrDbRecord_t *)pData;
     // FAKEMATCH: values[0] and values[1] are never used; they put the 16 query slots at the target's stack offsets.
     int values[18];
 
@@ -25874,10 +25874,10 @@ extern "C" short PlyrCtrlStepOrder(PlayBookFormation_t *p, int index, int mode)
 
 extern "C" int _PlyrCtrlCreate(void *p, int value)
 {
-    Block_800B62D8 *pBlock = (Block_800B62D8 *)p;
+    PlyrCtrlState_t *pBlock = (PlyrCtrlState_t *)p;
     int i;
 
-    pBlock->mpEntries = (Entry_800B5224 *)fn_801D2B7C(pBlock->mCount * sizeof(Entry_800B5224), 0, 0);
+    pBlock->mpEntries = (PlyrCtrlEntry_t *)fn_801D2B7C(pBlock->mCount * sizeof(PlyrCtrlEntry_t), 0, 0);
     for (i = 0; i < pBlock->mCount; i++) {
         pBlock->mpEntries[i].mUnknown0 = 0xFF;
         pBlock->mpEntries[i].mUnknown1 = 0xFF;
@@ -25891,7 +25891,7 @@ extern "C" int _PlyrCtrlCreate(void *p, int value)
 
 extern "C" int _PlyrCtrlDestroy(void *p, int value)
 {
-    Block_800B62D8 *pBlock = (Block_800B62D8 *)p;
+    PlyrCtrlState_t *pBlock = (PlyrCtrlState_t *)p;
 
     fn_801D2BD0(pBlock->mpEntries);
     pBlock->mpEntries = 0;
@@ -25900,45 +25900,45 @@ extern "C" int _PlyrCtrlDestroy(void *p, int value)
 
 extern "C" int _PlyrCtrlCompare(void *p, void *q)
 {
-    Block_800B62D8 *pBlock = (Block_800B62D8 *)p;
-    Block_800B62D8 *pOther = (Block_800B62D8 *)q;
+    PlyrCtrlState_t *pBlock = (PlyrCtrlState_t *)p;
+    PlyrCtrlState_t *pOther = (PlyrCtrlState_t *)q;
     int result = 0;
 
     if (pOther != 0) {
         result |= pBlock->mCount != pOther->mCount;
-        result |= SyncStateCompareBytes(pBlock->mpEntries, pOther->mpEntries, pBlock->mCount * sizeof(Entry_800B5224));
+        result |= SyncStateCompareBytes(pBlock->mpEntries, pOther->mpEntries, pBlock->mCount * sizeof(PlyrCtrlEntry_t));
         result |= pBlock->mUnknown5 != pOther->mUnknown5;
         result |= pBlock->mUnknown6[0] != pOther->mUnknown6[0];
         result |= pBlock->mUnknown6[1] != pOther->mUnknown6[1];
     } else {
-        result = Crc32Update(pBlock, sizeof(Block_800B62D8), 0);
-        result = Crc32Update(pBlock->mpEntries, pBlock->mCount * sizeof(Entry_800B5224), result);
+        result = Crc32Update(pBlock, sizeof(PlyrCtrlState_t), 0);
+        result = Crc32Update(pBlock->mpEntries, pBlock->mCount * sizeof(PlyrCtrlEntry_t), result);
     }
     return result;
 }
 
 extern "C" int _PlyrCtrlSave(void *p, void *pBuffer)
 {
-    Block_800B62D8 *pBlock = (Block_800B62D8 *)p;
+    PlyrCtrlState_t *pBlock = (PlyrCtrlState_t *)p;
 
-    memcpy(pBuffer, pBlock, sizeof(Block_800B62D8));
-    memcpy((char *)pBuffer + sizeof(Block_800B62D8), pBlock->mpEntries, pBlock->mCount * sizeof(Entry_800B5224));
+    memcpy(pBuffer, pBlock, sizeof(PlyrCtrlState_t));
+    memcpy((char *)pBuffer + sizeof(PlyrCtrlState_t), pBlock->mpEntries, pBlock->mCount * sizeof(PlyrCtrlEntry_t));
     return 1;
 }
 
 extern "C" int _PlyrCtrlLoad(void *p, void *pBuffer)
 {
-    Block_800B62D8 *pBlock = (Block_800B62D8 *)p;
-    Block_800B62D8 *pSaved = (Block_800B62D8 *)pBuffer;
+    PlyrCtrlState_t *pBlock = (PlyrCtrlState_t *)p;
+    PlyrCtrlState_t *pSaved = (PlyrCtrlState_t *)pBuffer;
 
     *pBlock = *pSaved;
-    memcpy(pBlock->mpEntries, pSaved + 1, pBlock->mCount * sizeof(Entry_800B5224));
+    memcpy(pBlock->mpEntries, pSaved + 1, pBlock->mCount * sizeof(PlyrCtrlEntry_t));
     return 1;
 }
 
 extern "C" int _PlyrCtrlGetSize(void *p)
 {
-    return lbl_803EAB60->mCount * sizeof(Entry_800B5224) + sizeof(Block_800B62D8);
+    return _PlyrCtrl_pState->mCount * sizeof(PlyrCtrlEntry_t) + sizeof(PlyrCtrlState_t);
 }
 
 extern "C" int CarrierTryMoveOrDive(Object_80039F5C *p, int mode)
@@ -26029,7 +26029,7 @@ extern "C" Object_80039F5C *PlyrCtrlFindSwitchTarget(unsigned char team, Vector_
     vel.mX = pVel->mX;
     vel.mY = pVel->mY;
     if (carried) {
-        Vec2ScaleAcc(&pos, &vel, lbl_803EAB44);
+        Vec2ScaleAcc(&pos, &vel, _PlyrCtrl_uLeadFrames);
     } else {
         PlyrCtrlGetBallCatchPoint((Vector_80039F5C *)&pos);
         Object_80039F5C *pReceiver = BallGetTarget(BallGetCurrent());
@@ -26043,11 +26043,11 @@ extern "C" Object_80039F5C *PlyrCtrlFindSwitchTarget(unsigned char team, Vector_
         if (carried || angle > 0x800000) {
             angle = (0x1000000 - angle) & 0xFFFFFF;
             if (angle > 0x800000) {
-                angle = MathRLerp(0xC00000, angle, lbl_803EAB54);
+                angle = MathRLerp(0xC00000, angle, _PlyrCtrl_fSwitchDirBlend);
             } else if (angle > 0x400000) {
-                angle = (int)((270.0f - lbl_803EAB54 * 90.0f) * 46603.378f);
+                angle = (int)((270.0f - _PlyrCtrl_fSwitchDirBlend * 90.0f) * 46603.378f);
             } else {
-                angle = (int)((lbl_803EAB54 * 90.0f + 270.0f) * 46603.378f);
+                angle = (int)((_PlyrCtrl_fSwitchDirBlend * 90.0f + 270.0f) * 46603.378f);
             }
         } else {
             angle = (0x800000 - angle) & 0xFFFFFF;
@@ -26070,14 +26070,14 @@ extern "C" Object_80039F5C *PlyrCtrlFindSwitchTarget(unsigned char team, Vector_
             Vec2Sub(&offset, &offset, &pos);
             Vec2Rotate(&offset, &offset, angle);
             if (carried) {
-                ahead = offset.mX > -(Vec2Magnitude(&vel) * (int)lbl_803EAB44);
+                ahead = offset.mX > -(Vec2Magnitude(&vel) * (int)_PlyrCtrl_uLeadFrames);
             }
             drift.mX = p->mMotion.mUnknown40;
             drift.mY = p->mMotion.mUnknown44;
             Vec2Rotate(&drift, &drift, angle);
-            Vec2ScaleAcc(&offset, &drift, lbl_803EAB44);
+            Vec2ScaleAcc(&offset, &drift, _PlyrCtrl_uLeadFrames);
             if (ahead && offset.mX < 0.0f) {
-                Vec2ScaleAcc(&offset, &drift, -lbl_803EAB44);
+                Vec2ScaleAcc(&offset, &drift, -_PlyrCtrl_uLeadFrames);
                 offset.mX = 0.0f;
             }
             if (AssignEngageIsEngaged(p) == 0) {
@@ -26085,23 +26085,23 @@ extern "C" Object_80039F5C *PlyrCtrlFindSwitchTarget(unsigned char team, Vector_
                     if (pos.mY < line.mY && (pCarrier->mFlags & 0x10000000)) {
                         switch (p->mpState->mId) {
                         case 0x55:
-                            Vec2Scale(&offset, &offset, lbl_803EAB4C);
+                            Vec2Scale(&offset, &offset, _PlyrCtrl_fSwitchNearScale);
                             break;
                         case 0x16:
-                            Vec2Scale(&offset, &offset, lbl_803EAB48);
+                            Vec2Scale(&offset, &offset, _PlyrCtrl_fSwitchFarScale);
                             break;
                         }
                     }
                 } else if (pTarget == p) {
-                    Vec2Scale(&offset, &offset, lbl_803EAB4C);
+                    Vec2Scale(&offset, &offset, _PlyrCtrl_fSwitchNearScale);
                 }
             } else {
-                Vec2Scale(&offset, &offset, lbl_803EAB48);
+                Vec2Scale(&offset, &offset, _PlyrCtrl_fSwitchFarScale);
             }
             if (p->mpUnknown4->mUnknown20 & 0x200) {
-                Vec2Scale(&offset, &offset, lbl_803EAB48);
+                Vec2Scale(&offset, &offset, _PlyrCtrl_fSwitchFarScale);
             }
-            score = sqrtf(offset.mX * offset.mX + offset.mY * offset.mY) - lbl_803EAB50 * offset.mX;
+            score = sqrtf(offset.mX * offset.mX + offset.mY * offset.mY) - _PlyrCtrl_fSwitchAheadWeight * offset.mX;
         }
         if (score < best) {
             pBest = p;
@@ -26114,7 +26114,7 @@ extern "C" Object_80039F5C *PlyrCtrlFindSwitchTarget(unsigned char team, Vector_
 extern "C" void PlyrCtrlGetSideMoves(Object_80039F5C *p, Input_800B6D34 *pInput, int *pA, int *pB)
 {
     *pA = *pB = 0;
-    if (lbl_803EAB59 || lbl_803EAB5A) {
+    if (_PlyrCtrl_bFirstSideMove || _PlyrCtrl_bSecondSideMove) {
         int facing = p->mMotion.mUnknown32;
 
         if (pInput->mUnknown4 != 0.0f || pInput->mUnknown8 != 0.0f) {
@@ -26124,12 +26124,12 @@ extern "C" void PlyrCtrlGetSideMoves(Object_80039F5C *p, Input_800B6D34 *pInput,
             stick.mX = pInput->mUnknown4;
             stick.mY = pInput->mUnknown8;
             diff = (facing - stick.Heading()) & 0xFFFFFF;
-            if (diff < (((int)(lbl_803EAB5C * 46603.378f) + 0x400000) & 0xFFFFFF)
-                && diff > ((0x400000 - (int)(lbl_803EAB5C * 46603.378f)) & 0xFFFFFF)) {
+            if (diff < (((int)(_PlyrCtrl_fSideMoveAngle * 46603.378f) + 0x400000) & 0xFFFFFF)
+                && diff > ((0x400000 - (int)(_PlyrCtrl_fSideMoveAngle * 46603.378f)) & 0xFFFFFF)) {
                 *pA = 1;
                 *pB = 2;
-            } else if (diff < (((int)(lbl_803EAB5C * 46603.378f) + 0xC00000) & 0xFFFFFF)
-                       && diff > ((0xC00000 - (int)(lbl_803EAB5C * 46603.378f)) & 0xFFFFFF)) {
+            } else if (diff < (((int)(_PlyrCtrl_fSideMoveAngle * 46603.378f) + 0xC00000) & 0xFFFFFF)
+                       && diff > ((0xC00000 - (int)(_PlyrCtrl_fSideMoveAngle * 46603.378f)) & 0xFFFFFF)) {
                 *pA = 2;
                 *pB = 1;
             }
@@ -26198,10 +26198,10 @@ extern "C" void PlyrCtrlGetSideMoves(Object_80039F5C *p, Input_800B6D34 *pInput,
                 *pB = 1;
             }
         }
-        if (!lbl_803EAB5A) {
+        if (!_PlyrCtrl_bSecondSideMove) {
             *pB = 0;
         }
-        if (!lbl_803EAB59) {
+        if (!_PlyrCtrl_bFirstSideMove) {
             *pA = 0;
         }
     }
@@ -26255,48 +26255,48 @@ extern "C" int PlyrCtrlHandleHoldButton(Object_80039F5C *p, Input_800B6D34 *pInp
     int result = 0;
 
     if (pInput->mUnknown95 & 0x20) {
-        if (lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown4 != 0) {
-            if (lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown8 == 0) {
-                unsigned int elapsed = InGameGetFrameCount() - lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown4;
+        if (_PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown4 != 0) {
+            if (_PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown8 == 0) {
+                unsigned int elapsed = InGameGetFrameCount() - _PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown4;
 
                 if (mode == 4 && ScrmGetDistanceToBounds(&p->mMotion.mPos) < 5.0f) {
                     if (CarrierJukeStart(p, 4, PlyrCtrlGetSideMoveFirst(p, pInput), 4)) {
                         result = 1;
                         p->mFlags |= 0x4000;
                     }
-                    lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown8 = 1;
-                } else if (elapsed >= lbl_803EAB58
+                    _PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown8 = 1;
+                } else if (elapsed >= _PlyrCtrl_uHoldFrames
                            || (MiniGameGetType() != 0 && (float)MathAngleDiff(p->mMotion.mFacing, 0xC00000) < 45.0f)) {
                     if (CarrierSpinStart(p, 1, PlyrCtrlGetSideMoveSecond(p, pInput), mode)) {
                         result = 1;
                         p->mFlags |= 0x4000;
                     }
-                    lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown8 = 1;
+                    _PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown8 = 1;
                 }
             }
         } else {
-            lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown4 = InGameGetFrameCount();
+            _PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown4 = InGameGetFrameCount();
         }
-    } else if (lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown4 != 0) {
-        if (lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown8 == 0 && CarrierJukeStart(p, 4, PlyrCtrlGetSideMoveFirst(p, pInput), mode)) {
+    } else if (_PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown4 != 0) {
+        if (_PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown8 == 0 && CarrierJukeStart(p, 4, PlyrCtrlGetSideMoveFirst(p, pInput), mode)) {
             result = 1;
             p->mFlags |= 0x4000;
         }
-        lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown4 = 0;
-        lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown8 = 0;
+        _PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown4 = 0;
+        _PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown8 = 0;
     }
     return result;
 }
 
 extern "C" void PlyrCtrlInit(int count)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAB60, sizeof(Block_800B62D8), 0, 0x7063746C);
-    Block_800B62D8 *pBlock;
+    void *pHandle = SyncStateRegister(0, (void **)&_PlyrCtrl_pState, sizeof(PlyrCtrlState_t), 0, 0x7063746C);
+    PlyrCtrlState_t *pBlock;
     int i;
 
     SyncStateSetCallbacks(pHandle, _PlyrCtrlCreate, _PlyrCtrlDestroy, 0, _PlyrCtrlCompare);
     SyncStateSetSaveCallbacks(pHandle, _PlyrCtrlSave, _PlyrCtrlGetSize, _PlyrCtrlLoad);
-    pBlock = (Block_800B62D8 *)SyncStateGetData(pHandle);
+    pBlock = (PlyrCtrlState_t *)SyncStateGetData(pHandle);
     pBlock->mUnknown5 = 1;
     pBlock->mCount = count;
     for (i = 0; i < count; i++) {
@@ -26308,7 +26308,7 @@ extern "C" void PlyrCtrlInit(int count)
 
 extern "C" void PlyrCtrlShutdown(void)
 {
-    lbl_803EAB60 = 0;
+    _PlyrCtrl_pState = 0;
 }
 
 extern "C" void PlyrCtrlReleaseAll(void)
@@ -26340,7 +26340,7 @@ extern "C" void PlyrCtrlSetPadTeam(int index, unsigned char value)
     if (p != 0) {
         PlyrCtrlReleasePlayer(p);
     }
-    lbl_803EAB60->mpEntries[index].mUnknown0 = value;
+    _PlyrCtrl_pState->mpEntries[index].mUnknown0 = value;
     PlyrCtrlFindTeamControllers();
 }
 
@@ -26349,12 +26349,12 @@ extern "C" void PlyrCtrlFindTeamControllers(void)
     unsigned char team;
     unsigned char i;
 
-    lbl_803EAB60->mUnknown6[0] = 0xFF;
-    lbl_803EAB60->mUnknown6[1] = 0xFF;
+    _PlyrCtrl_pState->mUnknown6[0] = 0xFF;
+    _PlyrCtrl_pState->mUnknown6[1] = 0xFF;
     for (team = 0; team <= 1; team++) {
-        for (i = 0; i < lbl_803EAB60->mCount; i++) {
-            if (lbl_803EAB60->mpEntries[i].mUnknown0 == team) {
-                lbl_803EAB60->mUnknown6[team] = i;
+        for (i = 0; i < _PlyrCtrl_pState->mCount; i++) {
+            if (_PlyrCtrl_pState->mpEntries[i].mUnknown0 == team) {
+                _PlyrCtrl_pState->mUnknown6[team] = i;
                 break;
             }
         }
@@ -26363,7 +26363,7 @@ extern "C" void PlyrCtrlFindTeamControllers(void)
 
 extern "C" Object_80039F5C *PlyrCtrlGetPadPlayer(int index)
 {
-    Entry_800B5224 *pEntry = &lbl_803EAB60->mpEntries[index];
+    PlyrCtrlEntry_t *pEntry = &_PlyrCtrl_pState->mpEntries[index];
     Object_80039F5C *p = 0;
 
     if (pEntry->mUnknown0 != 0xFF && pEntry->mUnknown1 != 0xFF) {
@@ -26375,14 +26375,14 @@ extern "C" Object_80039F5C *PlyrCtrlGetPadPlayer(int index)
 extern "C" unsigned char PlyrCtrlGetTeamPad(int team)
 {
     if ((unsigned int)team <= 1) {
-        return lbl_803EAB60->mUnknown6[team];
+        return _PlyrCtrl_pState->mUnknown6[team];
     }
     return 0xFF;
 }
 
 extern "C" void PlyrCtrlSetTeamPad(int team, unsigned char index)
 {
-    lbl_803EAB60->mUnknown6[team] = index;
+    _PlyrCtrl_pState->mUnknown6[team] = index;
 }
 
 extern "C" unsigned char PlyrCtrlFindOtherTeamPad(int team)
@@ -26390,8 +26390,8 @@ extern "C" unsigned char PlyrCtrlFindOtherTeamPad(int team)
     unsigned char result = 0xFF;
     int i;
 
-    for (i = 0; i < lbl_803EAB60->mCount; i++) {
-        if (team == PlyrCtrlGetPadTeam(i) && i != lbl_803EAB60->mUnknown6[team]) {
+    for (i = 0; i < _PlyrCtrl_pState->mCount; i++) {
+        if (team == PlyrCtrlGetPadTeam(i) && i != _PlyrCtrl_pState->mUnknown6[team]) {
             result = i;
             break;
         }
@@ -26401,15 +26401,15 @@ extern "C" unsigned char PlyrCtrlFindOtherTeamPad(int team)
 
 extern "C" int PlyrCtrlGetPadTeam(int index)
 {
-    return lbl_803EAB60->mpEntries[index].mUnknown0;
+    return _PlyrCtrl_pState->mpEntries[index].mUnknown0;
 }
 
 extern "C" void PlyrCtrlReleasePlayer(Object_80039F5C *p)
 {
     if (p->mUnknown8 != 0xFF) {
-        lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown1 = 0xFF;
-        lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown4 = 0;
-        lbl_803EAB60->mpEntries[p->mUnknown8].mUnknown8 = 0;
+        _PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown1 = 0xFF;
+        _PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown4 = 0;
+        _PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown8 = 0;
         PlyrStateQueueCallHandler(0, p->mQueue, 4, 0, p);
         AssignInputDisable(p->mUnknown8);
     }
@@ -26435,15 +26435,15 @@ extern "C" void PlyrCtrlAssignPad(Object_80039F5C *p, int index)
         p->mUnknown8 = index;
         p->mFlags |= 0x400;
         if (p->mIdBytes[2] == ScrmGetDefenseTeam() && MiniGameGetType() != 0) {
-            p->mUnknown9[1] = lbl_803EAB44;
+            p->mUnknown9[1] = _PlyrCtrl_uLeadFrames;
         } else {
             p->mUnknown9[1] = 0;
         }
         p->mFlags &= ~0x4000;
         p->mFlags |= 0x2000000;
-        lbl_803EAB60->mpEntries[index].mUnknown1 = p->mIdBytes[1];
-        lbl_803EAB60->mpEntries[index].mUnknown4 = 0;
-        lbl_803EAB60->mpEntries[index].mUnknown8 = 0;
+        _PlyrCtrl_pState->mpEntries[index].mUnknown1 = p->mIdBytes[1];
+        _PlyrCtrl_pState->mpEntries[index].mUnknown4 = 0;
+        _PlyrCtrl_pState->mpEntries[index].mUnknown8 = 0;
     }
 }
 
@@ -26565,19 +26565,19 @@ extern "C" void PlyrCtrlRestoreForPlay(void)
     int restore = 1;
     int i;
 
-    for (i = 0; i < lbl_803EAB60->mCount; i++) {
-        if (lbl_803EAB60->mpEntries[i].mUnknown0 != 0xFF) {
+    for (i = 0; i < _PlyrCtrl_pState->mCount; i++) {
+        if (_PlyrCtrl_pState->mpEntries[i].mUnknown0 != 0xFF) {
             int index = 0xFF;
 
-            if (restore == 1 && lbl_803EAB60->mpEntries[i].mUnknown0 == team && lbl_803EAB60->mUnknown8[i] != 0xFF) {
-                index = lbl_803EAB60->mUnknown8[i];
-            } else if (restore == 1 && lbl_803EAB60->mpEntries[i].mUnknown0 == other && lbl_803EAB60->mUnknown12[i] != 0xFF) {
-                index = lbl_803EAB60->mUnknown12[i];
+            if (restore == 1 && _PlyrCtrl_pState->mpEntries[i].mUnknown0 == team && _PlyrCtrl_pState->mUnknown8[i] != 0xFF) {
+                index = _PlyrCtrl_pState->mUnknown8[i];
+            } else if (restore == 1 && _PlyrCtrl_pState->mpEntries[i].mUnknown0 == other && _PlyrCtrl_pState->mUnknown12[i] != 0xFF) {
+                index = _PlyrCtrl_pState->mUnknown12[i];
             }
-            PlyrCtrlCycle(lbl_803EAB60->mpEntries[i].mUnknown0, index, i, 2);
+            PlyrCtrlCycle(_PlyrCtrl_pState->mpEntries[i].mUnknown0, index, i, 2);
         }
     }
-    lbl_803EAB60->mUnknown5 = 1;
+    _PlyrCtrl_pState->mUnknown5 = 1;
 }
 
 extern "C" void PlyrCtrlSaveForPlay(void)
@@ -26586,12 +26586,12 @@ extern "C" void PlyrCtrlSaveForPlay(void)
     int other = ScrmGetOffenseTeam();
     int i;
 
-    for (i = 0; i < lbl_803EAB60->mCount; i++) {
-        if (lbl_803EAB60->mpEntries[i].mUnknown0 != 0xFF) {
-            if (lbl_803EAB60->mpEntries[i].mUnknown0 == team) {
-                lbl_803EAB60->mUnknown8[i] = lbl_803EAB60->mpEntries[i].mUnknown1;
-            } else if (lbl_803EAB60->mpEntries[i].mUnknown0 == other) {
-                lbl_803EAB60->mUnknown12[i] = lbl_803EAB60->mpEntries[i].mUnknown1;
+    for (i = 0; i < _PlyrCtrl_pState->mCount; i++) {
+        if (_PlyrCtrl_pState->mpEntries[i].mUnknown0 != 0xFF) {
+            if (_PlyrCtrl_pState->mpEntries[i].mUnknown0 == team) {
+                _PlyrCtrl_pState->mUnknown8[i] = _PlyrCtrl_pState->mpEntries[i].mUnknown1;
+            } else if (_PlyrCtrl_pState->mpEntries[i].mUnknown0 == other) {
+                _PlyrCtrl_pState->mUnknown12[i] = _PlyrCtrl_pState->mpEntries[i].mUnknown1;
             }
         }
     }
@@ -26784,8 +26784,8 @@ static inline int _AngleBetween(Vec2_t *pDelta, Object_800B26B0 *pTo, Object_800
 extern "C" int PlyrCtrlIsInPursuitWindow(Object_80039F5C *p)
 {
     int result = 0;
-    int minAngle = (int)(lbl_803EAB64 * 46603.379f);
-    int maxAngle = (int)(lbl_803EAB65 * 46603.379f);
+    int minAngle = (int)(_PlyrCtrl_uPursuitMinAngle * 46603.379f);
+    int maxAngle = (int)(_PlyrCtrl_uPursuitMaxAngle * 46603.379f);
     Object_80039F5C *pCarrier = BallGetCurrentHolder();
     int angleSlack;
     int rangeSlack;
@@ -26795,11 +26795,11 @@ extern "C" int PlyrCtrlIsInPursuitWindow(Object_80039F5C *p)
 
     if (p != 0 && pCarrier != 0 && pCarrier->mMotion.mUnknown28 / gPlyrMoveFwdSpeed > 0.14f) {
         if ((unsigned int)(p->mUnknown528.mUnknown15 - 4) <= 1) {
-            angleSlack = (int)(lbl_803EAB6A * 46603.379f);
+            angleSlack = (int)(_PlyrCtrl_iPursuitAngleSlack * 46603.379f);
         } else {
             angleSlack = 0;
         }
-        rangeSlack = (unsigned int)(p->mUnknown528.mUnknown15 - 4) <= 1 ? lbl_803EAB6C : 0;
+        rangeSlack = (unsigned int)(p->mUnknown528.mUnknown15 - 4) <= 1 ? _PlyrCtrl_iPursuitRangeSlack : 0;
         if (pCarrier != 0 && AnimStGetCurrentState(pCarrier->mpUnknown792) != 0x54
             && AnimStGetCurrentState(pCarrier->mpUnknown792) != 0x45 && AnimStGetCurrentState(pCarrier->mpUnknown792) != 0xB2
             && AnimStGetCurrentState(pCarrier->mpUnknown792) != 0x4D && (unsigned int)pCarrier->mMotion.mFacing <= 0x800000) {
@@ -26813,7 +26813,7 @@ extern "C" int PlyrCtrlIsInPursuitWindow(Object_80039F5C *p)
             }
             distance = Vec2MagnitudeSqr(&delta);
             if (angle >= minAngle - angleSlack && angle <= maxAngle + angleSlack
-                && distance >= lbl_803EAB66 - rangeSlack && distance <= lbl_803EAB68 + rangeSlack) {
+                && distance >= _PlyrCtrl_iPursuitMinDist - rangeSlack && distance <= _PlyrCtrl_iPursuitMaxDist + rangeSlack) {
                 result = 1;
             }
         }
@@ -27095,14 +27095,14 @@ extern "C" void PlyrCtrlLoadPadTeams(void)
     int current;
     int i;
 
-    for (i = 0; i < lbl_803EAB60->mCount; i++) {
-        lbl_803EAB60->mpEntries[i].mUnknown0 = 0xFF;
-        lbl_803EAB60->mpEntries[i].mUnknown1 = 0xFF;
-        lbl_803EAB60->mpEntries[i].mUnknown4 = 0;
-        lbl_803EAB60->mpEntries[i].mUnknown8 = 0;
+    for (i = 0; i < _PlyrCtrl_pState->mCount; i++) {
+        _PlyrCtrl_pState->mpEntries[i].mUnknown0 = 0xFF;
+        _PlyrCtrl_pState->mpEntries[i].mUnknown1 = 0xFF;
+        _PlyrCtrl_pState->mpEntries[i].mUnknown4 = 0;
+        _PlyrCtrl_pState->mpEntries[i].mUnknown8 = 0;
     }
-    lbl_803EAB60->mUnknown6[0] = 0xFF;
-    lbl_803EAB60->mUnknown6[1] = 0xFF;
+    _PlyrCtrl_pState->mUnknown6[0] = 0xFF;
+    _PlyrCtrl_pState->mUnknown6[1] = 0xFF;
     current = DbFnigGetHomeTeam();
     if (TDbCompilePerformOp(0, "declare \x8a cursor for select * from 'OCMT'\n", &cursor) == 0) {
         int id;
@@ -27135,7 +27135,7 @@ extern "C" int PlyrCtrlFindUnpluggedPad(void)
     int i;
     int value;
 
-    for (i = 0; i < lbl_803EAB60->mCount; i++) {
+    for (i = 0; i < _PlyrCtrl_pState->mCount; i++) {
         if (PlyrCtrlGetPadTeam(i) != 0xFF) {
             value = ConGetChannelInfo(i, 0);
             if ((GameModeTypeIsSpecial() == 0 || value < PerGetNumDevices()) && PerGetDeviceStatus(value) != 2) {
@@ -27151,7 +27151,7 @@ extern "C" unsigned int PlyrCtrlCountTeamPads(int team)
     unsigned char count = 0;
     int i;
 
-    for (i = 0; i < lbl_803EAB60->mCount; i++) {
+    for (i = 0; i < _PlyrCtrl_pState->mCount; i++) {
         if (PlyrCtrlGetPadTeam(i) == team) {
             count++;
         }
@@ -27164,7 +27164,7 @@ extern "C" void PlyrCtrlHoldTeamInput(int team)
     Object_80039F5C *p;
     int i;
 
-    for (i = 0; i < lbl_803EAB60->mCount; i++) {
+    for (i = 0; i < _PlyrCtrl_pState->mCount; i++) {
         if (PlyrCtrlGetPadTeam(i) == team) {
             p = PlyrCtrlGetPadPlayer(i);
             p->mUnknown512.mUnknown14 = 1;
@@ -27217,8 +27217,8 @@ extern "C" int PlyrCtrlRollWeakMove(Object_80039F5C *p)
 
 extern "C" void PlyrCtrlSetPadByte(int index, unsigned char value)
 {
-    if (lbl_803EAB60 != 0) {
-        lbl_803EAB60->mUnknown8[index] = value;
+    if (_PlyrCtrl_pState != 0) {
+        _PlyrCtrl_pState->mUnknown8[index] = value;
     }
 }
 
@@ -27233,30 +27233,30 @@ extern "C" void _PostPlayShotDone(int value)
     TDbCompilePerformOp(0, "select 'DIOT' into \x82 from 'MTTS' where 'DIGT' = \x82\n", &resultA, a);
     TDbCompilePerformOp(0, "select 'DIOT' into \x82 from 'MTTS' where 'DIGT' = \x82\n", &resultB, b);
     if (resultA == resultB) {
-        PreGameSetIntroDone(lbl_803EAB90, value);
+        PreGameSetIntroDone(gPreGamePhase, value);
         CamShotRequestStop();
     } else {
-        PreGameSetIntroDone(lbl_803EAB90, value);
+        PreGameSetIntroDone(gPreGamePhase, value);
     }
 }
 
 extern "C" void FieldFxSetActive(void)
 {
-    lbl_803EAB74 = 1;
+    _FieldFx_bActive = 1;
 }
 
 extern "C" void FieldFxClearActive(void)
 {
-    lbl_803EAB74 = 0;
+    _FieldFx_bActive = 0;
 }
 
 extern "C" void TimedSlotsInit(unsigned char count)
 {
-    Record_800B8544 *pRecord;
+    TimedSlot_t *pRecord;
     int i;
 
     lbl_803EC930.mCount = count;
-    lbl_803EC930.mpRecords = (Record_800B8544 *)fn_801D2B7C(count * sizeof(Record_800B8544), 0, 0);
+    lbl_803EC930.mpRecords = (TimedSlot_t *)fn_801D2B7C(count * sizeof(TimedSlot_t), 0, 0);
     for (i = 0; i < count; i++) {
         pRecord = &lbl_803EC930.mpRecords[i];
         memset(pRecord, 0, sizeof(pRecord->mUnknown0));
@@ -27274,7 +27274,7 @@ extern "C" void TimedSlotsShutdown(void)
 
 extern "C" void TimedSlotsUpdate(void)
 {
-    Record_800B8544 *pRecord;
+    TimedSlot_t *pRecord;
     int i;
 
     for (i = 0; i < lbl_803EC930.mCount; i++) {
@@ -27286,26 +27286,26 @@ extern "C" void TimedSlotsUpdate(void)
     }
 }
 
-extern "C" Record_800B8544 *TimedSlotsGet(int index)
+extern "C" TimedSlot_t *TimedSlotsGet(int index)
 {
     return &lbl_803EC930.mpRecords[index];
 }
 
 extern "C" void PostPlayRequestSkip(int index)
 {
-    Block_800B95B4 *p = lbl_803EAB78;
+    PostPlayState_t *p = _PostPlay_pState;
 
     if (p->mUnknown160 != 0 && (p->mUnknown164 == 2 || p->mUnknown164 == PlyrCtrlGetPadTeam(index))
         && (PlyrCtrlGetPadTeam(index) == 0 || PlyrCtrlGetPadTeam(index) == 1) && ReplayIsShowing(gpReplay) == 0) {
-        switch (lbl_803EAB78->mUnknown14C) {
+        switch (_PostPlay_pState->mUnknown14C) {
         case 0:
-            lbl_803EAB78->mUnknown144 = 0;
+            _PostPlay_pState->mUnknown144 = 0;
         case 1:
-            lbl_803EAB78->mUnknown14C = 2;
+            _PostPlay_pState->mUnknown14C = 2;
             break;
         }
         if (PracticeIsActive() != 0) {
-            lbl_803EAB78->mUnknown148 = 1;
+            _PostPlay_pState->mUnknown148 = 1;
         }
     }
 }
@@ -27327,7 +27327,7 @@ extern "C" void PostPlayHandleButton(int index, unsigned int event, float value)
         }
         break;
     case 9:
-        if (lbl_803EAB78->mUnknown151 != 0 && CelebrationBlocksIsReplayRunning() == 0 && ReplayIsShowing(gpReplay) == 0
+        if (_PostPlay_pState->mUnknown151 != 0 && CelebrationBlocksIsReplayRunning() == 0 && ReplayIsShowing(gpReplay) == 0
             && InGameIsDemo() == 0 && InGameIsPaused() == 0 && TeamPromptIsActive() == 0 && PauseRequestIsPending() == 0
             && PauseIsUnblocked() == 1 && (PlyrCtrlGetPadTeam(index) == 0 || PlyrCtrlGetPadTeam(index) == 1)) {
             ReplayHandleCommand(gpReplay, 3, 0);
@@ -27355,8 +27355,8 @@ extern "C" void PostPlayHandleButton(int index, unsigned int event, float value)
 
 extern "C" void PostPlayUpdateQueueFlag(void)
 {
-    if (lbl_803EAB78->mUnknown158 == 1 && (unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84) == 1) {
-        lbl_803EAB78->mUnknown158 = 0;
+    if (_PostPlay_pState->mUnknown158 == 1 && (unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase) == 1) {
+        _PostPlay_pState->mUnknown158 = 0;
     }
 }
 
@@ -27365,22 +27365,22 @@ extern "C" int _PostPlayCompare(void *p, void *q)
     int result;
 
     if (q != 0) {
-        result = SyncStateCompareBytes(p, q, sizeof(Block_800B95B4));
+        result = SyncStateCompareBytes(p, q, sizeof(PostPlayState_t));
     } else {
-        result = Crc32Update(p, sizeof(Block_800B95B4), 0);
+        result = Crc32Update(p, sizeof(PostPlayState_t), 0);
     }
     return result;
 }
 
 extern "C" int _PostPlayDelayStepUpdate(void *pData)
 {
-    Step_800C4460 *pStep;
+    StepSeqStep_t *pStep;
 
-    if (PostPlayGetSkipState(lbl_803EAB84) != 0) {
+    if (PostPlayGetSkipState(gPostPlayPhase) != 0) {
         return 0;
     }
-    pStep = *(Step_800C4460 **)pData;
-    if (lbl_803EAB78->mUnknown150 != 0) {
+    pStep = *(StepSeqStep_t **)pData;
+    if (_PostPlay_pState->mUnknown150 != 0) {
         pStep->mUnknownC = pStep->mUnknownC <= 180.0f ? pStep->mUnknownC : 180.0f;
     }
     return 1;
@@ -27396,15 +27396,15 @@ int PostPlayPhase::IsFinished(int busy)
 {
     int result = 0;
 
-    if ((lbl_803EAB78->mSequence.mUnknown100 == 0 || lbl_803EAB78->mUnknown148 != 0) && busy == 0
+    if ((_PostPlay_pState->mSequence.mUnknown100 == 0 || _PostPlay_pState->mUnknown148 != 0) && busy == 0
         && ReplayIsShowing(gpReplay) == 0) {
-        if (ChallengeIsActive() == 0 || lbl_803EAB78->mUnknown148 == 0) {
+        if (ChallengeIsActive() == 0 || _PostPlay_pState->mUnknown148 == 0) {
             result = 1;
             if (GameTipIsPending() != 0 || GameTipIsOpen() != 0 || CelebrationBlockIsActive(1) != 0 || CelebrationBlockIsActive(0) != 0
                 || CamGameGetCurrentSlot() == 3) {
                 result = 0;
             }
-            if (lbl_803EAB78->mUnknown154 < lbl_803EAB78->mUnknown15C) {
+            if (_PostPlay_pState->mUnknown154 < _PostPlay_pState->mUnknown15C) {
                 result = 0;
             }
         } else {
@@ -27427,13 +27427,13 @@ void PostPlayPhase::Finish(float dt)
             PracticeEndHook();
             GamePlaySetMode(2, dt);
         }
-    } else if (lbl_803EAB78->mUnknown150 == 0) {
+    } else if (_PostPlay_pState->mUnknown150 == 0) {
         if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 0xFF) {
-            lbl_803EAB78->mUnknown159[0] = PlayCallGetDefaultByte();
+            _PostPlay_pState->mUnknown159[0] = PlayCallGetDefaultByte();
         } else if (GameClockIsTimerRunning(1) == 0) {
-            lbl_803EAB78->mUnknown159[0] = 0;
+            _PostPlay_pState->mUnknown159[0] = 0;
         }
-        if (lbl_803EAB78->mUnknown159[0] == 0) {
+        if (_PostPlay_pState->mUnknown159[0] == 0) {
             ScrmSetPlayFlag(0x15, 0);
             if (ChallengeIsActive() == 0 || GameClockGetTimerValue(4) != 0) {
                 GamePlaySetMode(5, dt);
@@ -27444,7 +27444,7 @@ void PostPlayPhase::Finish(float dt)
             PlyrStarSetShown(1, 1);
             CamShotRequestStop();
             GamePlaySetMode(2, dt);
-            lbl_803EABA4->SetSnapTime(0x27);
+            gPreSnapPhase->SetSnapTime(0x27);
             PlyrLineUpCommit();
         }
     } else {
@@ -27454,12 +27454,12 @@ void PostPlayPhase::Finish(float dt)
 
 void PostPlayPhase::ForceFinish()
 {
-    lbl_803EAB78->mUnknown148 = 1;
+    _PostPlay_pState->mUnknown148 = 1;
 }
 
 extern "C" void PostPlayTryStartReplay(void)
 {
-    if (lbl_803EAB7E == 0) {
+    if (_PostPlay_bReplayPrompted == 0) {
         if (gpReplay->mUnknownD90 != 0) {
             if (PlayResultIsDone() == 0 || InGameIsDemo() != 0 || GameTipIsPending() != 0 || CelebrationBlockIsActive(0) != 0
                 || ReplayPickScript(0) == 0) {
@@ -27467,27 +27467,27 @@ extern "C" void PostPlayTryStartReplay(void)
             }
             CelebrationSetReplayPrompt(1);
         }
-        lbl_803EAB7E = 1;
+        _PostPlay_bReplayPrompted = 1;
     }
 }
 
 void PostPlayPhase::UpdateCue(float dt)
 {
     PostPlayTryStartReplay();
-    if (ReplayIsHalted(gpReplay) != 0 && lbl_803EAB7C == 0 && lbl_803EAB7D != 0
-        && lbl_803EAB78->mUnknown154 > 45) {
-        CelebrationSetReplayChannel(lbl_803EAB80);
+    if (ReplayIsHalted(gpReplay) != 0 && _PostPlay_bAutoReplayStarted == 0 && _PostPlay_bAutoReplayEnabled != 0
+        && _PostPlay_pState->mUnknown154 > 45) {
+        CelebrationSetReplayChannel(_PostPlay_iReplayChannel);
         if (ReplayPickScript(0) != 0) {
             CelebrationSetReplayPrompt(0);
-            CelebrationBlocksStartReplay((int)&lbl_803EAB78->mUnknown104);
+            CelebrationBlocksStartReplay((int)&_PostPlay_pState->mUnknown104);
         }
-        lbl_803EAB7C = 1;
+        _PostPlay_bAutoReplayStarted = 1;
     }
 }
 
 int PostPlayPhase::IsHeld(float dt)
 {
-    if (GameTipIsPending() != 0 && lbl_803EAB78->mUnknown154 > 174) {
+    if (GameTipIsPending() != 0 && _PostPlay_pState->mUnknown154 > 174) {
         GameTipShowPending();
     }
     return GameTipIsOpen();
@@ -27512,38 +27512,38 @@ int PostPlayPhase::GetResultText(char *pText)
     char touchback[] = "Touchback";
     int changed = 0;
     int pending = BannerIsActive(3);
-    int score = lbl_803EAB78->mUnknown104.mUnknown1D;
+    int score = _PostPlay_pState->mUnknown104.mUnknown1D;
     int state = ScrmGetDown();
 
     if (pending == 0 && ClockRuleTestFlags(0x200) == 0) {
-        if (lbl_803EAB78->mUnknown104.mUnknown04 == 1) {
+        if (_PostPlay_pState->mUnknown104.mUnknown04 == 1) {
             if (state == 6) {
                 if (score == 0) {
                     strcpy(pText, failed);
                     changed = 1;
                 }
             } else {
-                if (lbl_803EAB78->mUnknown104.mUnknown18 & 0x40) {
-                    if (!(lbl_803EAB78->mUnknown104.mUnknown18 & 0x40000) && (ScrmGetPlayTurnovers() & 1) == 0
+                if (_PostPlay_pState->mUnknown104.mUnknown18 & 0x40) {
+                    if (!(_PostPlay_pState->mUnknown104.mUnknown18 & 0x40000) && (ScrmGetPlayTurnovers() & 1) == 0
                         && MiniGameGetType() != 2) {
                         strcpy(pText, firstDown);
                         changed = 1;
                     }
                 }
-                if (lbl_803EAB78->mUnknown104.mUnknown18 & 0x800) {
+                if (_PostPlay_pState->mUnknown104.mUnknown18 & 0x800) {
                     strcpy(pText, turnover);
                     changed = 1;
                     DriveLogEndDrive();
                 }
             }
-        } else if (lbl_803EAB78->mUnknown104.mUnknown18 & 0x20000) {
+        } else if (_PostPlay_pState->mUnknown104.mUnknown18 & 0x20000) {
             changed = 1;
             strcpy(pText, "Out Of Bounds");
-        } else if (lbl_803EAB78->mUnknown104.mUnknown04 == 4) {
+        } else if (_PostPlay_pState->mUnknown104.mUnknown04 == 4) {
             changed = 1;
             strcpy(pText, "4th Down");
         }
-        if (lbl_803EAB78->mUnknown104.mUnknown18 & 0x100) {
+        if (_PostPlay_pState->mUnknown104.mUnknown18 & 0x100) {
             if (state == 6 && score == 0) {
                 strcpy(pText, failed);
                 changed = 1;
@@ -27576,7 +27576,7 @@ int PostPlayPhase::GetResultText(char *pText)
             }
             changed = 1;
         }
-    } else if (lbl_803EAB78->mUnknown104.mUnknown18 & 0x4000) {
+    } else if (_PostPlay_pState->mUnknown104.mUnknown18 & 0x4000) {
         changed = 1;
         strcpy(pText, "No Good");
     }
@@ -27640,19 +27640,19 @@ void PostPlayPhase::ShowResultText()
 extern "C" void PostPlaySetPhase(PostPlayPhase *p)
 {
     if (p == 0) {
-        lbl_803EAB84 = &lbl_803EC90C;
+        gPostPlayPhase = &lbl_803EC90C;
     } else {
-        lbl_803EAB84 = p;
+        gPostPlayPhase = p;
     }
 }
 
 void PostPlayPhase::InitState()
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAB78, sizeof(Block_800B95B4), 0, 0x70737470);
-    Block_800B95B4 *p;
+    void *pHandle = SyncStateRegister(0, (void **)&_PostPlay_pState, sizeof(PostPlayState_t), 0, 0x70737470);
+    PostPlayState_t *p;
 
     SyncStateSetCallbacks(pHandle, 0, 0, 0, _PostPlayCompare);
-    p = (Block_800B95B4 *)SyncStateGetData(pHandle);
+    p = (PostPlayState_t *)SyncStateGetData(pHandle);
     StepSeqClear(&p->mSequence);
     p->mUnknown15C = 30;
     SyncStateCommit(pHandle);
@@ -27673,7 +27673,7 @@ void PostPlayPhase::OnEnter(float dt)
     GameTipClearSuppressed();
     ParticleTrailSetEnabled(0);
     ScrmSetPlayFlag(21, 0);
-    StepSeqClear(&lbl_803EAB78->mSequence);
+    StepSeqClear(&_PostPlay_pState->mSequence);
     if (MiniGameGetType()) {
         SetupCamera();
     }
@@ -27681,10 +27681,10 @@ void PostPlayPhase::OnEnter(float dt)
     if (PracticeIsActive()) {
         PracticeOnPlayEnd();
     }
-    PlayResultBeginPostPlay(&lbl_803EAB78->mUnknown104, &lbl_803EAB78->mUnknown124);
-    lbl_803EAB78->mUnknown151 = 0;
+    PlayResultBeginPostPlay(&_PostPlay_pState->mUnknown104, &_PostPlay_pState->mUnknown124);
+    _PostPlay_pState->mUnknown151 = 0;
     OnSequenceStart();
-    StepSeqStart(&lbl_803EAB78->mSequence);
+    StepSeqStart(&_PostPlay_pState->mSequence);
     if (ReplayIsShowing(gpReplay) == 0) {
         CallbackListAdd(PostPlayHandleButton);
     }
@@ -27694,23 +27694,23 @@ void PostPlayPhase::OnEnter(float dt)
     if (ReplayIsRecording(gpReplay)) {
         ReplayEventAdd(gpReplay, 37, 0, &pos, 0);
     }
-    lbl_803EAB78->mUnknown148 = 0;
-    lbl_803EAB78->mUnknown14C = 0;
-    lbl_803EAB78->mUnknown144 = 0;
-    lbl_803EAB78->mUnknown150 = 0;
-    lbl_803EAB78->mUnknown158 = 0;
-    lbl_803EAB78->mUnknown159[0] = 0;
-    lbl_803EAB78->mUnknown154 = 0;
-    lbl_803EAB78->mUnknown160 = 1;
-    lbl_803EAB78->mUnknown164 = 2;
+    _PostPlay_pState->mUnknown148 = 0;
+    _PostPlay_pState->mUnknown14C = 0;
+    _PostPlay_pState->mUnknown144 = 0;
+    _PostPlay_pState->mUnknown150 = 0;
+    _PostPlay_pState->mUnknown158 = 0;
+    _PostPlay_pState->mUnknown159[0] = 0;
+    _PostPlay_pState->mUnknown154 = 0;
+    _PostPlay_pState->mUnknown160 = 1;
+    _PostPlay_pState->mUnknown164 = 2;
     ShowResultText();
     EngineParamWords desc = { 3, 14 };
     fn_802345C4(&desc, 2);
     ScrmQuarterEnd();
-    lbl_803EAB80 = -1;
-    lbl_803EAB7C = 0;
-    lbl_803EAB7D = 0;
-    lbl_803EAB7E = 0;
+    _PostPlay_iReplayChannel = -1;
+    _PostPlay_bAutoReplayStarted = 0;
+    _PostPlay_bAutoReplayEnabled = 0;
+    _PostPlay_bReplayPrompted = 0;
     DefPredSetResult(0);
     DefPredSetGuess(0);
 }
@@ -27723,15 +27723,15 @@ void PostPlayPhase::OnUpdate(float dt)
     SpchIGUpdatePlayResult();
     UpdateCue(dt);
     if (ReplayIsShowing(gpReplay) == 0) {
-        StepSeqUpdate(&lbl_803EAB78->mSequence, dt);
+        StepSeqUpdate(&_PostPlay_pState->mSequence, dt);
     }
     if (ChallengeIsActive() != 0 && GameClockGetTimerValue(4) == 0) {
         ForceFinish();
     }
-    if (lbl_803EAB78->mUnknown14C != 0) {
-        lbl_803EAB78->mUnknown144++;
+    if (_PostPlay_pState->mUnknown14C != 0) {
+        _PostPlay_pState->mUnknown144++;
     }
-    lbl_803EAB78->mUnknown154++;
+    _PostPlay_pState->mUnknown154++;
     finished = 0;
     PostPlayUpdateQueueFlag();
     if (IsHeld(dt) == 0) {
@@ -27758,14 +27758,14 @@ void PostPlayPhase::OnExit()
     if (ReplayIsShowing(gpReplay) == 0) {
         CallbackListRemove(PostPlayHandleButton);
     }
-    StepSeqEndStep(&lbl_803EAB78->mSequence);
+    StepSeqEndStep(&_PostPlay_pState->mSequence);
     PlyrCtrlReleaseAll();
     if (PracticeIsActive()) {
         PracticeResetField();
     }
     BannerClear(7);
     AudmonEventPost(125, 0);
-    lbl_803EAB78->mUnknown148 = 0;
+    _PostPlay_pState->mUnknown148 = 0;
     HudPost3AOn();
     GamebreakerClearSavedStates();
     ScrmClearConversion();
@@ -27773,7 +27773,7 @@ void PostPlayPhase::OnExit()
 
 extern "C" void *PostPlayNewStep(PostPlayPhase *p)
 {
-    return StepSeqNewStep(&lbl_803EAB78->mSequence);
+    return StepSeqNewStep(&_PostPlay_pState->mSequence);
 }
 
 void PostPlayPhase::OnSequenceStart()
@@ -27782,54 +27782,54 @@ void PostPlayPhase::OnSequenceStart()
 
 extern "C" void PostPlayQueueStep(PostPlayPhase *p, void *q)
 {
-    StepSeqCommitStep(&lbl_803EAB78->mSequence);
+    StepSeqCommitStep(&_PostPlay_pState->mSequence);
 }
 
 extern "C" int PostPlayIsReplayAllowed(PostPlayPhase *p)
 {
-    return lbl_803EAB78->mUnknown151;
+    return _PostPlay_pState->mUnknown151;
 }
 
 extern "C" void PostPlayQueueDelay(PostPlayPhase *)
 {
-    Step_800C4460 *pStep;
+    StepSeqStep_t *pStep;
 
-    lbl_803EAB78->mUnknown151 = 1;
-    pStep = (Step_800C4460 *)PostPlayNewStep(lbl_803EAB84);
+    _PostPlay_pState->mUnknown151 = 1;
+    pStep = (StepSeqStep_t *)PostPlayNewStep(gPostPlayPhase);
     pStep->mUnknownC = 120.0f;
     pStep->mpCallback4 = _PostPlayDelayStepUpdate;
     if (PracticeIsActive()) {
         pStep->mUnknownC = 10.0f;
     }
     pStep->mpUnknown10 = pStep;
-    PostPlayQueueStep(lbl_803EAB84, pStep);
+    PostPlayQueueStep(gPostPlayPhase, pStep);
 }
 
 extern "C" int PostPlayGetSkipState(void *p)
 {
-    if (CelebrationBlockIsActive(0) != 0 || lbl_803EAB78->mUnknown144 > 120) {
-        return lbl_803EAB78->mUnknown14C;
+    if (CelebrationBlockIsActive(0) != 0 || _PostPlay_pState->mUnknown144 > 120) {
+        return _PostPlay_pState->mUnknown14C;
     }
     return 0;
 }
 
 extern "C" void PostPlaySetSkipAllowed(PostPlayPhase *p, int enable, int value)
 {
-    lbl_803EAB78->mUnknown160 = enable;
-    lbl_803EAB78->mUnknown164 = enable != 0 ? value : 2;
+    _PostPlay_pState->mUnknown160 = enable;
+    _PostPlay_pState->mUnknown164 = enable != 0 ? value : 2;
     if (enable == 0) {
-        lbl_803EAB78->mUnknown14C = 0;
+        _PostPlay_pState->mUnknown14C = 0;
     }
 }
 
 extern "C" void PostPlaySetShortDelay(PostPlayPhase *p)
 {
-    lbl_803EAB78->mUnknown150 = 1;
+    _PostPlay_pState->mUnknown150 = 1;
 }
 
 extern "C" void PostPlaySetReplayAllowed(PostPlayPhase *p)
 {
-    lbl_803EAB78->mUnknown151 = 1;
+    _PostPlay_pState->mUnknown151 = 1;
 }
 
 // FAKEMATCH: never-called inline helper; it stands in for the .data records that this unit does not compile
@@ -27964,8 +27964,8 @@ extern "C" int PracticeUpdateVoiceEvents(void)
     } else {
         SndStreamGetPosition(status.mUnknown4, &position);
     }
-    while (!done && position.mUnknown4 >= lbl_803EAB88->mpUnknown178->mTime) {
-        Event_800B9F50 *pEvent = lbl_803EAB88->mpUnknown178++;
+    while (!done && position.mUnknown4 >= _Practice_pState->mpUnknown178->mTime) {
+        PracticeVoiceEvent_t *pEvent = _Practice_pState->mpUnknown178++;
         int team = (pEvent->mType & 0x80) ? ScrmGetOffenseTeam() : ScrmGetDefenseTeam();
         int mode = 1;
         Object_80039F5C *p;
@@ -28099,8 +28099,8 @@ extern "C" int PracticeUpdateVoiceEvents(void)
 
 extern "C" void PracticeStateInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAB88, sizeof(Block_800BA3F0), 0, 0x70726163);
-    Block_800BA3F0 *p = (Block_800BA3F0 *)SyncStateGetData(pHandle);
+    void *pHandle = SyncStateRegister(0, (void **)&_Practice_pState, sizeof(PracticeState_t), 0, 0x70726163);
+    PracticeState_t *p = (PracticeState_t *)SyncStateGetData(pHandle);
 
     p->mUnknown17C = GameInfoGetModeType();
     if (p->mUnknown17C == 1) {
@@ -28159,14 +28159,14 @@ extern "C" void PracticeStateShutdown(void)
 
 extern "C" void PracticeApplyDefenseOff(void)
 {
-    if (lbl_803EAB88->mUnknown182 && lbl_803EAB88->mUnknown185) {
+    if (_Practice_pState->mUnknown182 && _Practice_pState->mUnknown185) {
         PracticeRemoveDefense();
     }
 }
 
 extern "C" void PracticeApplyOptions(void)
 {
-    if (lbl_803EAB88->mUnknown182) {
+    if (_Practice_pState->mUnknown182) {
         CamGameGetCamera(0);
         PracticeStartHook();
         if (GameInfoGetFlagBSPG() == 1) {
@@ -28196,13 +28196,13 @@ extern "C" void PracticeApplyOptions(void)
 
 extern "C" void PracticeResetPlay(void)
 {
-    if (lbl_803EAB88->mUnknown182) {
+    if (_Practice_pState->mUnknown182) {
         ScrmSetBallSpot(PracticeGetSpot());
-        ScrmSetOffenseTeam(lbl_803EAB88->mUnknown180);
-        ScrmSetDown(lbl_803EAB88->mUnknown20);
+        ScrmSetOffenseTeam(_Practice_pState->mUnknown180);
+        ScrmSetDown(_Practice_pState->mUnknown20);
         PenaltyCallSetAllowFlag(0);
         PracticeRefreshHook();
-        if (lbl_803EAB88->mUnknown185) {
+        if (_Practice_pState->mUnknown185) {
             PracticeRemoveDefense();
             PracticeSetDown(1);
         }
@@ -28215,7 +28215,7 @@ extern "C" void PracticeRefreshHook(void)
 
 extern "C" int PracticeIsActive(void)
 {
-    Block_800BA3F0 *p = lbl_803EAB88;
+    PracticeState_t *p = _Practice_pState;
     int result = 0;
 
     if (p != 0 && p->mUnknown182) {
@@ -28226,7 +28226,7 @@ extern "C" int PracticeIsActive(void)
 
 extern "C" int PracticeGetModeType(void)
 {
-    return lbl_803EAB88->mUnknown17C;
+    return _Practice_pState->mUnknown17C;
 }
 
 extern "C" void PracticeEndHook(void)
@@ -28235,47 +28235,47 @@ extern "C" void PracticeEndHook(void)
 
 extern "C" void PracticeSavePlays(void)
 {
-    lbl_803EAB88->mpUnknown0 = PlayBookGetFormation(ScrmGetOffenseTeam());
-    lbl_803EAB88->mpUnknown4 = PlayBookGetFormation(ScrmGetDefenseTeam());
-    lbl_803EAB88->mpUnknown8 = PlayBookGetPlay(ScrmGetOffenseTeam());
-    lbl_803EAB88->mpUnknownC = PlayBookGetPlay(ScrmGetDefenseTeam());
-    lbl_803EAB88->mUnknown14 = 1;
-    lbl_803EAB88->mUnknown10 = 0;
-    lbl_803EAB88->mUnknown184 = 0;
+    _Practice_pState->mpUnknown0 = PlayBookGetFormation(ScrmGetOffenseTeam());
+    _Practice_pState->mpUnknown4 = PlayBookGetFormation(ScrmGetDefenseTeam());
+    _Practice_pState->mpUnknown8 = PlayBookGetPlay(ScrmGetOffenseTeam());
+    _Practice_pState->mpUnknownC = PlayBookGetPlay(ScrmGetDefenseTeam());
+    _Practice_pState->mUnknown14 = 1;
+    _Practice_pState->mUnknown10 = 0;
+    _Practice_pState->mUnknown184 = 0;
 }
 
 extern "C" FieldPoint_t PracticeGetSpot(void)
 {
-    if (lbl_803EAB88->mUnknown20 == 0) {
-        lbl_803EAB88->mUnknown18.mX = 0.0f;
-        lbl_803EAB88->mUnknown18.mY = -20.0f;
+    if (_Practice_pState->mUnknown20 == 0) {
+        _Practice_pState->mUnknown18.mX = 0.0f;
+        _Practice_pState->mUnknown18.mY = -20.0f;
     }
-    return lbl_803EAB88->mUnknown18;
+    return _Practice_pState->mUnknown18;
 }
 
 extern "C" void PracticeSetSpot(float x, float y)
 {
-    if (lbl_803EAB88->mUnknown20 != 0) {
-        lbl_803EAB88->mUnknown18.mX = x;
-        lbl_803EAB88->mUnknown18.mY = y;
+    if (_Practice_pState->mUnknown20 != 0) {
+        _Practice_pState->mUnknown18.mX = x;
+        _Practice_pState->mUnknown18.mY = y;
     }
 }
 
 extern "C" void PracticeSetMenuRequest(int value)
 {
     if (PracticeCanOpenMenu() != 0) {
-        lbl_803EAB88->mUnknown183 = value;
+        _Practice_pState->mUnknown183 = value;
         if (value != 0) {
             GamePlaySetMode(8, 0.0f);
         }
     } else {
-        lbl_803EAB88->mUnknown183 = 0;
+        _Practice_pState->mUnknown183 = 0;
     }
 }
 
 extern "C" int PracticeGetMenuRequest(void)
 {
-    return lbl_803EAB88->mUnknown183;
+    return _Practice_pState->mUnknown183;
 }
 
 extern "C" int PracticeCanOpenMenu(void)
@@ -28302,20 +28302,20 @@ extern "C" int PracticeCanOpenMenu(void)
 extern "C" void PracticeRequestReset(int value)
 {
     if (PracticeCanReset() != 0 && value != 0) {
-        lbl_803EAB88->mUnknown184 = value;
+        _Practice_pState->mUnknown184 = value;
         PlyrCtrlReleaseAll();
         GameEventClear();
         ScrmEndPlay();
-        lbl_803EAB88->mUnknown184 = value;
-        lbl_803EAB88->mUnknown14 = 0;
+        _Practice_pState->mUnknown184 = value;
+        _Practice_pState->mUnknown14 = 0;
     } else {
-        lbl_803EAB88->mUnknown184 = 0;
+        _Practice_pState->mUnknown184 = 0;
     }
 }
 
 extern "C" int PracticeIsResetPending(void)
 {
-    return lbl_803EAB88->mUnknown184;
+    return _Practice_pState->mUnknown184;
 }
 
 extern "C" int PracticeCanReset(void)
@@ -28337,19 +28337,19 @@ extern "C" int PracticeCanReset(void)
 extern "C" void PracticeCountPlay(void)
 {
     if (PracticeIsActive()) {
-        lbl_803EAB88->mUnknown10++;
+        _Practice_pState->mUnknown10++;
     }
 }
 
 extern "C" void PracticeSetDefenseOff(int value)
 {
-    if (lbl_803EAB88->mUnknown185 != value) {
+    if (_Practice_pState->mUnknown185 != value) {
         if (value != 0) {
             PracticeRemoveDefense();
         } else {
             PracticeRestoreDefense();
         }
-        lbl_803EAB88->mUnknown185 = value;
+        _Practice_pState->mUnknown185 = value;
         PracticeSetDown(1);
         PracticeRequestReset(1);
     }
@@ -28357,30 +28357,30 @@ extern "C" void PracticeSetDefenseOff(int value)
 
 extern "C" int PracticeIsDefenseOff(void)
 {
-    return lbl_803EAB88->mUnknown185;
+    return _Practice_pState->mUnknown185;
 }
 
 extern "C" void PracticeSetDown(int value)
 {
-    if (lbl_803EAB88->mUnknown20 != value) {
+    if (_Practice_pState->mUnknown20 != value) {
         if (value == 0) {
             PracticeRestoreDefense();
-            lbl_803EAB88->mUnknown185 = value;
+            _Practice_pState->mUnknown185 = value;
         }
-        lbl_803EAB88->mUnknown20 = value;
+        _Practice_pState->mUnknown20 = value;
         ScrmSetDown(value);
-        lbl_803EAB88->mUnknown184 = 1;
-        lbl_803EAB88->mUnknown14 = 0;
+        _Practice_pState->mUnknown184 = 1;
+        _Practice_pState->mUnknown14 = 0;
         PlyrCtrlReleaseAll();
         GameEventClear();
         ScrmEndPlay();
-        lbl_803EAB88->mUnknown184 = 1;
+        _Practice_pState->mUnknown184 = 1;
     }
 }
 
 extern "C" int PracticeGetDown(void)
 {
-    return lbl_803EAB88->mUnknown20;
+    return _Practice_pState->mUnknown20;
 }
 
 extern "C" void PracticeOnPlayEnd(void)
@@ -28438,7 +28438,7 @@ extern "C" void PracticeResetField(void)
 
             PlaySetGetEntryRoles(pTeam, (unsigned char)i, &a, &b);
             p->mUnknown2914 = a;
-            PlyrRestoreRatings((Record_800B49EC *)p->mRatings, (const Record_800B49EC *)p->mUnknown3020);
+            PlyrRestoreRatings((PlyrRatings_t *)p->mRatings, (const PlyrRatings_t *)p->mUnknown3020);
             PlyrAdjustRatings(p->mRatings, (unsigned char)team, (unsigned char)i, &p->mUnknown2900);
         }
         GamebreakerBoostRatings((unsigned char)team);
@@ -28465,14 +28465,14 @@ extern "C" void PracticeStartVoiceEvents(void)
         p->mUnknown20 &= ~2;
     }
     PlyrStarSetShown(0, 1);
-    lbl_803EAB88->mpUnknown178 = lbl_802D9A84[lbl_803EAB88->mUnknownC0];
-    lbl_803EAB88->mUnknownE0 = 0;
+    _Practice_pState->mpUnknown178 = _Practice_apVoiceEvents[_Practice_pState->mUnknownC0];
+    _Practice_pState->mUnknownE0 = 0;
 }
 
 extern "C" void PracticeUpdateVoice(void)
 {
-    if (lbl_803EAB88->mUnknownE0 == 0) {
-        lbl_803EAB88->mUnknownE0 = PracticeUpdateVoiceEvents();
+    if (_Practice_pState->mUnknownE0 == 0) {
+        _Practice_pState->mUnknownE0 = PracticeUpdateVoiceEvents();
     }
 }
 
@@ -28497,21 +28497,21 @@ extern "C" int PracticeIsLessonVoiceBusy(void)
 
 extern "C" int PracticeGetLessonValue(void)
 {
-    return lbl_803EAB88->mUnknownE4[lbl_803EAB88->mUnknownC0];
+    return _Practice_pState->mUnknownE4[_Practice_pState->mUnknownC0];
 }
 
-extern "C" void PreGameIntroStartScene(Record_800BAE7C *p, int index)
+extern "C" void PreGameIntroStartScene(PreGameIntroScene_t *p, int index)
 {
     if (p[index].mUnknown0 != 9999) {
         int b = 0;
         int a = 0;
 
         if (p[index].mUnknown4C == 1) {
-            a = lbl_803EC990[lbl_803EABA1];
-            b = lbl_803EC98C->mUnknown2C;
+            a = lbl_803EC990[_PreGame_uTeamToggle];
+            b = _PreGame_pState->mUnknown2C;
             PreGameIntroToggleTeam();
         }
-        if (lbl_803EC98C->mUnknown29 == 1) {
+        if (_PreGame_pState->mUnknown29 == 1) {
             PreGameIntroLoadScene(8, a, b);
         } else {
             PreGameIntroLoadScene(p[index].mUnknown0, a, b);
@@ -28526,7 +28526,7 @@ extern "C" int PreGameIntroIsScenePlaying(void)
 {
     int result = 0;
 
-    if (lbl_803EC98C->mUnknown18 != -1 && AnmsUpdateScene(lbl_803EC98C->mUnknown18) != 0) {
+    if (_PreGame_pState->mUnknown18 != -1 && AnmsUpdateScene(_PreGame_pState->mUnknown18) != 0) {
         result = 1;
     }
     return result;
@@ -28536,12 +28536,12 @@ extern "C" void PreGameIntroNextScene(void)
 {
     PlayerObjSetDrawReady(1);
     CamShotRequestStop();
-    if (lbl_803EC98C->mpUnknown10[lbl_803EAB95].mUnknown0 == 9999) {
+    if (_PreGame_pState->mpUnknown10[_PreGame_uSceneIndex].mUnknown0 == 9999) {
         PreGameIntroEnd();
     } else {
-        lbl_803EC98C->mUnknown0 = 1;
+        _PreGame_pState->mUnknown0 = 1;
         PreGameIntroPlayLoaded();
-        PreGameIntroStartScene(lbl_803EC98C->mpUnknown10, lbl_803EAB95 + 1);
+        PreGameIntroStartScene(_PreGame_pState->mpUnknown10, _PreGame_uSceneIndex + 1);
     }
 }
 
@@ -28552,8 +28552,8 @@ extern "C" void PreGameIntroSetupTeams(void)
     for (i = 0; i <= 1; i++) {
         lbl_803EC990[i] = (int)GamebreakerSceneGetBuffer(i);
     }
-    lbl_803EC98C->mUnknown29 = 2;
-    lbl_803EC98C->mUnknown2C = 0x19000;
+    _PreGame_pState->mUnknown29 = 2;
+    _PreGame_pState->mUnknown2C = 0x19000;
     PreGameIntroClearHandles();
 }
 
@@ -28571,11 +28571,11 @@ extern "C" int PreGameIntroIsSpeechIdle(int value)
 
 extern "C" unsigned char PreGameIntroToggleTeam(void)
 {
-    lbl_803EABA1++;
-    if (lbl_803EABA1 > 1) {
-        lbl_803EABA1 = 0;
+    _PreGame_uTeamToggle++;
+    if (_PreGame_uTeamToggle > 1) {
+        _PreGame_uTeamToggle = 0;
     }
-    return lbl_803EABA1;
+    return _PreGame_uTeamToggle;
 }
 
 extern "C" unsigned int PreGameIntroPickRandomScene(void)
@@ -28590,11 +28590,11 @@ extern "C" unsigned int PreGameIntroPickRandomScene(void)
         unsigned short i;
         int ok;
 
-        index = SyncRandGetRange(0, lbl_803EC98C->mUnknown2B);
-        if (checkFirst && AnmsGetScript(index, lbl_803EC98C->mUnknown14)->mUnknown0 == 4) {
-            index = (index + 1) % lbl_803EC98C->mUnknown2B;
+        index = SyncRandGetRange(0, _PreGame_pState->mUnknown2B);
+        if (checkFirst && AnmsGetScript(index, _PreGame_pState->mUnknown14)->mUnknown0 == 4) {
+            index = (index + 1) % _PreGame_pState->mUnknown2B;
         }
-        pActor = AnmsGetScript(index, lbl_803EC98C->mUnknown14);
+        pActor = AnmsGetScript(index, _PreGame_pState->mUnknown14);
         ok = 1;
         for (i = 0; i < pActor->mUnknown4; i++) {
             if (AnmsGetPinnedTagIndex(AnimSeqncrGetPlayerPtr(pActor, i)->mUnknown0) >= limit) {
@@ -28605,7 +28605,7 @@ extern "C" unsigned int PreGameIntroPickRandomScene(void)
         if (ok) {
             int mask = 1 << StadiumGetVenue();
 
-            if (lbl_802D9B14[index] & mask) {
+            if (_PreGameIntro_auSceneStadiums[index] & mask) {
                 break;
             }
         }
@@ -28624,42 +28624,42 @@ extern "C" void PreGameIntroBuildScenes(void)
     int i;
     int value;
 
-    if (lbl_803EC98C->mUnknown30 == 0) {
-        lbl_803EC98C->mUnknown28 = 0;
-        lbl_803EC98C->mUnknown30 = 1;
+    if (_PreGame_pState->mUnknown30 == 0) {
+        _PreGame_pState->mUnknown28 = 0;
+        _PreGame_pState->mUnknown30 = 1;
         for (i = 0; i < 6; i++) {
-            lbl_803EC98C->mpUnknown10[i].mUnknown0 = 9999;
-            lbl_803EC98C->mpUnknown10[i].mUnknown40 = 0;
-            lbl_803EC98C->mpUnknown10[i].mUnknown44 = 0;
+            _PreGame_pState->mpUnknown10[i].mUnknown0 = 9999;
+            _PreGame_pState->mpUnknown10[i].mUnknown40 = 0;
+            _PreGame_pState->mpUnknown10[i].mUnknown44 = 0;
         }
-        if (!(lbl_803EC98C->mUnknown2A & 0x80)) {
+        if (!(_PreGame_pState->mUnknown2A & 0x80)) {
             for (i = 0; i <= 4; i++) {
-                lbl_803EC98C->mUnknown32 = 1;
-                value = AnmsGetLineupId(lbl_803EC98C->mUnknown2A, i);
+                _PreGame_pState->mUnknown32 = 1;
+                value = AnmsGetLineupId(_PreGame_pState->mUnknown2A, i);
                 if (value != -1) {
-                    lbl_803EC98C->mpUnknown10[i].mUnknown0 = value;
-                    lbl_803EC98C->mpUnknown10[i].mUnknown40 = AnmsBankFindEntryParam(lbl_803EC98C->mUnknown14, value);
-                    lbl_803EC98C->mpUnknown10[i].mUnknown44 = 0;
+                    _PreGame_pState->mpUnknown10[i].mUnknown0 = value;
+                    _PreGame_pState->mpUnknown10[i].mUnknown40 = AnmsBankFindEntryParam(_PreGame_pState->mUnknown14, value);
+                    _PreGame_pState->mpUnknown10[i].mUnknown44 = 0;
                     PreGameIntroFillScenePlayers(i, value);
                 }
             }
         } else {
-            lbl_803EC98C->mpUnknown10[0].mUnknown0 = PreGameIntroPickRandomScene();
-            lbl_803EC98C->mpUnknown10[0].mUnknown40 = AnmsBankFindEntryParam(lbl_803EC98C->mUnknown14, lbl_803EC98C->mpUnknown10[0].mUnknown0);
-            lbl_803EC98C->mpUnknown10[0].mUnknown44 = 0;
-            PreGameIntroFillScenePlayers(0, lbl_803EC98C->mpUnknown10[0].mUnknown0);
-            if (PreGameIntroIsSoloScene(lbl_803EC98C->mpUnknown10[0].mUnknown0) == 0) {
+            _PreGame_pState->mpUnknown10[0].mUnknown0 = PreGameIntroPickRandomScene();
+            _PreGame_pState->mpUnknown10[0].mUnknown40 = AnmsBankFindEntryParam(_PreGame_pState->mUnknown14, _PreGame_pState->mpUnknown10[0].mUnknown0);
+            _PreGame_pState->mpUnknown10[0].mUnknown44 = 0;
+            PreGameIntroFillScenePlayers(0, _PreGame_pState->mpUnknown10[0].mUnknown0);
+            if (PreGameIntroIsSoloScene(_PreGame_pState->mpUnknown10[0].mUnknown0) == 0) {
                 do {
-                    lbl_803EC98C->mpUnknown10[1].mUnknown0 = PreGameIntroPickRandomScene();
-                } while (lbl_803EC98C->mpUnknown10[1].mUnknown0 == lbl_803EC98C->mpUnknown10[0].mUnknown0
-                         || PreGameIntroIsSoloScene(lbl_803EC98C->mpUnknown10[1].mUnknown0) != 0);
-                lbl_803EC98C->mpUnknown10[1].mUnknown40 = AnmsBankFindEntryParam(lbl_803EC98C->mUnknown14, lbl_803EC98C->mpUnknown10[1].mUnknown0);
-                lbl_803EC98C->mpUnknown10[1].mUnknown44 = 0;
-                PreGameIntroFillScenePlayers(1, lbl_803EC98C->mpUnknown10[1].mUnknown0);
+                    _PreGame_pState->mpUnknown10[1].mUnknown0 = PreGameIntroPickRandomScene();
+                } while (_PreGame_pState->mpUnknown10[1].mUnknown0 == _PreGame_pState->mpUnknown10[0].mUnknown0
+                         || PreGameIntroIsSoloScene(_PreGame_pState->mpUnknown10[1].mUnknown0) != 0);
+                _PreGame_pState->mpUnknown10[1].mUnknown40 = AnmsBankFindEntryParam(_PreGame_pState->mUnknown14, _PreGame_pState->mpUnknown10[1].mUnknown0);
+                _PreGame_pState->mpUnknown10[1].mUnknown44 = 0;
+                PreGameIntroFillScenePlayers(1, _PreGame_pState->mpUnknown10[1].mUnknown0);
             } else {
-                lbl_803EC98C->mpUnknown10[1].mUnknown0 = 9999;
-                lbl_803EC98C->mpUnknown10[1].mUnknown40 = 0;
-                lbl_803EC98C->mpUnknown10[1].mUnknown44 = 0;
+                _PreGame_pState->mpUnknown10[1].mUnknown0 = 9999;
+                _PreGame_pState->mpUnknown10[1].mUnknown40 = 0;
+                _PreGame_pState->mpUnknown10[1].mUnknown44 = 0;
             }
         }
     }
@@ -28699,19 +28699,19 @@ extern "C" void PreGameIntroStopScenes(void)
     GameCamera_t *pCamera;
 
     ResSync(0);
-    if (lbl_803EC98C->mUnknown20 != -1) {
-        AnmsStopCastAnims(lbl_803EC98C->mUnknown20);
-        AnmsEndScene(lbl_803EC98C->mUnknown20);
-        lbl_803EC98C->mUnknown20 = -1;
+    if (_PreGame_pState->mUnknown20 != -1) {
+        AnmsStopCastAnims(_PreGame_pState->mUnknown20);
+        AnmsEndScene(_PreGame_pState->mUnknown20);
+        _PreGame_pState->mUnknown20 = -1;
     }
-    if (lbl_803EC98C->mUnknown18 != -1) {
-        AnmsStopCastAnims(lbl_803EC98C->mUnknown18);
-        AnmsEndScene(lbl_803EC98C->mUnknown18);
-        lbl_803EC98C->mUnknown18 = -1;
+    if (_PreGame_pState->mUnknown18 != -1) {
+        AnmsStopCastAnims(_PreGame_pState->mUnknown18);
+        AnmsEndScene(_PreGame_pState->mUnknown18);
+        _PreGame_pState->mUnknown18 = -1;
     }
-    if (lbl_803EC98C->mUnknown1C != -1) {
-        AnmsEndScene(lbl_803EC98C->mUnknown1C);
-        lbl_803EC98C->mUnknown1C = -1;
+    if (_PreGame_pState->mUnknown1C != -1) {
+        AnmsEndScene(_PreGame_pState->mUnknown1C);
+        _PreGame_pState->mUnknown1C = -1;
     }
     PreGameIntroResetPlayerAnims();
     pCamera = CamGameGetCamera(2);
@@ -28742,7 +28742,7 @@ extern "C" void PreGameIntroHandleButton(int index, unsigned int kind, float val
     MiniGameC *pMode;
     int i;
 
-    if (value == 0.0f || lbl_803EC98C->mUnknown4 <= 20) {
+    if (value == 0.0f || _PreGame_pState->mUnknown4 <= 20) {
         return;
     }
     if (PlyrCtrlGetPadTeam(index) != 0 && PlyrCtrlGetPadTeam(index) != 1
@@ -28763,7 +28763,7 @@ extern "C" void PreGameIntroHandleButton(int index, unsigned int kind, float val
     default:
         return;
     }
-    if (lbl_803EC98C->mUnknown0 > 1 || lbl_803EC98C->mUnknownC != -1 || lbl_803EC98C->mUnknown32 == 1) {
+    if (_PreGame_pState->mUnknown0 > 1 || _PreGame_pState->mUnknownC != -1 || _PreGame_pState->mUnknown32 == 1) {
         return;
     }
     PlayerObjSetDrawReady(1);
@@ -28778,7 +28778,7 @@ extern "C" void PreGameIntroHandleButton(int index, unsigned int kind, float val
             PauseUnblock();
         }
     } else {
-        lbl_803EAB94 = 1;
+        _PreGame_bIntroDone = 1;
     }
     if ((pMode = MiniGameGetCurrent()) == 0 || pMode->AllowsHotspotEffects() != 0) {
         for (i = 0; i < BigObjGetCount(); i++) {
@@ -28794,9 +28794,9 @@ extern "C" void PreGameIntroHandleButton(int index, unsigned int kind, float val
 
 extern "C" void PreGameIntroClearHandles(void)
 {
-    lbl_803EC98C->mUnknown18 = -1;
-    lbl_803EC98C->mUnknown1C = -1;
-    lbl_803EC98C->mUnknown20 = -1;
+    _PreGame_pState->mUnknown18 = -1;
+    _PreGame_pState->mUnknown1C = -1;
+    _PreGame_pState->mUnknown20 = -1;
 }
 
 extern "C" void PreGameIntroLoadScene(int a, int b, int c)
@@ -28808,35 +28808,35 @@ extern "C" void PreGameIntroLoadScene(int a, int b, int c)
     params.mUnknown8 = 36;
     params.mUnknownE0.mUnknown0 = 1;
     params.mUnknownE0.mUnknown4.mWord = 1;
-    params.mUnknownE0.mUnknown8.mWord = lbl_803EAB96 & 1;
-    params.mUnknown4 = lbl_803EC98C->mUnknown14;
-    lbl_803EAB96++;
-    lbl_803EC98C->mUnknown1C = AnmsStartScene(&params, (void *)b, c);
+    params.mUnknownE0.mUnknown8.mWord = _PreGame_uLoadParity & 1;
+    params.mUnknown4 = _PreGame_pState->mUnknown14;
+    _PreGame_uLoadParity++;
+    _PreGame_pState->mUnknown1C = AnmsStartScene(&params, (void *)b, c);
 }
 
 extern "C" void PreGameIntroPlayLoaded(void)
 {
-    lbl_803EC98C->mUnknown18 = lbl_803EC98C->mUnknown1C;
+    _PreGame_pState->mUnknown18 = _PreGame_pState->mUnknown1C;
     PreGameIntroBindActors();
-    AnmsCastStartedScene(lbl_803EC98C->mUnknown18);
-    AnmsUpdateScene(lbl_803EC98C->mUnknown18);
-    AnmsUpdateScene(lbl_803EC98C->mUnknown18);
+    AnmsCastStartedScene(_PreGame_pState->mUnknown18);
+    AnmsUpdateScene(_PreGame_pState->mUnknown18);
+    AnmsUpdateScene(_PreGame_pState->mUnknown18);
 }
 
 extern "C" void PreGameIntroSwapToLoaded(void)
 {
     int handle;
 
-    AnmsStopCastAnims(lbl_803EC98C->mUnknown18);
-    AnmsReleaseCastStates(lbl_803EC98C->mUnknown18);
-    AnmsEndScene(lbl_803EC98C->mUnknown18);
-    handle = lbl_803EC98C->mUnknown1C;
-    lbl_803EC98C->mUnknown1C = -1;
-    lbl_803EC98C->mUnknown18 = handle;
+    AnmsStopCastAnims(_PreGame_pState->mUnknown18);
+    AnmsReleaseCastStates(_PreGame_pState->mUnknown18);
+    AnmsEndScene(_PreGame_pState->mUnknown18);
+    handle = _PreGame_pState->mUnknown1C;
+    _PreGame_pState->mUnknown1C = -1;
+    _PreGame_pState->mUnknown18 = handle;
     PreGameIntroBindActors();
-    AnmsCastStartedScene(lbl_803EC98C->mUnknown18);
-    AnmsUpdateScene(lbl_803EC98C->mUnknown18);
-    AnmsUpdateScene(lbl_803EC98C->mUnknown18);
+    AnmsCastStartedScene(_PreGame_pState->mUnknown18);
+    AnmsUpdateScene(_PreGame_pState->mUnknown18);
+    AnmsUpdateScene(_PreGame_pState->mUnknown18);
 }
 
 extern "C" void PreGameIntroUpdateHook(int, float)
@@ -28899,16 +28899,16 @@ extern "C" void PreGameIntroHidePlayers(void)
 extern "C" void PreGameIntroFinish(PreGamePhase *pThis)
 {
     PlyrLineUpReset(1);
-    lbl_803EC98C->mUnknown0 = 2;
-    lbl_803EAB94 = 1;
+    _PreGame_pState->mUnknown0 = 2;
+    _PreGame_bIntroDone = 1;
 }
 
-extern "C" Object_80039F5C *PreGameIntroPickPlayer(int position, Record_800BAE7C *pRecords, int index, int slot)
+extern "C" Object_80039F5C *PreGameIntroPickPlayer(int position, PreGameIntroScene_t *pRecords, int index, int slot)
 {
     Object_80039F5C *p = 0;
 
-    if (lbl_803EC98C->mUnknown2A > -1) {
-        p = StoryEventsFindLineupPlayer(AnmsGetLineupId(lbl_803EC98C->mUnknown2A, index), position);
+    if (_PreGame_pState->mUnknown2A > -1) {
+        p = StoryEventsFindLineupPlayer(AnmsGetLineupId(_PreGame_pState->mUnknown2A, index), position);
     }
     if (p == 0) {
         unsigned int *pUsed = 0;
@@ -28918,10 +28918,10 @@ extern "C" Object_80039F5C *PreGameIntroPickPlayer(int position, Record_800BAE7C
         if (pRecords[index].mSlots[slot].mUnknown0 != 31) {
             switch (team) {
             case 0:
-                pUsed = &lbl_803EAB98;
+                pUsed = &_PreGame_uUsedPlayersTeam0;
                 break;
             case 1:
-                pUsed = &lbl_803EAB9C;
+                pUsed = &_PreGame_uUsedPlayersTeam1;
                 break;
             }
             if (pUsed != 0) {
@@ -28946,39 +28946,39 @@ extern "C" Object_80039F5C *PreGameIntroPickPlayer(int position, Record_800BAE7C
     return p;
 }
 
-extern "C" void PreGameIntroPostSceneAudio(Record_800BAE7C *p)
+extern "C" void PreGameIntroPostSceneAudio(PreGameIntroScene_t *p)
 {
     Object_80039F5C *pA = 0;
     Object_80039F5C *pB = 0;
 
-    if (p != 0 && lbl_803EABA0 == 0) {
-        pA = p[lbl_803EAB95].mSlots[0].mpObject;
-        if (p[lbl_803EAB95].mSlots[1].mUnknown0 != 31) {
-            pB = p[lbl_803EAB95].mSlots[1].mpObject;
+    if (p != 0 && _PreGame_bNextAudioPosted == 0) {
+        pA = p[_PreGame_uSceneIndex].mSlots[0].mpObject;
+        if (p[_PreGame_uSceneIndex].mSlots[1].mUnknown0 != 31) {
+            pB = p[_PreGame_uSceneIndex].mSlots[1].mpObject;
         }
         if (pA != 0) {
-            int key = p[lbl_803EAB95].mUnknown40;
+            int key = p[_PreGame_uSceneIndex].mUnknown40;
 
             if (key != -1) {
-                if (!(lbl_803EC98C->mUnknown2A & 0x80)) {
+                if (!(_PreGame_pState->mUnknown2A & 0x80)) {
                     AnmsFindPlayerPair(key, &pA, &pB);
                 }
-                AudmonEventPostId(107, &pA->mMotion.mPos, pA->mId, key, lbl_803EAB95 & 1, pB != 0 ? pB->mId : 0);
-                p[lbl_803EAB95].mUnknown44 = 1;
+                AudmonEventPostId(107, &pA->mMotion.mPos, pA->mId, key, _PreGame_uSceneIndex & 1, pB != 0 ? pB->mId : 0);
+                p[_PreGame_uSceneIndex].mUnknown44 = 1;
             }
         }
     }
-    lbl_803EABA0 = 0;
+    _PreGame_bNextAudioPosted = 0;
 }
 
 extern "C" void PreGameIntroBindActors(void)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(lbl_803EC98C->mUnknown18);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(_PreGame_pState->mUnknown18);
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     unsigned int i;
 
     for (i = 0; i < pActor->mUnknown4; i++) {
-        Object_80039F5C *p = lbl_803EC98C->mpUnknown10[lbl_803EAB95].mSlots[i].mpObject;
+        Object_80039F5C *p = _PreGame_pState->mpUnknown10[_PreGame_uSceneIndex].mSlots[i].mpObject;
 
         p->mUnknown9[2] = 1;
         p->mpUnknown4->mUnknown20 |= 1;
@@ -28991,52 +28991,52 @@ extern "C" void PreGameIntroEnd(void)
     PreGameIntroStopScenes();
     PreGameIntroShowPlayers();
     AnimPlaybackStopAll();
-    lbl_803EC98C->mUnknown8 = -1;
-    lbl_803EC98C->mUnknownC = -1;
+    _PreGame_pState->mUnknown8 = -1;
+    _PreGame_pState->mUnknownC = -1;
     PlayerObjSetDrawReady(1);
     BallGetModel(BallGetCurrent())->mUnknown20 &= ~2;
     BallGetModel(BallGetCurrent())->mUnknown20 |= 1;
     AnmsPauseUnblock();
     BannerClear(7);
-    lbl_803EC98C->mUnknown0 = 2;
+    _PreGame_pState->mUnknown0 = 2;
 }
 
 extern "C" void PreGameIntroUpdatePlayback(void)
 {
-    int playing = AnimPlaybackUpdate(lbl_803EC98C->mUnknown8);
+    int playing = AnimPlaybackUpdate(_PreGame_pState->mUnknown8);
     MiniGameC *pMode;
     int i;
 
-    if (playing == 0 && lbl_803EC98C->mUnknownC != -1
+    if (playing == 0 && _PreGame_pState->mUnknownC != -1
         && ((pMode = MiniGameGetCurrent()) == 0 || pMode->AllowsHotspotEffects() != 0)) {
-        AnimPlaybackStop(lbl_803EC98C->mUnknown8);
-        lbl_803EC98C->mUnknown8 = lbl_803EC98C->mUnknownC;
-        lbl_803EC98C->mUnknownC = -1;
-        playing = AnimPlaybackUpdate(lbl_803EC98C->mUnknown8);
+        AnimPlaybackStop(_PreGame_pState->mUnknown8);
+        _PreGame_pState->mUnknown8 = _PreGame_pState->mUnknownC;
+        _PreGame_pState->mUnknownC = -1;
+        playing = AnimPlaybackUpdate(_PreGame_pState->mUnknown8);
     }
-    if (playing != 0 && lbl_803EC98C->mUnknownC == -1 && lbl_803EC98C->mUnknown4 % 60 == 0
+    if (playing != 0 && _PreGame_pState->mUnknownC == -1 && _PreGame_pState->mUnknown4 % 60 == 0
         && ((pMode = MiniGameGetCurrent()) == 0 || pMode->AllowsHotspotEffects() != 0)) {
         for (i = 0; i < BigObjGetCount(); i++) {
             BigObj_t *pObject = BigObjGet(i);
 
             if (pObject->mUnknown472->mUnknown188 == 7) {
-                HotspotFramePlayEffect(pObject, lbl_803EC98C->mUnknown4 / 60 % 3, 1);
+                HotspotFramePlayEffect(pObject, _PreGame_pState->mUnknown4 / 60 % 3, 1);
             }
         }
     }
     if (playing == 0) {
         ScreenTransStart(1, 20, 0x808080, 0);
-        if (lbl_803EC98C->mUnknown8 != -1) {
-            AnimPlaybackStop(lbl_803EC98C->mUnknown8);
-            lbl_803EC98C->mUnknown8 = -1;
+        if (_PreGame_pState->mUnknown8 != -1) {
+            AnimPlaybackStop(_PreGame_pState->mUnknown8);
+            _PreGame_pState->mUnknown8 = -1;
         }
-        if (lbl_803EC98C->mUnknownC != -1) {
-            AnimPlaybackStop(lbl_803EC98C->mUnknownC);
-            lbl_803EC98C->mUnknownC = -1;
+        if (_PreGame_pState->mUnknownC != -1) {
+            AnimPlaybackStop(_PreGame_pState->mUnknownC);
+            _PreGame_pState->mUnknownC = -1;
         }
         BannerClear(7);
-        lbl_803EAB94 = 1;
-        if (lbl_803EC98C->mUnknown29 == 0) {
+        _PreGame_bIntroDone = 1;
+        if (_PreGame_pState->mUnknown29 == 0) {
             PreGameIntroEnd();
         } else {
             PreGameIntroNextScene();
@@ -29058,7 +29058,7 @@ extern "C" void PreGameIntroFillScenePlayers(int index, int value)
 {
     int sides[4];
     Object_8008044C reader;
-    Actor_801C009C *pActor = AnmsGetScript(value, lbl_803EC98C->mUnknown14);
+    Actor_801C009C *pActor = AnmsGetScript(value, _PreGame_pState->mUnknown14);
     unsigned int i;
 
     if (pActor->mUnknown4 > 1) {
@@ -29087,38 +29087,38 @@ extern "C" void PreGameIntroFillScenePlayers(int index, int value)
         unsigned int mode = MiniGameGetCurrent()->GetActivePlayerCount(0);
 
         if (mode <= 2) {
-            lbl_803EAB98 = 0;
-            lbl_803EAB9C = 0;
+            _PreGame_uUsedPlayersTeam0 = 0;
+            _PreGame_uUsedPlayersTeam1 = 0;
         }
     }
     PlayerCursorOpenDefault(&reader, 0);
     for (i = 0; i < pActor->mUnknown4; i++) {
         int position = AnmsGetPinnedTagIndex(AnimSeqncrGetPlayerPtr(pActor, i)->mUnknown0);
 
-        lbl_803EC98C->mpUnknown10[index].mSlots[i].mUnknown0 = 0;
-        lbl_803EC98C->mpUnknown10[index].mSlots[i].mTeamWord = sides[i];
-        lbl_803EC98C->mpUnknown10[index].mSlots[i].mpObject = PreGameIntroPickPlayer(position, lbl_803EC98C->mpUnknown10, index, i);
-        PlayerDbSeekId(&reader, ((Object_8003DEC4 *)lbl_803EC98C->mpUnknown10[index].mSlots[i].mpObject->mpUnknown4)->mUnknown4956, 0);
-        lbl_803EC98C->mpUnknown10[index].mSlots[i].mpObject->mUnknown2912 = fn_80081E3C(&reader);
-        lbl_803EC98C->mpUnknown10[index].mSlots[i].mpObject->mUnknown2920 = PlayerDbGetPybt(&reader);
+        _PreGame_pState->mpUnknown10[index].mSlots[i].mUnknown0 = 0;
+        _PreGame_pState->mpUnknown10[index].mSlots[i].mTeamWord = sides[i];
+        _PreGame_pState->mpUnknown10[index].mSlots[i].mpObject = PreGameIntroPickPlayer(position, _PreGame_pState->mpUnknown10, index, i);
+        PlayerDbSeekId(&reader, ((Object_8003DEC4 *)_PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mpUnknown4)->mUnknown4956, 0);
+        _PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mUnknown2912 = fn_80081E3C(&reader);
+        _PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mUnknown2920 = PlayerDbGetPybt(&reader);
     }
     PlayerCursorClose(&reader);
-    lbl_803EC98C->mpUnknown10[index].mSlots[i].mUnknown0 = 31;
+    _PreGame_pState->mpUnknown10[index].mSlots[i].mUnknown0 = 31;
 }
 
 extern "C" void PreGameIntroInit(void)
 {
     StevRow_t *pRow;
 
-    lbl_803EC98C->mUnknown2A = -1;
-    lbl_803EC98C->mUnknown14 = 4;
-    lbl_803EC98C->mUnknown2B = 14;
-    lbl_803EC98C->mpUnknown10 = lbl_802D9B30;
+    _PreGame_pState->mUnknown2A = -1;
+    _PreGame_pState->mUnknown14 = 4;
+    _PreGame_pState->mUnknown2B = 14;
+    _PreGame_pState->mpUnknown10 = _PreGameIntro_aScenes;
     pRow = StoryEventsGetCurrentEvent();
     if (pRow != 0 && !(pRow->mCsis & 0x80)) {
-        lbl_803EC98C->mUnknown2A = pRow->mCsis;
-        lbl_803EC98C->mUnknown14 = 5;
-        lbl_803EC98C->mUnknown2B = 13;
+        _PreGame_pState->mUnknown2A = pRow->mCsis;
+        _PreGame_pState->mUnknown14 = 5;
+        _PreGame_pState->mUnknown2B = 13;
     }
 }
 
@@ -29146,18 +29146,18 @@ void PreGamePhase::HideIntroScreen()
 extern "C" void PreGameSetPhase(PreGamePhase *pObject)
 {
     if (pObject == 0) {
-        lbl_803EAB90 = &lbl_803EC910;
+        gPreGamePhase = &lbl_803EC910;
     } else {
-        lbl_803EAB90 = pObject;
+        gPreGamePhase = pObject;
     }
 }
 
 void PreGamePhase::InitState()
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EC98C, sizeof(Block_800BC538), 0, 0x70726567);
-    Block_800BC538 *p = (Block_800BC538 *)SyncStateGetData(pHandle);
+    void *pHandle = SyncStateRegister(0, (void **)&_PreGame_pState, sizeof(PreGameState_t), 0, 0x70726567);
+    PreGameState_t *p = (PreGameState_t *)SyncStateGetData(pHandle);
 
-    memset(p, 0, sizeof(Block_800BC538));
+    memset(p, 0, sizeof(PreGameState_t));
     p->mUnknown0 = 0;
     p->mUnknown4 = 0;
     p->mUnknown29 = 2;
@@ -29177,7 +29177,7 @@ void PreGamePhase::OnEnter(float dt)
     unsigned char i;
 
     PauseRequestCancel();
-    lbl_803EC98C->mUnknown32 = 0;
+    _PreGame_pState->mUnknown32 = 0;
     {
         int newPractice = TutorialGetLesson() <= 4;
 
@@ -29192,30 +29192,30 @@ void PreGamePhase::OnEnter(float dt)
     GameClockStartTimer(2, 0);
     PlyrLineUpClearFlag();
     PreGameIntroInit();
-    lbl_803EAB98 = 0;
-    lbl_803EAB9C = 0;
+    _PreGame_uUsedPlayersTeam0 = 0;
+    _PreGame_uUsedPlayersTeam1 = 0;
     PreGameIntroBuildScenes();
     if (PracticeGetModeType() == 1 || practice) {
-        lbl_803EAB94 = 1;
+        _PreGame_bIntroDone = 1;
     } else {
-        Block_800BC538 *pBlock = lbl_803EC98C;
+        PreGameState_t *pBlock = _PreGame_pState;
 
         pBlock->mUnknown18 = -1;
         pBlock->mUnknown1C = -1;
         pBlock->mUnknown20 = -1;
         pBlock->mUnknown28 = 0;
-        lbl_803EAB95 = 0;
+        _PreGame_uSceneIndex = 0;
         if (PracticeIsActive() == 0) {
             PlayerObjSetDrawReady(0);
         }
         BallsSetVisible(1);
-        lbl_803EAB94 = 0;
+        _PreGame_bIntroDone = 0;
         PreGameIntroHidePlayers();
     }
     if (GameRestartGetFlag() != 0) {
         PreGameIntroHidePlayers();
         PreGameIntroFinish(this);
-        lbl_803EAB94 = 1;
+        _PreGame_bIntroDone = 1;
     }
     if (ChallengeIsActive() != 0) {
         PreGameIntroFinish(this);
@@ -29244,26 +29244,26 @@ void PreGamePhase::OnEnter(float dt)
     ShowIntroScreen();
     ScrmSetSetupDepth(0, 0.0f, 0.0f);
     ScrmSetSetupDepth(1, 0.0f, 0.0f);
-    for (i = 0; i < lbl_803EC98C->mUnknown2B; i++) {
-        AnmsCelebSetEnabled(i, lbl_802D9B14[i] != 0);
+    for (i = 0; i < _PreGame_pState->mUnknown2B; i++) {
+        AnmsCelebSetEnabled(i, _PreGameIntro_auSceneStadiums[i] != 0);
     }
 }
 
 void PreGamePhase::UpdateIntroStart(float dt)
 {
-    lbl_803EABA2 = 0;
-    lbl_803EABA3 = 0;
+    _PreGame_bOutroFadeStarted = 0;
+    _PreGame_bIntroTipShown = 0;
     if (PauseIsUnblocked() == 0) {
         PauseUnblock();
     }
     PauseBlock();
-    if (lbl_803EAB94 == 0) {
+    if (_PreGame_bIntroDone == 0) {
         PreGameIntroUpdatePlayback();
     }
-    if (lbl_803EC98C->mUnknown4 == 2.0f) {
+    if (_PreGame_pState->mUnknown4 == 2.0f) {
         PreGameIntroSetupTeams();
-        PreGameIntroStartScene(lbl_803EC98C->mpUnknown10, lbl_803EAB95);
-        PreGameIntroPostNextAudio(lbl_803EC98C->mpUnknown10);
+        PreGameIntroStartScene(_PreGame_pState->mpUnknown10, _PreGame_uSceneIndex);
+        PreGameIntroPostNextAudio(_PreGame_pState->mpUnknown10);
     }
 }
 
@@ -29271,26 +29271,26 @@ void PreGamePhase::UpdateIntro(float dt)
 {
     int busy = PreGameIntroIsScenePlaying();
 
-    lbl_803EC98C->mUnknown24++;
+    _PreGame_pState->mUnknown24++;
     if (PreGameIntroIsSpeechIdle(busy) != 0) {
-        lbl_803EAB95++;
-        lbl_803EC98C->mUnknown24 = 0;
-        if (lbl_803EC98C->mpUnknown10[lbl_803EAB95].mUnknown0 == 9999) {
+        _PreGame_uSceneIndex++;
+        _PreGame_pState->mUnknown24 = 0;
+        if (_PreGame_pState->mpUnknown10[_PreGame_uSceneIndex].mUnknown0 == 9999) {
             PreGameIntroEnd();
         } else {
             PreGameIntroHidePlayers();
-            PreGameIntroPostSceneAudio(lbl_803EC98C->mpUnknown10);
+            PreGameIntroPostSceneAudio(_PreGame_pState->mpUnknown10);
             PreGameIntroSwapToLoaded();
-            PreGameIntroStartScene(lbl_803EC98C->mpUnknown10, lbl_803EAB95 + 1);
-            PreGameIntroPostNextAudio(lbl_803EC98C->mpUnknown10);
+            PreGameIntroStartScene(_PreGame_pState->mpUnknown10, _PreGame_uSceneIndex + 1);
+            PreGameIntroPostNextAudio(_PreGame_pState->mpUnknown10);
         }
     }
-    if (lbl_803EABA2 == 0 && lbl_803EC98C->mpUnknown10[lbl_803EAB95 + 1].mUnknown0 == 9999) {
-        float time = AnmsGetSceneRemaining(lbl_803EC98C->mUnknown18);
+    if (_PreGame_bOutroFadeStarted == 0 && _PreGame_pState->mpUnknown10[_PreGame_uSceneIndex + 1].mUnknown0 == 9999) {
+        float time = AnmsGetSceneRemaining(_PreGame_pState->mUnknown18);
 
         if (time > 0.0f && time <= 61.0f) {
             ScreenTransStart(6, 60, 0, PreGameIntroUpdateHook);
-            lbl_803EABA2 = 1;
+            _PreGame_bOutroFadeStarted = 1;
         }
     }
 }
@@ -29299,12 +29299,12 @@ void PreGamePhase::UpdateIntroEnd(float dt)
 {
     int state;
 
-    if (lbl_803EABA3 == 0 && GameTipWasShown(14) == 0 && InGameIsDemo() == 0 &&
+    if (_PreGame_bIntroTipShown == 0 && GameTipWasShown(14) == 0 && InGameIsDemo() == 0 &&
         GameModeTypeIsSpecial() == 0 && TutorialIsActive() == 0 && MiniGameIsEnabled() == 0 &&
         (state = GameOptionsGet(14)) == 1) {
         HideIntroScreen();
         GameTipForceShow(14);
-        lbl_803EABA3 = state;
+        _PreGame_bIntroTipShown = state;
     } else if (GameTipIsOpen() == 0) {
         GameTipClose();
         PlayerObjSetDrawReady(1);
@@ -29327,13 +29327,13 @@ void PreGamePhase::OnUpdate(float dt)
         }
         GamePlaySetMode(5, dt);
     } else {
-        switch (lbl_803EC98C->mUnknown0) {
+        switch (_PreGame_pState->mUnknown0) {
         case 0:
             UpdateIntroStart(dt);
             break;
         case 1:
             UpdateIntro(dt);
-            if (lbl_803EC98C->mUnknown0 != 2) {
+            if (_PreGame_pState->mUnknown0 != 2) {
                 break;
             }
             /* fall through */
@@ -29342,7 +29342,7 @@ void PreGamePhase::OnUpdate(float dt)
             break;
         }
     }
-    lbl_803EC98C->mUnknown4++;
+    _PreGame_pState->mUnknown4++;
 }
 
 void PreGamePhase::OnExit()
@@ -29351,7 +29351,7 @@ void PreGamePhase::OnExit()
         TutorialIsActive() != 0 || MiniGameIsEnabled() != 0 || GameOptionsGet(14) != 1) {
         HideIntroScreen();
     }
-    lbl_803EC98C->mUnknown32 = 0;
+    _PreGame_pState->mUnknown32 = 0;
     PlayerObjSetDrawReady(1);
     CamGamePushCurrentCamera();
     PlyrLineUpReset(0);
@@ -29397,21 +29397,21 @@ void PreGamePhase::OnExit()
     if (SpchIGGetTeamSceneSpeaker(1) != 0) {
         AudmonEventPostArgs(0x6d, 0, 1, 0, 0);
     }
-    lbl_803EABA0 = 0;
+    _PreGame_bNextAudioPosted = 0;
     ScrmQuarterEnd();
     if (PracticeIsActive() == 0) {
         PlyrObjsSetTeamVisible(1, 1);
     }
-    lbl_803EC98C->mUnknown24 = 0;
-    lbl_803EC98C->mUnknown30 = 0;
-    lbl_803EC98C->mUnknown31 = 0;
-    lbl_803EC98C->mUnknown28 = 0;
-    lbl_803EAB95 = 0;
+    _PreGame_pState->mUnknown24 = 0;
+    _PreGame_pState->mUnknown30 = 0;
+    _PreGame_pState->mUnknown31 = 0;
+    _PreGame_pState->mUnknown28 = 0;
+    _PreGame_uSceneIndex = 0;
     BallsSetVisible(1);
     PreGameIntroShowPlayers();
     PlyrObjsSetDrawFlag(1);
-    if (lbl_803EC98C->mUnknown8 != -1) {
-        AnimPlaybackStop(lbl_803EC98C->mUnknown8);
+    if (_PreGame_pState->mUnknown8 != -1) {
+        AnimPlaybackStop(_PreGame_pState->mUnknown8);
     }
     HudPost3AOn();
     if (GameRestartGetFlag() == 0 && ChallengeIsActive() == 0 && ScreenTransCanCapture(0x23000) != 0) {
@@ -29495,57 +29495,57 @@ extern "C" void PreGamePlaybacksStart(void)
     ambience.mUnknown12 |= 0x10;
     ambience.mUnknown32 = 300.0f;
     crowd.mUnknown12 = crowdFlags;
-    lbl_803EC98C->mUnknown8 = AnimPlaybackStart(&crowd);
+    _PreGame_pState->mUnknown8 = AnimPlaybackStart(&crowd);
     ResSync(0);
-    if (lbl_803EC98C->mUnknown8 != -1) {
-        AnimPlaybackUpdate(lbl_803EC98C->mUnknown8);
+    if (_PreGame_pState->mUnknown8 != -1) {
+        AnimPlaybackUpdate(_PreGame_pState->mUnknown8);
     }
-    lbl_803EC98C->mUnknownC = AnimPlaybackStart(&ambience);
+    _PreGame_pState->mUnknownC = AnimPlaybackStart(&ambience);
     ResSync(0);
 }
 
 extern "C" void PreGameSetIntroDone(PreGamePhase *p, int value)
 {
-    lbl_803EAB94 = 1;
+    _PreGame_bIntroDone = 1;
 }
 
 extern "C" float PreGameIntroGetSceneValue(void)
 {
     float result = 0.1f;
 
-    if (lbl_803EC98C->mpUnknown10 != 0) {
-        result = lbl_803EC98C->mpUnknown10[lbl_803EAB95].mUnknown48;
+    if (_PreGame_pState->mpUnknown10 != 0) {
+        result = _PreGame_pState->mpUnknown10[_PreGame_uSceneIndex].mUnknown48;
     }
     return result;
 }
 
 extern "C" int PreGameIntroGetSide(void *p)
 {
-    return lbl_803EAB95 & 1;
+    return _PreGame_uSceneIndex & 1;
 }
 
-extern "C" void PreGameIntroPostNextAudio(Record_800BAE7C *pRecords)
+extern "C" void PreGameIntroPostNextAudio(PreGameIntroScene_t *pRecords)
 {
     Object_80039F5C *pA = 0;
     Object_80039F5C *pB = 0;
 
-    if (lbl_803EABA0 == 0 && lbl_803EAB95 + 1 <= 5 &&
-        pRecords[lbl_803EAB95 + 1].mUnknown0 != 9999 &&
-        SndgChannelIsStreamBusy(((lbl_803EAB95 + 1) & 1) == 0 ? 4 : 5) == 0) {
+    if (_PreGame_bNextAudioPosted == 0 && _PreGame_uSceneIndex + 1 <= 5 &&
+        pRecords[_PreGame_uSceneIndex + 1].mUnknown0 != 9999 &&
+        SndgChannelIsStreamBusy(((_PreGame_uSceneIndex + 1) & 1) == 0 ? 4 : 5) == 0) {
         int handle;
 
-        pA = pRecords[lbl_803EAB95 + 1].mSlots[0].mpObject;
-        if (pRecords[lbl_803EAB95 + 1].mSlots[1].mUnknown0 != 31) {
-            pB = pRecords[lbl_803EAB95 + 1].mSlots[1].mpObject;
+        pA = pRecords[_PreGame_uSceneIndex + 1].mSlots[0].mpObject;
+        if (pRecords[_PreGame_uSceneIndex + 1].mSlots[1].mUnknown0 != 31) {
+            pB = pRecords[_PreGame_uSceneIndex + 1].mSlots[1].mpObject;
         }
-        if (pA != 0 && (handle = pRecords[lbl_803EAB95 + 1].mUnknown40) != -1) {
-            if ((lbl_803EC98C->mUnknown2A & 0x80) == 0) {
+        if (pA != 0 && (handle = pRecords[_PreGame_uSceneIndex + 1].mUnknown40) != -1) {
+            if ((_PreGame_pState->mUnknown2A & 0x80) == 0) {
                 AnmsFindPlayerPair(handle, &pA, &pB);
             }
-            AudmonEventPostId(0x6b, &pA->mMotion.mPos, pA->mId, handle, (lbl_803EAB95 + 1) & 1,
+            AudmonEventPostId(0x6b, &pA->mMotion.mPos, pA->mId, handle, (_PreGame_uSceneIndex + 1) & 1,
                         pB != 0 ? pB->mId : 0);
-            pRecords[lbl_803EAB95 + 1].mUnknown44 = 1;
-            lbl_803EABA0 = 1;
+            pRecords[_PreGame_uSceneIndex + 1].mUnknown44 = 1;
+            _PreGame_bNextAudioPosted = 1;
         }
     }
 }
@@ -29576,13 +29576,13 @@ extern "C" int PreSnapStartPassIconView(int team)
 {
     GameCamera_t *pCamera = CamGameGetCamera(5);
 
-    if (lbl_803EABA8->mUnknown44 != -1) {
+    if (_PreSnap_pState->mUnknown44 != -1) {
         return 0;
     }
     if (CamMainGetMode(pCamera) == 5) {
         return 0;
     }
-    lbl_803EABA8->mUnknown44 = CamMainGetMode(pCamera);
+    _PreSnap_pState->mUnknown44 = CamMainGetMode(pCamera);
     CamMainStop(pCamera);
     CamGameSetModeAll(5);
     if (team == ScrmGetOffenseTeam()) {
@@ -29597,39 +29597,39 @@ extern "C" void PreSnapBeginStickView(int team, int force)
 {
     int other = team ^ 1;
 
-    lbl_803EABA8->mSlots[team].mStick.mUnknownA = 1;
-    lbl_803EABA8->mSlots[team].mStick.mUnknownB = 0;
-    lbl_803EABA8->mSlots[team].mUnknown18 = 0;
-    lbl_803EABA8->mSlots[team].mUnknown19 = 0;
-    if (lbl_803EABA8->mSlots[other].mStick.mUnknown9 == 1) {
+    _PreSnap_pState->mSlots[team].mStick.mUnknownA = 1;
+    _PreSnap_pState->mSlots[team].mStick.mUnknownB = 0;
+    _PreSnap_pState->mSlots[team].mUnknown18 = 0;
+    _PreSnap_pState->mSlots[team].mUnknown19 = 0;
+    if (_PreSnap_pState->mSlots[other].mStick.mUnknown9 == 1) {
         if (force != 0) {
-            lbl_803EABA8->mSlots[team].mStick.mUnknown9 = 1;
-            lbl_803EABA8->mSlots[other].mStick.mUnknown9 = 0;
+            _PreSnap_pState->mSlots[team].mStick.mUnknown9 = 1;
+            _PreSnap_pState->mSlots[other].mStick.mUnknown9 = 0;
         }
-    } else if (lbl_803EABA8->mSlots[team].mStick.mUnknown9 == 0) {
-        lbl_803EABA8->mSlots[team].mStick.mUnknown9 = PreSnapStartPassIconView(team);
+    } else if (_PreSnap_pState->mSlots[team].mStick.mUnknown9 == 0) {
+        _PreSnap_pState->mSlots[team].mStick.mUnknown9 = PreSnapStartPassIconView(team);
     }
 }
 
 extern "C" void PreSnapEndPassIconView(void)
 {
-    if (lbl_803EABA8->mUnknown44 != -1) {
-        CamGameSetModeAll(lbl_803EABA8->mUnknown44);
-        lbl_803EABA8->mUnknown44 = -1;
+    if (_PreSnap_pState->mUnknown44 != -1) {
+        CamGameSetModeAll(_PreSnap_pState->mUnknown44);
+        _PreSnap_pState->mUnknown44 = -1;
     }
     PassIconsHide();
-    lbl_803EABA8->mUnknownC0 = 20;
+    _PreSnap_pState->mUnknownC0 = 20;
 }
 
 extern "C" void PreSnapEndStickView(int team)
 {
-    if (lbl_803EABA8->mSlots[team].mStick.mUnknownA != 0) {
+    if (_PreSnap_pState->mSlots[team].mStick.mUnknownA != 0) {
         int other = team ^ 1;
 
-        lbl_803EABA8->mSlots[team].mStick.mUnknown9 = 0;
-        lbl_803EABA8->mSlots[team].mStick.mUnknownA = 0;
-        if (lbl_803EABA8->mSlots[other].mStick.mUnknownA != 0) {
-            lbl_803EABA8->mSlots[other].mStick.mUnknown9 = 1;
+        _PreSnap_pState->mSlots[team].mStick.mUnknown9 = 0;
+        _PreSnap_pState->mSlots[team].mStick.mUnknownA = 0;
+        if (_PreSnap_pState->mSlots[other].mStick.mUnknownA != 0) {
+            _PreSnap_pState->mSlots[other].mStick.mUnknown9 = 1;
             PassIconsHide();
             if (other == ScrmGetOffenseTeam()) {
                 PassIconsShow(0);
@@ -29671,7 +29671,7 @@ extern "C" int PreSnapHandleStick(Stick_800BD608 *pStick, int team)
             } else {
                 result = 0;
             }
-        } else if (GameModeTypeIsSpecial() != 0 && lbl_803EABA8->mSlots[team].mUnknown0 == 4 &&
+        } else if (GameModeTypeIsSpecial() != 0 && _PreSnap_pState->mSlots[team].mUnknown0 == 4 &&
                    pStick->mY == 0.0f) {
             result = 0;
         }
@@ -29689,12 +29689,12 @@ extern "C" void PreSnapUpdateSlot(int index, int kind)
 {
     CamGameGetCamera(5);
     if (kind == 5) {
-        if (lbl_803EABA8->mSlots[index].mUnknown8 < 0) {
-            lbl_803EABA8->mSlots[index].mUnknown0 = lbl_803EABA8->mSlots[index].mUnknown4;
+        if (_PreSnap_pState->mSlots[index].mUnknown8 < 0) {
+            _PreSnap_pState->mSlots[index].mUnknown0 = _PreSnap_pState->mSlots[index].mUnknown4;
         }
-        lbl_803EABA8->mSlots[index].mUnknown8--;
-    } else if (lbl_803EABA8->mSlots[index].mStick.mUnknownA != 0 &&
-               PreSnapHandleStick(&lbl_803EABA8->mSlots[index].mStick, index) == 0 && kind == 4) {
+        _PreSnap_pState->mSlots[index].mUnknown8--;
+    } else if (_PreSnap_pState->mSlots[index].mStick.mUnknownA != 0 &&
+               PreSnapHandleStick(&_PreSnap_pState->mSlots[index].mStick, index) == 0 && kind == 4) {
         PreSnapExitLookMode(PlyrCtrlGetTeamPad(index), index);
     }
 }
@@ -29702,10 +29702,10 @@ extern "C" void PreSnapUpdateSlot(int index, int kind)
 extern "C" void PreSnapUpdateCpuCamera(void)
 {
     if (PlyrCtrlGetTeamPad(0) == 255 && PlyrCtrlGetTeamPad(1) == 255) {
-        if (ScrmGetDown() == 0 && lbl_803EABA8->mUnknown9C != -1) {
-            if (AnimPlaybackUpdate(lbl_803EABA8->mUnknown9C) == 0) {
-                AnimPlaybackStop(lbl_803EABA8->mUnknown9C);
-                lbl_803EABA8->mUnknown9C = -1;
+        if (ScrmGetDown() == 0 && _PreSnap_pState->mUnknown9C != -1) {
+            if (AnimPlaybackUpdate(_PreSnap_pState->mUnknown9C) == 0) {
+                AnimPlaybackStop(_PreSnap_pState->mUnknown9C);
+                _PreSnap_pState->mUnknown9C = -1;
             }
         } else if (CamGameGetCurrentSlot() != 0) {
             GameCamera_t *pCamera = CamGameGetCamera(5);
@@ -29735,9 +29735,9 @@ extern "C" void PreSnapLineUpDefense(void)
 
 extern "C" void PreSnapLineUpOnce(void)
 {
-    if (lbl_803EABA8->mUnknownC5 == 0) {
-        if (lbl_803EABA8->mUnknownC4 == 0) {
-            lbl_803EABA8->mUnknownC4 = 1;
+    if (_PreSnap_pState->mUnknownC5 == 0) {
+        if (_PreSnap_pState->mUnknownC4 == 0) {
+            _PreSnap_pState->mUnknownC4 = 1;
             PreSnapLineUpDefense();
         }
     }
@@ -29756,10 +29756,10 @@ extern "C" void PreSnapRunCpuScript(int team)
 
 extern "C" void PreSnapCheckAutoMotion(void)
 {
-    short count = lbl_803EABA4->GetPickTime();
-    if (count != 0 && lbl_803EABA8->mUnknownC5 != 0) {
-        if ((short)GameClockGetTimerValue(0) <= (short)lbl_803EABA4->GetPickTime()) {
-            lbl_803EABA4->SetPickTime(0);
+    short count = gPreSnapPhase->GetPickTime();
+    if (count != 0 && _PreSnap_pState->mUnknownC5 != 0) {
+        if ((short)GameClockGetTimerValue(0) <= (short)gPreSnapPhase->GetPickTime()) {
+            gPreSnapPhase->SetPickTime(0);
             PlayPickWeightedPlayer();
         }
     }
@@ -29767,12 +29767,12 @@ extern "C" void PreSnapCheckAutoMotion(void)
 
 extern "C" void PreSnapUpdateCadence(void)
 {
-    if (lbl_803EABA8->mUnknownC5 != 0 && ScrmOffenseIsSet() != 0) {
-        if (--lbl_803EABA8->mUnknownA0 <= 0) {
+    if (_PreSnap_pState->mUnknownC5 != 0 && ScrmOffenseIsSet() != 0) {
+        if (--_PreSnap_pState->mUnknownA0 <= 0) {
             AudmonEventPost(0x76, 0);
-            lbl_803EABA8->mUnknownA0 = SyncRandGetRange(0, 120) + 60;
+            _PreSnap_pState->mUnknownA0 = SyncRandGetRange(0, 120) + 60;
             if (SyncRandGetRange(0, 100) <= 24) {
-                lbl_803EABA8->mUnknown98++;
+                _PreSnap_pState->mUnknown98++;
             }
         }
     }
@@ -29787,7 +29787,7 @@ extern "C" void PreSnapHandleButton(int index, unsigned int msg, float value)
     int other;
     int side;
     int involved;
-    Block_800BFAD0 *pBlock;
+    PreSnapState_t *pBlock;
     Object_80039F5C *p;
 
     team = ScrmGetOffenseTeam();
@@ -29805,7 +29805,7 @@ extern "C" void PreSnapHandleButton(int index, unsigned int msg, float value)
             involved = 1;
         }
     }
-    pBlock = lbl_803EABA8;
+    pBlock = _PreSnap_pState;
     switch (msg) {
     case 0x59: {
         int ok = 0;
@@ -29835,7 +29835,7 @@ extern "C" void PreSnapHandleButton(int index, unsigned int msg, float value)
     case 0x5A:
         if (ScrmAllowsAudibles() != 0 && ReplayIsShowing(gpReplay) == 0 && PracticeIsActive() == 0 &&
             GamebreakerSceneIsQueued() == 0 && involved && (side != other || !twoPlayer)) {
-            lbl_803EABA8->mSlots[side].mUnknown0 = 1;
+            _PreSnap_pState->mSlots[side].mUnknown0 = 1;
             ConSetChannelInfo(index, 3, lbl_802ED104);
             HudShowEvent31(side);
         }
@@ -29849,9 +29849,9 @@ extern "C" void PreSnapHandleButton(int index, unsigned int msg, float value)
             }
             if (!blocked) {
                 GamebreakerActivate(side);
-                lbl_803EABA8->mUnknownB0 = side;
+                _PreSnap_pState->mUnknownB0 = side;
                 PreSnapResetHumanControls();
-                lbl_803EABB4 = 0;
+                _PreSnap_bPlayButtonPressed = 0;
             }
         }
         break;
@@ -29906,7 +29906,7 @@ extern "C" void PreSnapHandleButton(int index, unsigned int msg, float value)
     case 0x84:
     case 0x85:
         if (ReplayIsShowing(gpReplay) == 0 && involved == 1 && !twoPlayer && value != 0.0f &&
-            lbl_803EABA8->mUnknownC0 <= 0) {
+            _PreSnap_pState->mUnknownC0 <= 0) {
             PreSnapEnterLookMode(index, side);
             PreSnapHandleLookButton(side, index, msg, value);
         }
@@ -29968,7 +29968,7 @@ extern "C" void PreSnapHandlePlayButton(int index, unsigned int msg, float value
             if (!blocked) {
                 done = 1;
                 GamebreakerActivate(team);
-                lbl_803EABA8->mUnknownB0 = team;
+                _PreSnap_pState->mUnknownB0 = team;
                 PreSnapResetHumanControls();
             }
         }
@@ -29977,29 +29977,29 @@ extern "C" void PreSnapHandlePlayButton(int index, unsigned int msg, float value
     if (action != 0xFF) {
         unsigned char t;
 
-        lbl_803EABB4 = 1;
+        _PreSnap_bPlayButtonPressed = 1;
         PlyrSnapperSetStore(PlyrCtrlGetPadPlayer(index), 0, 0);
         if (action == 0xFE) {
             PlayBookRestoreSelection(team);
-            if (lbl_803EABA8->mUnknownC7 != 0) {
-                lbl_803EABA8->mUnknownC7 = 0;
+            if (_PreSnap_pState->mUnknownC7 != 0) {
+                _PreSnap_pState->mUnknownC7 = 0;
                 HotRouteClearOffenseCmd31();
             }
         } else if (action == 0xFD) {
-            if (lbl_803EABA8->mUnknownC7 != 0) {
-                lbl_803EABA8->mUnknownC7 = 0;
+            if (_PreSnap_pState->mUnknownC7 != 0) {
+                _PreSnap_pState->mUnknownC7 = 0;
                 HotRouteClearOffenseCmd31();
             } else {
-                lbl_803EABA8->mUnknownC7 = 1;
+                _PreSnap_pState->mUnknownC7 = 1;
                 HotRtAssignReceiver(1);
             }
         } else if (action == 0xFC) {
             if (ScrmAllowsPrediction() != 0) {
-                lbl_803EABA8->mSlots[team].mUnknown0 = 3;
+                _PreSnap_pState->mSlots[team].mUnknown0 = 3;
                 ConSetChannelInfo(index, 3, lbl_802ED3FC);
                 HudHideEvent31(team);
                 HudShowEvent3D(team);
-                lbl_803EABB4 = 0;
+                _PreSnap_bPlayButtonPressed = 0;
             }
             return;
         } else {
@@ -30044,7 +30044,7 @@ extern "C" void PreSnapHandlePlayButton(int index, unsigned int msg, float value
 
                 PlaySetGetEntryRoles(pTeam, i, &a, &b);
                 pPlayer->mUnknown2914 = a;
-                PlyrRestoreRatings((Record_800B49EC *)pPlayer->mRatings, (Record_800B49EC *)pPlayer->mUnknown3020);
+                PlyrRestoreRatings((PlyrRatings_t *)pPlayer->mRatings, (PlyrRatings_t *)pPlayer->mUnknown3020);
                 PlyrAdjustRatings(pPlayer->mRatings, t, i, &pPlayer->mUnknown2900);
             }
             GamebreakerBoostRatings(t);
@@ -30052,12 +30052,12 @@ extern "C" void PreSnapHandlePlayButton(int index, unsigned int msg, float value
         done = 1;
     }
     if (done) {
-        lbl_803EABA8->mSlots[team].mUnknown0 = 2;
+        _PreSnap_pState->mSlots[team].mUnknown0 = 2;
         ConSetChannelInfo(index, 3, lbl_802ECD44);
         HudHideEvent31(team);
         if (team == away) {
-            lbl_803EABA8->mUnknownAC = InGameGetFrameCount();
-            lbl_803EABA8->mUnknownAB = 1;
+            _PreSnap_pState->mUnknownAC = InGameGetFrameCount();
+            _PreSnap_pState->mUnknownAB = 1;
         }
     }
 }
@@ -30136,7 +30136,7 @@ extern "C" void PreSnapHandleInput(int a, unsigned int msg, float value)
                     break;
                 }
             }
-            switch (lbl_803EABA8->mSlots[team].mUnknown0) {
+            switch (_PreSnap_pState->mSlots[team].mUnknown0) {
             case 4:
                 PreSnapHandleLookButton(team, a, msg, value);
                 break;
@@ -30145,7 +30145,7 @@ extern "C" void PreSnapHandleInput(int a, unsigned int msg, float value)
                 break;
             case 1:
                 PreSnapHandlePlayButton(a, msg, value);
-                lbl_803EABAC[team] = 15.0f;
+                _PreSnap_afMenuTimer[team] = 15.0f;
                 break;
             case 3:
                 PreSnapHandlePredictButton(a, msg, value);
@@ -30157,7 +30157,7 @@ extern "C" void PreSnapHandleInput(int a, unsigned int msg, float value)
         } else if (PracticeGetModeType() == 1 && msg == 89) {
             PreSnapLineUpOnce();
         }
-    } else if (lbl_803EABA8->mSlots[team].mUnknown0 == 4) {
+    } else if (_PreSnap_pState->mSlots[team].mUnknown0 == 4) {
         PreSnapHandleLookButton(team, a, msg, value);
     }
 }
@@ -30188,7 +30188,7 @@ int PreSnapPhase::CanSnap()
 {
     int result = 0;
 
-    if (lbl_803EABA8->mUnknownC5 != 0 && ScrmCanSnap() != 0) {
+    if (_PreSnap_pState->mUnknownC5 != 0 && ScrmCanSnap() != 0) {
         result = 1;
     }
     return result;
@@ -30196,16 +30196,16 @@ int PreSnapPhase::CanSnap()
 
 extern "C" void PreSnapEnterLookMode(int a, int index)
 {
-    int state = lbl_803EABA8->mSlots[index].mUnknown0;
+    int state = _PreSnap_pState->mSlots[index].mUnknown0;
 
     if (state == 4) {
         return;
     }
     if (state != 5) {
-        lbl_803EABA8->mSlots[index].mUnknown4 = state;
+        _PreSnap_pState->mSlots[index].mUnknown4 = state;
     }
-    lbl_803EABA8->mSlots[index].mUnknown0 = 4;
-    lbl_803EABA8->mSlots[index].mUnknown8 = 30;
+    _PreSnap_pState->mSlots[index].mUnknown0 = 4;
+    _PreSnap_pState->mSlots[index].mUnknown8 = 30;
     ConSetChannelInfo(a, 3, lbl_802ECF88);
     if (GamebreakerIsEarned(0) && !GamebreakerIsActive(0)) {
         HudHidePressPrompt(0);
@@ -30235,36 +30235,36 @@ extern "C" void PreSnapHandleLookButton(int index, int a, unsigned int msg, floa
             break;
         case 132:
             PreSnapShowTeamPassIcons(index);
-            lbl_803EABA8->mSlots[index].mUnknown10 = value;
+            _PreSnap_pState->mSlots[index].mUnknown10 = value;
             break;
         case 133:
             PreSnapShowTeamPassIcons(index);
-            lbl_803EABA8->mSlots[index].mUnknown10 = value;
-            lbl_803EABA8->mSlots[index].mUnknown14 = value == 1.0f && lbl_803EABA8->mSlots[index].mUnknown0 == 4;
+            _PreSnap_pState->mSlots[index].mUnknown10 = value;
+            _PreSnap_pState->mSlots[index].mUnknown14 = value == 1.0f && _PreSnap_pState->mSlots[index].mUnknown0 == 4;
             break;
         case 53:
-            if (lbl_803EABA8->mSlots[index].mUnknown18 == 0 && lbl_803EABA8->mSlots[index].mUnknown19 == 0
+            if (_PreSnap_pState->mSlots[index].mUnknown18 == 0 && _PreSnap_pState->mSlots[index].mUnknown19 == 0
                 && index == ScrmGetOffenseTeam()) {
-                lbl_803EABA8->mSlots[index].mUnknownC = -value;
-                lbl_803EABA8->mSlots[index].mUnknown15[2] = value != 0.0f;
+                _PreSnap_pState->mSlots[index].mUnknownC = -value;
+                _PreSnap_pState->mSlots[index].mUnknown15[2] = value != 0.0f;
             }
             break;
         case 54:
-            if (lbl_803EABA8->mSlots[index].mUnknown15[2] == 0 && lbl_803EABA8->mSlots[index].mUnknown19 == 0
+            if (_PreSnap_pState->mSlots[index].mUnknown15[2] == 0 && _PreSnap_pState->mSlots[index].mUnknown19 == 0
                 && index == ScrmGetOffenseTeam()) {
-                lbl_803EABA8->mSlots[index].mUnknownC = value;
-                lbl_803EABA8->mSlots[index].mUnknown18 = value != 0.0f;
+                _PreSnap_pState->mSlots[index].mUnknownC = value;
+                _PreSnap_pState->mSlots[index].mUnknown18 = value != 0.0f;
             }
             break;
         case 16:
-            if (lbl_803EABA8->mSlots[index].mUnknown15[2] == 0 && lbl_803EABA8->mSlots[index].mUnknown18 == 0
+            if (_PreSnap_pState->mSlots[index].mUnknown15[2] == 0 && _PreSnap_pState->mSlots[index].mUnknown18 == 0
                 && index == ScrmGetOffenseTeam()) {
-                lbl_803EABA8->mSlots[index].mUnknownC = value;
-                lbl_803EABA8->mSlots[index].mUnknown19 = value != 0.0f;
+                _PreSnap_pState->mSlots[index].mUnknownC = value;
+                _PreSnap_pState->mSlots[index].mUnknown19 = value != 0.0f;
             }
             break;
         default:
-            if (lbl_803EABA8->mSlots[index].mUnknown0 == 4 && index == ScrmGetDefenseTeam() && PassIconsAreShown() == 0) {
+            if (_PreSnap_pState->mSlots[index].mUnknown0 == 4 && index == ScrmGetDefenseTeam() && PassIconsAreShown() == 0) {
                 PassIconsShow(1);
             }
             break;
@@ -30291,8 +30291,8 @@ extern "C" void PreSnapHandleLookButton(int index, int a, unsigned int msg, floa
 
 extern "C" void PreSnapExitLookMode(int a, int index)
 {
-    lbl_803EABA8->mSlots[index].mUnknown0 = 5;
-    lbl_803EABA8->mSlots[index].mUnknown8 = 0;
+    _PreSnap_pState->mSlots[index].mUnknown0 = 5;
+    _PreSnap_pState->mSlots[index].mUnknown8 = 0;
     if (TutorialIsActive() == 0) {
         if (GamebreakerIsEarned(0) && !GamebreakerIsActive(0)) {
             HudShowPressPrompt(0);
@@ -30300,7 +30300,7 @@ extern "C" void PreSnapExitLookMode(int a, int index)
         if (GamebreakerIsEarned(1) && !GamebreakerIsActive(1)) {
             HudShowPressPrompt(1);
         }
-    } else if (lbl_803EABA4->AllowsPressPrompts()) {
+    } else if (gPreSnapPhase->AllowsPressPrompts()) {
         if (GamebreakerIsEarned(0) && !GamebreakerIsActive(0)) {
             HudShowPressPrompt(0);
         }
@@ -30314,33 +30314,33 @@ extern "C" void PreSnapExitLookMode(int a, int index)
 
 extern "C" void PreSnapUpdateLesson(unsigned char index)
 {
-    switch (lbl_803EABA8->mUnknownBC) {
+    switch (_PreSnap_pState->mUnknownBC) {
     case 0:
-        if (lbl_803EABA8->mSlots[index].mUnknown8-- <= 0) {
-            lbl_803EABA8->mUnknownBC = 1;
+        if (_PreSnap_pState->mSlots[index].mUnknown8-- <= 0) {
+            _PreSnap_pState->mUnknownBC = 1;
         }
         break;
     case 1:
         if (SpchIGAreChannelsIdle() != 0) {
             PracticeShutdownHook();
-            lbl_803EABA8->mUnknownBC = 2;
+            _PreSnap_pState->mUnknownBC = 2;
         }
         break;
     case 2:
         if (PracticeIsVoiceBusy() == 0) {
-            lbl_803EABA8->mUnknownBC = 3;
+            _PreSnap_pState->mUnknownBC = 3;
         }
         break;
     case 3:
         if (SpchIGAreChannelsIdle() != 0) {
             PracticeStartVoiceEvents();
-            lbl_803EABA8->mUnknownBC = 4;
+            _PreSnap_pState->mUnknownBC = 4;
         }
         break;
     case 4:
         PracticeUpdateVoice();
         if (PracticeIsLessonVoiceBusy() == 0) {
-            lbl_803EABA8->mUnknownBC = 5;
+            _PreSnap_pState->mUnknownBC = 5;
         }
         break;
     case 5: {
@@ -30351,9 +30351,9 @@ extern "C" void PreSnapUpdateLesson(unsigned char index)
         }
         PracticeEndVoiceEvents();
         CamMainMsg(CamGameGetCamera(5), 10, 0);
-        CamGameSetModeAll(lbl_803EABA8->mUnknown44);
-        lbl_803EABA8->mUnknownBC = 6;
-        lbl_803EABA8->mSlots[index].mUnknown8 = 30;
+        CamGameSetModeAll(_PreSnap_pState->mUnknown44);
+        _PreSnap_pState->mUnknownBC = 6;
+        _PreSnap_pState->mSlots[index].mUnknown8 = 30;
         if (ScrmOffenseAllPlaced() == 0) {
             int team = ScrmGetOffenseTeam();
 
@@ -30364,10 +30364,10 @@ extern "C" void PreSnapUpdateLesson(unsigned char index)
         break;
     }
     case 6:
-        if (lbl_803EABA8->mSlots[index].mUnknown8-- <= 0) {
+        if (_PreSnap_pState->mSlots[index].mUnknown8-- <= 0) {
             ConSetChannelInfo(PlyrCtrlGetTeamPad(index), 3, lbl_802ECD44);
-            lbl_803EABA8->mSlots[index].mUnknown0 = lbl_803EABA8->mSlots[index].mUnknown4;
-            lbl_803EABA8->mUnknownC6 = 1;
+            _PreSnap_pState->mSlots[index].mUnknown0 = _PreSnap_pState->mSlots[index].mUnknown4;
+            _PreSnap_pState->mUnknownC6 = 1;
             PlyrStarSetShown(1, 1);
             if (PracticeGetLessonValue() == 0) {
                 short value;
@@ -30375,9 +30375,9 @@ extern "C" void PreSnapUpdateLesson(unsigned char index)
                 PlyrCtrlSetPadTeam(PlyrCtrlGetTeamPad(index), 255);
                 GameClockStartTimer(0, 10);
                 value = GameClockGetTimerValue(0) - 2;
-                lbl_803EABA4->SetPickTime(value);
+                gPreSnapPhase->SetPickTime(value);
                 value = GameClockGetTimerValue(0) - 4;
-                lbl_803EABA4->SetSnapTime(value);
+                gPreSnapPhase->SetSnapTime(value);
             }
         }
         break;
@@ -30386,24 +30386,24 @@ extern "C" void PreSnapUpdateLesson(unsigned char index)
 
 extern "C" void PreSnapUpdateLessonWait(int index)
 {
-    int state = lbl_803EABA8->mUnknownBC;
+    int state = _PreSnap_pState->mUnknownBC;
 
     switch (state) {
     case 0:
-        if (lbl_803EABA8->mSlots[index].mUnknown8 > 0) {
-            lbl_803EABA8->mSlots[index].mUnknown8--;
+        if (_PreSnap_pState->mSlots[index].mUnknown8 > 0) {
+            _PreSnap_pState->mSlots[index].mUnknown8--;
         } else if (SpchIGAreChannelsIdle() != 0) {
-            lbl_803EABA8->mUnknownBC = 1;
-            lbl_803EABA8->mSlots[index].mUnknown8 = 30;
+            _PreSnap_pState->mUnknownBC = 1;
+            _PreSnap_pState->mSlots[index].mUnknown8 = 30;
         }
         break;
     case 1:
-        if (lbl_803EABA8->mSlots[index].mUnknown8 > 0) {
-            lbl_803EABA8->mSlots[index].mUnknown8--;
+        if (_PreSnap_pState->mSlots[index].mUnknown8 > 0) {
+            _PreSnap_pState->mSlots[index].mUnknown8--;
         } else if (SpchIGAreChannelsIdle() != 0) {
             PlyrStarSetShown(1, 1);
-            lbl_803EABA8->mUnknownC6 = state;
-            lbl_803EABA8->mSlots[index].mUnknown0 = lbl_803EABA8->mSlots[index].mUnknown4;
+            _PreSnap_pState->mUnknownC6 = state;
+            _PreSnap_pState->mSlots[index].mUnknown0 = _PreSnap_pState->mSlots[index].mUnknown4;
         }
         break;
     }
@@ -30412,7 +30412,7 @@ extern "C" void PreSnapUpdateLessonWait(int index)
 extern "C" void PreSnapInitPickTime(void)
 {
     short value = 0;
-    int mode = lbl_803EABA8->mUnknown40;
+    int mode = _PreSnap_pState->mUnknown40;
 
     if (GameClockIsTimerRunning(1) == 0) {
         mode = 0;
@@ -30444,13 +30444,13 @@ extern "C" void PreSnapInitPickTime(void)
             value = 39;
         }
     }
-    lbl_803EABA4->SetPickTime(value);
+    gPreSnapPhase->SetPickTime(value);
 }
 
 extern "C" void PreSnapPickSnapCount(void)
 {
     short value = 0;
-    short base = lbl_803EABA4->GetPickTime();
+    short base = gPreSnapPhase->GetPickTime();
 
     if (base != 0) {
         value = base - 2;
@@ -30461,7 +30461,7 @@ extern "C" void PreSnapPickSnapCount(void)
             value = SyncRandGetRange(0, 2) + 3;
         }
     } else {
-        int mode = lbl_803EABA8->mUnknown40;
+        int mode = _PreSnap_pState->mUnknown40;
 
         if (GameClockIsTimerRunning(1) == 0) {
             mode = 0;
@@ -30493,7 +30493,7 @@ extern "C" void PreSnapPickSnapCount(void)
     } else if (value > 39) {
         value = 39;
     }
-    lbl_803EABA4->SetSnapTime(value);
+    gPreSnapPhase->SetSnapTime(value);
 }
 
 void PreSnapPhase::ReleaseHeldBalls()
@@ -30535,8 +30535,8 @@ extern "C" void PlyrTeamClearBodyFlag400(int team)
 
 extern "C" int _PreSnapCompare(void *p, void *q)
 {
-    Block_800BFAD0 *pBlock = (Block_800BFAD0 *)p;
-    Block_800BFAD0 *pOther = (Block_800BFAD0 *)q;
+    PreSnapState_t *pBlock = (PreSnapState_t *)p;
+    PreSnapState_t *pOther = (PreSnapState_t *)q;
     if (pOther == 0) {
         return 0;
     }
@@ -30547,7 +30547,7 @@ extern "C" void PreSnapStartKickoffScene(void)
 {
     Params_80096A58 params;
 
-    lbl_803EABA8->mUnknown9C = -1;
+    _PreSnap_pState->mUnknown9C = -1;
     if (PlyrCtrlGetTeamPad(0) == 255 && PlyrCtrlGetTeamPad(1) == 255) {
         int mode = ScrmGetDown();
 
@@ -30559,7 +30559,7 @@ extern "C" void PreSnapStartKickoffScene(void)
             params.mUnknown20 = 2;
             params.mUnknown24 = mode;
             params.mUnknown28 = SyncRandGetRange(1, 11);
-            lbl_803EABA8->mUnknown9C = AnimPlaybackStart(&params);
+            _PreSnap_pState->mUnknown9C = AnimPlaybackStart(&params);
             ResSync(0);
         }
     }
@@ -30595,11 +30595,11 @@ extern "C" int PreSnapHandleSkipButton(int a, unsigned int kind)
     case 106:
     case 119:
     case 120: {
-        Block_800BFAD0 *p = lbl_803EABA8;
+        PreSnapState_t *p = _PreSnap_pState;
 
         if (p->mUnknownB0 == 2 || p->mUnknownB0 == PlyrCtrlGetPadTeam(a)) {
             if (GamebreakerSceneIsQueued() == 0 || GamebreakerSceneIsStepReady() != 0) {
-                lbl_803EABA8->mUnknownA8 = 1;
+                _PreSnap_pState->mUnknownA8 = 1;
                 result = 1;
             }
         }
@@ -30613,7 +30613,7 @@ extern "C" void PreSnapResumeLookMode(int index)
 {
     int team = PlyrCtrlGetTeamPad(index);
 
-    lbl_803EABA8->mSlots[index].mUnknown1C = 1;
+    _PreSnap_pState->mSlots[index].mUnknown1C = 1;
     PreSnapEnterLookMode(team, (unsigned char)index);
     PreSnapHandleLookButton((unsigned char)index, team, 132, 1.0f);
     PlyrRouteShowTeam(1, index);
@@ -30621,14 +30621,14 @@ extern "C" void PreSnapResumeLookMode(int index)
 
 extern "C" void PreSnapCancelLookMode(int index)
 {
-    lbl_803EABA8->mSlots[index].mUnknown1C = 0;
+    _PreSnap_pState->mSlots[index].mUnknown1C = 0;
     PreSnapResetHumanControls();
     PlyrRouteShowTeam(0, index);
 }
 
 extern "C" int PreSnapIsSlotLooking(int index)
 {
-    return lbl_803EABA8->mSlots[index].mUnknown1C;
+    return _PreSnap_pState->mSlots[index].mUnknown1C;
 }
 
 extern "C" void PreSnapUpdateSlots(PreSnapPhase *p, float dt)
@@ -30636,7 +30636,7 @@ extern "C" void PreSnapUpdateSlots(PreSnapPhase *p, float dt)
     unsigned int i;
 
     for (i = 0; i <= 1; i++) {
-        Slot_800BFAD0 *pSlot = &lbl_803EABA8->mSlots[i];
+        PreSnapSlot_t *pSlot = &_PreSnap_pState->mSlots[i];
 
         switch (pSlot->mUnknown0) {
         case 4:
@@ -30644,8 +30644,8 @@ extern "C" void PreSnapUpdateSlots(PreSnapPhase *p, float dt)
             PreSnapUpdateSlot((unsigned char)i, pSlot->mUnknown0);
             break;
         case 8:
-            lbl_803EABAC[i] -= dt;
-            if (lbl_803EABAC[i] <= 0.0f) {
+            _PreSnap_afMenuTimer[i] -= dt;
+            if (_PreSnap_afMenuTimer[i] <= 0.0f) {
                 pSlot->mUnknown0 = 0;
             }
             break;
@@ -30660,8 +30660,8 @@ extern "C" void PreSnapUpdateSlots(PreSnapPhase *p, float dt)
             break;
         }
     }
-    if (lbl_803EABA8->mUnknownC0 > 0) {
-        lbl_803EABA8->mUnknownC0--;
+    if (_PreSnap_pState->mUnknownC0 > 0) {
+        _PreSnap_pState->mUnknownC0--;
     }
     PreSnapUpdateCpuCamera();
 }
@@ -30670,11 +30670,11 @@ extern "C" int PreSnapUpdateRecordTimer(void)
 {
     int result = 0;
 
-    if (lbl_803EABA8->mUnknownB8 > 30) {
+    if (_PreSnap_pState->mUnknownB8 > 30) {
         if (TutorialIsActive() == 0 && MiniGameIsEnabled() == 0 && ChallengeHasRecordFlag() != 0) {
             GameTipForceShow(3);
         }
-        lbl_803EABA8->mUnknownB8 = -1;
+        _PreSnap_pState->mUnknownB8 = -1;
     }
     if (GameTipIsOpen() != 0) {
         result = 1;
@@ -30693,7 +30693,7 @@ extern "C" int PreSnapUpdateSpecialPlay(PreSnapPhase *p)
         }
         ScrmAlignTeam(ScrmGetOffenseTeam());
         ScrmAlignTeam(ScrmGetDefenseTeam());
-        PreSnapCloseMenus(lbl_803EABA4);
+        PreSnapCloseMenus(gPreSnapPhase);
         if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 255 && GamebreakerUpdateAiTrigger(ScrmGetOffenseTeam())) {
             GamebreakerActivate(ScrmGetOffenseTeam());
         }
@@ -30718,7 +30718,7 @@ extern "C" int PreSnapUpdateSpecialPlay(PreSnapPhase *p)
 
 extern "C" void PreSnapTriggerCpuSpecials(PreSnapPhase *p)
 {
-    if (lbl_803EABA8->mUnknownB4 > 60) {
+    if (_PreSnap_pState->mUnknownB4 > 60) {
         unsigned int i;
 
         for (i = 0; i <= 1; i++) {
@@ -30726,7 +30726,7 @@ extern "C" void PreSnapTriggerCpuSpecials(PreSnapPhase *p)
                 GamebreakerActivate((unsigned char)i);
             }
         }
-        lbl_803EABA8->mUnknownB4 = -1;
+        _PreSnap_pState->mUnknownB4 = -1;
     }
     if (ChallengeIsActive() != 0) {
         if (ChalGetCurrent()->mUnknown1C3 != 0 && GamebreakerIsActive(0) == 0) {
@@ -30741,18 +30741,18 @@ extern "C" void PreSnapTriggerCpuSpecials(PreSnapPhase *p)
 extern "C" void PreSnapSetPhase(PreSnapPhase *p)
 {
     if (p == 0) {
-        lbl_803EABA4 = &lbl_803EC914;
+        gPreSnapPhase = &lbl_803EC914;
     } else {
-        lbl_803EABA4 = p;
+        gPreSnapPhase = p;
     }
 }
 
 void PreSnapPhase::InitState()
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EABA8, sizeof(Block_800BFAD0), 0, 0x70726570);
+    void *pHandle = SyncStateRegister(0, (void **)&_PreSnap_pState, sizeof(PreSnapState_t), 0, 0x70726570);
 
     SyncStateSetCallbacks(pHandle, 0, 0, 0, _PreSnapCompare);
-    ((Block_800BFAD0 *)SyncStateGetData(pHandle))->mUnknown40 = 0;
+    ((PreSnapState_t *)SyncStateGetData(pHandle))->mUnknown40 = 0;
     SyncStateCommit(pHandle);
 }
 
@@ -30770,7 +30770,7 @@ void PreSnapPhase::OnEnter(float dt)
 {
     unsigned char i;
 
-    lbl_803EABB4 = 0;
+    _PreSnap_bPlayButtonPressed = 0;
     SpchIGPickTeamPlayer(0);
     SpchIGPickTeamPlayer(1);
     SpchIGResetPreSnap();
@@ -30811,10 +30811,10 @@ void PreSnapPhase::OnEnter(float dt)
     AssignControlledPlayers();
     fn_8011F3A8();
     CallbackListAdd(PreSnapHandleInput);
-    PadInputSaveHandlers(lbl_803EABA8->mUnknown48);
+    PadInputSaveHandlers(_PreSnap_pState->mUnknown48);
     ConSetChannelInfo(-1, 3, lbl_802ECD44);
     for (i = 0; i <= 1; i++) {
-        Slot_800BFAD0 *pSlot = &lbl_803EABA8->mSlots[i];
+        PreSnapSlot_t *pSlot = &_PreSnap_pState->mSlots[i];
 
         // FAKEMATCH: order of the independent slot-clear stores chosen to reproduce the target's sched2 order (+0x1C third, floats last)
         pSlot->mUnknown0 = 0;
@@ -30830,20 +30830,20 @@ void PreSnapPhase::OnEnter(float dt)
         pSlot->mUnknownC = 0.0f;
         pSlot->mUnknown10 = 0.0f;
     }
-    lbl_803EABA8->mUnknownC7 = 0;
-    lbl_803EABA8->mUnknown98 = 0;
-    lbl_803EABA8->mUnknownC4 = 0;
-    lbl_803EABA8->mUnknownC5 = 0;
-    lbl_803EABA8->mUnknownC6 = 1;
+    _PreSnap_pState->mUnknownC7 = 0;
+    _PreSnap_pState->mUnknown98 = 0;
+    _PreSnap_pState->mUnknownC4 = 0;
+    _PreSnap_pState->mUnknownC5 = 0;
+    _PreSnap_pState->mUnknownC6 = 1;
     PreSnapInitPickTime();
-    lbl_803EABA8->mUnknownA0 = 120;
-    lbl_803EABA8->mUnknown44 = -1;
-    lbl_803EABA8->mUnknownA8 = 0;
-    lbl_803EABA8->mUnknownB0 = 2;
-    lbl_803EABA8->mUnknownB4 = 0;
-    lbl_803EABA8->mUnknownB8 = 0;
-    lbl_803EABA8->mUnknownA9 = 0;
-    lbl_803EABA8->mUnknownAA = 0;
+    _PreSnap_pState->mUnknownA0 = 120;
+    _PreSnap_pState->mUnknown44 = -1;
+    _PreSnap_pState->mUnknownA8 = 0;
+    _PreSnap_pState->mUnknownB0 = 2;
+    _PreSnap_pState->mUnknownB4 = 0;
+    _PreSnap_pState->mUnknownB8 = 0;
+    _PreSnap_pState->mUnknownA9 = 0;
+    _PreSnap_pState->mUnknownAA = 0;
     PreSnapPickSnapCount();
     PlyrRouteShowTeam(0, 0);
     PlyrRouteShowTeam(0, 1);
@@ -30876,15 +30876,15 @@ void PreSnapPhase::OnEnter(float dt)
 
             for (j = 0; j <= 9; j++) {
                 if (PerGetDeviceStatus(ConGetChannelInfo(j, 0)) == 2 && PlyrCtrlGetPadTeam(j) == i) {
-                    RumbleStartPulse(j, lbl_803EABB5, lbl_803EABB6, lbl_803EABB7, 1);
+                    RumbleStartPulse(j, _PreSnap_uRumbleOnTime, _PreSnap_uRumbleOffTime, _PreSnap_uRumbleDuration, 1);
                 }
             }
             HudShowPressPrompt(i);
         }
     }
     ChallengeSendGoalList(1);
-    lbl_803EABA8->mUnknownAC = 0;
-    lbl_803EABA8->mUnknownAB = 0;
+    _PreSnap_pState->mUnknownAC = 0;
+    _PreSnap_pState->mUnknownAB = 0;
     ScrmClearDriveBallPlaced();
     if (MiniGameGetType() == 1) {
         for (i = 0; i <= 1; i++) {
@@ -30906,11 +30906,11 @@ void PreSnapPhase::OnUpdate(float dt)
     }
     SpchIGUpdatePreSnap();
     HudCycleMashPrompt();
-    if (PreSnapUpdateSpecialPlay(this) == 0 && lbl_803EABA8->mUnknownB8 == -1) {
+    if (PreSnapUpdateSpecialPlay(this) == 0 && _PreSnap_pState->mUnknownB8 == -1) {
         PreSnapTriggerCpuSpecials(this);
-        if (lbl_803EABA8->mUnknownC5 == 0) {
-            lbl_803EABA8->mUnknownC5 = ScrmOffenseAllPlaced() != 0 && lbl_803EABA8->mUnknownC6 != 0;
-            if (lbl_803EABA8->mUnknownC5 != 0) {
+        if (_PreSnap_pState->mUnknownC5 == 0) {
+            _PreSnap_pState->mUnknownC5 = ScrmOffenseAllPlaced() != 0 && _PreSnap_pState->mUnknownC6 != 0;
+            if (_PreSnap_pState->mUnknownC5 != 0) {
                 AudmonEventPost(117, 0);
             }
         }
@@ -30923,16 +30923,16 @@ void PreSnapPhase::OnUpdate(float dt)
         EngineParamWords desc = { 0, 14 };
         fn_802345C4(&desc, 2);
     }
-    if (lbl_803EABA8->mUnknownB8 != -1) {
-        lbl_803EABA8->mUnknownB8++;
+    if (_PreSnap_pState->mUnknownB8 != -1) {
+        _PreSnap_pState->mUnknownB8++;
     }
-    if (lbl_803EABA8->mUnknownB4 != -1) {
-        lbl_803EABA8->mUnknownB4++;
+    if (_PreSnap_pState->mUnknownB4 != -1) {
+        _PreSnap_pState->mUnknownB4++;
     }
-    if (lbl_803EABA8->mUnknownA9 > 0 && --lbl_803EABA8->mUnknownA9 == 0) {
+    if (_PreSnap_pState->mUnknownA9 > 0 && --_PreSnap_pState->mUnknownA9 == 0) {
         PlyrTeamClearFlag10(ScrmGetOffenseTeam());
     }
-    if (lbl_803EABA8->mUnknownAA > 0 && --lbl_803EABA8->mUnknownAA == 0) {
+    if (_PreSnap_pState->mUnknownAA > 0 && --_PreSnap_pState->mUnknownAA == 0) {
         PlyrTeamClearFlag10(ScrmGetDefenseTeam());
     }
 }
@@ -30940,7 +30940,7 @@ void PreSnapPhase::OnUpdate(float dt)
 void PreSnapPhase::OnExit(float dt)
 {
     SpchIGEndPreSnap();
-    lbl_803EABA8->mUnknown40 = 0;
+    _PreSnap_pState->mUnknown40 = 0;
     BallsResetScales();
     InGameStateSetActive(0);
     ChallengeSendGoalList(0);
@@ -30950,7 +30950,7 @@ void PreSnapPhase::OnExit(float dt)
         GameEventFlagsSetFlag0(0);
     }
     CallbackListRemove(PreSnapHandleInput);
-    PadInputRestoreHandlers(lbl_803EABA8->mUnknown48);
+    PadInputRestoreHandlers(_PreSnap_pState->mUnknown48);
     PadInputResetSlot(-1);
     PlayMotionReset();
     PreSnapEndStickView(0);
@@ -30968,34 +30968,34 @@ void PreSnapPhase::OnExit(float dt)
     ParticleTrailSetEnabled(1);
     PlyrTeamClearFlag10(ScrmGetOffenseTeam());
     PlyrTeamClearFlag10(ScrmGetDefenseTeam());
-    lbl_803EABA8->mUnknownC5 = 0;
+    _PreSnap_pState->mUnknownC5 = 0;
     EngineParamWords desc = { 0, 14 };
     fn_802345C4(&desc, 2);
 }
 
 int PreSnapPhase::GetPickTime()
 {
-    return lbl_803EABA8->mUnknownA4;
+    return _PreSnap_pState->mUnknownA4;
 }
 
 void PreSnapPhase::SetPickTime(short value)
 {
-    lbl_803EABA8->mUnknownA4 = value;
+    _PreSnap_pState->mUnknownA4 = value;
 }
 
 int PreSnapPhase::GetSnapTime()
 {
-    return lbl_803EABA8->mUnknownA6;
+    return _PreSnap_pState->mUnknownA6;
 }
 
 void PreSnapPhase::SetSnapTime(short value)
 {
-    lbl_803EABA8->mUnknownA6 = value;
+    _PreSnap_pState->mUnknownA6 = value;
 }
 
 void PreSnapPhase::SetTempo(int value)
 {
-    lbl_803EABA8->mUnknown40 = value;
+    _PreSnap_pState->mUnknown40 = value;
     if (GamePlayGetMode() == 2) {
         PreSnapPickSnapCount();
     }
@@ -31014,7 +31014,7 @@ extern "C" void PreSnapCloseMenus(void *p)
         int i;
 
         for (i = 0; i <= 1; i++) {
-            switch (lbl_803EABA8->mSlots[i].mUnknown0) {
+            switch (_PreSnap_pState->mSlots[i].mUnknown0) {
             case 0:
                 break;
             case 4:
@@ -31023,11 +31023,11 @@ extern "C" void PreSnapCloseMenus(void *p)
                 PlyrRouteShowTeam(0, i);
                 break;
             case 1:
-                lbl_803EABA8->mSlots[i].mUnknown0 = 0;
+                _PreSnap_pState->mSlots[i].mUnknown0 = 0;
                 HudHideEvent31((unsigned char)i);
                 break;
             case 3:
-                lbl_803EABA8->mSlots[i].mUnknown0 = 0;
+                _PreSnap_pState->mSlots[i].mUnknown0 = 0;
                 HudHideEvent3D((unsigned char)i);
                 break;
             }
@@ -31038,29 +31038,29 @@ extern "C" void PreSnapCloseMenus(void *p)
 
 int PreSnapPhase::GetTempo()
 {
-    return lbl_803EABA8->mUnknown40;
+    return _PreSnap_pState->mUnknown40;
 }
 
 int PreSnapPhase::IsSlotInLookMode(int index)
 {
-    return lbl_803EABA8->mSlots[index].mUnknown0 == 4;
+    return _PreSnap_pState->mSlots[index].mUnknown0 == 4;
 }
 
 int PreSnapPhase::IsSlotLocked(int index)
 {
-    return lbl_803EABA8->mSlots[index].mUnknown0 == 8;
+    return _PreSnap_pState->mSlots[index].mUnknown0 == 8;
 }
 
 int PreSnapPhase::IsSkipRequested()
 {
-    return lbl_803EABA8->mUnknownA8;
+    return _PreSnap_pState->mUnknownA8;
 }
 
 extern "C" int PreSnapIsReady(void)
 {
     int result = 0;
 
-    if (lbl_803EABA8 != 0 && lbl_803EABA8->mUnknownC5 != 0) {
+    if (_PreSnap_pState != 0 && _PreSnap_pState->mUnknownC5 != 0) {
         result = 1;
     }
     return result;
@@ -31095,7 +31095,7 @@ extern "C" void PreSnapHandlePredictButton(int a, unsigned int kind, float value
             if (GamebreakerIsEarned(team)) {
                 handled = 1;
                 GamebreakerActivate(team);
-                lbl_803EABA8->mUnknownB0 = team;
+                _PreSnap_pState->mUnknownB0 = team;
                 PreSnapResetHumanControls();
             }
             break;
@@ -31110,24 +31110,24 @@ extern "C" void PreSnapHandlePredictButton(int a, unsigned int kind, float value
         AudmonEventPost(24, 0);
         HudHideEvent3D(team);
         if (kind == 108) {
-            lbl_803EABA8->mSlots[team].mUnknown0 = 1;
+            _PreSnap_pState->mSlots[team].mUnknown0 = 1;
             ConSetChannelInfo(a, 3, lbl_802ED104);
             HudShowEvent31(team);
         } else {
-            lbl_803EABA8->mSlots[team].mUnknown0 = 2;
+            _PreSnap_pState->mSlots[team].mUnknown0 = 2;
             ConSetChannelInfo(a, 3, lbl_802ECD44);
-            lbl_803EABA8->mUnknownAC = InGameGetFrameCount();
-            lbl_803EABA8->mUnknownAB = 1;
+            _PreSnap_pState->mUnknownAC = InGameGetFrameCount();
+            _PreSnap_pState->mUnknownAB = 1;
         }
     }
 }
 
 extern "C" int PreSnapIsPredictCooling(void)
 {
-    if (lbl_803EABA8->mUnknownAB != 0) {
-        if (InGameGetFrameCount() >= lbl_803EABA8->mUnknownAC + 15) {
-            lbl_803EABA8->mUnknownAC = 0;
-            lbl_803EABA8->mUnknownAB = 0;
+    if (_PreSnap_pState->mUnknownAB != 0) {
+        if (InGameGetFrameCount() >= _PreSnap_pState->mUnknownAC + 15) {
+            _PreSnap_pState->mUnknownAC = 0;
+            _PreSnap_pState->mUnknownAB = 0;
             return 0;
         }
         return 1;
@@ -31137,7 +31137,7 @@ extern "C" int PreSnapIsPredictCooling(void)
 
 extern "C" unsigned char PreSnapIsAudibleCalled(void)
 {
-    return lbl_803EABB4;
+    return _PreSnap_bPlayButtonPressed;
 }
 
 extern "C" unsigned short PlyrFindIdIndex(unsigned short *p, int value)
@@ -31734,9 +31734,9 @@ extern "C" void GameRestart(void)
 {
     unsigned char team;
 
-    lbl_803EABB9 = 1;
+    _GameRestart_bInProgress = 1;
     team = ScrmGetWinner();
-    lbl_803EABB8 = 1;
+    _GameRestart_bRestarted = 1;
     ClockRuleResetFlags();
     DriveLogInit();
     ScoringLogInit();
@@ -31791,22 +31791,22 @@ extern "C" void GameRestart(void)
     PassIconsHide();
     PassIconsClearReplayFlag();
     SndgMusicExitMode(0);
-    lbl_803EABB9 = 0;
+    _GameRestart_bInProgress = 0;
 }
 
 extern "C" int GameRestartGetFlag(void)
 {
-    return lbl_803EABB8;
+    return _GameRestart_bRestarted;
 }
 
 extern "C" unsigned char PracticeIsSpotEditActive(void)
 {
-    return lbl_803EABB9;
+    return _GameRestart_bInProgress;
 }
 
 extern "C" void GameRestartClearFlag(void)
 {
-    lbl_803EABB8 = 0;
+    _GameRestart_bRestarted = 0;
 }
 
 extern "C" void PracticeSpotHandleButton(int a, unsigned int b, float c)
@@ -31942,16 +31942,16 @@ extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBloc
     v.mY = MathSin(pBlock->mUnknown40[2][0]);
     v.mZ = -MathCos(pBlock->mUnknown40[2][0]);
     Vec3Mat33Mul(&v, &v);
-    pitch = -lbl_803EABC0 * v.mZ;
+    pitch = -_PlyrSwing_fSwing9TiltScale * v.mZ;
     v.mX = -MathCos(pBlock->mUnknown40[2][2]);
     v.mY = MathSin(pBlock->mUnknown40[2][2]);
     v.mZ = 0.0f;
     Vec3Mat33Mul(&v, &v);
-    roll = -lbl_803EABC0 * v.mZ;
+    roll = -_PlyrSwing_fSwing9TiltScale * v.mZ;
     MatPop();
-    target[0] = (int)(speed * dotBack * lbl_803EABBC * 46603.37890625f) + (int)(pitch * 46603.37890625f);
+    target[0] = (int)(speed * dotBack * _PlyrSwing_fSwing9SwayScale * 46603.37890625f) + (int)(pitch * 46603.37890625f);
     target[1] = 0;
-    target[2] = (int)(speed * dotSide * lbl_803EABBC * 46603.37890625f) + (int)(roll * 46603.37890625f);
+    target[2] = (int)(speed * dotSide * _PlyrSwing_fSwing9SwayScale * 46603.37890625f) + (int)(roll * 46603.37890625f);
     for (i = 0; i < 9; i++) {
         if (pBlock->mUnknown2 == 0) {
             pBlock->mUnknown40[i][0] = (short)pBlock->mUnknown312->mUnknown1040[(i + 1) * 2][0] << 8;
@@ -31963,19 +31963,19 @@ extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBloc
         angles[0] = pBlock->mUnknown40[i][0] + pBlock->mUnknown148[i][0];
         angles[1] = pBlock->mUnknown40[i][1] + pBlock->mUnknown148[i][1];
         angles[2] = pBlock->mUnknown40[i][2] + pBlock->mUnknown148[i][2];
-        pBlock->mUnknown148[i][0] = (int)(pBlock->mUnknown148[i][0] * lbl_803EABC4 + target[0]);
-        pBlock->mUnknown148[i][1] = (int)(pBlock->mUnknown148[i][1] * lbl_803EABC4 + target[1]);
-        pBlock->mUnknown148[i][2] = (int)(pBlock->mUnknown148[i][2] * lbl_803EABC4 + target[2]);
-        MathClampOffsetRange(lbl_802D9D10[9][2], 0, &pBlock->mUnknown148[i][0]);
-        MathClampOffsetRange(lbl_802D9D10[9][2], 0, &pBlock->mUnknown148[i][1]);
-        MathClampOffsetRange(lbl_802D9D10[9][2], 0, &pBlock->mUnknown148[i][2]);
-        if (MathClampOffsetRange(lbl_802D9D10[i][0], 0, &angles[0])) {
+        pBlock->mUnknown148[i][0] = (int)(pBlock->mUnknown148[i][0] * _PlyrSwing_fSwing9Damping + target[0]);
+        pBlock->mUnknown148[i][1] = (int)(pBlock->mUnknown148[i][1] * _PlyrSwing_fSwing9Damping + target[1]);
+        pBlock->mUnknown148[i][2] = (int)(pBlock->mUnknown148[i][2] * _PlyrSwing_fSwing9Damping + target[2]);
+        MathClampOffsetRange(_PlyrSwing9_aiJointLimits[9][2], 0, &pBlock->mUnknown148[i][0]);
+        MathClampOffsetRange(_PlyrSwing9_aiJointLimits[9][2], 0, &pBlock->mUnknown148[i][1]);
+        MathClampOffsetRange(_PlyrSwing9_aiJointLimits[9][2], 0, &pBlock->mUnknown148[i][2]);
+        if (MathClampOffsetRange(_PlyrSwing9_aiJointLimits[i][0], 0, &angles[0])) {
             pBlock->mUnknown148[i][0] = 0;
         }
-        if (MathClampOffsetRange(lbl_802D9D10[i][1], 0, &angles[1])) {
+        if (MathClampOffsetRange(_PlyrSwing9_aiJointLimits[i][1], 0, &angles[1])) {
             pBlock->mUnknown148[i][1] = 0;
         }
-        if (MathClampOffsetRange(lbl_802D9D10[i][2], 0, &angles[2])) {
+        if (MathClampOffsetRange(_PlyrSwing9_aiJointLimits[i][2], 0, &angles[2])) {
             pBlock->mUnknown148[i][2] = 0;
         }
         pBlock->mUnknown256.mUnknown48[(i + 1) * 6 + 0] = angles[0] >> 8;
@@ -32076,16 +32076,16 @@ extern "C" void PlyrSwing5Update(Object_8003DEC4 *pPlayer, Block_800C2EC0 *pBloc
     v.mY = MathSin(pBlock->mUnknown40[3][0]);
     v.mZ = -MathCos(pBlock->mUnknown40[3][0]);
     Vec3Mat33Mul(&v, &v);
-    pitch = -lbl_803EABCC * v.mZ;
+    pitch = -_PlyrSwing_fSwing5TiltScale * v.mZ;
     v.mX = -MathCos(pBlock->mUnknown40[3][2] - 0x22D82D);
     v.mY = MathSin(pBlock->mUnknown40[3][2] - 0x22D82D);
     v.mZ = 0.0f;
     Vec3Mat33Mul(&v, &v);
-    roll = -lbl_803EABCC * v.mZ;
+    roll = -_PlyrSwing_fSwing5TiltScale * v.mZ;
     MatPop();
-    target[0] = (int)(speed * dotBack * lbl_803EABC8 * 46603.37890625f) + (int)(pitch * 46603.37890625f);
+    target[0] = (int)(speed * dotBack * _PlyrSwing_fSwing5SwayScale * 46603.37890625f) + (int)(pitch * 46603.37890625f);
     target[1] = 0;
-    target[2] = (int)(speed * dotSide * lbl_803EABC8 * 46603.37890625f) + (int)(roll * 46603.37890625f);
+    target[2] = (int)(speed * dotSide * _PlyrSwing_fSwing5SwayScale * 46603.37890625f) + (int)(roll * 46603.37890625f);
     for (i = 0; i < 5; i++) {
         pBlock->mUnknown160.mUnknown48[i * 3 + 0] = pBlock->mUnknown216->mUnknown1040[i][0];
         pBlock->mUnknown160.mUnknown48[i * 3 + 1] = pBlock->mUnknown216->mUnknown1040[i][1];
@@ -32102,19 +32102,19 @@ extern "C" void PlyrSwing5Update(Object_8003DEC4 *pPlayer, Block_800C2EC0 *pBloc
     angles[0] = pBlock->mUnknown40[i][0] + pBlock->mUnknown100[i][0];
     angles[1] = pBlock->mUnknown40[i][1] + pBlock->mUnknown100[i][1];
     angles[2] = pBlock->mUnknown40[i][2] + pBlock->mUnknown100[i][2];
-    pBlock->mUnknown100[i][0] = (int)(pBlock->mUnknown100[i][0] * lbl_803EABD0 + target[0]);
-    pBlock->mUnknown100[i][1] = (int)(pBlock->mUnknown100[i][1] * lbl_803EABD0 + target[1]);
-    pBlock->mUnknown100[i][2] = (int)(pBlock->mUnknown100[i][2] * lbl_803EABD0 + target[2]);
-    MathClampOffsetRange(lbl_802D9E00[5][2], 0, &pBlock->mUnknown100[i][0]);
-    MathClampOffsetRange(lbl_802D9E00[5][2], 0, &pBlock->mUnknown100[i][1]);
-    MathClampOffsetRange(lbl_802D9E00[5][2], 0, &pBlock->mUnknown100[i][2]);
-    if (MathClampOffsetRange(lbl_802D9E00[i][0], 0, &angles[0])) {
+    pBlock->mUnknown100[i][0] = (int)(pBlock->mUnknown100[i][0] * _PlyrSwing_fSwing5Damping + target[0]);
+    pBlock->mUnknown100[i][1] = (int)(pBlock->mUnknown100[i][1] * _PlyrSwing_fSwing5Damping + target[1]);
+    pBlock->mUnknown100[i][2] = (int)(pBlock->mUnknown100[i][2] * _PlyrSwing_fSwing5Damping + target[2]);
+    MathClampOffsetRange(_PlyrSwing5_aiJointLimits[5][2], 0, &pBlock->mUnknown100[i][0]);
+    MathClampOffsetRange(_PlyrSwing5_aiJointLimits[5][2], 0, &pBlock->mUnknown100[i][1]);
+    MathClampOffsetRange(_PlyrSwing5_aiJointLimits[5][2], 0, &pBlock->mUnknown100[i][2]);
+    if (MathClampOffsetRange(_PlyrSwing5_aiJointLimits[i][0], 0, &angles[0])) {
         pBlock->mUnknown100[i][0] = 0;
     }
-    if (MathClampOffsetRange(lbl_802D9E00[i][1], 0, &angles[1])) {
+    if (MathClampOffsetRange(_PlyrSwing5_aiJointLimits[i][1], 0, &angles[1])) {
         pBlock->mUnknown100[i][1] = 0;
     }
-    if (MathClampOffsetRange(lbl_802D9E00[i][2], 0, &angles[2])) {
+    if (MathClampOffsetRange(_PlyrSwing5_aiJointLimits[i][2], 0, &angles[2])) {
         pBlock->mUnknown100[i][2] = 0;
     }
     pBlock->mUnknown160.mUnknown48[i * 3 + 0] = (angles[0] + 0x471C72) >> 8;
@@ -32160,7 +32160,7 @@ extern "C" void PlyrSwing5Init(Object_8003DEC4 *pObject, Block_800C2EC0 *pBlock,
     }
 }
 
-extern "C" int _SortListCompare(Entry_800C3130 *pA, Entry_800C3130 *pB)
+extern "C" int _SortListCompare(SortListEntry_t *pA, SortListEntry_t *pB)
 {
     if (pA->mpUnknown0->mUnknown8 > pB->mpUnknown0->mUnknown8) {
         return -1;
@@ -32168,9 +32168,9 @@ extern "C" int _SortListCompare(Entry_800C3130 *pA, Entry_800C3130 *pB)
     return 0;
 }
 
-extern "C" void _SortListSwap(Entry_800C3130 *pA, Entry_800C3130 *pB)
+extern "C" void _SortListSwap(SortListEntry_t *pA, SortListEntry_t *pB)
 {
-    Entry_800C3130 entry = *pA;
+    SortListEntry_t entry = *pA;
 
     *pA = *pB;
     *pB = entry;
@@ -32215,15 +32215,15 @@ extern "C" void SortListReset(void)
     unsigned int i;
 
     for (i = 0; i < 3; i++) {
-        lbl_802D9E90[i] = 0;
+        _SortList_aiCounts[i] = 0;
     }
 }
 
-extern "C" void SortListAdd(Item_800C2F94 *pItem, short a, unsigned short b, int index)
+extern "C" void SortListAdd(SortListItem_t *pItem, short a, unsigned short b, int index)
 {
-    lbl_8030FF40[index][lbl_802D9E90[index]].mpUnknown0 = pItem;
-    lbl_8030FF40[index][lbl_802D9E90[index]].mUnknown4 = a;
-    lbl_8030FF40[index][lbl_802D9E90[index]++].mUnknown6 = b;
+    _SortList_aEntries[index][_SortList_aiCounts[index]].mpUnknown0 = pItem;
+    _SortList_aEntries[index][_SortList_aiCounts[index]].mUnknown4 = a;
+    _SortList_aEntries[index][_SortList_aiCounts[index]++].mUnknown6 = b;
 }
 
 extern "C" void SortListSortAll(void)
@@ -32231,25 +32231,25 @@ extern "C" void SortListSortAll(void)
     unsigned int i;
 
     for (i = 0; i < 3; i++) {
-        SortArray(1, lbl_8030FF40[i], lbl_802D9E90[i], sizeof(Entry_800C3130), _SortListCompare, _SortListSwap, 0, 0);
+        SortArray(1, _SortList_aEntries[i], _SortList_aiCounts[i], sizeof(SortListEntry_t), _SortListCompare, _SortListSwap, 0, 0);
     }
 }
 
-extern "C" Entry_800C3130 *SortListFindClosest(Object_80039F5C *p, float *pDistance, int maxAngle, float range,
+extern "C" SortListEntry_t *SortListFindClosest(Object_80039F5C *p, float *pDistance, int maxAngle, float range,
                                        float radius)
 {
     Block_80170E64 *pBlock = p->mpUnknown4;
     float radiusSq = (radius * 2.0f) * (radius * 2.0f);
     int side = pBlock->mUnknown4.mX >= 0.0f;
     float best = 3.4028235e38f;
-    Entry_800C3130 *pResult = 0;
-    Entry_800C3130 *pEntry;
+    SortListEntry_t *pResult = 0;
+    SortListEntry_t *pEntry;
     Block_80170E64 *pOther;
     float dy;
     unsigned int i;
 
-    for (i = 0; i < lbl_802D9E90[side]; i++) {
-        pEntry = &lbl_8030FF40[side][i];
+    for (i = 0; i < _SortList_aiCounts[side]; i++) {
+        pEntry = &_SortList_aEntries[side][i];
         pOther = (Block_80170E64 *)pEntry->mpUnknown0;
         if (pOther == pBlock) {
             continue;
@@ -32264,8 +32264,8 @@ extern "C" Entry_800C3130 *SortListFindClosest(Object_80039F5C *p, float *pDista
         }
     }
     if (p->mIdBytes[3] != 1) {
-        for (i = 0; i < lbl_802D9E90[2]; i++) {
-            pEntry = &lbl_8030FF40[2][i];
+        for (i = 0; i < _SortList_aiCounts[2]; i++) {
+            pEntry = &_SortList_aEntries[2][i];
             pOther = (Block_80170E64 *)pEntry->mpUnknown0;
             if (pOther == pBlock) {
                 continue;
@@ -32298,7 +32298,7 @@ extern "C" void PlyrCheckSidelineNeighbor(Object_80039F5C *p)
             }
         case 3:
             if (fabsf(p->mMotion.mPos.mX) > ScrmGetSidelineX() - 1.0f) {
-                Entry_800C3130 *pFound = SortListFindClosest(p, &distance, 0x200000, 5.0f, 1.0f);
+                SortListEntry_t *pFound = SortListFindClosest(p, &distance, 0x200000, 5.0f, 1.0f);
                 // FAKEMATCH: dead increment of the unused result keeps the test (dead cmpwi) and 1.0f live across the call (f30), as in the target.
                 if (pFound != 0 && distance < 1.0f) pFound++;
             }
@@ -32340,11 +32340,11 @@ extern "C" void GameStartSetupClock(void)
     ScrmTeamPlaceInHuddle(ScrmGetOffenseTeam());
     ScrmTeamPlaceInHuddle(ScrmGetDefenseTeam());
     BallPlaceAtSpot();
-    PostPlaySetReplayAllowed(lbl_803EAB84);
-    if (lbl_803EABD5 == 0) {
+    PostPlaySetReplayAllowed(gPostPlayPhase);
+    if (_GameBreak_bFullReset == 0) {
         GameClockStartTimer(2, 0);
     }
-    if (lbl_803EABD5 != 0) {
+    if (_GameBreak_bFullReset != 0) {
         TDbCompilePerformOp(0, "delete from 'MAGI'\n");
         GameEventFlagsShutdown();
         GameEventFlagsInit();
@@ -32362,8 +32362,8 @@ extern "C" void GameStartSetupClock(void)
 
 extern "C" void GameBreakUpdate(float value)
 {
-    if (lbl_803EABD4 != 0) {
-        lbl_803EABD4 = 0;
+    if (_GameBreak_bPauseRequested != 0) {
+        _GameBreak_bPauseRequested = 0;
         InGamePause();
     } else {
         while (BannerIsActive(7) != 0) {
@@ -32378,7 +32378,7 @@ extern "C" void GameBreakExit(void)
     CamGamePushCurrentCamera();
     AssignClearAllMsg62();
     ScrmQuarterEnd();
-    lbl_803EABD5 = 0;
+    _GameBreak_bFullReset = 0;
 }
 
 extern "C" int PlyrAnimPathHitsWall(Object_80039F5C *p, int skip, unsigned short key, int index, Command_800CEE74 *pRecord,
@@ -32549,34 +32549,34 @@ extern "C" int PlyrAnimPickWallAnim(Object_80039F5C *p, Command_800CEE74 *pComma
     best.mX = best.mY = best.mZ = 0.0f;
     switch (pCommand->mUnknown60) {
     case 196:
-        pTable = &lbl_803103F0[0].mTable;
+        pTable = &_PlyrAnim_aContactLists[0].mTable;
         break;
     case 197:
-        pTable = &lbl_803103F0[1].mTable;
+        pTable = &_PlyrAnim_aContactLists[1].mTable;
         break;
     case 195:
-        pTable = &lbl_803103F0[2].mTable;
+        pTable = &_PlyrAnim_aContactLists[2].mTable;
         break;
     case 210:
-        pTable = &lbl_803103F0[3].mTable;
+        pTable = &_PlyrAnim_aContactLists[3].mTable;
         break;
     case 224:
-        pTable = &lbl_803103F0[4].mTable;
+        pTable = &_PlyrAnim_aContactLists[4].mTable;
         break;
     case 228:
-        pTable = &lbl_803103F0[5].mTable;
+        pTable = &_PlyrAnim_aContactLists[5].mTable;
         break;
     case 230:
-        pTable = &lbl_803103F0[6].mTable;
+        pTable = &_PlyrAnim_aContactLists[6].mTable;
         break;
     case 229:
-        pTable = &lbl_803103F0[7].mTable;
+        pTable = &_PlyrAnim_aContactLists[7].mTable;
         break;
     case 235:
-        pTable = &lbl_803103F0[8].mTable;
+        pTable = &_PlyrAnim_aContactLists[8].mTable;
         break;
     case 237:
-        pTable = &lbl_803103F0[9].mTable;
+        pTable = &_PlyrAnim_aContactLists[9].mTable;
         break;
     }
     if (pTable != 0) {
@@ -32611,7 +32611,7 @@ extern "C" int PlyrAnimPickWallAnim(Object_80039F5C *p, Command_800CEE74 *pComma
                         continue;
                     }
                     angle = ScrmIsFieldFlipped() ? gLevelWallInfo[i].mUnknown8 : gLevelWallInfo[i].mUnknown4;
-                    if (MathAngleDiff(angle, direction) >= (int)(lbl_803EABD8 * 46603.37890625f)) {
+                    if (MathAngleDiff(angle, direction) >= (int)(_PlyrContact_fWallFacingAngle * 46603.37890625f)) {
                         continue;
                     }
                     a.mZ = 0.0f;
@@ -32632,9 +32632,9 @@ extern "C" int PlyrAnimPickWallAnim(Object_80039F5C *p, Command_800CEE74 *pComma
                     target.mZ = pCommand->mUnknown12.mZ;
                     Vec3ClosestPointOnSegment(&a, &b, &target, &point, &distance, &factor);
                     if (pCommand->mUnknown60 == 224 || pCommand->mUnknown60 == 235) {
-                        limit = lbl_803EABE0;
+                        limit = _PlyrContact_fWallReachLong;
                     } else {
-                        limit = lbl_803EABDC;
+                        limit = _PlyrContact_fWallReach;
                     }
                     if (!(distance < limit)) {
                         continue;
@@ -32759,16 +32759,16 @@ extern "C" int PlyrIsIdleForCpu(Object_80039F5C *p)
 
 extern "C" void PlyrAnimLoadContactLists(void)
 {
-    AnimFileGetStateAnimList(1, 196, &lbl_803103F0[0].mTable);
-    AnimFileGetStateAnimList(1, 197, &lbl_803103F0[1].mTable);
-    AnimFileGetStateAnimList(1, 195, &lbl_803103F0[2].mTable);
-    AnimFileGetStateAnimList(1, 210, &lbl_803103F0[3].mTable);
-    AnimFileGetStateAnimList(1, 224, &lbl_803103F0[4].mTable);
-    AnimFileGetStateAnimList(1, 228, &lbl_803103F0[5].mTable);
-    AnimFileGetStateAnimList(1, 230, &lbl_803103F0[6].mTable);
-    AnimFileGetStateAnimList(1, 229, &lbl_803103F0[7].mTable);
-    AnimFileGetStateAnimList(1, 235, &lbl_803103F0[8].mTable);
-    AnimFileGetStateAnimList(1, 237, &lbl_803103F0[9].mTable);
+    AnimFileGetStateAnimList(1, 196, &_PlyrAnim_aContactLists[0].mTable);
+    AnimFileGetStateAnimList(1, 197, &_PlyrAnim_aContactLists[1].mTable);
+    AnimFileGetStateAnimList(1, 195, &_PlyrAnim_aContactLists[2].mTable);
+    AnimFileGetStateAnimList(1, 210, &_PlyrAnim_aContactLists[3].mTable);
+    AnimFileGetStateAnimList(1, 224, &_PlyrAnim_aContactLists[4].mTable);
+    AnimFileGetStateAnimList(1, 228, &_PlyrAnim_aContactLists[5].mTable);
+    AnimFileGetStateAnimList(1, 230, &_PlyrAnim_aContactLists[6].mTable);
+    AnimFileGetStateAnimList(1, 229, &_PlyrAnim_aContactLists[7].mTable);
+    AnimFileGetStateAnimList(1, 235, &_PlyrAnim_aContactLists[8].mTable);
+    AnimFileGetStateAnimList(1, 237, &_PlyrAnim_aContactLists[9].mTable);
 }
 
 extern "C" void FieldFxSetIndex(int value)
@@ -32776,24 +32776,24 @@ extern "C" void FieldFxSetIndex(int value)
     if (value > 41) {
         value = 41;
     }
-    lbl_803EABE4 = value;
-    lbl_803EABE8 = 1;
+    _FieldFx_iIndex = value;
+    _FieldFx_bIndexSet = 1;
 }
 
 extern "C" void FieldFxClearIndex(void)
 {
-    lbl_803EABE8 = 0;
+    _FieldFx_bIndexSet = 0;
 }
 
-extern "C" void StepSeqClear(Sequence_800C4460 *p)
+extern "C" void StepSeqClear(StepSeq_t *p)
 {
-    memset(p, 0, sizeof(Sequence_800C4460));
+    memset(p, 0, sizeof(StepSeq_t));
 }
 
-extern "C" void StepSeqStart(Sequence_800C4460 *p)
+extern "C" void StepSeqStart(StepSeq_t *p)
 {
     if (p->mUnknown101 < p->mUnknown100) {
-        Step_800C4460 *pStep = &p->mSteps[p->mUnknown101];
+        StepSeqStep_t *pStep = &p->mSteps[p->mUnknown101];
 
         if (pStep->mpCallback0 != 0 && pStep->mpCallback0(pStep->mUnknown10) == 0) {
             p->mUnknown101++;
@@ -32804,10 +32804,10 @@ extern "C" void StepSeqStart(Sequence_800C4460 *p)
     }
 }
 
-extern "C" void StepSeqUpdateStep(Sequence_800C4460 *p)
+extern "C" void StepSeqUpdateStep(StepSeq_t *p)
 {
     if (p->mUnknown101 < p->mUnknown100) {
-        Step_800C4460 *pStep = &p->mSteps[p->mUnknown101];
+        StepSeqStep_t *pStep = &p->mSteps[p->mUnknown101];
 
         if (pStep->mpCallback4 != 0 && pStep->mpCallback4(pStep->mUnknown10) == 0) {
             StepSeqEndStep(p);
@@ -32819,10 +32819,10 @@ extern "C" void StepSeqUpdateStep(Sequence_800C4460 *p)
     }
 }
 
-extern "C" void StepSeqEndStep(Sequence_800C4460 *p)
+extern "C" void StepSeqEndStep(StepSeq_t *p)
 {
     if (p->mUnknown101 < p->mUnknown100) {
-        Step_800C4460 *pStep = &p->mSteps[p->mUnknown101];
+        StepSeqStep_t *pStep = &p->mSteps[p->mUnknown101];
 
         if (pStep->mpCallback8 != 0) {
             pStep->mpCallback8(pStep->mUnknown10);
@@ -32832,10 +32832,10 @@ extern "C" void StepSeqEndStep(Sequence_800C4460 *p)
     }
 }
 
-extern "C" void StepSeqUpdate(Sequence_800C4460 *p, float dt)
+extern "C" void StepSeqUpdate(StepSeq_t *p, float dt)
 {
     if (p->mUnknown100 != 0) {
-        Step_800C4460 *pStep = &p->mSteps[p->mUnknown101];
+        StepSeqStep_t *pStep = &p->mSteps[p->mUnknown101];
 
         if (pStep->mUnknownC <= 0.0f) {
             StepSeqUpdateStep(p);
@@ -32852,15 +32852,15 @@ extern "C" void StepSeqUpdate(Sequence_800C4460 *p, float dt)
     }
 }
 
-extern "C" Step_800C4460 *StepSeqNewStep(Sequence_800C4460 *p)
+extern "C" StepSeqStep_t *StepSeqNewStep(StepSeq_t *p)
 {
-    Step_800C4460 *pStep = &p->mSteps[p->mUnknown100];
+    StepSeqStep_t *pStep = &p->mSteps[p->mUnknown100];
 
-    memset(pStep, 0, sizeof(Step_800C4460));
+    memset(pStep, 0, sizeof(StepSeqStep_t));
     return pStep;
 }
 
-extern "C" void StepSeqCommitStep(Sequence_800C4460 *p)
+extern "C" void StepSeqCommitStep(StepSeq_t *p)
 {
     p->mUnknown100++;
 }
@@ -32921,23 +32921,23 @@ extern "C" void SurfaceComputeFractions(LevelData_t *pLevel)
         counts[pLevel->mUnknown28[i].mUnknown8]++;
     }
     for (kind = 0; kind < 14; kind++) {
-        lbl_802DA63C[kind] = (float)counts[kind] / (float)pLevel->mUnknown24;
+        _Surface_afCoverage[kind] = (float)counts[kind] / (float)pLevel->mUnknown24;
     }
 }
 
 extern "C" float SurfaceScaleTurn(int index, float value)
 {
-    return value * lbl_802DA2BC[index];
+    return value * _Surface_afTurnScale[index];
 }
 
 extern "C" float SurfaceScaleSpeed(int index, float value)
 {
-    return value * lbl_802DA2F4[index];
+    return value * _Surface_afSpeedScale[index];
 }
 
 extern "C" float SurfaceScaleAccel(int index, float value)
 {
-    return value * lbl_802DA32C[index];
+    return value * _Surface_afAccelScale[index];
 }
 
 extern "C" float PlyrSurfaceScaleTurn(Object_80039F5C *p, float value)
@@ -32970,7 +32970,7 @@ extern "C" float SurfaceScaleAverageSpeed(float value)
     int i;
 
     for (i = 0; i < 14; i++) {
-        sum += lbl_802DA63C[i] * lbl_802DA2F4[i];
+        sum += _Surface_afCoverage[i] * _Surface_afSpeedScale[i];
     }
     return sum * value;
 }
@@ -32982,7 +32982,7 @@ extern "C" float PlyrSurfaceGetMomentum(Object_80039F5C *p)
     if (p->mpUnknown780 != 0) {
         int kind = PlyrGetSurface(p);
 
-        result = lbl_802DA364[kind];
+        result = _PlyrSurface_afMomentum[kind];
     }
     return result;
 }
@@ -32994,22 +32994,22 @@ extern "C" float PlyrSurfaceGetSlipChance(Object_80039F5C *p, int index)
 
     switch (p->mpState->mId) {
     case 35:
-        result = lbl_802DA39C[kind][index];
+        result = _PlyrSurface_afSpinSlip[kind][index];
         break;
     case 34:
-        result = lbl_802DA40C[kind][index];
+        result = _PlyrSurface_afJukeSlip[kind][index];
         break;
     case 36:
-        result = lbl_802DA47C[kind][index];
+        result = _PlyrSurface_afMoveSlip[kind][index];
         break;
     case 20:
-        result = lbl_802DA4EC[kind][index];
+        result = _PlyrSurface_afCutSlip[kind][index];
         break;
     case 28:
-        result = lbl_802DA55C[kind][index];
+        result = _PlyrSurface_afCatchSlip[kind][index];
         break;
     default:
-        result = lbl_802DA5CC[kind][index];
+        result = _PlyrSurface_afDefaultSlip[kind][index];
         break;
     }
     return result;
@@ -33043,14 +33043,14 @@ extern "C" int PlyrSurfaceTrySlip(Object_80039F5C *p)
             PlyrContactSendStumble(p, kind);
             result = 1;
         }
-        if (result == 0 && (p->mpState->mId >= 34 && p->mpState->mId <= 36) && *pRating < lbl_803EABEA) {
+        if (result == 0 && (p->mpState->mId >= 34 && p->mpState->mId <= 36) && *pRating < _PlyrContact_iSlipRatingMax) {
             float roll = SyncRandGetFloat(0);
-            value = *pRating * -lbl_803EABEC / lbl_803EABEA + lbl_803EABEC;
+            value = *pRating * -_PlyrContact_fSlipFallChance / _PlyrContact_iSlipRatingMax + _PlyrContact_fSlipFallChance;
             if (roll < value) {
                 PlyrContactSendCarrierAction(p, kind);
                 result = 1;
             } else {
-                value = *pRating * -lbl_803EABF0 / lbl_803EABEA + lbl_803EABF0;
+                value = *pRating * -_PlyrContact_fSlipStumbleChance / _PlyrContact_iSlipRatingMax + _PlyrContact_fSlipStumbleChance;
                 if (roll < value) {
                     PlyrContactSendStumble(p, kind);
                     result = 1;
@@ -33137,12 +33137,12 @@ extern "C" int PlyrContactTestEvenHit(Object_80039F5C *p, Object_80039F5C *pOthe
     if (BallGetCurrentHolder() != pOther) {
         result = 0;
     }
-    if (MathAngleDiff(pOther->mMotion.mFacing, 0x400000) > (int)(lbl_803EABFC * 46603.37890625f)) {
+    if (MathAngleDiff(pOther->mMotion.mFacing, 0x400000) > (int)(_PlyrContact_fEvenHitMaxAngle * 46603.37890625f)) {
         result = 0;
     }
-    if (MathAngleDiff(pOther->mMotion.mFacing, 0x400000) > (int)(lbl_803EAC00 * 46603.37890625f) &&
-        MathAngleDiff(pOther->mMotion.mFacing, 0x400000) < (int)(lbl_803EAC04 * 46603.37890625f) &&
-        fabsf(pOther->mMotion.mPos.mX) > ScrmGetSidelineX() - lbl_803EAC08) {
+    if (MathAngleDiff(pOther->mMotion.mFacing, 0x400000) > (int)(_PlyrContact_fEvenHitSideMinAngle * 46603.37890625f) &&
+        MathAngleDiff(pOther->mMotion.mFacing, 0x400000) < (int)(_PlyrContact_fEvenHitSideMaxAngle * 46603.37890625f) &&
+        fabsf(pOther->mMotion.mPos.mX) > ScrmGetSidelineX() - _PlyrContact_fEvenHitSidelineMargin) {
         result = 0;
     }
     if (PlyrHitGetOpponent(pOther)) {
@@ -33181,7 +33181,7 @@ extern "C" void PlyrContactQueryPutFirst(Query_800CE770 *pQuery, Object_80039F5C
     unsigned char i;
     Object_80039F5C *pTemp;
 
-    memcpy(pQuery->mpUnknown4Entries, lbl_80317AD8, sizeof(lbl_80317AD8));
+    memcpy(pQuery->mpUnknown4Entries, _PlyrContact_apTacklers, sizeof(_PlyrContact_apTacklers));
     for (i = 0; i < 7; i++) {
         if (pTarget == pQuery->mpUnknown4Entries[i]) {
             pTemp = pQuery->mpUnknown4Entries[0];
@@ -33357,7 +33357,7 @@ extern "C" void PlyrContactApplyHit(Object_80039F5C *p, int value, int chance)
                 stripChance = stripChance * PlayerGetActionScale(7, pOther);
             }
             if (PlyrContactIsGamebreakerOffense(p)) {
-                stripChance = lbl_803EAC0C * 100.0f;
+                stripChance = _PlyrContact_fStripChance * 100.0f;
             }
             knockChance = stripChance * 2 / 3;
             roll = SyncRandGetRange(0, 100);
@@ -33597,7 +33597,7 @@ extern "C" void PlyrContactGetAnimIds(Object_80039F5C *p, int value, int *pA, in
     }
 }
 
-extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, Object_800C6640 *pSource, Object_80039F5C *pOther, int value)
+extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, PlyrContactDodgeInfo_t *pSource, Object_80039F5C *pOther, int value)
 {
     Object_80039F5C *pTarget;
     float *pStats;
@@ -33679,7 +33679,7 @@ extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, Object_800C6640 *p
                 }
                 chance = chance + chance * scale;
                 if (!PlyrContactIsGamebreakerOffense(p)) {
-                    shift = p->mUnknown1160.mUnknown48 / lbl_803EABF8;
+                    shift = p->mUnknown1160.mUnknown48 / _PlyrContact_uTackleChanceDivisor;
                     if (shift != 0) {
                         chance = chance < 0 ? 0 : (chance > 95 ? 95 : chance);
                         chance += (100 - chance) >> shift;
@@ -33697,7 +33697,7 @@ extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, Object_800C6640 *p
     return chance < 20 ? 20 : (chance > 95 ? 95 : chance);
 }
 
-extern "C" int PlyrContactGetDodgeChance(Object_80039F5C *p, Object_800C6640 *pSource, Object_80039F5C *pOther, int value,
+extern "C" int PlyrContactGetDodgeChance(Object_80039F5C *p, PlyrContactDodgeInfo_t *pSource, Object_80039F5C *pOther, int value,
                            int chance)
 {
     int result = 0;
@@ -33770,7 +33770,7 @@ extern "C" void PlyrContactNothing(Object_80039F5C *p, Object_80039F5C *pOther, 
 {
 }
 
-extern "C" int PlyrContactIsCompatible(Object_800C6640 *pSource, int value)
+extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int value)
 {
     Object_80039F5C *pOwner = PlyrRefGetPlayer(&pSource->mUnknown40);
 
@@ -33881,12 +33881,12 @@ extern "C" int PlyrContactTryWallHit(Object_80039F5C *p, Object_80039F5C *pOther
     int result = 0;
 
     if (AnimStGetCurrentState(p->mpUnknown792) != 196 && LevelGetData()->mUnknown136 != 0
-        && fabsf(p->mMotion.mPos.mX) > ScrmGetSidelineX() - lbl_803EAC18) {
+        && fabsf(p->mMotion.mPos.mX) > ScrmGetSidelineX() - _PlyrContact_fWallSidelineMargin) {
         PlyrContactQueryInit(&query);
         query.mpUnknown0 = p;
         query.mpUnknown4 = pOther;
-        query.mUnknown36 = lbl_803EAC10 * 46603.378f;
-        query.mUnknown44 = lbl_803EAC14;
+        query.mUnknown36 = _PlyrContact_fWallQueryAngle * 46603.378f;
+        query.mUnknown44 = _PlyrContact_fWallQueryValue;
         query.mUnknown52 = 181;
         query.mUnknown59 = 1;
         query.mUnknown60 = 1;
@@ -33906,12 +33906,12 @@ extern "C" int PlyrContactTryWallBreak(Object_80039F5C *p, Object_80039F5C *pOth
     int result = 0;
 
     if (AnimStGetCurrentState(p->mpUnknown792) != 196 && LevelGetData()->mUnknown136 != 0
-        && fabsf(p->mMotion.mPos.mX) > ScrmGetSidelineX() - lbl_803EAC18) {
+        && fabsf(p->mMotion.mPos.mX) > ScrmGetSidelineX() - _PlyrContact_fWallSidelineMargin) {
         PlyrContactQueryInit(&query);
         query.mpUnknown0 = p;
         query.mpUnknown4 = pOther;
-        query.mUnknown36 = lbl_803EAC10 * 46603.378f;
-        query.mUnknown44 = lbl_803EAC14;
+        query.mUnknown36 = _PlyrContact_fWallQueryAngle * 46603.378f;
+        query.mUnknown44 = _PlyrContact_fWallQueryValue;
         query.mUnknown52 = 186;
         query.mUnknown59 = 1;
         query.mUnknown60 = 1;
@@ -34108,15 +34108,15 @@ extern "C" int PlyrContactIsTargetEngaged(Object_80039F5C *p, Object_80039F5C *p
             pBall = BallGetCurrent();
             BallGetPosition(pBall, &ballPos);
             if (ScrmTestPlayFlag(11) == 1 || ScrmTestPlayFlag(12) == 1) {
-                if (ballPos.mZ > 0.75f && Vec2Distance(&ballPos, &pOther->mMotion.mPos) < lbl_803EABF4) {
+                if (ballPos.mZ > 0.75f && Vec2Distance(&ballPos, &pOther->mMotion.mPos) < _PlyrContact_fBallNearRange) {
                     return 1;
                 }
             } else {
                 BallGetVelocity(pBall, &ballDir);
                 Vec2Sub(&delta, &ballPos, &pOther->mMotion.mPos);
                 if (MathAngleDiff(MathArcTan2(delta.mY, delta.mX), MathArcTan2(ballDir.mY, ballDir.mX))
-                        < (int)(lbl_803EAC1C * (16777216.0f / 360.0f))
-                    && Vec2Distance(&ballPos, &pOther->mMotion.mPos) < lbl_803EABF4) {
+                        < (int)(_PlyrContact_fBallApproachAngle * (16777216.0f / 360.0f))
+                    && Vec2Distance(&ballPos, &pOther->mMotion.mPos) < _PlyrContact_fBallNearRange) {
                     return 1;
                 }
             }
@@ -34346,7 +34346,7 @@ extern "C" void PlyrContactUpdateCarrier(Object_80039F5C *p)
     }
     pOther = PlyrRefGetPlayer(&p->mUnknown560.mUnknown40);
     key = p->mUnknown2914;
-    chance = PlyrContactGetTackleChance(p, (Object_800C6640 *)&p->mUnknown560, 0, key);
+    chance = PlyrContactGetTackleChance(p, (PlyrContactDodgeInfo_t *)&p->mUnknown560, 0, key);
     if (chance != 0) {
         if (!GamebreakerGetPursueFlag(p->mIdBytes[2]) && pOther != 0 && GamebreakerIsPlayer(pOther->mIdBytes[2], pOther)) {
             chance = 100;
@@ -34372,8 +34372,8 @@ extern "C" void PlyrContactUpdateCarrier(Object_80039F5C *p)
         PlyrContactGetAnimIds(p, p->mUnknown2914, &kindA, &kindB, &kindC);
         if (pOther != 0 && PlyrContactCanTackle(pOther, p)) {
             if (!result && PlyrContactCanSpecialHit(pOther, p)) {
-                result = PlyrContactTryTackleAnim(p, pOther, 234, lbl_803ED6BC * 2.0f * lbl_803EAC20,
-                                     (int)(lbl_803ED6B4 * 2.0f * lbl_803EAC20), chance);
+                result = PlyrContactTryTackleAnim(p, pOther, 234, lbl_803ED6BC * 2.0f * _PlyrContact_fTackleRangeScale,
+                                     (int)(lbl_803ED6B4 * 2.0f * _PlyrContact_fTackleRangeScale), chance);
             }
             if (!result) {
                 if (PlyrContactTestEvenHit(pOther, p, roll, chance)) {
@@ -34391,13 +34391,13 @@ extern "C" void PlyrContactUpdateCarrier(Object_80039F5C *p)
                         unsigned char count;
 
                         if (kindA == 94) {
-                            scale = (unsigned char)lbl_803EAC24;
-                            count = (unsigned char)lbl_803EAC28;
+                            scale = (unsigned char)_PlyrContact_fDiveSpeedScale;
+                            count = (unsigned char)_PlyrContact_fDiveReachScale;
                         } else if (AssignEngageIsEngaged(pOther) == 1) {
                             scale = 1;
                             count = 2;
                         } else {
-                            scale = count = (unsigned char)lbl_803EAC20;
+                            scale = count = (unsigned char)_PlyrContact_fTackleRangeScale;
                         }
                         float speed = scale * 1.5f;
                         int reach = (int)(lbl_803ED6B4 * 1.5f);
@@ -34529,7 +34529,7 @@ extern "C" void PlyrContactCollectTacklers(void)
 {
     Object_80039F5C *pCarrier;
 
-    memset(lbl_80317AD8, 0, sizeof(lbl_80317AD8));
+    memset(_PlyrContact_apTacklers, 0, sizeof(_PlyrContact_apTacklers));
     pCarrier = BallGetCurrentHolder();
     if (pCarrier != 0) {
         unsigned short i = 0;
@@ -34542,7 +34542,7 @@ extern "C" void PlyrContactCollectTacklers(void)
 
             if (Vec2DistanceSqr(&p->mMotion.mPos, &pCarrier->mMotion.mPos) < 16.0f && PlyrContactCanTackle(p, pCarrier)
                 && PlyrContactCanHit(p, pCarrier) && found < 7) {
-                lbl_80317AD8[found] = p;
+                _PlyrContact_apTacklers[found] = p;
                 found++;
             }
         }
@@ -34671,12 +34671,12 @@ extern "C" void PlyrModelAddTwist(Model_800C8860 *pModel, int angle, int which)
     angle = angle << 8 >> 8;
     switch (which) {
     case 0:
-        pModel->mpRig->mJoints[0][0] += FixedMul(lbl_802DA674[0], angle) >> 8;
-        pModel->mpRig->mJoints[1][0] += FixedMul(lbl_802DA674[1], angle) >> 8;
-        pModel->mpRig->mJoints[2][0] += FixedMul(lbl_802DA674[2], angle) >> 8;
+        pModel->mpRig->mJoints[0][0] += FixedMul(_PlyrModel_aiTwistWeights[0], angle) >> 8;
+        pModel->mpRig->mJoints[1][0] += FixedMul(_PlyrModel_aiTwistWeights[1], angle) >> 8;
+        pModel->mpRig->mJoints[2][0] += FixedMul(_PlyrModel_aiTwistWeights[2], angle) >> 8;
         break;
     case 1:
-        pModel->mpRig->mJoints[3][0] += FixedMul(lbl_802DA674[3], angle) >> 8;
+        pModel->mpRig->mJoints[3][0] += FixedMul(_PlyrModel_aiTwistWeights[3], angle) >> 8;
         break;
     }
 }
@@ -34740,7 +34740,7 @@ extern "C" void PlyrTurnUpdateTwist(Object_80039F5C *p)
         for (i = 0; i <= 1; i++) {
             if (pTurn->mAngle[i] != pTurn->mTarget[i]) {
                 CamRLerp(&pTurn->mAngle[i], &pTurn->mSpeed[i], pTurn->mTarget[i],
-                            lbl_802DA684[pTurn->mRate[i]], lbl_802DA690[pTurn->mRate[i]]);
+                            _PlyrTurn_aiRateMax[pTurn->mRate[i]], _PlyrTurn_aiRateAccel[pTurn->mRate[i]]);
             }
         }
         pTurn->mSettled = 1;
@@ -34770,9 +34770,9 @@ extern "C" int FocusSlotsIsNearSlotted(Object_80039F5C *p)
     unsigned char team = p->mIdBytes[2];
     unsigned char i;
 
-    for (i = 0; i < lbl_803EAC3C->mCounts[team]; i++) {
-        if (lbl_803EAC3C->mEntries[team][i].mUnknown8 != -1) {
-            Object_80039F5C *pOther = PlyrRefGetPlayer(&lbl_803EAC3C->mEntries[team][i].mRef);
+    for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
+        if (_FocusSlots_pState->mEntries[team][i].mUnknown8 != -1) {
+            Object_80039F5C *pOther = PlyrRefGetPlayer(&_FocusSlots_pState->mEntries[team][i].mRef);
 
             if (Vec2DistanceSqr(&p->mMotion.mPos, &pOther->mMotion.mPos) < 16.0f) {
                 result = 1;
@@ -34843,12 +34843,12 @@ extern "C" Object_80039F5C *FocusSlotsFindClosest(int team, Vector_80039F5C *pPo
             }
             break;
         }
-        if (AnimStGetCurrentState(p->mpUnknown792) == 173 && count > lbl_803EAC3C->mCounts[team]) {
+        if (AnimStGetCurrentState(p->mpUnknown792) == 173 && count > _FocusSlots_pState->mCounts[team]) {
             valid = 0;
         }
         PlyrRefSetPlayer(p, &ref);
-        for (j = 0; j < lbl_803EAC3C->mCounts[team]; j++) {
-            if (lbl_803EAC3C->mEntries[team][j].mRef == ref) {
+        for (j = 0; j < _FocusSlots_pState->mCounts[team]; j++) {
+            if (_FocusSlots_pState->mEntries[team][j].mRef == ref) {
                 valid = 0;
                 break;
             }
@@ -34857,25 +34857,25 @@ extern "C" Object_80039F5C *FocusSlotsFindClosest(int team, Vector_80039F5C *pPo
             float dist = Vec2DistanceSqr(pPos, &p->mMotion.mPos);
 
             if (FocusSlotsFind(p, 0, 1)) {
-                dist -= lbl_803EAC30;
+                dist -= _FocusSlots_fSlottedBonus;
                 if (dist < 0.0f) {
                     dist = 0.0f;
                 }
             }
             if (favourHigher && p->mMotion.mPos.mY > pPos->mY) {
-                dist -= lbl_803EAC2C;
+                dist -= _FocusSlots_fAheadBonus;
                 if (dist < 0.0f) {
                     dist = 0.0f;
                 }
             }
             if (penaliseState1032 && (unsigned int)(p->mUnknown1032 - 4) <= 2) {
-                dist += lbl_803EAC38;
+                dist += _FocusSlots_fStatePenalty;
                 if (dist > 9999.0f) {
                     dist = 9999.0f;
                 }
             }
             if (p->mFlags & 0x800) {
-                dist += lbl_803EAC34;
+                dist += _FocusSlots_fFlaggedPenalty;
                 if (dist > 9999.0f) {
                     dist = 9999.0f;
                 }
@@ -34915,8 +34915,8 @@ extern "C" int FocusSlotsFindIndex(Object_80039F5C *p, unsigned char *pTeam)
 
     PlyrRefSetPlayer(p, &ref);
     *pTeam = (ref & 0xFF00) >> 8;
-    for (i = 0; i < lbl_803EAC3C->mCounts[(ref & 0xFF00) >> 8]; i++) {
-        if (lbl_803EAC3C->mEntries[(ref & 0xFF00) >> 8][i].mRef == ref) {
+    for (i = 0; i < _FocusSlots_pState->mCounts[(ref & 0xFF00) >> 8]; i++) {
+        if (_FocusSlots_pState->mEntries[(ref & 0xFF00) >> 8][i].mRef == ref) {
             result = i;
             break;
         }
@@ -34929,7 +34929,7 @@ extern "C" int FocusSlotsGetFlag(Object_80039F5C *p)
     unsigned char team;
     int index = FocusSlotsFindIndex(p, &team);
 
-    return lbl_803EAC3C->mEntries[team][index].mUnknown10;
+    return _FocusSlots_pState->mEntries[team][index].mUnknown10;
 }
 
 extern "C" int FocusSlotsFind(Object_80039F5C *p, unsigned char *pOut, int second)
@@ -34941,14 +34941,14 @@ extern "C" int FocusSlotsFind(Object_80039F5C *p, unsigned char *pOut, int secon
 
     PlyrRefSetPlayer(p, &ref);
     team = ref >> 8 & 0xFF;
-    for (i = 0; i < lbl_803EAC3C->mCounts[team]; i++) {
-        if (lbl_803EAC3C->mEntries[team][i].mRef == ref) {
+    for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
+        if (_FocusSlots_pState->mEntries[team][i].mRef == ref) {
             found = 1;
             if (pOut != 0) {
                 if (second) {
-                    *pOut = lbl_803EAC3C->mEntries[team][i].mUnknown11 == 1;
+                    *pOut = _FocusSlots_pState->mEntries[team][i].mUnknown11 == 1;
                 } else {
-                    *pOut = lbl_803EAC3C->mEntries[team][i].mUnknown10 == 1;
+                    *pOut = _FocusSlots_pState->mEntries[team][i].mUnknown10 == 1;
                 }
             }
             break;
@@ -34970,7 +34970,7 @@ extern "C" int _FocusSlotsCompare(void *p, void *q)
             result |= pBlock->mRefs[i] != pOther->mRefs[i];
         }
         for (team = 0; team <= 1; team++) {
-            for (i = 0; i < lbl_803EAC3C->mCounts[team]; i++) {
+            for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
                 result |= pBlock->mEntries[team][i].mUnknown4 != pOther->mEntries[team][i].mUnknown4;
                 result |= pBlock->mEntries[team][i].mUnknown14 != pOther->mEntries[team][i].mUnknown14;
                 result |= pBlock->mEntries[team][i].mRef != pOther->mEntries[team][i].mRef;
@@ -35062,8 +35062,8 @@ extern "C" int FocusSlotsPickPlayer(int team, unsigned char index, int *pRef)
             PlyrRefSetPlayer(p, pRef);
             pPrev = p;
             taken = 0;
-            for (i = 0; i < lbl_803EAC3C->mCounts[team]; i++) {
-                if (i != index && lbl_803EAC3C->mEntries[team][i].mRef == *pRef) {
+            for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
+                if (i != index && _FocusSlots_pState->mEntries[team][i].mRef == *pRef) {
                     taken = 1;
                     break;
                 }
@@ -35082,9 +35082,9 @@ extern "C" int FocusSlotsPickPlayer(int team, unsigned char index, int *pRef)
                             p = FocusSlotsNextReceiver();
                         }
                         if (p == 0 || p == pPrev) {
-                            if (!lbl_803EAC3C->mUnknown104) {
+                            if (!_FocusSlots_pState->mUnknown104) {
                                 p = FocusSlotsFindStatePlayer(team);
-                                lbl_803EAC3C->mUnknown104 = 1;
+                                _FocusSlots_pState->mUnknown104 = 1;
                             } else {
                                 p = FocusSlotsFindClosestFlagged(team, pPrev, pPrev);
                             }
@@ -35135,8 +35135,8 @@ extern "C" int FocusSlotsPickPlayer(int team, unsigned char index, int *pRef)
             PlyrRefSetPlayer(p, pRef);
             pPrev = p;
             taken = 0;
-            for (i = 0; i < lbl_803EAC3C->mCounts[team]; i++) {
-                if (i != index && lbl_803EAC3C->mEntries[team][i].mRef == *pRef) {
+            for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
+                if (i != index && _FocusSlots_pState->mEntries[team][i].mRef == *pRef) {
                     taken = 1;
                     break;
                 }
@@ -35199,14 +35199,14 @@ extern "C" void FocusSlotsFillTeam(int team)
 {
     unsigned char i;
 
-    for (i = 0; i < lbl_803EAC3C->mCounts[team]; i++) {
+    for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
         if (i < (unsigned int)ScrmGetActivePlayerCount(team)) {
-            if (lbl_803EAC3C->mEntries[team][i].mUnknown8 == -1
+            if (_FocusSlots_pState->mEntries[team][i].mUnknown8 == -1
                 && (!PracticeIsActive() || team == ScrmGetOffenseTeam() || !PracticeIsDefenseOff())) {
-                FocusSlotsPickPlayer(team, i, &lbl_803EAC3C->mEntries[team][i].mRef);
+                FocusSlotsPickPlayer(team, i, &_FocusSlots_pState->mEntries[team][i].mRef);
             }
         } else {
-            lbl_803EAC3C->mEntries[team][i].mRef = 0;
+            _FocusSlots_pState->mEntries[team][i].mRef = 0;
         }
     }
 }
@@ -35236,9 +35236,9 @@ extern "C" void FocusSlotsAssignControllers(void)
                         p = PlyrCtrlGetPadPlayer(i);
                         if (p != 0) {
                             PlyrRefSetPlayer(p, &ref);
-                            if (count < lbl_803EAC3C->mCounts[team]) {
-                                lbl_803EAC3C->mEntries[team][count].mRef = ref;
-                                lbl_803EAC3C->mEntries[team][count].mUnknown8 = i;
+                            if (count < _FocusSlots_pState->mCounts[team]) {
+                                _FocusSlots_pState->mEntries[team][count].mRef = ref;
+                                _FocusSlots_pState->mEntries[team][count].mUnknown8 = i;
                                 count++;
                             }
                         }
@@ -35246,8 +35246,8 @@ extern "C" void FocusSlotsAssignControllers(void)
                 }
             }
         } else {
-            for (count = 0; count < lbl_803EAC3C->mCounts[team]; count++) {
-                lbl_803EAC3C->mEntries[team][count].mUnknown8 = -1;
+            for (count = 0; count < _FocusSlots_pState->mCounts[team]; count++) {
+                _FocusSlots_pState->mEntries[team][count].mUnknown8 = -1;
             }
         }
     }
@@ -35257,18 +35257,18 @@ extern "C" float FocusSlotsGetMeterFraction(int team, int index)
 {
     float result;
 
-    if (lbl_803EAC3C->mEntries[team][index].mUnknown4 == 0) {
+    if (_FocusSlots_pState->mEntries[team][index].mUnknown4 == 0) {
         result = 0.0f;
     } else {
-        result = (float)lbl_803EAC3C->mEntries[team][index].mUnknown4
-                 / (float)lbl_803EAC3C->mEntries[team][index].mUnknown14;
+        result = (float)_FocusSlots_pState->mEntries[team][index].mUnknown4
+                 / (float)_FocusSlots_pState->mEntries[team][index].mUnknown14;
     }
     return result;
 }
 
 extern "C" void FocusSlotsInit(unsigned char a, unsigned char b)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&lbl_803EAC3C, sizeof(Block_800C9D6C), 0, 0x74757262);
+    void *pHandle = SyncStateRegister(0, (void **)&_FocusSlots_pState, sizeof(Block_800C9D6C), 0, 0x74757262);
     Block_800C9D6C *pBlock;
     unsigned char i;
 
@@ -35288,7 +35288,7 @@ extern "C" void FocusSlotsInit(unsigned char a, unsigned char b)
 
 extern "C" void FocusSlotsShutdown(void)
 {
-    lbl_803EAC3C = 0;
+    _FocusSlots_pState = 0;
 }
 
 extern "C" void FocusSlotsResetMeters(unsigned char count0, unsigned char count1)
@@ -35296,27 +35296,27 @@ extern "C" void FocusSlotsResetMeters(unsigned char count0, unsigned char count1
     int *pRefs;
     int i;
 
-    lbl_803EAC3C->mCounts[0] = count0;
-    lbl_803EAC3C->mCounts[1] = count1;
-    pRefs = lbl_803EAC3C->mRefs;
+    _FocusSlots_pState->mCounts[0] = count0;
+    _FocusSlots_pState->mCounts[1] = count1;
+    pRefs = _FocusSlots_pState->mRefs;
     for (i = 0; i < 3; i++) {
         *pRefs++ = 0;
     }
     for (i = 0; i < 5; i++) {
-        lbl_803EAC3C->mEntries[0][i].mUnknown4 = 1000000000;
-        lbl_803EAC3C->mEntries[0][i].mUnknown14 = 1000000000;
-        lbl_803EAC3C->mEntries[0][i].mRef = 0;
-        lbl_803EAC3C->mEntries[0][i].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
-        lbl_803EAC3C->mEntries[0][i].mUnknown8 = -1;
-        lbl_803EAC3C->mEntries[0][i].mUnknown10 = 0;
-        lbl_803EAC3C->mEntries[0][i].mUnknown11 = lbl_803EAC3C->mEntries[0][i].mUnknown12 = 0;
-        lbl_803EAC3C->mEntries[1][i].mUnknown4 = 1000000000;
-        lbl_803EAC3C->mEntries[1][i].mUnknown14 = 1000000000;
-        lbl_803EAC3C->mEntries[1][i].mRef = 0;
-        lbl_803EAC3C->mEntries[1][i].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
-        lbl_803EAC3C->mEntries[1][i].mUnknown8 = -1;
-        lbl_803EAC3C->mEntries[1][i].mUnknown10 = 0;
-        lbl_803EAC3C->mEntries[1][i].mUnknown11 = lbl_803EAC3C->mEntries[1][i].mUnknown12 = 0;
+        _FocusSlots_pState->mEntries[0][i].mUnknown4 = 1000000000;
+        _FocusSlots_pState->mEntries[0][i].mUnknown14 = 1000000000;
+        _FocusSlots_pState->mEntries[0][i].mRef = 0;
+        _FocusSlots_pState->mEntries[0][i].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
+        _FocusSlots_pState->mEntries[0][i].mUnknown8 = -1;
+        _FocusSlots_pState->mEntries[0][i].mUnknown10 = 0;
+        _FocusSlots_pState->mEntries[0][i].mUnknown11 = _FocusSlots_pState->mEntries[0][i].mUnknown12 = 0;
+        _FocusSlots_pState->mEntries[1][i].mUnknown4 = 1000000000;
+        _FocusSlots_pState->mEntries[1][i].mUnknown14 = 1000000000;
+        _FocusSlots_pState->mEntries[1][i].mRef = 0;
+        _FocusSlots_pState->mEntries[1][i].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
+        _FocusSlots_pState->mEntries[1][i].mUnknown8 = -1;
+        _FocusSlots_pState->mEntries[1][i].mUnknown10 = 0;
+        _FocusSlots_pState->mEntries[1][i].mUnknown11 = _FocusSlots_pState->mEntries[1][i].mUnknown12 = 0;
     }
 }
 
@@ -35327,21 +35327,21 @@ extern "C" void FocusSlotsResetForPlay(void)
     unsigned char j;
 
     for (i = 0; i <= 2; i++) {
-        lbl_803EAC3C->mRefs[i] = 0;
+        _FocusSlots_pState->mRefs[i] = 0;
     }
     for (team = 0; team <= 1; team++) {
-        for (j = 0; j < lbl_803EAC3C->mCounts[team]; j++) {
+        for (j = 0; j < _FocusSlots_pState->mCounts[team]; j++) {
             if (!GamebreakerGetTimerFlag(team)) {
-                lbl_803EAC3C->mEntries[team][j].mUnknown4 = 0;
-                lbl_803EAC3C->mEntries[team][j].mUnknownC = 0;
+                _FocusSlots_pState->mEntries[team][j].mUnknown4 = 0;
+                _FocusSlots_pState->mEntries[team][j].mUnknownC = 0;
             } else {
-                lbl_803EAC3C->mEntries[team][j].mUnknown4 = GameSkillGetMoveBudget(team);
-                lbl_803EAC3C->mEntries[team][j].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
+                _FocusSlots_pState->mEntries[team][j].mUnknown4 = GameSkillGetMoveBudget(team);
+                _FocusSlots_pState->mEntries[team][j].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
             }
-            lbl_803EAC3C->mEntries[team][j].mUnknown14 = lbl_803EAC3C->mEntries[team][j].mUnknown4;
-            lbl_803EAC3C->mEntries[team][j].mRef = 0;
-            lbl_803EAC3C->mEntries[team][j].mUnknown10 = 0;
-            lbl_803EAC3C->mEntries[team][j].mUnknown11 = 0;
+            _FocusSlots_pState->mEntries[team][j].mUnknown14 = _FocusSlots_pState->mEntries[team][j].mUnknown4;
+            _FocusSlots_pState->mEntries[team][j].mRef = 0;
+            _FocusSlots_pState->mEntries[team][j].mUnknown10 = 0;
+            _FocusSlots_pState->mEntries[team][j].mUnknown11 = 0;
         }
     }
 }
@@ -35359,12 +35359,12 @@ extern "C" void FocusSlotsReset(void)
         for (team = 0; team < 2; team++) {
             unsigned char j;
 
-            for (j = 0; j < lbl_803EAC3C->mCounts[team]; j++) {
-                lbl_803EAC3C->mEntries[team][j].mRef = 0;
+            for (j = 0; j < _FocusSlots_pState->mCounts[team]; j++) {
+                _FocusSlots_pState->mEntries[team][j].mRef = 0;
             }
         }
-        lbl_803EAC3C->mUnknown104 = 0;
-        lbl_803EAC3C->mUnknown105 = 0;
+        _FocusSlots_pState->mUnknown104 = 0;
+        _FocusSlots_pState->mUnknown105 = 0;
         FocusSlotsAssignControllers();
         FocusSlotsFill();
     }
@@ -35377,7 +35377,7 @@ extern "C" void FocusSlotsUpdateHook(void)
 
 extern "C" Object_80039F5C *FocusSlotsNextReceiver(void)
 {
-    int ref = lbl_803EAC3C->mRefs[lbl_803EAC3C->mUnknown105++];
+    int ref = _FocusSlots_pState->mRefs[_FocusSlots_pState->mUnknown105++];
 
     return PlyrRefGetPlayer(&ref);
 }
@@ -35443,17 +35443,17 @@ extern "C" void FocusSlotsPickReceivers(void)
         index = PlayBookGetReceiver(team, i, &out);
         if (index != 255) {
             PlyrRefSetPlayer(PlyrGet(team, index), &ref);
-            lbl_803EAC3C->mRefs[i] = ref;
+            _FocusSlots_pState->mRefs[i] = ref;
         } else {
-            lbl_803EAC3C->mRefs[i] = 0;
+            _FocusSlots_pState->mRefs[i] = 0;
         }
     }
     for (i = 0; i <= 2; i++) {
         j = SyncRandGetRange(0, 3);
         if (j != i) {
-            tmp = lbl_803EAC3C->mRefs[i];
-            lbl_803EAC3C->mRefs[i] = lbl_803EAC3C->mRefs[j];
-            lbl_803EAC3C->mRefs[j] = tmp;
+            tmp = _FocusSlots_pState->mRefs[i];
+            _FocusSlots_pState->mRefs[i] = _FocusSlots_pState->mRefs[j];
+            _FocusSlots_pState->mRefs[j] = tmp;
         }
     }
 }
@@ -35465,20 +35465,20 @@ extern "C" void FocusSlotsUpdateMeters(void)
     Object_80039F5C *p;
 
     for (team = 0; team <= 1; team++) {
-        for (i = 0; i < lbl_803EAC3C->mCounts[team]; i++) {
-            if (lbl_803EAC3C->mEntries[team][i].mUnknown12 != 0) {
-                lbl_803EAC3C->mEntries[team][i].mUnknown12--;
+        for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
+            if (_FocusSlots_pState->mEntries[team][i].mUnknown12 != 0) {
+                _FocusSlots_pState->mEntries[team][i].mUnknown12--;
             }
-            p = PlyrRefGetPlayer(&lbl_803EAC3C->mEntries[team][i].mRef);
-            if (lbl_803EAC3C->mEntries[team][i].mUnknown10 == 0 && FocusSlotsIsPlayerCharging(p)) {
-                lbl_803EAC3C->mEntries[team][i].mUnknown4 =
-                    lbl_803EAC3C->mEntries[team][i].mUnknown4 + lbl_803EAC3C->mEntries[team][i].mUnknownC
-                            > lbl_803EAC3C->mEntries[team][i].mUnknown14
-                        ? lbl_803EAC3C->mEntries[team][i].mUnknown14
-                        : lbl_803EAC3C->mEntries[team][i].mUnknown4 + lbl_803EAC3C->mEntries[team][i].mUnknownC;
+            p = PlyrRefGetPlayer(&_FocusSlots_pState->mEntries[team][i].mRef);
+            if (_FocusSlots_pState->mEntries[team][i].mUnknown10 == 0 && FocusSlotsIsPlayerCharging(p)) {
+                _FocusSlots_pState->mEntries[team][i].mUnknown4 =
+                    _FocusSlots_pState->mEntries[team][i].mUnknown4 + _FocusSlots_pState->mEntries[team][i].mUnknownC
+                            > _FocusSlots_pState->mEntries[team][i].mUnknown14
+                        ? _FocusSlots_pState->mEntries[team][i].mUnknown14
+                        : _FocusSlots_pState->mEntries[team][i].mUnknown4 + _FocusSlots_pState->mEntries[team][i].mUnknownC;
             }
-            lbl_803EAC3C->mEntries[team][i].mUnknown11 = lbl_803EAC3C->mEntries[team][i].mUnknown10;
-            lbl_803EAC3C->mEntries[team][i].mUnknown10 = 0;
+            _FocusSlots_pState->mEntries[team][i].mUnknown11 = _FocusSlots_pState->mEntries[team][i].mUnknown10;
+            _FocusSlots_pState->mEntries[team][i].mUnknown10 = 0;
         }
     }
 }
@@ -35515,10 +35515,10 @@ extern "C" int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply)
     }
     PlyrRefSetPlayer(p, &ref);
     team = ref >> 8;
-    for (i = 0; i < lbl_803EAC3C->mCounts[team]; i++) {
+    for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
         unsigned int cost;
 
-        if (lbl_803EAC3C->mEntries[team][i].mRef != ref) {
+        if (_FocusSlots_pState->mEntries[team][i].mRef != ref) {
             continue;
         }
         if (GamebreakerGetTimerFlag(team) == 2
@@ -35531,10 +35531,10 @@ extern "C" int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply)
         if (allowed == 0) {
             continue;
         }
-        if (lbl_803EAC3C->mEntries[team][i].mUnknown4 >= cost && lbl_803EAC3C->mEntries[team][i].mUnknown12 == 0) {
+        if (_FocusSlots_pState->mEntries[team][i].mUnknown4 >= cost && _FocusSlots_pState->mEntries[team][i].mUnknown12 == 0) {
             if (apply != 0) {
-                lbl_803EAC3C->mEntries[team][i].mUnknown4 -= cost;
-                lbl_803EAC3C->mEntries[team][i].mUnknown10 = 1;
+                _FocusSlots_pState->mEntries[team][i].mUnknown4 -= cost;
+                _FocusSlots_pState->mEntries[team][i].mUnknown10 = 1;
                 if (pressed != 0) {
                     if (!(FocusSlotsGetMeterFraction(team, i) > GameTipGetMoveThreshold())) {
                         GameTipTrigger(4, team, 0);
@@ -35546,19 +35546,19 @@ extern "C" int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply)
                 if (p->mUnknown8 != 255) {
                     GamebreakerOnEvent(0, p->mIdBytes[2], p);
                 }
-                ParticleTrailStart(p->mpUnknown4, 16, lbl_803EAC3C->mEntries[team][i].mUnknown8, 0);
+                ParticleTrailStart(p->mpUnknown4, 16, _FocusSlots_pState->mEntries[team][i].mUnknown8, 0);
             }
             found = 1;
-        } else if (apply != 0 && lbl_803EAC3C->mEntries[team][i].mUnknown12 == 0) {
-            lbl_803EAC3C->mEntries[team][i].mUnknown10 = 2;
+        } else if (apply != 0 && _FocusSlots_pState->mEntries[team][i].mUnknown12 == 0) {
+            _FocusSlots_pState->mEntries[team][i].mUnknown10 = 2;
             if ((p->mFlags & 0x4000) == 0) {
-                lbl_803EAC3C->mEntries[team][i].mUnknown12 = (int)lbl_803EC918;
+                _FocusSlots_pState->mEntries[team][i].mUnknown12 = (int)lbl_803EC918;
                 AudmonEventPostArgs(15, &p->mMotion.mPos, 0, 0, 0);
             } else {
-                int duration = lbl_803EAC40 + lbl_803EAC41;
+                int duration = _FocusSlots_uRumbleOnTime + _FocusSlots_uRumbleOffTime;
 
                 AudmonEventPostArgs(15, &p->mMotion.mPos, 1, 0, 0);
-                RumbleStartPulse(p->mUnknown8, lbl_803EAC40, lbl_803EAC41, duration, 0);
+                RumbleStartPulse(p->mUnknown8, _FocusSlots_uRumbleOnTime, _FocusSlots_uRumbleOffTime, duration, 0);
             }
         }
     }
@@ -35567,7 +35567,7 @@ extern "C" int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply)
 
 extern "C" Table_800CA8EC *FocusSlotsGetBlock(void)
 {
-    return lbl_803EAC3C;
+    return _FocusSlots_pState;
 }
 
 extern "C" void FocusSlotsUpdatePlayerState(Object_80039F5C *p)
@@ -35590,7 +35590,7 @@ extern "C" void FocusSlotsUpdatePlayerState(Object_80039F5C *p)
 
 extern "C" float PlayerGetActionScale(int kind, Object_80039F5C *p)
 {
-    float scale = lbl_802DA69C[kind];
+    float scale = _Player_afActionScale[kind];
 
     switch (kind) {
     case 6:
@@ -35624,18 +35624,18 @@ extern "C" int FocusSlotsGetRef(int index, unsigned int item)
 {
     int result = 0;
 
-    if (item < lbl_803EAC3C->mCounts[index]) {
-        result = lbl_803EAC3C->mEntries[index][item].mRef;
+    if (item < _FocusSlots_pState->mCounts[index]) {
+        result = _FocusSlots_pState->mEntries[index][item].mRef;
     }
     return result;
 }
 
 extern "C" int FocusSlotsGetSlotPad(int index, unsigned int item)
 {
-    if (item >= lbl_803EAC3C->mCounts[index]) {
+    if (item >= _FocusSlots_pState->mCounts[index]) {
         return -1;
     }
-    return lbl_803EAC3C->mEntries[index][item].mUnknown8;
+    return _FocusSlots_pState->mEntries[index][item].mUnknown8;
 }
 
 extern "C" float FocusSlotsGetMovesLeft(Object_80039F5C *p)
@@ -35661,7 +35661,7 @@ extern "C" int PlyrTurnAnimGetFoot(Info_800CAC14 *p, int swap)
 {
     int value;
 
-    if (lbl_803EAC48 == 143) {
+    if (_PlyrTurnAnim_iState == 143) {
         value = p->mValue;
     } else {
         value = p->mUnknown6;
@@ -35755,7 +35755,7 @@ extern "C" int PlyrTurnAnimCheckSide(Object_80039F5C *p, Info_80089904 *pInfo, i
         }
 
         if (side != infoSide) {
-            lbl_803EAC4C = 1;
+            _PlyrTurnAnim_bMirror = 1;
         }
         result = 1;
     }
@@ -35792,11 +35792,11 @@ extern "C" int PlyrTurnAnimCheckFoot(Object_80039F5C *p, Info_80089904 *pInfo, i
                 result = 1;
             } else if (side == 0) {
                 result = 1;
-                lbl_803EAC4C = 1;
+                _PlyrTurnAnim_bMirror = 1;
             }
         } else if (side == -infoSide) {
             if (foot == PlyrTurnAnimGetFoot(pInfo, 1)) {
-                lbl_803EAC4C = 1;
+                _PlyrTurnAnim_bMirror = 1;
                 result = 1;
             }
         }
@@ -35804,7 +35804,7 @@ extern "C" int PlyrTurnAnimCheckFoot(Object_80039F5C *p, Info_80089904 *pInfo, i
     return result;
 }
 
-extern "C" void PlyrTurnAnimStartInPlace(Object_80039F5C *p, int key, AnimChannel_t *pRecords, Turn_800CBBAC *pTurn,
+extern "C" void PlyrTurnAnimStartInPlace(Object_80039F5C *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn,
                             Info_80089904 *pInfo)
 {
     int index;
@@ -35813,26 +35813,26 @@ extern "C" void PlyrTurnAnimStartInPlace(Object_80039F5C *p, int key, AnimChanne
     int desired;
     int turn;
 
-    pTurn->mBeyond = lbl_803EAC64;
+    pTurn->mBeyond = _PlyrTurnAnim_bBeyond;
     pTurn->mRate = 0;
     pTurn->mUnknown10 = 0;
     pTurn->mUnknown14 = 0;
     pTurn->mUnknown18 = 0;
     index = pTurn->mRecord;
-    if (lbl_803EAC4C != 0) {
+    if (_PlyrTurnAnim_bMirror != 0) {
         AnimChanSetMirrored(&pRecords[index], 1);
     }
     pRecords[index].mUnknown2C = 1.0f;
-    AnimSeqSetSpeed(&pRecords[index].mUnknown4C, MathInverse(lbl_803EAC68));
+    AnimSeqSetSpeed(&pRecords[index].mUnknown4C, MathInverse(_PlyrTurnAnim_fInPlaceTime));
     infoAngle = pInfo->mUnknown56;
     facing = p->mMotion.mFacing;
-    desired = lbl_803EAC58;
+    desired = _PlyrTurnAnim_iTargetAngle;
     if (infoAngle > 0x800000) {
         turn = infoAngle - 0x1000000;
     } else {
         turn = infoAngle;
     }
-    if (lbl_803EAC4C != 0) {
+    if (_PlyrTurnAnim_bMirror != 0) {
         turn = -turn;
     }
     turn = (((desired - facing) & 0xFFFFFF) - turn) & 0xFFFFFF;
@@ -35843,7 +35843,7 @@ extern "C" void PlyrTurnAnimStartInPlace(Object_80039F5C *p, int key, AnimChanne
     pTurn->mRate = (int)((float)turn * 0.1f);
 }
 
-extern "C" void PlyrTurnAnimStartToTarget(Object_80039F5C *p, int key, AnimChannel_t *pRecords, Turn_800CBBAC *pTurn,
+extern "C" void PlyrTurnAnimStartToTarget(Object_80039F5C *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn,
                             Info_80089904 *pInfo)
 {
     FieldPoint_t target;
@@ -35853,34 +35853,34 @@ extern "C" void PlyrTurnAnimStartToTarget(Object_80039F5C *p, int key, AnimChann
     int desired;
     int turn;
 
-    pTurn->mBeyond = lbl_803EAC64;
+    pTurn->mBeyond = _PlyrTurnAnim_bBeyond;
     pTurn->mRate = 0;
     pTurn->mUnknown10 = 0;
     pTurn->mUnknown14 = 0;
     pTurn->mUnknown18 = 0;
     index = pTurn->mRecord;
-    target = lbl_803EAC50;
+    target = _PlyrTurnAnim_sTarget;
     if (PlyrStateQueueFind(0, p->mpState, 9, 0xFFFF) == 0xFFFF) {
         PlyrStateQueueFind(0, p->mpState, 87, 0xFFFF);
     }
     GamePlayGetMode();
     pTurn->mTarget.mX = target.mX;
     pTurn->mTarget.mY = target.mY;
-    if (lbl_803EAC4C != 0) {
+    if (_PlyrTurnAnim_bMirror != 0) {
         AnimChanSetMirrored(&pRecords[index], 1);
     }
-    pRecords[index].mUnknown2C = lbl_803EAC60;
-    AnimSeqSetSpeed(&pRecords[index].mUnknown4C, MathInverse(lbl_803EAC6C));
-    pTurn->mScale = lbl_803EAC6C;
+    pRecords[index].mUnknown2C = _PlyrTurnAnim_fSpeedRatio;
+    AnimSeqSetSpeed(&pRecords[index].mUnknown4C, MathInverse(_PlyrTurnAnim_fToTargetTime));
+    pTurn->mScale = _PlyrTurnAnim_fToTargetTime;
     infoAngle = pInfo->mUnknown56;
     facing = p->mMotion.mFacing;
-    desired = lbl_803EAC58;
+    desired = _PlyrTurnAnim_iTargetAngle;
     if (infoAngle > 0x800000) {
         turn = infoAngle - 0x1000000;
     } else {
         turn = infoAngle;
     }
-    if (lbl_803EAC4C != 0) {
+    if (_PlyrTurnAnim_bMirror != 0) {
         turn = -turn;
     }
     turn = (((desired - facing) & 0xFFFFFF) - turn) & 0xFFFFFF;
@@ -35915,7 +35915,7 @@ extern "C" int PlyrTurnAnimTestTarget(Object_80039F5C *p, Info_80089904 *pInfo, 
     } else {
         turn = infoAngle;
     }
-    if (lbl_803EAC4C != 0) {
+    if (_PlyrTurnAnim_bMirror != 0) {
         turn = -turn;
     }
     turn = (((angle - facing) & 0xFFFFFF) - turn) & 0xFFFFFF;
@@ -35925,7 +35925,7 @@ extern "C" int PlyrTurnAnimTestTarget(Object_80039F5C *p, Info_80089904 *pInfo, 
     step.mX = pInfo->mUnknown20Float;
     step.mY = pInfo->mUnknown24;
     heading = (turn + facing) & 0xFFFFFF;
-    PlyrTurnAnimGetStep(&delta, &origin, &step, lbl_803EAC4C, heading, 1.0f);
+    PlyrTurnAnimGetStep(&delta, &origin, &step, _PlyrTurnAnim_bMirror, heading, 1.0f);
     turn = MathArcTan2(delta.mY, delta.mX);
     Vec2Sub(&toTarget, &target, &p->mMotion.mPos);
     bend = MathAngleDiff(MathArcTan2(toTarget.mY, toTarget.mX), turn);
@@ -35942,12 +35942,12 @@ extern "C" int PlyrTurnAnimTestTarget(Object_80039F5C *p, Info_80089904 *pInfo, 
     Vec2FromAngle(&arc, turn, stepLength * ratio);
     Vec2Add(&aim, &arc, &p->mMotion.mPos);
     if (Vec2Distance(&aim, &target) < limit) {
-        lbl_803EAC60 = ratio;
-        lbl_803EAC5C = (heading - facing) & 0xFFFFFF;
+        _PlyrTurnAnim_fSpeedRatio = ratio;
+        _PlyrTurnAnim_iTurnDelta = (heading - facing) & 0xFFFFFF;
         return 1;
     }
-    lbl_803EAC5C = 0;
-    lbl_803EAC60 = 1.0f;
+    _PlyrTurnAnim_iTurnDelta = 0;
+    _PlyrTurnAnim_fSpeedRatio = 1.0f;
     return 0;
 }
 
@@ -35964,17 +35964,17 @@ extern "C" void PlyrTurnAnimGetStep(FieldPoint_t *pOut, FieldPoint_t *pFrom, Fie
 
 extern "C" void PlyrTurnAnimInit(void)
 {
-    AnimFileGetStateAnimList(1, 143, &lbl_80317AF4.mTable);
-    AnimFileGetStateAnimList(1, 144, &lbl_803186D8.mTable);
-    lbl_803EAC44 = 0;
-    lbl_803EAC48 = 0;
-    lbl_803EAC4C = 0;
-    lbl_803EAC50.mY = 0.0f;
-    lbl_803EAC50.mX = 0.0f;
-    lbl_803EAC58 = 0;
-    lbl_803EAC5C = 0;
-    lbl_803EAC60 = 1.0f;
-    lbl_803EAC64 = 0;
+    AnimFileGetStateAnimList(1, 143, &_PlyrTurnAnim_sState143List.mTable);
+    AnimFileGetStateAnimList(1, 144, &_PlyrTurnAnim_sState144List.mTable);
+    _PlyrTurnAnim_pTable = 0;
+    _PlyrTurnAnim_iState = 0;
+    _PlyrTurnAnim_bMirror = 0;
+    _PlyrTurnAnim_sTarget.mY = 0.0f;
+    _PlyrTurnAnim_sTarget.mX = 0.0f;
+    _PlyrTurnAnim_iTargetAngle = 0;
+    _PlyrTurnAnim_iTurnDelta = 0;
+    _PlyrTurnAnim_fSpeedRatio = 1.0f;
+    _PlyrTurnAnim_bBeyond = 0;
 }
 
 extern "C" int PlyrTurnAnimFindStart(Object_80039F5C *p, int *pIndex, FieldPoint_t target, int angle, int check)
@@ -35994,14 +35994,14 @@ extern "C" int PlyrTurnAnimFindStart(Object_80039F5C *p, int *pIndex, FieldPoint
     Vec2Sub(&delta, &target, &p->mMotion.mPos);
     distance = Vec2Magnitude(&delta);
     MathAngleDiff(facing, angle);
-    lbl_803EAC48 = 144;
-    lbl_803EAC44 = &lbl_803186D8.mTable;
-    for (i = 0; i < lbl_803EAC44->mCount; i++) {
+    _PlyrTurnAnim_iState = 144;
+    _PlyrTurnAnim_pTable = &_PlyrTurnAnim_sState144List.mTable;
+    for (i = 0; i < _PlyrTurnAnim_pTable->mCount; i++) {
         Info_80089904 *pInfo;
         int limit;
 
-        lbl_803EAC4C = 0;
-        pInfo = lbl_803EAC44->mEntries[i].mpInfo;
+        _PlyrTurnAnim_bMirror = 0;
+        pInfo = _PlyrTurnAnim_pTable->mEntries[i].mpInfo;
         limit = 0x238E39;
         if (!(distance - Vec2Magnitude(&pInfo->mUnknown20) <= 0.5f)
             && MathAngleDiff(MathAngleDiff(pInfo->mUnknown56, 0), MathAngleDiff(facing, angle)) < limit
@@ -36094,14 +36094,14 @@ extern "C" int PlyrTurnAnimFindArrive(Object_80039F5C *p, int *pIndex, FieldPoin
             return 0;
         }
     }
-    lbl_803EAC48 = 143;
-    lbl_803EAC44 = &lbl_80317AF4.mTable;
-    for (i = 0; i < lbl_803EAC44->mCount; i++) {
+    _PlyrTurnAnim_iState = 143;
+    _PlyrTurnAnim_pTable = &_PlyrTurnAnim_sState143List.mTable;
+    for (i = 0; i < _PlyrTurnAnim_pTable->mCount; i++) {
         Info_80089904 *pInfo;
         float length;
 
-        lbl_803EAC4C = 0;
-        pInfo = lbl_803EAC44->mEntries[i].mpInfo;
+        _PlyrTurnAnim_bMirror = 0;
+        pInfo = _PlyrTurnAnim_pTable->mEntries[i].mpInfo;
         length = Vec2Magnitude(&pInfo->mUnknown20);
         if (beyond == 2 || !(fabsf(length - distance) >= 2.0f)) {
             int infoAngle = MathAngleDiff(pInfo->mUnknown56, 0);
@@ -36142,25 +36142,25 @@ extern "C" int PlyrTurnAnimBegin(Object_80039F5C *p, int index, FieldPoint_t tar
     unsigned short second;
 
     p->mUnknown512.mUnknown14 = 0;
-    second = lbl_803EAC44->mEntries[index].mUnknown2;
-    first = lbl_803EAC44->mEntries[index].mUnknown0;
+    second = _PlyrTurnAnim_pTable->mEntries[index].mUnknown2;
+    first = _PlyrTurnAnim_pTable->mEntries[index].mUnknown0;
     p->mUnknown9[0] = 1;
     p->mUnknown1008.mUnknown0 = second;
     p->mUnknown1008.mUnknown1 = second >> 8;
     p->mUnknown1008.mUnknown2 = first;
     p->mUnknown1011 = first >> 8;
     p->mFlags &= ~4;
-    lbl_803EAC64 = beyond;
-    lbl_803EAC50 = target;
-    lbl_803EAC58 = angle;
-    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, lbl_803EAC48, 1.0f, p);
+    _PlyrTurnAnim_bBeyond = beyond;
+    _PlyrTurnAnim_sTarget = target;
+    _PlyrTurnAnim_iTargetAngle = angle;
+    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, _PlyrTurnAnim_iState, 1.0f, p);
     return 1;
 }
 
 extern "C" int PlyrTurnAnimHandler(Table_80089904 *pTable, unsigned short key, void *pOwner, AnimChannel_t *pRecords,
                            Object_80039F5C *p, unsigned int event)
 {
-    Turn_800CBBAC *pTurn = (Turn_800CBBAC *)AnimStGetStateData(p->mpUnknown792, key);
+    PlyrTurnAnimData_t *pTurn = (PlyrTurnAnimData_t *)AnimStGetStateData(p->mpUnknown792, key);
     unsigned short index = 0;
     unsigned short second;
     unsigned short first;
@@ -36232,10 +36232,10 @@ extern "C" int PlyrTurnAnimHandler(Table_80089904 *pTable, unsigned short key, v
                                 p->mpUnknown800[pTurn->mRecord].mUnknownC, pRecord->mUnknown2C);
                     Vec2Add(&end, &p->mMotion.mPos, &end);
                     Vec2Sub(&delta, &pTurn->mTarget, &end);
-                    pTurn->mSteps = (int)(remaining / lbl_803EAC70);
+                    pTurn->mSteps = (int)(remaining / _PlyrTurnAnim_fFramesPerStep);
                     pTurn->mStepX = delta.mX / pTurn->mSteps;
                     pTurn->mStepY = delta.mY / pTurn->mSteps;
-                    if (pTurn->mBeyond != 0 || lbl_803EAC65 != 0) {
+                    if (pTurn->mBeyond != 0 || _PlyrTurnAnim_bNoDrift != 0) {
                         pTurn->mStepY = pTurn->mStepX = 0.0f;
                     }
                 }
@@ -36284,7 +36284,7 @@ extern "C" void PlyrLineUpTeamAtSideline(int team)
         Object_80039F5C *p = PlyrGet((unsigned char)team, i);
         Vector_80039F5C pos;
         pos.mX = x;
-        pos.mY = lbl_802DA6D0[i];
+        pos.mY = _PlyrLineUp_afSidelineY[i];
         PlyrSendStandAt(p, &pos, angle);
     }
 }
@@ -36351,7 +36351,7 @@ extern "C" void PlyrLineUpSendToSideline(Object_80039F5C *p)
     }
     Vector_80039F5C pos;
     pos.mX = x;
-    pos.mY = lbl_802DA6D0[p->mIdBytes[1]];
+    pos.mY = _PlyrLineUp_afSidelineY[p->mIdBytes[1]];
     PlyrSendStandAt(p, &pos, angle);
 }
 
@@ -36564,7 +36564,7 @@ extern "C" int _PlyrContactFilterKind3(Object_80039F5C *p)
 }
 
 /* Group tests of PlyrContactQueryFilter, indexed by kind. */
-static int (*const lbl_8029804C[4])(Object_80039F5C *p) = {
+static int (*const _PlyrContact_apFilterFuncs[4])(Object_80039F5C *p) = {
     _PlyrContactFilterKind0,
     _PlyrContactFilterKind1,
     _PlyrContactFilterKind2,
@@ -36573,14 +36573,14 @@ static int (*const lbl_8029804C[4])(Object_80039F5C *p) = {
 
 extern "C" int PlyrContactQueryFilter(Group_800CC98C *pGroup, int index)
 {
-    int (*pCallback)(Object_80039F5C *p) = lbl_8029804C[index];
+    int (*pCallback)(Object_80039F5C *p) = _PlyrContact_apFilterFuncs[index];
     int result = 0;
     unsigned short i;
 
     if (pCallback(pGroup->mpUnknown0) != 0 && pCallback(pGroup->mpUnknown4Entries[0]) != 0) {
         result = 1;
         for (i = 0; i <= 6; i++) {
-            if (pGroup->mpUnknown4Entries[i] != 0 && i != 0 && lbl_8029804C[index](pGroup->mpUnknown4Entries[i]) == 0) {
+            if (pGroup->mpUnknown4Entries[i] != 0 && i != 0 && _PlyrContact_apFilterFuncs[index](pGroup->mpUnknown4Entries[i]) == 0) {
                 pGroup->mpUnknown4Entries[i] = 0;
             }
         }
@@ -36588,7 +36588,7 @@ extern "C" int PlyrContactQueryFilter(Group_800CC98C *pGroup, int index)
     return result;
 }
 
-extern "C" void PlyrContactPlayGetEntry(Set_800CCBA0 *pSet, Entry_800CCBA0 **pOut, int kind, int index)
+extern "C" void PlyrContactPlayGetEntry(PlyrContactSet_t *pSet, PlyrContactEntry_t **pOut, int kind, int index)
 {
     unsigned short a;
     unsigned short b;
@@ -36614,7 +36614,7 @@ extern "C" void PlyrContactPlayGetEntry(Set_800CCBA0 *pSet, Entry_800CCBA0 **pOu
     }
 }
 
-extern "C" void PlyrContactPlayFindEntry(Set_800CCBA0 *pSet, Entry_800CCBA0 **pOut, int kind, int key)
+extern "C" void PlyrContactPlayFindEntry(PlyrContactSet_t *pSet, PlyrContactEntry_t **pOut, int kind, int key)
 {
     unsigned int i;
     *pOut = 0;
@@ -36631,7 +36631,7 @@ extern "C" void PlyrContactPlayFindEntry(Set_800CCBA0 *pSet, Entry_800CCBA0 **pO
     }
 }
 
-extern "C" int PlyrContactPlayCountEntries(Set_800CCBA0 *pSet, int kind)
+extern "C" int PlyrContactPlayCountEntries(PlyrContactSet_t *pSet, int kind)
 {
     unsigned short second = 0;
     unsigned short first = 0;
@@ -36650,7 +36650,7 @@ extern "C" int PlyrContactPlayCountEntries(Set_800CCBA0 *pSet, int kind)
     return second;
 }
 
-extern "C" int PlyrContactPlayTestAngle(Group_800CC98C *pGroup, Play_800CCEBC *pPlay)
+extern "C" int PlyrContactPlayTestAngle(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay)
 {
     int result = 0;
     int angle;
@@ -36681,7 +36681,7 @@ extern "C" int PlyrContactPlayTestAngle(Group_800CC98C *pGroup, Play_800CCEBC *p
     return result;
 }
 
-extern "C" int PlyrContactPlayTestDistance(Group_800CC98C *p, Play_800CCEBC *pPlay)
+extern "C" int PlyrContactPlayTestDistance(Group_800CC98C *p, PlyrContactPlay_t *pPlay)
 {
     Delta_800CC6A8 delta;
     Delta_800CC6A8 point;
@@ -36707,12 +36707,12 @@ extern "C" int PlyrContactPlayTestDistance(Group_800CC98C *p, Play_800CCEBC *pPl
         }
         angle = MathArcTan2(delta.mY, delta.mX);
         pointAngle = MathArcTan2(point.mY, point.mX);
-        if (MathAngleDiff(angle, pointAngle) > (int)(lbl_803EAC80 * 46603.37890625f)) result = 0;
+        if (MathAngleDiff(angle, pointAngle) > (int)(_PlyrContactCmd_fPlayAngle * 46603.37890625f)) result = 0;
     }
     return result;
 }
 
-extern "C" int PlyrContactPlayTestNodes(Group_800CC98C *pGroup, Play_800CCEBC *pPlay)
+extern "C" int PlyrContactPlayTestNodes(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay)
 {
     int result = 0;
     int a = pPlay->mpUnknown16->mUnknown3;
@@ -36757,7 +36757,7 @@ extern "C" int PlyrContactPlayTestNodes(Group_800CC98C *pGroup, Play_800CCEBC *p
 
 extern "C" int PlyrContactPlayHitsWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vector_80039F5C *pPoint, int angle)
 {
-    Record_800C432C table;
+    PlyrAnimContactList_t table;
     Vector_80039F5C start;
     Vector_80039F5C end;
     unsigned char value;
@@ -36765,7 +36765,7 @@ extern "C" int PlyrContactPlayHitsWall(Group_800CC98C *p, Command_800CEE74 *pRec
     FieldPoint_t a;
     FieldPoint_t b;
     Object_80039F5C *pA;
-    Play_800CCEBC *pPlay;
+    PlyrContactPlay_t *pPlay;
     LevelWall_t *pRows;
     unsigned int count;
     unsigned char index;
@@ -36774,7 +36774,7 @@ extern "C" int PlyrContactPlayHitsWall(Group_800CC98C *p, Command_800CEE74 *pRec
 
     AnimFileGetStateAnimList(1, pRecord->mUnknown60, &table.mTable);
     pA = p->mpUnknown0;
-    pPlay = (Play_800CCEBC *)AnimFileGetStateData(pRecord->mUnknown60, pA->mpUnknown796->mUnknown2);
+    pPlay = (PlyrContactPlay_t *)AnimFileGetStateData(pRecord->mUnknown60, pA->mpUnknown796->mUnknown2);
     for (index = 0; index < pPlay->mSet.mCount; index++) {
         if (table.mTable.mEntries[index].mpInfo->mUnknown52 == 1) {
             break;
@@ -36796,7 +36796,7 @@ extern "C" int PlyrContactPlayHitsWall(Group_800CC98C *p, Command_800CEE74 *pRec
     return result;
 }
 
-extern "C" int PlyrContactPlayPlaceAtWall(Group_800CC98C *p, Play_800CCEBC *pPlay, int key)
+extern "C" int PlyrContactPlayPlaceAtWall(Group_800CC98C *p, PlyrContactPlay_t *pPlay, int key)
 {
     Object_80039F5C *pA = p->mpUnknown0;
     Object_80039F5C *pB = p->mpUnknown4;
@@ -36822,19 +36822,19 @@ extern "C" int PlyrContactIsOutsideSpan(Delta_800CC6A8 *pA, Delta_800CC6A8 *pB, 
     float a = pA->mX - pC->mX;
     float b = pB->mX - pC->mX;
     int result = 0;
-    if (!(a * b <= 0.0f) && !(__builtin_fabsf(a) <= lbl_803EAC78) && __builtin_fabsf(b) > lbl_803EAC78) {
+    if (!(a * b <= 0.0f) && !(__builtin_fabsf(a) <= _PlyrContact_fSpanMargin) && __builtin_fabsf(b) > _PlyrContact_fSpanMargin) {
         result = 1;
     } else {
         a = pA->mY - pC->mY;
         b = pB->mY - pC->mY;
-        if (!(a * b <= 0.0f) && !(__builtin_fabsf(a) <= lbl_803EAC78) && !(__builtin_fabsf(b) <= lbl_803EAC78)) {
+        if (!(a * b <= 0.0f) && !(__builtin_fabsf(a) <= _PlyrContact_fSpanMargin) && !(__builtin_fabsf(b) <= _PlyrContact_fSpanMargin)) {
             result = 1;
         }
     }
     return result;
 }
 
-extern "C" int PlyrContactPlayIsValid(Group_800CC98C *pGroup, Play_800CCEBC *pPlay, int a)
+extern "C" int PlyrContactPlayIsValid(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay, int a)
 {
     int result = 0;
 
@@ -36872,13 +36872,13 @@ extern "C" int PlyrContactRatePath(int mode, Object_80039F5C *p)
     return result;
 }
 
-extern "C" Play_800CCEBC *PlyrContactFindPlay(Group_800CC98C *p, Play_800CCEBC *pOut, unsigned short *pKey)
+extern "C" PlyrContactPlay_t *PlyrContactFindPlay(Group_800CC98C *p, PlyrContactPlay_t *pOut, unsigned short *pKey)
 {
-    Players_800CD3C0 selected;
-    Players_800CD3C0 available;
-    Candidate_800CD3C0 candidates[12];
+    PlyrContactPlayers_t selected;
+    PlyrContactPlayers_t available;
+    PlyrContactCandidate_t candidates[12];
     Object_80039F5C *pA = p->mpUnknown0;
-    Play_800CCEBC *result = 0;
+    PlyrContactPlay_t *result = 0;
     unsigned int i;
     unsigned short count = 0;
     unsigned short key;
@@ -36894,7 +36894,7 @@ extern "C" Play_800CCEBC *PlyrContactFindPlay(Group_800CC98C *p, Play_800CCEBC *
     for (i = 0; i < pTable->mCount; i++) {
         Info_80089904 *pInfo;
         unsigned short id;
-        Play_800CCEBC *pPlay;
+        PlyrContactPlay_t *pPlay;
         unsigned short size;
         unsigned short slot;
 
@@ -36907,7 +36907,7 @@ extern "C" Play_800CCEBC *PlyrContactFindPlay(Group_800CC98C *p, Play_800CCEBC *
         }
         key = pTable->mEntries[i].mUnknown0;
         id = pTable->mEntries[i].mUnknown2 & 0x7FFF;
-        pPlay = (Play_800CCEBC *)AnimFileGetStateData(id, pA->mpUnknown796->mUnknown2);
+        pPlay = (PlyrContactPlay_t *)AnimFileGetStateData(id, pA->mpUnknown796->mUnknown2);
         size = PlyrContactPlayCountEntries(&pPlay->mSet, 0);
         if (size > 1) {
             PlyrContactPlayFindEntry(&pPlay->mSet, &pOut->mpUnknown16, 1, 1);
@@ -36915,7 +36915,7 @@ extern "C" Play_800CCEBC *PlyrContactFindPlay(Group_800CC98C *p, Play_800CCEBC *
             PlyrContactPlayGetEntry(&pPlay->mSet, &pOut->mpUnknown16, 1, 0);
         }
         memset(&selected, 0, sizeof(selected));
-        available = *(Players_800CD3C0 *)p->mpUnknown4Entries;
+        available = *(PlyrContactPlayers_t *)p->mpUnknown4Entries;
         for (slot = 0; slot < size; slot++) {
             unsigned short n;
 
@@ -36971,15 +36971,15 @@ extern "C" Play_800CCEBC *PlyrContactFindPlay(Group_800CC98C *p, Play_800CCEBC *
         result = candidates[chosen].mpPlay;
         *pKey = candidates[chosen].mKey;
         pA->mUnknown1160.mSnapshot12 = candidates[chosen].mSnapshot;
-        *(Players_800CD3C0 *)p->mpUnknown4Entries = candidates[chosen].mPlayers;
+        *(PlyrContactPlayers_t *)p->mpUnknown4Entries = candidates[chosen].mPlayers;
     }
     return result;
 }
 
-extern "C" Play_800CCEBC *PlyrContactFindPlayInRange(Group_800CC98C *p, Play_800CCEBC *pOut, unsigned short *pIndex)
+extern "C" PlyrContactPlay_t *PlyrContactFindPlayInRange(Group_800CC98C *p, PlyrContactPlay_t *pOut, unsigned short *pIndex)
 {
     Delta_800CC6A8 delta;
-    Play_800CCEBC *result = 0;
+    PlyrContactPlay_t *result = 0;
     Object_80039F5C *pB = p->mpUnknown4;
     Vec2Sub(&delta, &p->mpUnknown0->mMotion, &pB->mMotion);
     if (!(Vec2Magnitude(&delta) >= p->mUnknown48)) {
@@ -36992,7 +36992,7 @@ extern "C" Play_800CCEBC *PlyrContactFindPlayInRange(Group_800CC98C *p, Play_800
     return result;
 }
 
-extern "C" void PlyrContactStartAttacker(Group_800CC98C *p, Play_800CCEBC *pPlay, unsigned int index)
+extern "C" void PlyrContactStartAttacker(Group_800CC98C *p, PlyrContactPlay_t *pPlay, unsigned int index)
 {
     Object_80039F5C *pA = p->mpUnknown0;
     Object_80039F5C *pB = p->mpUnknown4;
@@ -37014,7 +37014,7 @@ extern "C" void PlyrContactStartAttacker(Group_800CC98C *p, Play_800CCEBC *pPlay
     message.mUnknown1[0] = p->mUnknown52Unsigned >> 8;
     message.mUnknown1[1] = p->mBytes52[1];
     message.mUnknown1[2] = pB->mIdBytes[1];
-    Entry_800CCBA0 *pEntry;
+    PlyrContactEntry_t *pEntry;
     if (pPlay->mSet.mCount > 2) PlyrContactPlayFindEntry(&pPlay->mSet, &pEntry, 1, 1);
     else PlyrContactPlayGetEntry(&pPlay->mSet, &pEntry, 1, 0);
     unsigned short key = pEntry->mUnknown0;
@@ -37031,7 +37031,7 @@ extern "C" void PlyrContactStartAttacker(Group_800CC98C *p, Play_800CCEBC *pPlay
     }
 }
 
-extern "C" void PlyrContactStartTargets(Group_800CC98C *p, Play_800CCEBC *pPlay, unsigned int index)
+extern "C" void PlyrContactStartTargets(Group_800CC98C *p, PlyrContactPlay_t *pPlay, unsigned int index)
 {
     Object_80039F5C *pA = p->mpUnknown0;
     int carrier = pA == BallGetCurrentHolder();
@@ -37042,7 +37042,7 @@ extern "C" void PlyrContactStartTargets(Group_800CC98C *p, Play_800CCEBC *pPlay,
         int hadMessage = 0;
         if (!carrier) {
             for (unsigned int j = 0; j <= 3; j++) {
-                oldIndex = PlyrStateQueueFind(0, pB->mpState, (unsigned char)lbl_802DA718[j], 0xFFFF);
+                oldIndex = PlyrStateQueueFind(0, pB->mpState, (unsigned char)_PlyrContact_aiPendingMsgs[j], 0xFFFF);
                 if (oldIndex != 0xFFFF) { hadMessage = 1; break; }
             }
         }
@@ -37053,7 +37053,7 @@ extern "C" void PlyrContactStartTargets(Group_800CC98C *p, Play_800CCEBC *pPlay,
         message.mUnknown1[0] = p->mUnknown52Unsigned >> 8;
         message.mUnknown1[1] = p->mBytes52[1];
         message.mUnknown1[2] = pA->mIdBytes[1];
-        Entry_800CCBA0 *pEntry;
+        PlyrContactEntry_t *pEntry;
         if (pPlay->mSet.mCount > 2) PlyrContactPlayFindEntry(&pPlay->mSet, &pEntry, 0, (unsigned char)(i + 1));
         else PlyrContactPlayGetEntry(&pPlay->mSet, &pEntry, 0, i);
         unsigned short key = pEntry->mUnknown0;
@@ -37078,13 +37078,13 @@ extern "C" void PlyrContactStartTargets(Group_800CC98C *p, Play_800CCEBC *pPlay,
     }
 }
 
-extern "C" void PlyrContactStartPlay(Group_800CC98C *p, Play_800CCEBC *pPlay, int index)
+extern "C" void PlyrContactStartPlay(Group_800CC98C *p, PlyrContactPlay_t *pPlay, int index)
 {
     PlyrContactStartAttacker(p, pPlay, index);
     PlyrContactStartTargets(p, pPlay, index);
 }
 
-extern "C" void PlyrContactStartPair(Group_800CC98C *p, Play_800CCEBC *pPlay, int index)
+extern "C" void PlyrContactStartPair(Group_800CC98C *p, PlyrContactPlay_t *pPlay, int index)
 {
     Record_800CE608 a;
     Record_800CE608 b;
@@ -37095,13 +37095,13 @@ extern "C" void PlyrContactStartPair(Group_800CC98C *p, Play_800CCEBC *pPlay, in
     PlyrContactApplyRecord(p->mpUnknown4, &b);
 }
 
-extern "C" void PlyrContactStartTriple(Group_800CC98C *p, Play_800CCEBC *pPlay, unsigned int index)
+extern "C" void PlyrContactStartTriple(Group_800CC98C *p, PlyrContactPlay_t *pPlay, unsigned int index)
 {
     Object_80039F5C *pA = p->mpUnknown0;
     Object_80039F5C *pB = p->mpUnknown4;
     Object_80039F5C *pC = p->mpUnknown4Entries[1];
     Message_800F01CC message;
-    Entry_800CCBA0 *pEntry;
+    PlyrContactEntry_t *pEntry;
     memset(&message, 0, 4);
     message.mId = 32;
     message.mUnknown1[0] = p->mUnknown52Unsigned >> 8;
@@ -37171,9 +37171,9 @@ extern "C" void PlyrContactStartTriple(Group_800CC98C *p, Play_800CCEBC *pPlay, 
     }
 }
 
-extern "C" void PlyrContactBuildPairRecords(Group_800CC98C *p, Play_800CCEBC *pPlay, Record_800CE608 *pA, Record_800CE608 *pB, int index)
+extern "C" void PlyrContactBuildPairRecords(Group_800CC98C *p, PlyrContactPlay_t *pPlay, Record_800CE608 *pA, Record_800CE608 *pB, int index)
 {
-    Entry_800CCBA0 *pEntry;
+    PlyrContactEntry_t *pEntry;
     pA->mUnknown0 = p->mUnknown36;
     pB->mUnknown0 = p->mUnknown36;
     pA->mUnknown4 = p->mUnknown44;
@@ -37222,7 +37222,7 @@ extern "C" void PlyrContactSetGroupMirror(Group_800CC98C *p)
 
 extern "C" int PlyrContactRunQuery(Query_800CE770 *p)
 {
-    Play_800CCEBC play;
+    PlyrContactPlay_t play;
     unsigned short index;
     int result = 0;
     int kind = p->mUnknown52Unsigned == 247 ? 3 : 1;
@@ -37238,7 +37238,7 @@ extern "C" int PlyrContactRunQuery(Query_800CE770 *p)
         p->mUnknown57 = p->mUnknown57 == 0;
     }
     if (PlyrContactQueryFilter(p, kind)) {
-        Play_800CCEBC *pFound = PlyrContactFindPlayInRange(p, &play, &index);
+        PlyrContactPlay_t *pFound = PlyrContactFindPlayInRange(p, &play, &index);
         if (pFound != 0) {
             result = 1;
             PlyrContactSetGroupMirror(p);
@@ -37248,7 +37248,7 @@ extern "C" int PlyrContactRunQuery(Query_800CE770 *p)
     if (result == 0 && p->mUnknown60 != 0) {
         p->mUnknown57 = p->mUnknown57 == 0;
         if (PlyrContactQueryFilter(p, kind)) {
-            Play_800CCEBC *pFound = PlyrContactFindPlayInRange(p, &play, &index);
+            PlyrContactPlay_t *pFound = PlyrContactFindPlayInRange(p, &play, &index);
             if (pFound != 0) {
                 result = 1;
                 PlyrContactSetGroupMirror(p);
@@ -37261,11 +37261,11 @@ extern "C" int PlyrContactRunQuery(Query_800CE770 *p)
 
 extern "C" int PlyrContactRunPairQuery(Group_800CC98C *p)
 {
-    Play_800CCEBC play;
+    PlyrContactPlay_t play;
     unsigned short index;
     int result = 0;
     p->mUnknown57 = fn_80114DD8(p->mpUnknown0) == 1;
-    Play_800CCEBC *pFound = PlyrContactFindPlayInRange(p, &play, &index);
+    PlyrContactPlay_t *pFound = PlyrContactFindPlayInRange(p, &play, &index);
     if (pFound != 0) {
         result = 1;
         PlyrContactStartPair(p, pFound, index);
@@ -37275,11 +37275,11 @@ extern "C" int PlyrContactRunPairQuery(Group_800CC98C *p)
 
 extern "C" int PlyrContactRunEngageQuery(Query_800CE770 *p)
 {
-    Play_800CCEBC play;
+    PlyrContactPlay_t play;
     unsigned short index;
     int result = 0;
     if (PlyrContactQueryFilter(p, 2)) {
-        Play_800CCEBC *pFound = PlyrContactFindPlayInRange(p, &play, &index);
+        PlyrContactPlay_t *pFound = PlyrContactFindPlayInRange(p, &play, &index);
         if (pFound != 0) {
             result = 1;
             PlyrContactStartTriple(p, pFound, index);
@@ -37290,13 +37290,13 @@ extern "C" int PlyrContactRunEngageQuery(Query_800CE770 *p)
 
 extern "C" int PlyrContactRunTripleQuery(Query_800CE770 *p)
 {
-    Play_800CCEBC play;
+    PlyrContactPlay_t play;
     unsigned short index;
     int result = 0;
     p->mUnknown44 = 0.8f;
     p->mUnknown36 = 0xE38E3;
     if (PlyrContactQueryFilter(p, 0)) {
-        Play_800CCEBC *pFound = PlyrContactFindPlayInRange(p, &play, &index);
+        PlyrContactPlay_t *pFound = PlyrContactFindPlayInRange(p, &play, &index);
         if (pFound != 0) {
             result = 1;
             PlyrContactStartTriple(p, pFound, index);
@@ -37307,11 +37307,11 @@ extern "C" int PlyrContactRunTripleQuery(Query_800CE770 *p)
 
 extern "C" int PlyrContactQueryPairRecords(Group_800CC98C *p, Record_800CE608 *pA, Record_800CE608 *pB)
 {
-    Play_800CCEBC play;
+    PlyrContactPlay_t play;
     unsigned short index;
     int result = 0;
     if (PlyrContactQueryFilter(p, 0)) {
-        Play_800CCEBC *pFound = PlyrContactFindPlayInRange(p, &play, &index);
+        PlyrContactPlay_t *pFound = PlyrContactFindPlayInRange(p, &play, &index);
         if (pFound != 0) {
             PlyrContactBuildPairRecords(p, pFound, pA, pB, index);
             result = 1;
@@ -37367,7 +37367,7 @@ extern "C" int PlyrContactGetHitIndex(Object_800CE674 *p)
 
 extern "C" float PlyrContactGetHitSpeed(Object_800CE674 *p)
 {
-    return lbl_802DA6FC[(signed char)p->mUnknown2 - 1] * (gPlyrMoveFwdSpeed * 100621.1171875f);
+    return _PlyrMove_afSpeedSteps[(signed char)p->mUnknown2 - 1] * (gPlyrMoveFwdSpeed * 100621.1171875f);
 }
 
 extern "C" void PlyrContactQueryInit(Query_800CE770 *p)
@@ -37430,8 +37430,8 @@ extern "C" void PlyrContactCommandSetAnchor(Command_800CEE74 *p, Table_80089904 
     Vec2Rotate(&p->mVector0, &p->mVector0, pAnchor->mAngle);
     Vec3Normalize(&p->mVector0, &p->mVector0);
     Vector_80039F5C delta;
-    if (pAnchor->mUnknown12 == 2) Vec3Scale(&delta, &p->mVector0, lbl_803EAC88);
-    else Vec3Scale(&delta, &p->mVector0, lbl_803EAC84);
+    if (pAnchor->mUnknown12 == 2) Vec3Scale(&delta, &p->mVector0, _PlyrContactCmd_fAnchorPushKind2);
+    else Vec3Scale(&delta, &p->mVector0, _PlyrContactCmd_fAnchorPush);
     Vec3Add(&p->mUnknown12, &p->mUnknown12, &delta);
     
 
@@ -37440,7 +37440,7 @@ extern "C" void PlyrContactCommandSetAnchor(Command_800CEE74 *p, Table_80089904 
 
 extern "C" int PlyrContactCommandHitWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vector_80039F5C *pOut, int *pAngle)
 {
-    Record_800C432C table;
+    PlyrAnimContactList_t table;
     int result = 0;
     AnimFileGetStateAnimList(1, pRecord->mUnknown60, &table.mTable);
     PlyrContactCommandSetAnchor(pRecord, &table.mTable, 0);
@@ -37452,7 +37452,7 @@ extern "C" int PlyrContactCommandHitWall(Group_800CC98C *p, Command_800CEE74 *pR
     for (unsigned char i = 0; i < count; i++, pRow++) {
         if (gLevelWallInfo[i].mUnknown0 <= 1.0f) continue;
         int angle = ScrmIsFieldFlipped() ? gLevelWallInfo[i].mUnknown8 : gLevelWallInfo[i].mUnknown4;
-        if (MathAngleDiff(angle, direction) >= (int)(lbl_803EAC74 * 46603.37890625f)) continue;
+        if (MathAngleDiff(angle, direction) >= (int)(_PlyrContactCmd_fWallAngle * 46603.37890625f)) continue;
         Vector_80039F5C point;
         Vector_80039F5C a;
         Vector_80039F5C b;
@@ -37474,15 +37474,15 @@ extern "C" int PlyrContactCommandHitWall(Group_800CC98C *p, Command_800CEE74 *pR
         float factor;
         int valid = 1;
         Vec3ClosestPointOnSegment(&a, &b, &delta, &point, &distance, &factor);
-        if (distance >= lbl_803EAC7C) continue;
+        if (distance >= _PlyrContactCmd_fWallReach) continue;
         if (PlyrContactPlayHitsWall(p, pRecord, &point, angle)) continue;
-        if (lbl_803EAC8C != 0) {
+        if (_PlyrContactCmd_bWallDetourCheck != 0) {
             float current = Vec2DistanceSqr(&delta, &pRecord->mUnknown32);
             float chosen = Vec2DistanceSqr(&point, &pRecord->mUnknown32);
             if (!(current <= chosen)) {
                 float chosenLength = sqrtf(chosen);
                 float currentLength = sqrtf(current);
-                if (currentLength - chosenLength >= chosenLength * lbl_803EAC90) {
+                if (currentLength - chosenLength >= chosenLength * _PlyrContactCmd_fWallDetourRatio) {
                     valid = 0;
                 } else if (pRecord->mUnknown60 == 181 || pRecord->mUnknown60 == 186) {
                     float currentEnd = Vec2DistanceSqr(&delta, &pRecord->mUnknown48);
@@ -37537,7 +37537,7 @@ extern "C" void PlyrContactCommandInit(Command_800CEE74 *pOut, Object_80039F5C *
 extern "C" void PlyrContactGetAnimEnd(unsigned short key, int index, Command_800CEE74 *pRecord, Object_80039F5C *pPlayer,
                             Vector_80039F5C *pPoint, int angle, Vector_80039F5C *pOut, int *pAngle, unsigned char *pValue)
 {
-    Record_800C432C table;
+    PlyrAnimContactList_t table;
     AnimFileGetStateAnimList(1, key, &table.mTable);
     Info_80089904 *pInfo = table.mTable.mEntries[index].mpInfo;
     *pAngle = (int)(pInfo->mUnknown16Float * 46603.37890625f);
@@ -37577,92 +37577,92 @@ extern "C" int PlyrContactGetWallKind(Object_80039F5C *p)
 extern "C" {
 static inline void _PreSnapPhaseEnter(float dt)
 {
-    lbl_803EABA4->OnEnter(dt);
+    gPreSnapPhase->OnEnter(dt);
 }
 
 static inline void _PreSnapPhaseUpdate(float dt)
 {
-    lbl_803EABA4->OnUpdate(dt);
+    gPreSnapPhase->OnUpdate(dt);
 }
 
 static inline void _PreSnapPhaseExit(float dt)
 {
-    lbl_803EABA4->OnExit(dt);
+    gPreSnapPhase->OnExit(dt);
 }
 
 static inline void _PostPlayPhaseEnter(float dt)
 {
-    lbl_803EAB84->OnEnter(dt);
+    gPostPlayPhase->OnEnter(dt);
 }
 
 static inline void _PostPlayPhaseUpdate(float dt)
 {
-    lbl_803EAB84->OnUpdate(dt);
+    gPostPlayPhase->OnUpdate(dt);
 }
 
 static inline void _PostPlayPhaseExit(float dt)
 {
-    lbl_803EAB84->OnExit();
+    gPostPlayPhase->OnExit();
 }
 
 static inline void _PreGamePhaseEnter(float dt)
 {
-    lbl_803EAB90->OnEnter(dt);
+    gPreGamePhase->OnEnter(dt);
 }
 
 static inline void _PreGamePhaseUpdate(float dt)
 {
-    lbl_803EAB90->OnUpdate(dt);
+    gPreGamePhase->OnUpdate(dt);
 }
 
 static inline void _PreGamePhaseExit(float dt)
 {
-    lbl_803EAB90->OnExit();
+    gPreGamePhase->OnExit();
 }
 
 static inline void _GamePhase7Enter(float dt)
 {
-    lbl_803EAA8C->OnEnter(dt);
+    gGameEndPhase->OnEnter(dt);
 }
 
 static inline void _GamePhase7Update(float dt)
 {
-    lbl_803EAA8C->OnUpdate(dt);
+    gGameEndPhase->OnUpdate(dt);
 }
 
 static inline void _GamePhase7Exit(float dt)
 {
-    lbl_803EAA8C->OnExit();
+    gGameEndPhase->OnExit();
 }
 
 static inline void _PlayCallPhaseEnter(float dt)
 {
-    lbl_803EAB38->OnEnter(dt);
+    gPlayCallPhase->OnEnter(dt);
 }
 
 static inline void _PlayCallPhaseUpdate(float dt)
 {
-    lbl_803EAB38->OnUpdate(dt);
+    gPlayCallPhase->OnUpdate(dt);
 }
 
 static inline void _PlayCallPhaseExit(float dt)
 {
-    lbl_803EAB38->OnExit(dt);
+    gPlayCallPhase->OnExit(dt);
 }
 
 static inline void _LivePlayPhaseEnter(float dt)
 {
-    lbl_803EA9E4->OnEnter(dt);
+    gLivePlayPhase->OnEnter(dt);
 }
 
 static inline void _LivePlayPhaseUpdate(float dt)
 {
-    lbl_803EA9E4->OnUpdate(dt);
+    gLivePlayPhase->OnUpdate(dt);
 }
 
 static inline void _LivePlayPhaseExit(float dt)
 {
-    lbl_803EA9E4->OnExit();
+    gLivePlayPhase->OnExit();
 }
 
 static inline void _QuarterEndPhaseEnter(float dt)
@@ -37683,7 +37683,7 @@ static inline void _QuarterEndPhaseExit(float dt)
 
 DefPred gDefPred;
 
-LivePlayPhase lbl_803EC900;
+LivePlayPhase _LivePlay_sPhase;
 
 GameEndPhase lbl_803EC904;
 
@@ -37701,64 +37701,64 @@ float lbl_803EC918 = 100.0f / gFrameTimeScale;
    includes). Neutral address labels; lbl_803EC984 and lbl_803EC998 are words no code references. */
 void *lbl_803EC91C;
 void *lbl_803EC920;
-Block_800925F0 *lbl_803EC924;
+AnmsState_t *lbl_803EC924;
 ScrmPlayResult_t *lbl_803EC928;
 Block_80099630 *lbl_803EC92C;
-Pool_800B8544 lbl_803EC930;
+TimedSlotPool_t lbl_803EC930;
 void *lbl_803EC938;
 int lbl_803EC93C;
 int lbl_803EC940;
-Keys_800A3C14 *lbl_803EC944;
+AnimFrameKeys_t *lbl_803EC944;
 int lbl_803EC948;
-Block_803EC94C lbl_803EC94C;
-Block_800A70F4 *lbl_803EC954[2];
+HandoffCamState_t lbl_803EC94C;
+GamebreakerTeamState_t *lbl_803EC954[2];
 int lbl_803EC95C;
 char *lbl_803EC960;
 char *lbl_803EC964[2];
 int lbl_803EC96C;
 int lbl_803EC970;
 int lbl_803EC974;
-Table_800AF71C *lbl_803EC978;
-Item_800AF82C *lbl_803EC97C;
+PlyrIKPool_t *lbl_803EC978;
+PlyrIKLimit_t *lbl_803EC97C;
 int lbl_803EC980;
 int lbl_803EC984[2];
-Block_800BC538 *lbl_803EC98C;
+PreGameState_t *_PreGame_pState;
 int lbl_803EC990[2];
 int lbl_803EC998;
 
 Vector_80039F5C lbl_8030C0B4[10];
 float lbl_8030C12C[14];
-Slot_8009418C lbl_8030C164[2];
+AnimSeqDynSlot_t lbl_8030C164[2];
 Params_80092E54 lbl_8030C184;
 int lbl_8030C270[14];
-Slot_80096D14 lbl_8030C2A8[2];
+AnimPlaybackSlot_t lbl_8030C2A8[2];
 Record_80097518 lbl_8030C2B8[3];
 Entry_80219044 lbl_8030E6D0;
-Callbacks_8030E6DC lbl_8030E6DC;
-Block_8030E6E8 lbl_8030E6E8;
-Callback_800A3530 lbl_8030EFB4[11];
-int lbl_8030EFE0[265];
-Object_80039F5C *lbl_8030F404[2][2];
-int lbl_8030F414[6];
-Block_8030F42C lbl_8030F42C;
-FeatAward_t lbl_8030F45C;
-Entry_80219044 lbl_8030F504;
-Entry_80219044 lbl_8030F510;
-int (*lbl_8030F51C[6])(Table_80089904 *pTable, unsigned short key, void *pRecord,
+StadiumCallbacks_t lbl_8030E6DC;
+StadiumState_t lbl_8030E6E8;
+Callback_800A3530 _PlyrOverlayAnim_apHandlers[11];
+int _PlyrOverlayAnim_aUnusedBlend[265];
+Object_80039F5C *_Gamebreaker_apTintedPlayers[2][2];
+int _Gamebreaker_aUnusedBss[6];
+GamebreakerSceneState_t _GamebreakerScene_sState;
+FeatAward_t _GameEnd_sFeatAward;
+Entry_80219044 _GameEnd_sFeatNameArg;
+Entry_80219044 _GameEnd_sFeatTextArg;
+int (*_PlyrHand_apHandlers[6])(Table_80089904 *pTable, unsigned short key, void *pRecord,
                        AnimChannel_t *pEntries, PlyrSlot_t *p, unsigned int phase);
-AnimBlendList lbl_8030F534;
-void *lbl_8030F958[11];
-int lbl_8030F984[22];
-unsigned char lbl_8030F9DC[15];
-unsigned char lbl_8030F9EC[15];
-Source_800AF2AC lbl_8030F9FC[32];
-Block_800B21D0 lbl_8030FAFC;
-Handler_800B4D7C lbl_8030FB60[248];
-Entry_800C3130 lbl_8030FF40[3][50];
-Record_800C432C lbl_803103F0[10];
-Object_80039F5C *lbl_80317AD8[7];
-Record_800C432C lbl_80317AF4;
-Record_800C432C lbl_803186D8;
+AnimBlendList _PlyrHand_sBlendList;
+void *_PlyrHand_apFrames[11];
+int _PlyrHand_aUnusedBss[22];
+unsigned char _GameTip_abShown[15];
+unsigned char _GameTip_abTriggered[15];
+PlyrIKJointSource_t _PlyrIK_aJoints[32];
+PenaltyState_t _PenaltyCall_sSaved;
+Handler_800B4D7C _PlyrAnim_apHandlers[248];
+SortListEntry_t _SortList_aEntries[3][50];
+PlyrAnimContactList_t _PlyrAnim_aContactLists[10];
+Object_80039F5C *_PlyrContact_apTacklers[7];
+PlyrAnimContactList_t _PlyrTurnAnim_sState143List;
+PlyrAnimContactList_t _PlyrTurnAnim_sState144List;
 
 unsigned int lbl_8030C084[12] = {
     (unsigned int)(gFrameTimeScale * 5416666.5f),
@@ -37781,273 +37781,273 @@ struct AnimStateHandlers_t {
     void *mpHandlers;
 };
 
-extern Table_800AA80C lbl_802D810C;
+extern GameEndScene_t _GameEnd_sDefaultScene;
 
 /* .sdata 0x803EA8AC-0x803EAC98, defined in address order. Neutral address labels; the words no code
    references are the unused objects of evidence.tsv's data rows. */
-int lbl_803EA8AC = 0;
-void *lbl_803EA8B0 = 0;
-float lbl_803EA8B4 = 0.49f;
-float lbl_803EA8B8 = 0.39f;
-unsigned char lbl_803EA8BC = 0;
-unsigned char lbl_803EA8BD = 0;
-unsigned char lbl_803EA8BE = 0;
-unsigned char lbl_803EA8BF = 0;
-unsigned char lbl_803EA8C0 = 0;
-int lbl_803EA8C4 = 0;
-unsigned char lbl_803EA8C8 = 0;
-int lbl_803EA8CC = 0;
-unsigned int lbl_803EA8D0 = 0;
-unsigned char lbl_803EA8D4 = 0;
-unsigned char lbl_803EA8D5 = 0;
-float lbl_803EA8D8 = 0.0095f;
-Entry_80094BC4 *lbl_803EA8DC = 0;
-int lbl_803EA8E0[2] = {0, -1};
-int lbl_803EA8E8[2] = {1, -1};
-int lbl_803EA8F0[2] = {2, -1};
-int lbl_803EA8F8[2] = {4, -1};
-int lbl_803EA900[2] = {3, -1};
-int lbl_803EA908[2] = {19, -1};
-int lbl_803EA910[2] = {20, -1};
-int lbl_803EA918[2] = {18, -1};
-Block_80096954 *lbl_803EA920 = 0;
-int lbl_803EA924[2] = {19, 56};
-float lbl_803EA92C = 0.5f;
-unsigned char lbl_803EA930 = 1;
-float lbl_803EA934 = 6.0f;
-float lbl_803EA938 = 1.0f;
-unsigned char lbl_803EA93C = 0;
-unsigned char lbl_803EA93D = 1;
-float lbl_803EA940 = 0.75f;
-unsigned char lbl_803EA944 = 0;
-Block_8009AB34 *lbl_803EA948 = 0;
-float lbl_803EA94C = 2.0f;
-float lbl_803EA950 = 0.5f;
-float lbl_803EA954 = 4.0f;
-float lbl_803EA958 = 1.0f;
-float lbl_803EA95C = 4.0f;
-float lbl_803EA960 = 1.0f;
-float lbl_803EA964 = 4.0f;
-float lbl_803EA968 = 1.0f;
-float lbl_803EA96C = 2.0f;
-float lbl_803EA970 = 1.0f;
-float lbl_803EA974 = 2.0f;
-float lbl_803EA978 = 0.75f;
-float lbl_803EA97C = 4.0f;
-float lbl_803EA980 = 1.0f;
-Block_8009B720 *lbl_803EA984[2] = {0, 0};
-unsigned char lbl_803EA98C = 0;
-int lbl_803EA990 = -1;
-char lbl_803EA994[7] = "Replay";
-unsigned char lbl_803EA99B = 0;
-int lbl_803EA99C = -1398101;
-int lbl_803EA9A0 = 1398101;
-int lbl_803EA9A4 = 5126371;
-Block_8009D474 *lbl_803EA9A8 = 0;
-float lbl_803EA9AC = 9.5f;
-float lbl_803EA9B0 = 5.0f;
-float lbl_803EA9B4 = 10.0f;
-float lbl_803EA9B8 = -6.0f;
-float lbl_803EA9BC = 90.0f;
-float lbl_803EA9C0 = 0.5f;
-float lbl_803EA9C4 = 15.0f;
-float lbl_803EA9C8 = 2.0f;
-float lbl_803EA9CC = 2.0f;
-int lbl_803EA9D0 = 392;
-int lbl_803EA9D4 = 12;
-int lbl_803EA9D8 = 255;
-int lbl_803EA9DC = 0;
-unsigned char lbl_803EA9E0 = 0;
-LivePlayPhase *lbl_803EA9E4 = &lbl_803EC900;
-void **lbl_803EA9E8 = 0;
-unsigned int lbl_803EA9EC = 0;
-unsigned char lbl_803EA9F0 = 0;
-void *lbl_803EA9F4 = 0;
-unsigned char lbl_803EA9F8 = 0;
-AnimStateHandlers_t lbl_803EA9FC = {11, lbl_8030EFB4};
-float lbl_803EAA04 = 2.0f;
-float lbl_803EAA08 = 7.0f;
-float lbl_803EAA0C = 80.0f;
-float lbl_803EAA10 = 30.0f;
-unsigned int lbl_803EAA14 = 0x40;
-unsigned char lbl_803EAA18 = 4;
-void (*lbl_803EAA1C[2])(int team) = {GamebreakerApplyOffense, GamebreakerApplyDefense};
-void (*lbl_803EAA24[2])(int team) = {GamebreakerUpdateOffense, GamebreakerUpdateDefense};
-void (*lbl_803EAA2C[2])(int team) = {GamebreakerRemoveOffense, GamebreakerRemoveDefense};
-int lbl_803EAA34[2] = {0, 0};
-int lbl_803EAA3C[2] = {8, -8};
-int lbl_803EAA44[2] = {0, 0};
-unsigned char lbl_803EAA4C = 0;
-unsigned char lbl_803EAA4D = 0;
-unsigned char lbl_803EAA4E = 0;
-unsigned char lbl_803EAA4F = 0;
-unsigned char lbl_803EAA50 = 0;
-unsigned char lbl_803EAA51 = 0;
-float lbl_803EAA54 = 1.15f;
-float lbl_803EAA58 = 1.0f;
-float lbl_803EAA5C = 1.0f;
-float lbl_803EAA60 = 1.0f;
-float lbl_803EAA64 = 1.0f;
-float lbl_803EAA68 = 1.0f;
-float lbl_803EAA6C = 1.0f;
-float lbl_803EAA70 = 1.15f;
-float lbl_803EAA74 = 1.0f;
-float lbl_803EAA78 = 1.0f;
-float lbl_803EAA7C = 1.0f;
-float lbl_803EAA80 = 1.0f;
-unsigned char lbl_803EAA84 = 0;
-unsigned char lbl_803EAA85 = 0;
-Block_800AACD4 *lbl_803EAA88 = 0;
-GameEndPhase *lbl_803EAA8C = &lbl_803EC904;
-int lbl_803EAA90 = 0;
-unsigned int lbl_803EAA94 = 0;
-unsigned char lbl_803EAA98 = 0;
-unsigned char lbl_803EAA99 = 0;
-unsigned char lbl_803EAA9A = 0;
-unsigned int lbl_803EAA9C = 0;
-Table_800AA80C *lbl_803EAAA0 = &lbl_802D810C;
-int lbl_803EAAA4 = 0;
-float lbl_803EAAA8 = -0.25f;
-float lbl_803EAAAC = -0.25f;
-float lbl_803EAAB0 = -0.25f;
-float lbl_803EAAB4 = -0.25f;
-Block_800ABD1C *lbl_803EAAB8 = 0;
-float lbl_803EAABC = 1.5f;
-float lbl_803EAAC0 = 0.8f;
-float lbl_803EAAC4 = 1.1f;
-float lbl_803EAAC8 = 2.0f;
-unsigned short lbl_803EAACC[3] = {0x3C, 0x19, 0xA};
-Block_800AD634 *lbl_803EAAD4 = 0;
-unsigned char lbl_803EAAD8[4] = {0, 0, 1, 0};
-unsigned char lbl_803EAADC[4] = {0, 1, 0, 0};
-AnimStateHandlers_t lbl_803EAAE0 = {6, lbl_8030F51C};
-unsigned char lbl_803EAAE8 = 0;
-unsigned char lbl_803EAAE9 = 0;
-int lbl_803EAAEC = 0;
-unsigned char lbl_803EAAF0 = 0;
-unsigned char lbl_803EAAF1 = 0;
-Block_800AEB1C *lbl_803EAAF4 = 0;
-int lbl_803EAAF8[2] = {31, 33};
-void *lbl_803EAB00 = 0;
-unsigned char lbl_803EAB04 = 0;
-int lbl_803EAB08 = 4;
-Block_800AFCB8 *lbl_803EAB0C = 0;
-unsigned char lbl_803EAB10[4] = {0x1B, 0x44, 1, 0x1F};
-Block_800B0CFC *lbl_803EAB14 = 0;
-int lbl_803EAB18 = 255;
-int *lbl_803EAB1C = 0;
-Block_800B21D0 *lbl_803EAB20 = 0;
-int lbl_803EAB24 = 0;
-int lbl_803EAB28 = 25;
-unsigned char lbl_803EAB2C = 0;
-unsigned char lbl_803EAB2D = 0;
-int lbl_803EAB30 = 0;
-Block_800B3660 *lbl_803EAB34 = 0;
-PlayCallPhase *lbl_803EAB38 = &lbl_803EC908;
-AnimStateHandlers_t lbl_803EAB3C = {248, lbl_8030FB60};
-unsigned char lbl_803EAB44 = 0xA;
-float lbl_803EAB48 = 2.0f;
-float lbl_803EAB4C = 0.75f;
-float lbl_803EAB50 = 0.2f;
-float lbl_803EAB54 = 0.5f;
-unsigned char lbl_803EAB58 = 8;
-unsigned char lbl_803EAB59 = 1;
-unsigned char lbl_803EAB5A = 1;
-float lbl_803EAB5C = 80.0f;
-Block_800B62D8 *lbl_803EAB60 = 0;
-unsigned char lbl_803EAB64 = 0x3C;
-unsigned char lbl_803EAB65 = 0x78;
-short lbl_803EAB66 = 4;
-short lbl_803EAB68 = 100;
-short lbl_803EAB6A = 10;
-short lbl_803EAB6C = 0;
-float lbl_803EAB70 = 6.0f;
-unsigned char lbl_803EAB74 = 0;
-Block_800B95B4 *lbl_803EAB78 = 0;
-unsigned char lbl_803EAB7C = 0;
-unsigned char lbl_803EAB7D = 0;
-unsigned char lbl_803EAB7E = 0;
-int lbl_803EAB80 = -1;
-PostPlayPhase *lbl_803EAB84 = &lbl_803EC90C;
-Block_800BA3F0 *lbl_803EAB88 = 0;
-int lbl_803EAB8C = 15;
-PreGamePhase *lbl_803EAB90 = &lbl_803EC910;
-unsigned char lbl_803EAB94 = 0;
-unsigned char lbl_803EAB95 = 0;
-unsigned char lbl_803EAB96 = 1;
-unsigned int lbl_803EAB98 = 0;
-unsigned int lbl_803EAB9C = 0;
-unsigned char lbl_803EABA0 = 0;
-unsigned char lbl_803EABA1 = 0;
-unsigned char lbl_803EABA2 = 0;
-unsigned char lbl_803EABA3 = 0;
-PreSnapPhase *lbl_803EABA4 = &lbl_803EC914;
-Block_800BFAD0 *lbl_803EABA8 = 0;
-float lbl_803EABAC[2] = {0.0f, 0.0f};
-unsigned char lbl_803EABB4 = 0;
-unsigned char lbl_803EABB5 = 0xA;
-unsigned char lbl_803EABB6 = 0xA;
-unsigned char lbl_803EABB7 = 0x3C;
-unsigned char lbl_803EABB8 = 0;
-unsigned char lbl_803EABB9 = 0;
-float lbl_803EABBC = 70000.0f;
-float lbl_803EABC0 = 0.9f;
-float lbl_803EABC4 = 0.9f;
-float lbl_803EABC8 = 50000.0f;
-float lbl_803EABCC = 0.9f;
-float lbl_803EABD0 = 0.9f;
-unsigned char lbl_803EABD4 = 0;
-unsigned char lbl_803EABD5 = 0;
-float lbl_803EABD8 = 35.0f;
-float lbl_803EABDC = 2.0f;
-float lbl_803EABE0 = 9.0f;
-int lbl_803EABE4 = 0;
-unsigned char lbl_803EABE8 = 0;
-short lbl_803EABEA = 100;
-float lbl_803EABEC = 0.5f;
-float lbl_803EABF0 = 0.9f;
-float lbl_803EABF4 = 5.0f;
-unsigned int lbl_803EABF8 = 0x50;
-float lbl_803EABFC = 100.0f;
-float lbl_803EAC00 = 70.0f;
-float lbl_803EAC04 = 110.0f;
-float lbl_803EAC08 = 3.0f;
-float lbl_803EAC0C = 1.0f;
-float lbl_803EAC10 = 15.0f;
-float lbl_803EAC14 = 0.6f;
-float lbl_803EAC18 = 5.0f;
-float lbl_803EAC1C = 45.0f;
-float lbl_803EAC20 = 1.0f;
-float lbl_803EAC24 = 1.0f;
-float lbl_803EAC28 = 1.0f;
-float lbl_803EAC2C = 4.0f;
-float lbl_803EAC30 = 25.0f;
-float lbl_803EAC34 = 900.0f;
-float lbl_803EAC38 = 16.0f;
-Block_800C9D6C *lbl_803EAC3C = 0;
-unsigned char lbl_803EAC40 = 0xA;
-unsigned char lbl_803EAC41 = 0xA;
-Table_80089904 *lbl_803EAC44 = 0;
-int lbl_803EAC48 = 0;
-unsigned char lbl_803EAC4C = 0;
-FieldPoint_t lbl_803EAC50 = {0.0f, 0.0f};
-int lbl_803EAC58 = 0;
-int lbl_803EAC5C = 0;
-float lbl_803EAC60 = 1.0f;
-unsigned char lbl_803EAC64 = 0;
-unsigned char lbl_803EAC65 = 0;
-float lbl_803EAC68 = 1.8f;
-float lbl_803EAC6C = 1.4f;
-float lbl_803EAC70 = 2.0f;
-float lbl_803EAC74 = 45.0f;
-float lbl_803EAC78 = 1.75f;
-float lbl_803EAC7C = 3.0625f;
-float lbl_803EAC80 = 115.0f;
-float lbl_803EAC84 = 0.0f;
-float lbl_803EAC88 = 0.0f;
-unsigned char lbl_803EAC8C = 1;
-float lbl_803EAC90 = 0.7f;
-int lbl_803EAC94 = 0;
+int _PlayerAnim_iUnused = 0;
+void *_PlayerAnim_pPreloadBuffer = 0;
+float _PlayerAnim_fC018MinValue = 0.49f;
+float _PlayerAnim_fC003MinValue = 0.39f;
+unsigned char _Anms_bSavedTrails = 0;
+unsigned char _Anms_bOverlayBusy = 0;
+unsigned char _Anms_bPauseBlocked = 0;
+unsigned char _Anms_bHudIconsHidden = 0;
+unsigned char _Anms_bPlayersPushed = 0;
+int _Anms_iOutlineCount = 0;
+unsigned char _Anms_bEndRequested = 0;
+int _Anms_iCastFacingFlip = 0;
+unsigned int _Anms_uSceneFrames = 0;
+unsigned char _Anms_bForceNoCollision = 0;
+unsigned char _Anms_bCastScaled = 0;
+float _Anms_fMinBallSpeed = 0.0095f;
+AnmsQueueEntry_t *_Anms_pQueue = 0;
+int _Anms_aQbSlots[2] = {0, -1};
+int _Anms_aHbSlots[2] = {1, -1};
+int _Anms_aFbSlots[2] = {2, -1};
+int _Anms_aTeSlots[2] = {4, -1};
+int _Anms_aWrSlots[2] = {3, -1};
+int _Anms_aKSlots[2] = {19, -1};
+int _Anms_aPSlots[2] = {20, -1};
+int _Anms_aSsSlots[2] = {18, -1};
+AnimPlaybackSys_t *_AnimPlayback_pSys = 0;
+int _AnimPlayback_aiSlotBase[2] = {19, 56};
+float _CatchAnim_fPassScoreBonus = 0.5f;
+unsigned char _Catch_bEvenParity = 1;
+float _PlyrReach_fBlendFrames = 6.0f;
+float _PlyrReach_fWristRaise = 1.0f;
+unsigned char _PlyrReach_bEnabled = 0;
+unsigned char _CatchAnim_bFilterOffensePass = 1;
+float _CatchAnim_fPassReachScale = 0.75f;
+unsigned char _CatchAnim_uExtraDelay = 0;
+Block_8009AB34 *_CatchUp_pState = 0;
+float _CatchUp_fUnusedOtherScale1 = 2.0f;
+float _CatchUp_fUnusedOwnScale1 = 0.5f;
+float _CatchUp_fFumbleOtherScale = 4.0f;
+float _CatchUp_fFumbleOwnScale = 1.0f;
+float _CatchUp_fDefendBallOtherScale = 4.0f;
+float _CatchUp_fDefendBallOwnScale = 1.0f;
+float _CatchUp_fDelayOtherScale = 4.0f;
+float _CatchUp_fDelayOwnScale = 1.0f;
+float _CatchUp_fTargetRollOtherScale = 2.0f;
+float _CatchUp_fTargetRollOwnScale = 1.0f;
+float _CatchUp_fContactOtherScale = 2.0f;
+float _CatchUp_fContactOwnScale = 0.75f;
+float _CatchUp_fUnusedOtherScale2 = 4.0f;
+float _CatchUp_fUnusedOwnScale2 = 1.0f;
+Block_8009B720 *_Celebration_apBlocks[2] = {0, 0};
+unsigned char _Celebration_bUnusedFlag = 0;
+int _Celebration_iReplayChannel = -1;
+char _Celebration_szReplay[7] = "Replay";
+unsigned char _Celebration_bReplayPrompt = 0;
+int _PlyrTrack_iMinTurnYaw = -1398101;
+int _PlyrTrack_iMaxTurnYaw = 1398101;
+int _PlyrTrack_iLookLimit = 5126371;
+Block_8009D474 *_GameClock_pState = 0;
+float _DefCover_fDeepZoneNear = 9.5f;
+float _DefCover_fShortZoneGoalMargin = 5.0f;
+float _DefCover_fShortZoneDepth = 10.0f;
+float _DefCover_fShortZoneNear = -6.0f;
+float _DefPred_fEarlyEngageFrames = 90.0f;
+float _DefPred_fEarlyBallChanceScale = 0.5f;
+float _DefPred_fLooseBallRange = 15.0f;
+float _DefPred_fLooseBallDefChance = 2.0f;
+float _DefPred_fLooseBallOffWeight = 2.0f;
+int _DefPred_iReactRollRange = 392;
+int _DefPred_iReactMinChance = 12;
+int _DefPred_iReactMaxChance = 255;
+int _DefPred_aDependencies = 0;
+unsigned char _DefPred_bShowAlerts = 0;
+LivePlayPhase *gLivePlayPhase = &_LivePlay_sPhase;
+void **_LivePlay_pPadHandlers = 0;
+unsigned int _PlayResult_uEventBits = 0;
+unsigned char _Stadium_bResOpen = 0;
+void *_Stadium_pResDevice = 0;
+unsigned char _Stadium_bCamPastEndLine = 0;
+AnimStateHandlers_t gPlyrOverlayAnimHandlers = {11, _PlyrOverlayAnim_apHandlers};
+float _DefReact_fTurnMinDist = 2.0f;
+float _DefReact_fTurnMaxDist = 7.0f;
+float _DefReact_fTurnMaxAngle = 80.0f;
+float _DefReact_fFacingTargetAngle = 30.0f;
+unsigned int _DefReact_uInRangeDistSqr = 0x40;
+unsigned char _Gamebreaker_uOffenseLevel11 = 4;
+void (*_Gamebreaker_apApplyFns[2])(int team) = {GamebreakerApplyOffense, GamebreakerApplyDefense};
+void (*_Gamebreaker_apUpdateFns[2])(int team) = {GamebreakerUpdateOffense, GamebreakerUpdateDefense};
+void (*_Gamebreaker_apRemoveFns[2])(int team) = {GamebreakerRemoveOffense, GamebreakerRemoveDefense};
+int _Gamebreaker_aiUnusedPair[2] = {0, 0};
+int _Gamebreaker_aiLeadLevels[2] = {8, -8};
+int _Gamebreaker_aiSavedState[2] = {0, 0};
+unsigned char _Gamebreaker_uActiveTeam = 0;
+unsigned char _Gamebreaker_bCutscenePlaying = 0;
+unsigned char _Gamebreaker_bSavedTrails = 0;
+unsigned char _Gamebreaker_bCinemaStarted = 0;
+unsigned char _Gamebreaker_uCinemaSide = 0;
+unsigned char _Gamebreaker_bForceEnabled = 0;
+float _Gamebreaker_fOffBoostRating4 = 1.15f;
+float _Gamebreaker_fOffBoostRating3 = 1.0f;
+float _Gamebreaker_fOffBoostRating0 = 1.0f;
+float _Gamebreaker_fOffBoostRating6 = 1.0f;
+float _Gamebreaker_fOffBoostRating1 = 1.0f;
+float _Gamebreaker_fOffBoostRating2 = 1.0f;
+float _Gamebreaker_fOffBoostRating7 = 1.0f;
+float _Gamebreaker_fDefBoostRating4 = 1.15f;
+float _Gamebreaker_fDefBoostRating8 = 1.0f;
+float _Gamebreaker_fDefBoostRating0 = 1.0f;
+float _Gamebreaker_fDefBoostRating5 = 1.0f;
+float _Gamebreaker_fDefBoostRating9 = 1.0f;
+unsigned char _GamebreakerScene_bQueued = 0;
+unsigned char _GamebreakerScene_bStarted = 0;
+GameEndState_t *_GameEnd_pState = 0;
+GameEndPhase *gGameEndPhase = &lbl_803EC904;
+int _GameEnd_iSceneIndex = 0;
+unsigned int _GameEnd_uBufferIndex = 0;
+unsigned char _GameEnd_bSingleBuffer = 0;
+unsigned char _GameEnd_bStoryScene = 0;
+unsigned char _GameEnd_bFeatAwardsShowing = 0;
+unsigned int _GameEnd_uFeatIndex = 0;
+GameEndScene_t *_GameEnd_pDefaultScenes = &_GameEnd_sDefaultScene;
+int _GameEnd_iUnused = 0;
+float _GameSkill_fLevel0Scale18 = -0.25f;
+float _GameSkill_fLevel0Scale1C = -0.25f;
+float _GameSkill_fLevel0Scale20 = -0.25f;
+float _GameSkill_fLevel0Scale24 = -0.25f;
+GameSkillState_t *_GameSkill_pState = 0;
+float _GameSkill_fLevel0Factor = 1.5f;
+float _GameSkill_fUnusedScaleA = 0.8f;
+float _GameSkill_fUnusedScaleB = 1.1f;
+float _GameSkill_fMoveDelayScale = 2.0f;
+unsigned short _GameSkill_auTackleTurnLimit[3] = {0x3C, 0x19, 0xA};
+GamePlayState_t *_GamePlay_pState = 0;
+unsigned char _PlyrHand_auPoseIndex[4] = {0, 0, 1, 0};
+unsigned char _PlyrHand_auAnimIndex[4] = {0, 1, 0, 0};
+AnimStateHandlers_t gPlyrHandAnimHandlers = {6, _PlyrHand_apHandlers};
+unsigned char _GameTip_bPending = 0;
+unsigned char _GameTip_bOpen = 0;
+int _GameTip_iPendingIndex = 0;
+unsigned char _GameTip_bSuppressed = 0;
+unsigned char _GameTip_bResetHistory = 0;
+HotRouteState_t *_HotRt_pState = 0;
+int _HotRt_aiRouteCmds[2] = {31, 33};
+void *_ResHold_pList = 0;
+unsigned char _PlyrIK_bInitialized = 0;
+int _PlyrIK_iSolveIterations = 4;
+CallbackListState_t *_CallbackList_pState = 0;
+unsigned char _PlayMotion_auBlockingCmds[4] = {0x1B, 0x44, 1, 0x1F};
+PlayMotionState_t *_PlayMotion_pState = 0;
+int _GameEvent_iMonitor = 255;
+int *_Overtime_pState = 0;
+PenaltyState_t *_PenaltyCall_pState = 0;
+int _PenaltyCall_iFoulSerial = 0;
+int _PlayCall_iShownClock = 25;
+unsigned char _PlayCall_bResumeClockPending = 0;
+unsigned char _PlayCall_bClockHeld = 0;
+int _PlayCall_iLastHuddleScene = 0;
+PlayCallState_t *_PlayCall_pState = 0;
+PlayCallPhase *gPlayCallPhase = &lbl_803EC908;
+AnimStateHandlers_t gPlyrAnimHandlers = {248, _PlyrAnim_apHandlers};
+unsigned char _PlyrCtrl_uLeadFrames = 0xA;
+float _PlyrCtrl_fSwitchFarScale = 2.0f;
+float _PlyrCtrl_fSwitchNearScale = 0.75f;
+float _PlyrCtrl_fSwitchAheadWeight = 0.2f;
+float _PlyrCtrl_fSwitchDirBlend = 0.5f;
+unsigned char _PlyrCtrl_uHoldFrames = 8;
+unsigned char _PlyrCtrl_bFirstSideMove = 1;
+unsigned char _PlyrCtrl_bSecondSideMove = 1;
+float _PlyrCtrl_fSideMoveAngle = 80.0f;
+PlyrCtrlState_t *_PlyrCtrl_pState = 0;
+unsigned char _PlyrCtrl_uPursuitMinAngle = 0x3C;
+unsigned char _PlyrCtrl_uPursuitMaxAngle = 0x78;
+short _PlyrCtrl_iPursuitMinDist = 4;
+short _PlyrCtrl_iPursuitMaxDist = 100;
+short _PlyrCtrl_iPursuitAngleSlack = 10;
+short _PlyrCtrl_iPursuitRangeSlack = 0;
+float _PlyrCtrl_fUnused = 6.0f;
+unsigned char _FieldFx_bActive = 0;
+PostPlayState_t *_PostPlay_pState = 0;
+unsigned char _PostPlay_bAutoReplayStarted = 0;
+unsigned char _PostPlay_bAutoReplayEnabled = 0;
+unsigned char _PostPlay_bReplayPrompted = 0;
+int _PostPlay_iReplayChannel = -1;
+PostPlayPhase *gPostPlayPhase = &lbl_803EC90C;
+PracticeState_t *_Practice_pState = 0;
+int _Practice_iUnused = 15;
+PreGamePhase *gPreGamePhase = &lbl_803EC910;
+unsigned char _PreGame_bIntroDone = 0;
+unsigned char _PreGame_uSceneIndex = 0;
+unsigned char _PreGame_uLoadParity = 1;
+unsigned int _PreGame_uUsedPlayersTeam0 = 0;
+unsigned int _PreGame_uUsedPlayersTeam1 = 0;
+unsigned char _PreGame_bNextAudioPosted = 0;
+unsigned char _PreGame_uTeamToggle = 0;
+unsigned char _PreGame_bOutroFadeStarted = 0;
+unsigned char _PreGame_bIntroTipShown = 0;
+PreSnapPhase *gPreSnapPhase = &lbl_803EC914;
+PreSnapState_t *_PreSnap_pState = 0;
+float _PreSnap_afMenuTimer[2] = {0.0f, 0.0f};
+unsigned char _PreSnap_bPlayButtonPressed = 0;
+unsigned char _PreSnap_uRumbleOnTime = 0xA;
+unsigned char _PreSnap_uRumbleOffTime = 0xA;
+unsigned char _PreSnap_uRumbleDuration = 0x3C;
+unsigned char _GameRestart_bRestarted = 0;
+unsigned char _GameRestart_bInProgress = 0;
+float _PlyrSwing_fSwing9SwayScale = 70000.0f;
+float _PlyrSwing_fSwing9TiltScale = 0.9f;
+float _PlyrSwing_fSwing9Damping = 0.9f;
+float _PlyrSwing_fSwing5SwayScale = 50000.0f;
+float _PlyrSwing_fSwing5TiltScale = 0.9f;
+float _PlyrSwing_fSwing5Damping = 0.9f;
+unsigned char _GameBreak_bPauseRequested = 0;
+unsigned char _GameBreak_bFullReset = 0;
+float _PlyrContact_fWallFacingAngle = 35.0f;
+float _PlyrContact_fWallReach = 2.0f;
+float _PlyrContact_fWallReachLong = 9.0f;
+int _FieldFx_iIndex = 0;
+unsigned char _FieldFx_bIndexSet = 0;
+short _PlyrContact_iSlipRatingMax = 100;
+float _PlyrContact_fSlipFallChance = 0.5f;
+float _PlyrContact_fSlipStumbleChance = 0.9f;
+float _PlyrContact_fBallNearRange = 5.0f;
+unsigned int _PlyrContact_uTackleChanceDivisor = 0x50;
+float _PlyrContact_fEvenHitMaxAngle = 100.0f;
+float _PlyrContact_fEvenHitSideMinAngle = 70.0f;
+float _PlyrContact_fEvenHitSideMaxAngle = 110.0f;
+float _PlyrContact_fEvenHitSidelineMargin = 3.0f;
+float _PlyrContact_fStripChance = 1.0f;
+float _PlyrContact_fWallQueryAngle = 15.0f;
+float _PlyrContact_fWallQueryValue = 0.6f;
+float _PlyrContact_fWallSidelineMargin = 5.0f;
+float _PlyrContact_fBallApproachAngle = 45.0f;
+float _PlyrContact_fTackleRangeScale = 1.0f;
+float _PlyrContact_fDiveSpeedScale = 1.0f;
+float _PlyrContact_fDiveReachScale = 1.0f;
+float _FocusSlots_fAheadBonus = 4.0f;
+float _FocusSlots_fSlottedBonus = 25.0f;
+float _FocusSlots_fFlaggedPenalty = 900.0f;
+float _FocusSlots_fStatePenalty = 16.0f;
+Block_800C9D6C *_FocusSlots_pState = 0;
+unsigned char _FocusSlots_uRumbleOnTime = 0xA;
+unsigned char _FocusSlots_uRumbleOffTime = 0xA;
+Table_80089904 *_PlyrTurnAnim_pTable = 0;
+int _PlyrTurnAnim_iState = 0;
+unsigned char _PlyrTurnAnim_bMirror = 0;
+FieldPoint_t _PlyrTurnAnim_sTarget = {0.0f, 0.0f};
+int _PlyrTurnAnim_iTargetAngle = 0;
+int _PlyrTurnAnim_iTurnDelta = 0;
+float _PlyrTurnAnim_fSpeedRatio = 1.0f;
+unsigned char _PlyrTurnAnim_bBeyond = 0;
+unsigned char _PlyrTurnAnim_bNoDrift = 0;
+float _PlyrTurnAnim_fInPlaceTime = 1.8f;
+float _PlyrTurnAnim_fToTargetTime = 1.4f;
+float _PlyrTurnAnim_fFramesPerStep = 2.0f;
+float _PlyrContactCmd_fWallAngle = 45.0f;
+float _PlyrContact_fSpanMargin = 1.75f;
+float _PlyrContactCmd_fWallReach = 3.0625f;
+float _PlyrContactCmd_fPlayAngle = 115.0f;
+float _PlyrContactCmd_fAnchorPush = 0.0f;
+float _PlyrContactCmd_fAnchorPushKind2 = 0.0f;
+unsigned char _PlyrContactCmd_bWallDetourCheck = 1;
+float _PlyrContactCmd_fWallDetourRatio = 0.7f;
+int _PlyrContactCmd_iUnused = 0;
 
 /* .data 0x802D7094-0x802DA864, defined in address order. Neutral address labels. The camera shot
    records, their lists and the defense-name table are read by no code in this build. */
@@ -38058,7 +38058,7 @@ void CamInterpUpdateLinear(CamInterp_t *pInterp, int steps);
 void CamInterpUpdateSnap(CamInterp_t *pInterp, int steps);
 }
 
-struct Shot_802D87CC {
+struct PostPlayCamShot_t {
     float mValues[14];
     CamInterpFunc_t mpInterp[4];
     unsigned int mWords[4];
@@ -38066,18 +38066,18 @@ struct Shot_802D87CC {
     int mTail[2];
 };
 
-struct Shot_802D8840 {
+struct PostPlayCamShotB_t {
     float mValues[14];
     CamInterpFunc_t mpInterp[4];
     int mTail[5];
 };
 
-struct ShotEntry_802D8830 {
+struct PostPlayCamShotEntry_t {
     int mKind;
     void *mpShot;
 };
 
-struct Shot_802D9E9C {
+struct CamPath_t {
     float mValues[29];
     CamInterpFunc_t mpInterp[3];
     int mTail[5];
@@ -38089,25 +38089,25 @@ struct Record_802DA7C8 {
     int mTail[6];
 };
 
-AnimFileBufferDef_t lbl_802D7094[5] = {{0xA000, 0, {0, 0}, 0}, {0xA000, 0, {0, 0}, 0}, {0x3000, 0, {0, 0}, 0}, {0x1800, 0, {0, 0}, 0}, {0x1800, 0, {0, 0}, 0}};
-AnimFileConfig_t lbl_802D70D0 = {0, 1, 0xF, 5, 8, 0, 0, 2, lbl_802D7094};
-AnimFileBufferDef_t lbl_802D70E8[7] = {{0xF000, 0, {0, 0}, 0}, {0xF000, 0, {0, 0}, 0}, {0x1800, 0, {0, 0}, 0}, {0x1800, 0, {0, 0}, 0}, {0x1800, 0, {0, 0}, 0}, {0x3C00, 0, {0, 0}, 0}, {0x3C00, 0, {0, 0}, 0}};
-AnimFileConfig_t lbl_802D713C = {0, 1, 0x1E, 7, 0x36, 0, 0, 2, lbl_802D70E8};
-int lbl_802D7154[30] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29};
-int lbl_802D71CC[3] = {21, 5, 1};
-Entry_802D71D8 lbl_802D71D8[17] = {81, 0, 0, 64, 1, 0, 72, 1, 0, 73, 1, 0, 78, 0, 0, 79, 0, 0, 80, 0, 0, 65, 1, 0, 66, 1, 0, 67, 1, 0, 68, 1, 0, 69, 1, 0, 70, 1, 0, 74, 1, 0, 82, 1, 0, 75, 1, 0, -1, 0, 0};
-Vector_80039F5C lbl_802D72A4 = {0.0f, 0.0f, 0.0f};
-Vector_80039F5C lbl_802D72B0 = {0.0f, 0.0f, 0.0f};
-State_802D72BC lbl_802D72BC = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-Entry_8009B87C lbl_802D72C8 = {PlayResultSeqStart, AnmsCelebUpdate, AnmsCelebStop, (float (*)(int *))AnmsCelebGetTime};
-Record_80093E4C lbl_802D72D8[14] = {0, 105, 0, 0, 0, 0, 0, 1, 103, 0, 0, 0, 0, 0, 2, 111, 0, 0, 0, 0, 0, 3, 122, 0, 0, 0, 0, 0, 4, 102, 0, 0, 0, 0, 0, 5, 106, 0, 0, 0, 0, 0, 6, 100, 0, 0, 0, 0, 0, 7, 121, 0, 0, 0, 0, 0, 8, 109, 0, 0, 0, 0, 0, 9, 104, 0, 0, 0, 0, 0, 10, 108, 0, 0, 0, 0, 0, 11, 101, 0, 0, 0, 0, 0, 12, 110, 0, 0, 0, 0, 0, 13, 107, 0, 0, 0, 0, 0};
-Record_80093E4C lbl_802D73B8[66] = {0, 7, 0, 0, 0, 0, 0, 1, 8, 0, 0, 0, 0, 0, 2, 13, 0, 0, 0, 0, 0, 3, 14, 0, 0, 0, 0, 0, 4, 9, 0, 0, 0, 0, 0, 5, 10, 0, 0, 0, 0, 0, 6, 11, 0, 0, 0, 0, 0, 7, 12, 0, 0, 0, 0, 0, 8, 31, 0, 0, 0, 0, 0, 9, 59, 0, 0, 0, 0, 0, 10, 34, 0, 0, 0, 0, 0, 11, 33, 0, 0, 0, 0, 0, 12, 19, 0, 0, 0, 0, 0, 13, 32, 0, 0, 0, 0, 0, 14, 15, 0, 0, 0, 0, 0, 15, 16, 0, 0, 0, 0, 0, 16, 30, 0, 0, 0, 0, 0, 17, 21, 0, 0, 0, 0, 0, 18, 27, 0, 0, 0, 0, 0, 19, 28, 0, 0, 0, 0, 0, 20, 26, 0, 0, 0, 0, 0, 21, 23, 0, 0, 0, 0, 0, 22, 22, 0, 0, 0, 0, 0, 23, 24, 0, 0, 0, 0, 0, 24, 25, 0, 0, 0, 0, 0, 25, 18, 0, 0, 0, 0, 0, 26, 29, 0, 0, 0, 0, 0, 27, 117, 0, 0, 0, 0, 0, 28, 41, 0, 0, 0, 0, 0, 29, 50, 0, 0, 0, 0, 0, 30, 58, 0, 0, 0, 0, 0, 31, 54, 0, 0, 0, 0, 0, 32, 61, 0, 0, 0, 0, 0, 34, 43, 0, 0, 0, 0, 0, 34, 43, 0, 0, 0, 0, 0, 35, 44, 0, 0, 0, 0, 0, 36, 48, 0, 0, 0, 0, 0, 37, 35, 0, 0, 0, 0, 0, 38, 36, 0, 0, 0, 0, 0, 39, 60, 0, 0, 0, 0, 0, 40, 42, 0, 0, 0, 0, 0, 41, 47, 0, 0, 0, 0, 0, 42, 49, 0, 0, 0, 0, 0, 43, 63, 0, 0, 0, 0, 0, 44, 64, 0, 0, 0, 0, 0, 45, 45, 0, 0, 0, 0, 0, 46, 37, 0, 0, 0, 0, 0, 47, 38, 0, 0, 0, 0, 0, 48, 39, 0, 0, 0, 0, 0, 49, 40, 0, 0, 0, 0, 0, 50, 55, 0, 0, 0, 0, 0, 51, 56, 0, 0, 0, 0, 0, 52, 57, 0, 0, 0, 0, 0, 53, 52, 0, 0, 0, 0, 0, 54, 46, 0, 0, 0, 0, 0, 55, 116, 0, 0, 0, 0, 0, 56, 51, 0, 0, 0, 0, 0, 57, 1, 0, 0, 0, 0, 0, 58, 2, 0, 0, 0, 0, 0, 59, 120, 0, 0, 0, 0, 0, 60, 119, 0, 0, 0, 0, 0, 61, 3, 0, 0, 0, 0, 0, 62, 4, 0, 0, 0, 0, 0, 63, 5, 0, 0, 0, 0, 0, 64, 6, 0, 0, 0, 0, 0, 65, 118, 0, 0, 0, 0, 0};
-Record_80093E4C lbl_802D77D8[3] = {0, 124, 0, 0, 0, 0, 0, 1, 999, 0, 0, 0, 0, 0, 2, 123, 0, 0, 0, 0, 0};
-Record_80093E4C lbl_802D7808[13] = {0, 125, 0, 0, 0, 0, 0, 1, 126, 0, 0, 0, 0, 0, 2, 127, 0, 0, 0, 0, 0, 3, 128, 0, 0, 0, 0, 0, 4, 129, 0, 0, 0, 0, 0, 5, 130, 0, 0, 0, 0, 0, 6, 131, 0, 0, 0, 0, 0, 7, 132, 0, 0, 0, 0, 0, 8, 133, 0, 0, 0, 0, 0, 9, 134, 0, 0, 0, 0, 0, 10, 135, 0, 0, 0, 0, 0, 11, 136, 0, 0, 0, 0, 0, 12, 137, 0, 0, 0, 0, 0};
-Record_80093FD4 lbl_802D78D8[13] = {125, 511, 32767, 126, 511, 32767, 127, 511, 32767, 128, 511, 32767, 129, 511, 32767, 130, 511, 32767, 131, 511, 32767, 132, 511, 32767, 133, 511, 32767, 134, 511, 507, 135, 511, 507, 136, 511, 507, 137, 504, 32767};
-int lbl_802D7974[5][5] = {0, 1, 2, -1, -1, 3, 4, 5, 6, 7, 8, -1, -1, -1, -1, 9, 10, 11, -1, -1, 12, -1, -1, -1, -1};
-unsigned int lbl_802D79D8[14] = {0, 0x21, 0x21, 0x21, 0, 0x21, 0, 0, 0x21, 0, 0, 0, 0, 0};
-Script_802D7A10 lbl_802D7A10[6] = {
+AnimFileBufferDef_t _PlayerAnim_aFrontEndBuffers[5] = {{0xA000, 0, {0, 0}, 0}, {0xA000, 0, {0, 0}, 0}, {0x3000, 0, {0, 0}, 0}, {0x1800, 0, {0, 0}, 0}, {0x1800, 0, {0, 0}, 0}};
+AnimFileConfig_t _PlayerAnim_sFrontEndFileConfig = {0, 1, 0xF, 5, 8, 0, 0, 2, _PlayerAnim_aFrontEndBuffers};
+AnimFileBufferDef_t _PlayerAnim_aInGameBuffers[7] = {{0xF000, 0, {0, 0}, 0}, {0xF000, 0, {0, 0}, 0}, {0x1800, 0, {0, 0}, 0}, {0x1800, 0, {0, 0}, 0}, {0x1800, 0, {0, 0}, 0}, {0x3C00, 0, {0, 0}, 0}, {0x3C00, 0, {0, 0}, 0}};
+AnimFileConfig_t _PlayerAnim_sInGameFileConfig = {0, 1, 0x1E, 7, 0x36, 0, 0, 2, _PlayerAnim_aInGameBuffers};
+int _PlayerAnim_aiEffectBones[30] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29};
+int _PlayerAnim_aiParticleEffects[3] = {21, 5, 1};
+PlayerAnimResidentFile_t _PlayerAnim_aResidentFiles[17] = {81, 0, 0, 64, 1, 0, 72, 1, 0, 73, 1, 0, 78, 0, 0, 79, 0, 0, 80, 0, 0, 65, 1, 0, 66, 1, 0, 67, 1, 0, 68, 1, 0, 69, 1, 0, 70, 1, 0, 74, 1, 0, 82, 1, 0, 75, 1, 0, -1, 0, 0};
+Vector_80039F5C _AnimSeq_vAreaMin = {0.0f, 0.0f, 0.0f};
+Vector_80039F5C _AnimSeq_vAreaMax = {0.0f, 0.0f, 0.0f};
+AnmsCastOverride_t _Anms_sCastOverride = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+Entry_8009B87C _Anms_sCelebBlockEntry = {PlayResultSeqStart, AnmsCelebUpdate, AnmsCelebStop, (float (*)(int *))AnmsCelebGetTime};
+AnmsScript_t _Anms_aPreGameScripts[14] = {0, 105, 0, 0, 0, 0, 0, 1, 103, 0, 0, 0, 0, 0, 2, 111, 0, 0, 0, 0, 0, 3, 122, 0, 0, 0, 0, 0, 4, 102, 0, 0, 0, 0, 0, 5, 106, 0, 0, 0, 0, 0, 6, 100, 0, 0, 0, 0, 0, 7, 121, 0, 0, 0, 0, 0, 8, 109, 0, 0, 0, 0, 0, 9, 104, 0, 0, 0, 0, 0, 10, 108, 0, 0, 0, 0, 0, 11, 101, 0, 0, 0, 0, 0, 12, 110, 0, 0, 0, 0, 0, 13, 107, 0, 0, 0, 0, 0};
+AnmsScript_t _Anms_aPostPlayScripts[66] = {0, 7, 0, 0, 0, 0, 0, 1, 8, 0, 0, 0, 0, 0, 2, 13, 0, 0, 0, 0, 0, 3, 14, 0, 0, 0, 0, 0, 4, 9, 0, 0, 0, 0, 0, 5, 10, 0, 0, 0, 0, 0, 6, 11, 0, 0, 0, 0, 0, 7, 12, 0, 0, 0, 0, 0, 8, 31, 0, 0, 0, 0, 0, 9, 59, 0, 0, 0, 0, 0, 10, 34, 0, 0, 0, 0, 0, 11, 33, 0, 0, 0, 0, 0, 12, 19, 0, 0, 0, 0, 0, 13, 32, 0, 0, 0, 0, 0, 14, 15, 0, 0, 0, 0, 0, 15, 16, 0, 0, 0, 0, 0, 16, 30, 0, 0, 0, 0, 0, 17, 21, 0, 0, 0, 0, 0, 18, 27, 0, 0, 0, 0, 0, 19, 28, 0, 0, 0, 0, 0, 20, 26, 0, 0, 0, 0, 0, 21, 23, 0, 0, 0, 0, 0, 22, 22, 0, 0, 0, 0, 0, 23, 24, 0, 0, 0, 0, 0, 24, 25, 0, 0, 0, 0, 0, 25, 18, 0, 0, 0, 0, 0, 26, 29, 0, 0, 0, 0, 0, 27, 117, 0, 0, 0, 0, 0, 28, 41, 0, 0, 0, 0, 0, 29, 50, 0, 0, 0, 0, 0, 30, 58, 0, 0, 0, 0, 0, 31, 54, 0, 0, 0, 0, 0, 32, 61, 0, 0, 0, 0, 0, 34, 43, 0, 0, 0, 0, 0, 34, 43, 0, 0, 0, 0, 0, 35, 44, 0, 0, 0, 0, 0, 36, 48, 0, 0, 0, 0, 0, 37, 35, 0, 0, 0, 0, 0, 38, 36, 0, 0, 0, 0, 0, 39, 60, 0, 0, 0, 0, 0, 40, 42, 0, 0, 0, 0, 0, 41, 47, 0, 0, 0, 0, 0, 42, 49, 0, 0, 0, 0, 0, 43, 63, 0, 0, 0, 0, 0, 44, 64, 0, 0, 0, 0, 0, 45, 45, 0, 0, 0, 0, 0, 46, 37, 0, 0, 0, 0, 0, 47, 38, 0, 0, 0, 0, 0, 48, 39, 0, 0, 0, 0, 0, 49, 40, 0, 0, 0, 0, 0, 50, 55, 0, 0, 0, 0, 0, 51, 56, 0, 0, 0, 0, 0, 52, 57, 0, 0, 0, 0, 0, 53, 52, 0, 0, 0, 0, 0, 54, 46, 0, 0, 0, 0, 0, 55, 116, 0, 0, 0, 0, 0, 56, 51, 0, 0, 0, 0, 0, 57, 1, 0, 0, 0, 0, 0, 58, 2, 0, 0, 0, 0, 0, 59, 120, 0, 0, 0, 0, 0, 60, 119, 0, 0, 0, 0, 0, 61, 3, 0, 0, 0, 0, 0, 62, 4, 0, 0, 0, 0, 0, 63, 5, 0, 0, 0, 0, 0, 64, 6, 0, 0, 0, 0, 0, 65, 118, 0, 0, 0, 0, 0};
+AnmsScript_t _Anms_aPostGameScripts[3] = {0, 124, 0, 0, 0, 0, 0, 1, 999, 0, 0, 0, 0, 0, 2, 123, 0, 0, 0, 0, 0};
+AnmsScript_t _Anms_aStoryScripts[13] = {0, 125, 0, 0, 0, 0, 0, 1, 126, 0, 0, 0, 0, 0, 2, 127, 0, 0, 0, 0, 0, 3, 128, 0, 0, 0, 0, 0, 4, 129, 0, 0, 0, 0, 0, 5, 130, 0, 0, 0, 0, 0, 6, 131, 0, 0, 0, 0, 0, 7, 132, 0, 0, 0, 0, 0, 8, 133, 0, 0, 0, 0, 0, 9, 134, 0, 0, 0, 0, 0, 10, 135, 0, 0, 0, 0, 0, 11, 136, 0, 0, 0, 0, 0, 12, 137, 0, 0, 0, 0, 0};
+AnmsPoidPair_t _Anms_aPoidPairs[13] = {125, 511, 32767, 126, 511, 32767, 127, 511, 32767, 128, 511, 32767, 129, 511, 32767, 130, 511, 32767, 131, 511, 32767, 132, 511, 32767, 133, 511, 32767, 134, 511, 507, 135, 511, 507, 136, 511, 507, 137, 504, 32767};
+int _Anms_aiLineupIds[5][5] = {0, 1, 2, -1, -1, 3, 4, 5, 6, 7, 8, -1, -1, -1, -1, 9, 10, 11, -1, -1, 12, -1, -1, -1, -1};
+unsigned int _Anms_aiCelebChance[14] = {0, 0x21, 0x21, 0x21, 0, 0x21, 0, 0, 0x21, 0, 0, 0, 0, 0};
+AnmsBankFile_t _Anms_aBankFiles[6] = {
     {"Gamebreaker", 7, 8, 134},
     {"Gamebreaker", 9, 10, 136},
     {"Post Game", 11, 12, 164},
@@ -38115,56 +38115,56 @@ Script_802D7A10 lbl_802D7A10[6] = {
     {"Pre Game", 15, 16, 233},
     {"Story Mode", 17, 18, 247}
 };
-Shot_802D9E9C lbl_802D7AD0 = {{0.0f, 0.0f, 0.5f, 70.5f, 0.0f, 40.0f, 90.5f, 0.0f, -20.0f, 4.0f, 6.0f, 0.0f, 0.0f, 1.1f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 30.0f, 20.0f, 0.0f, 0.0f, 0.0f}, {CamInterpUpdateSine, CamInterpUpdateSine, CamInterpUpdateEaseInOut}, {0, 0, 0, 8, 0}};
-int lbl_802D7B64[6] = {5, 6, 7, 8, 9, -1};
-int lbl_802D7B7C[4] = {10, 11, 12, -1};
-int lbl_802D7B8C[4] = {13, 14, 15, -1};
-int lbl_802D7B9C[3] = {16, 17, -1};
-float lbl_802D7BA8[10] = {0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f};
-float lbl_802D7BD0[10] = {0.2f, 0.2f, 0.2f, 0.2f, 0.1f, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f};
-Entry_8009B87C lbl_802D7BF8 = {CelebrationReplayStart, (int (*)(int *))CelebrationReplayUpdate, CelebrationReplayStop, 0};
-int lbl_802D7C08[3] = {2318413, 0, 0};
-int lbl_802D7C14[3] = {2097152, 0, 0};
-Vector_80039F5C lbl_802D7C20 = {0.0f, 0.0f, 2.0f};
-int lbl_802D7C2C[14] = {1, 65537, 131073, 196609, 262145, 327681, 393217, 257, 65793, 131329, 196865, 262401, 327937, 393473};
-Block_802D7C64 lbl_802D7C64[1] = {18, 0, 1, 0};
-Vector_80039F5C lbl_802D7C70[12] = {-50.0f, -25.0f, 50.0f, -260.0f, -70.0f, 40.0f, 70.0f, -120.0f, 120.0f, -40.0f, 50.0f, 10.0f, 100.0f, -80.0f, 50.0f, 0.1f, 0.1f, 1.0f, 50.0f, 5.0f, 20.0f, -45.0f, 0.0f, 40.0f, -1.0f, -1.0f, 0.4f, -7.0f, 1.0f, 4.0f, -10.0f, 3.0f, 9.0f, 0.05f, 0.1f, 0.4f};
-Vector_80039F5C lbl_802D7D00[12] = {-700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, 100.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f};
-unsigned char lbl_802D7D90[12][4] = {0xC8, 0x82, 0x50, 0x26, 0xB9, 0xE1, 0x41, 0x14, 0, 0, 0, 0, 0xC8, 0x82, 0x50, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xAE, 0xBB, 0x7D, 0x1A, 0, 0, 0, 0, 0x7D, 0xC8, 0x7D, 0x33, 0xB4, 0xC8, 0xC8, 0x33, 0, 0, 0, 0};
-int lbl_802D7DC0[12] = {1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0};
-unsigned char lbl_802D7DF0[12][4] = {{0x64, 0x64, 0x64, 0x66}, {0x64, 0x64, 0x64, 0x40}, {0x64, 0x64, 0x64, 0x15}, {0xDC, 0xDC, 0xDC, 0x5A}, {0x64, 0x64, 0x64, 0x5A}, {0xC8, 0xC8, 0xC8, 0x73}, {0xC8, 0xC8, 0xC8, 0x8C}, {0xB9, 0xB9, 0xB9, 0x8C}, {0xC8, 0xC8, 0xC8, 0x73}, {0xDC, 0xDC, 0xDC, 0x5A}, {0x64, 0x64, 0x64, 0x8C}, {0xDC, 0xDC, 0xDC, 0x73}};
-void (*lbl_802D7E20[11])(Object_80039F5C *p, Object_80039F5C *pOther, int index,
-                                 Params_800A4E8C *pParams) = {DefReactParamsBoost, 0, DefReactParamsByState, 0, DefReactParamsByDistance, DefReactParamsByDistance, DefReactParamsBoost, DefReactParamsBoost, DefReactParamsBoost, DefReactParamsBoost, DefReactParamsAlways};
-int (*lbl_802D7E4C[11])(Object_80039F5C *p, Object_80039F5C *pTarget,
-                               Object_80039F5C *pOther, Pair_800A554C *pPair) = {DefReactTestFirstInView, DefReactTestDecayChance, DefReactTestByRole, DefReactTestFirstInView, DefReactTestNearFacing, DefReactTestNearFacing, DefReactTestFirstInView, DefReactTestFirstInView, DefReactTestFirstInView, DefReactTestBothInView, DefReactTestEngaged};
-int (*lbl_802D7E78[11])(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState) = {DefReactSteerIntercept, DefReactSteerToTarget, DefReactSteerLead, (int (*)(Object_80039F5C *, Object_80039F5C *, int *))DefReactSteerStop, DefReactSteerFlank, DefReactSteerInterceptOnce, DefReactSteerIntercept, DefReactSteerIntercept, DefReactSteerIntercept, DefReactSteerFixedHeading, DefReactSteerMatchHeading};
-float lbl_802D7EA4[11] = {28.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 28.0f, 28.0f, 28.0f, 12.0f, 25.0f};
-float lbl_802D7ED0[11] = {20.0f, 4.0f, 4.0f, 4.0f, 4.0f, 4.0f, 20.0f, 20.0f, 20.0f, 4.0f, 20.0f};
-int lbl_802D7EFC[2][3] = {0, 114, 115, 1, 112, 113};
-unsigned int lbl_802D7F14[8][7] = {0xC, 0xD, 0xE, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503034, 9, 0xA, 0xB, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503034, 0x14, 0x15, 0x16, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503032, 0x12, 0x13, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503034, 0xF, 0x10, 0x11, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503034, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0xFFFFFFFF, 0x50503032, 6, 7, 8, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503132, 0, 1, 2, 3, 4, 5, 0x50503131};
-unsigned int lbl_802D7FF4[14] = {0x50503031, 0x50503034, 0x50503035, 0x50503033, 0x50503036, 0x50503032, 0x50503037, 0x50503134, 0x50503038, 0x50503130, 0x50503039, 0x50503131, 0x50503132, 0x50503133};
-unsigned int lbl_802D802C[14] = {0x50503031, 0x50503034, 0x50503032, 0x50503033, 0x50503036, 0x50503035, 0x50503037, 0x50503134, 0x50503039, 0x50503130, 0x50503038, 0x50503131, 0x50503133, 0x50503132};
-unsigned int lbl_802D8064[14] = {0x50503031, 0x50503037, 0x50503032, 0x50503033, 0x50503036, 0x50503034, 0x50503035, 0x50503134, 0x50503039, 0x50503130, 0x50503038, 0x50503131, 0x50503133, 0x50503132};
-unsigned int lbl_802D809C[14] = {0x50503031, 0x50503035, 0x50503032, 0x50503033, 0x50503036, 0x50503034, 0x50503037, 0x50503134, 0x50503039, 0x50503130, 0x50503038, 0x50503131, 0x50503133, 0x50503132};
-unsigned int lbl_802D80D4[14] = {0x50503031, 0x50503035, 0x50503034, 0x50503033, 0x50503036, 0x50503032, 0x50503037, 0x50503134, 0x50503039, 0x50503130, 0x50503038, 0x50503131, 0x50503133, 0x50503132};
-Table_800AA80C lbl_802D810C = {0, GameEndSceneOnBegin, GameEndSceneOnEnd, 0, 1, 0, 0, 0, 9999, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f};
-Table_800AA80C lbl_802D8194 = {0, GameEndSceneOnBegin, GameEndSceneOnEnd, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 9999, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f};
-float lbl_802D821C[10][2] = {0.3f, 0.7f, 0.3f, 0.7f, 0.3f, 0.7f, 0.3f, 0.7f, 0.0f, 1.0f, 0.3f, 0.7f, 0.3f, 0.7f, 0.3f, 0.7f, 0.0f, 1.0f, 0.3f, 0.7f};
-float lbl_802D826C[10][2] = {0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f};
-unsigned char lbl_802D82BC[11][2] = {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 0xA, 0xA, 0xB, 0xB};
-unsigned char lbl_802D82D4[12] = {0xFF, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xA};
-Record_802D82E0 lbl_802D82E0[15] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 6, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0};
-Item_800AF82C lbl_802D840C[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x1D, 0xFF, 0xFF, 0xFF, 0x1C, 1, 0, 0, 0x1D, 0xFF, 0xFF, 0xFF, 0xE3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x83, 0xFF, 0xFF, 0xFF, 0x1C, 1, 0, 0, 0x34, 0xFF, 0xFF, 0xFF, 0xCC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x83, 0xFF, 0xFF, 0xFF, 0xE3, 0, 0, 0, 0x83, 0xFF, 0xFF, 0xFF, 0x7D, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFB, 0, 0, 0, 0x10, 0, 0, 0xFF, 0xFF, 0x40, 0, 0, 8, 0, 0, 0xFF, 0xF8, 0, 0, 0, 8, 0, 0, 0xFF, 0xE0, 0, 0, 0, 0x40, 0, 0, 0xFF, 0xE0, 0, 0, 0, 0x30, 0, 0, 0xFF, 0xE8, 0, 0, 0, 0x40, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0x48, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0xC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE8, 0, 0, 0, 0x1C, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xEC, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE8, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFB, 0, 0, 0, 0x10, 0, 0, 0xFF, 0xF8, 0, 0, 0, 0, 0xC0, 0, 0xFF, 0xF8, 0, 0, 0, 8, 0, 0, 0xFF, 0xE0, 0, 0, 0, 0x40, 0, 0, 0xFF, 0xD0, 0, 0, 0, 0x20, 0, 0, 0xFF, 0xC0, 0, 0, 0, 0x18, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0x48, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0xC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE4, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xEC, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFC, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFB, 0xFE, 0xFF, 0xFF, 0xB, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x5C, 0xFE, 0xFF, 0xFF, 0x16, 2, 0, 0, 0, 0, 0, 0, 0x71, 4, 0, 0, 0x8F, 0xFB, 0xFF, 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-Vector_80039F5C lbl_802D870C[3] = {0.02f, 0.02f, 0.02f, 0.2f, 0.2f, 0.2f, 0.5f, 0.5f, 0.5f};
-Vector_80039F5C lbl_802D8730[3] = {0.05f, 0.05f, 0.05f, 0.3f, 0.3f, 0.3f, 0.5f, 0.5f, 0.5f};
-const char *lbl_802D8754[2][5] = {"M1ri", "M2ri", "M3ri", "M4ri", "M5ri", "M1le", "M2le", "M3le", "M4le", "M5le"};
-unsigned int lbl_802D877C[10] = {0x49474150, 0x4D554A50, 0x4B544250, 0x48544350, 0x44505350, 0x4B415450, 0x53535050, 0x4B4C4250, 0x564F4350, 0x54464450};
-const char *lbl_802D87A4[10] = {"O-Moves", "Jumping", "Run Power", "Catching", "Speed", "Tackling", "Passing", "Blocking", "Coverage", "D-Moves"};
-Shot_802D87CC lbl_802D87CC = {{-29.5f, 62.0f, 3.0f, -29.5f, 62.0f, 3.0f, 0.0f, 0.0f, 15.0f, 55.0f, 55.0f, 0.0f, 225.0f, 225.0f}, {CamInterpUpdateSine, CamInterpUpdateSine, CamInterpUpdateSine, CamInterpUpdateEaseInOut}, {0xF0000, 0xFFFFFFF, 0x6, 0x100}, _PostPlayShotDone, {1, 0}};
-ShotEntry_802D8830 lbl_802D8830[2] = {{0, &lbl_802D87CC}, {1, 0}};
-Shot_802D8840 lbl_802D8840 = {{2.0f, -18.0f, 2.0f, 6.0f, -16.0f, 0.6f, 0.0f, -10.0f, 0.1f, 60.0f, 60.0f, 0.0f, 200.0f, -1.0f}, {CamInterpUpdateSine, CamInterpUpdateSine, CamInterpUpdateSine, CamInterpUpdateEaseInOut}, {0, 0, 0, 1, 0}};
-ShotEntry_802D8830 lbl_802D889C[2] = {{0, &lbl_802D8840}, {0, 0}};
-const char *lbl_802D88AC[216] = {
+CamPath_t _Anms_sCamPath = {{0.0f, 0.0f, 0.5f, 70.5f, 0.0f, 40.0f, 90.5f, 0.0f, -20.0f, 4.0f, 6.0f, 0.0f, 0.0f, 1.1f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 30.0f, 20.0f, 0.0f, 0.0f, 0.0f}, {CamInterpUpdateSine, CamInterpUpdateSine, CamInterpUpdateEaseInOut}, {0, 0, 0, 8, 0}};
+int _Anms_aiOLineSlots[6] = {5, 6, 7, 8, 9, -1};
+int _Anms_aiDLineSlots[4] = {10, 11, 12, -1};
+int _Anms_aiLinebackerSlots[4] = {13, 14, 15, -1};
+int _Anms_aiDBackSlots[3] = {16, 17, -1};
+float _CatchUp_afBoostScale[10] = {0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f};
+float _CatchUp_afPenaltyScale[10] = {0.2f, 0.2f, 0.2f, 0.2f, 0.1f, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f};
+Entry_8009B87C _Celebration_sReplayBlockEntry = {CelebrationReplayStart, (int (*)(int *))CelebrationReplayUpdate, CelebrationReplayStop, 0};
+int _PlyrTrack_aiHeadIKParamsSide1[3] = {2318413, 0, 0};
+int _PlyrTrack_aiHeadIKParamsSide2[3] = {2097152, 0, 0};
+Vector_80039F5C _PlyrTrack_vHeadOffset = {0.0f, 0.0f, 2.0f};
+int _PlyrTrack_aiLookTargets[14] = {1, 65537, 131073, 196609, 262145, 327681, 393217, 257, 65793, 131329, 196865, 262401, 327937, 393473};
+PlayResultSummary_t _PlayResult_aSummary[1] = {18, 0, 1, 0};
+Vector_80039F5C _Stadium_avLightDirs[12] = {-50.0f, -25.0f, 50.0f, -260.0f, -70.0f, 40.0f, 70.0f, -120.0f, 120.0f, -40.0f, 50.0f, 10.0f, 100.0f, -80.0f, 50.0f, 0.1f, 0.1f, 1.0f, 50.0f, 5.0f, 20.0f, -45.0f, 0.0f, 40.0f, -1.0f, -1.0f, 0.4f, -7.0f, 1.0f, 4.0f, -10.0f, 3.0f, 9.0f, 0.05f, 0.1f, 0.4f};
+Vector_80039F5C _Stadium_avSunPositions[12] = {-700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, 100.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f};
+unsigned char _Stadium_aScreenTints[12][4] = {0xC8, 0x82, 0x50, 0x26, 0xB9, 0xE1, 0x41, 0x14, 0, 0, 0, 0, 0xC8, 0x82, 0x50, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xAE, 0xBB, 0x7D, 0x1A, 0, 0, 0, 0, 0x7D, 0xC8, 0x7D, 0x33, 0xB4, 0xC8, 0xC8, 0x33, 0, 0, 0, 0};
+int _Stadium_aiScreenTintModes[12] = {1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0};
+unsigned char _Stadium_aGamebreakerTints[12][4] = {{0x64, 0x64, 0x64, 0x66}, {0x64, 0x64, 0x64, 0x40}, {0x64, 0x64, 0x64, 0x15}, {0xDC, 0xDC, 0xDC, 0x5A}, {0x64, 0x64, 0x64, 0x5A}, {0xC8, 0xC8, 0xC8, 0x73}, {0xC8, 0xC8, 0xC8, 0x8C}, {0xB9, 0xB9, 0xB9, 0x8C}, {0xC8, 0xC8, 0xC8, 0x73}, {0xDC, 0xDC, 0xDC, 0x5A}, {0x64, 0x64, 0x64, 0x8C}, {0xDC, 0xDC, 0xDC, 0x73}};
+void (*_DefReact_apParamFuncs[11])(Object_80039F5C *p, Object_80039F5C *pOther, int index,
+                                 DefReactParams_t *pParams) = {DefReactParamsBoost, 0, DefReactParamsByState, 0, DefReactParamsByDistance, DefReactParamsByDistance, DefReactParamsBoost, DefReactParamsBoost, DefReactParamsBoost, DefReactParamsBoost, DefReactParamsAlways};
+int (*_DefReact_apTestFuncs[11])(Object_80039F5C *p, Object_80039F5C *pTarget,
+                               Object_80039F5C *pOther, DefReactCounts_t *pPair) = {DefReactTestFirstInView, DefReactTestDecayChance, DefReactTestByRole, DefReactTestFirstInView, DefReactTestNearFacing, DefReactTestNearFacing, DefReactTestFirstInView, DefReactTestFirstInView, DefReactTestFirstInView, DefReactTestBothInView, DefReactTestEngaged};
+int (*_DefReact_apSteerFuncs[11])(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState) = {DefReactSteerIntercept, DefReactSteerToTarget, DefReactSteerLead, (int (*)(Object_80039F5C *, Object_80039F5C *, int *))DefReactSteerStop, DefReactSteerFlank, DefReactSteerInterceptOnce, DefReactSteerIntercept, DefReactSteerIntercept, DefReactSteerIntercept, DefReactSteerFixedHeading, DefReactSteerMatchHeading};
+float _DefReact_afFastTurnThreshold[11] = {28.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 28.0f, 28.0f, 28.0f, 12.0f, 25.0f};
+float _DefReact_afTurnThreshold[11] = {20.0f, 4.0f, 4.0f, 4.0f, 4.0f, 4.0f, 20.0f, 20.0f, 20.0f, 4.0f, 20.0f};
+int _Gamebreaker_aCinematics[2][3] = {0, 114, 115, 1, 112, 113};
+unsigned int _Gamebreaker_aSceneIds[8][7] = {0xC, 0xD, 0xE, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503034, 9, 0xA, 0xB, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503034, 0x14, 0x15, 0x16, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503032, 0x12, 0x13, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503034, 0xF, 0x10, 0x11, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503034, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0xFFFFFFFF, 0x50503032, 6, 7, 8, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x50503132, 0, 1, 2, 3, 4, 5, 0x50503131};
+unsigned int _Gamebreaker_aPinTags[14] = {0x50503031, 0x50503034, 0x50503035, 0x50503033, 0x50503036, 0x50503032, 0x50503037, 0x50503134, 0x50503038, 0x50503130, 0x50503039, 0x50503131, 0x50503132, 0x50503133};
+unsigned int _Gamebreaker_aPinTagsMiniGame[14] = {0x50503031, 0x50503034, 0x50503032, 0x50503033, 0x50503036, 0x50503035, 0x50503037, 0x50503134, 0x50503039, 0x50503130, 0x50503038, 0x50503131, 0x50503133, 0x50503132};
+unsigned int _Gamebreaker_aPinTagsScene7[14] = {0x50503031, 0x50503037, 0x50503032, 0x50503033, 0x50503036, 0x50503034, 0x50503035, 0x50503134, 0x50503039, 0x50503130, 0x50503038, 0x50503131, 0x50503133, 0x50503132};
+unsigned int _Gamebreaker_aPinTagsScene4[14] = {0x50503031, 0x50503035, 0x50503032, 0x50503033, 0x50503036, 0x50503034, 0x50503037, 0x50503134, 0x50503039, 0x50503130, 0x50503038, 0x50503131, 0x50503133, 0x50503132};
+unsigned int _Gamebreaker_aPinTagsScene4Late[14] = {0x50503031, 0x50503035, 0x50503034, 0x50503033, 0x50503036, 0x50503032, 0x50503037, 0x50503134, 0x50503039, 0x50503130, 0x50503038, 0x50503131, 0x50503133, 0x50503132};
+GameEndScene_t _GameEnd_sDefaultScene = {0, GameEndSceneOnBegin, GameEndSceneOnEnd, 0, 1, 0, 0, 0, 9999, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f};
+GameEndScene_t _GameEnd_sStoryScene = {0, GameEndSceneOnBegin, GameEndSceneOnEnd, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 9999, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f};
+float _GameSkill_afLevel2Blend[10][2] = {0.3f, 0.7f, 0.3f, 0.7f, 0.3f, 0.7f, 0.3f, 0.7f, 0.0f, 1.0f, 0.3f, 0.7f, 0.3f, 0.7f, 0.3f, 0.7f, 0.0f, 1.0f, 0.3f, 0.7f};
+float _GameSkill_afLevel1Blend[10][2] = {0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f};
+unsigned char _PlyrHand_aPartIndex[11][2] = {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 0xA, 0xA, 0xB, 0xB};
+unsigned char _PlyrHand_aPoseByKey[12] = {0xFF, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xA};
+GameTip_t _GameTip_aTips[15] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 6, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0};
+PlyrIKLimit_t _PlyrIK_aDefaultLimits[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x1D, 0xFF, 0xFF, 0xFF, 0x1C, 1, 0, 0, 0x1D, 0xFF, 0xFF, 0xFF, 0xE3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x83, 0xFF, 0xFF, 0xFF, 0x1C, 1, 0, 0, 0x34, 0xFF, 0xFF, 0xFF, 0xCC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x83, 0xFF, 0xFF, 0xFF, 0xE3, 0, 0, 0, 0x83, 0xFF, 0xFF, 0xFF, 0x7D, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFB, 0, 0, 0, 0x10, 0, 0, 0xFF, 0xFF, 0x40, 0, 0, 8, 0, 0, 0xFF, 0xF8, 0, 0, 0, 8, 0, 0, 0xFF, 0xE0, 0, 0, 0, 0x40, 0, 0, 0xFF, 0xE0, 0, 0, 0, 0x30, 0, 0, 0xFF, 0xE8, 0, 0, 0, 0x40, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0x48, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0xC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE8, 0, 0, 0, 0x1C, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xEC, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE8, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFB, 0, 0, 0, 0x10, 0, 0, 0xFF, 0xF8, 0, 0, 0, 0, 0xC0, 0, 0xFF, 0xF8, 0, 0, 0, 8, 0, 0, 0xFF, 0xE0, 0, 0, 0, 0x40, 0, 0, 0xFF, 0xD0, 0, 0, 0, 0x20, 0, 0, 0xFF, 0xC0, 0, 0, 0, 0x18, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0x48, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0xC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE4, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xEC, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFC, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFB, 0xFE, 0xFF, 0xFF, 0xB, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x5C, 0xFE, 0xFF, 0xFF, 0x16, 2, 0, 0, 0, 0, 0, 0, 0x71, 4, 0, 0, 0x8F, 0xFB, 0xFF, 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+Vector_80039F5C _PlyrIK_avLerpAccel[3] = {0.02f, 0.02f, 0.02f, 0.2f, 0.2f, 0.2f, 0.5f, 0.5f, 0.5f};
+Vector_80039F5C _PlyrIK_avLerpMax[3] = {0.05f, 0.05f, 0.05f, 0.3f, 0.3f, 0.3f, 0.5f, 0.5f, 0.5f};
+const char *_PlayMotion_aSlotNames[2][5] = {"M1ri", "M2ri", "M3ri", "M4ri", "M5ri", "M1le", "M2le", "M3le", "M4le", "M5le"};
+unsigned int _PlyrRatings_aAttrCodes[10] = {0x49474150, 0x4D554A50, 0x4B544250, 0x48544350, 0x44505350, 0x4B415450, 0x53535050, 0x4B4C4250, 0x564F4350, 0x54464450};
+const char *_PlyrRatings_aAttrNames[10] = {"O-Moves", "Jumping", "Run Power", "Catching", "Speed", "Tackling", "Passing", "Blocking", "Coverage", "D-Moves"};
+PostPlayCamShot_t _PostPlay_sCamShot = {{-29.5f, 62.0f, 3.0f, -29.5f, 62.0f, 3.0f, 0.0f, 0.0f, 15.0f, 55.0f, 55.0f, 0.0f, 225.0f, 225.0f}, {CamInterpUpdateSine, CamInterpUpdateSine, CamInterpUpdateSine, CamInterpUpdateEaseInOut}, {0xF0000, 0xFFFFFFF, 0x6, 0x100}, _PostPlayShotDone, {1, 0}};
+PostPlayCamShotEntry_t _PostPlay_aCamShots[2] = {{0, &_PostPlay_sCamShot}, {1, 0}};
+PostPlayCamShotB_t _PostPlay_sCamShotB = {{2.0f, -18.0f, 2.0f, 6.0f, -16.0f, 0.6f, 0.0f, -10.0f, 0.1f, 60.0f, 60.0f, 0.0f, 200.0f, -1.0f}, {CamInterpUpdateSine, CamInterpUpdateSine, CamInterpUpdateSine, CamInterpUpdateEaseInOut}, {0, 0, 0, 1, 0}};
+PostPlayCamShotEntry_t _PostPlay_aCamShotsB[2] = {{0, &_PostPlay_sCamShotB}, {0, 0}};
+const char *_PostPlay_aDefensePlayNames[216] = {
     "4-3", "Strong Zone", "4-3", "Lightning", "Nickel", "Cover 2", "4-3", "CB Blitz",
     "4-3", "Man Lock", "Nickel", "NB Blitz", "3-4", "Drop Zone", "4-3", "Lightning",
     "Nickel", "Cover 2", "4-3", "Strong Zone", "4-3", "Lightning", "Nickel", "Cover 2",
@@ -38193,83 +38193,83 @@ const char *lbl_802D88AC[216] = {
     "4-3", "Safe", "Nickel", "Cover 4", "4-3", "Safe", "4-3", "Lightning",
     "Nickel", "Cover 4", "3-4", "Safe", "4-3", "Lightning", "Nickel", "Cover 4"
 };
-Event_800B9F50 lbl_802D8C0C[21] = {{128, 3, 7370}, {129, 4, 7370}, {135, 3, 8530}, {135, 4, 8530}, {130, 3, 12290}, {136, 3, 12290}, {130, 4, 12290}, {136, 4, 12290}, {128, 5, 12290}, {135, 5, 13590}, {130, 5, 15940}, {136, 5, 15940}, {128, 2, 15940}, {135, 2, 16740}, {130, 2, 19860}, {136, 2, 19860}, {129, 4, 19860}, {135, 4, 19860}, {130, 4, 32000}, {136, 4, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D8C60[37] = {{128, 2, 6850}, {135, 2, 7270}, {130, 2, 9170}, {136, 2, 9170}, {128, 7, 9500}, {135, 7, 10440}, {0, 3, 11500}, {2, 3, 12790}, {130, 7, 12790}, {136, 7, 12790}, {128, 8, 12790}, {135, 8, 13500}, {0, 1, 13500}, {2, 1, 15050}, {130, 8, 15050}, {136, 8, 15050}, {128, 3, 15050}, {128, 4, 15050}, {135, 3, 16910}, {135, 4, 16910}, {0, 7, 17390}, {0, 10, 17390}, {2, 7, 20920}, {2, 10, 20920}, {136, 3, 20920}, {136, 4, 20920}, {130, 3, 20920}, {130, 4, 20920}, {129, 1, 20920}, {135, 1, 22270}, {128, 7, 22740}, {135, 7, 23420}, {130, 7, 32000}, {136, 7, 32000}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D8CF4[25] = {{128, 0, 7000}, {135, 0, 7600}, {130, 0, 8100}, {136, 0, 8100}, {128, 3, 8100}, {129, 4, 8100}, {135, 3, 8100}, {135, 4, 8100}, {130, 3, 11870}, {130, 4, 11870}, {136, 3, 11870}, {136, 4, 11870}, {129, 4, 11870}, {135, 4, 15940}, {130, 4, 20110}, {136, 4, 20110}, {128, 5, 20000}, {135, 5, 20000}, {130, 5, 21830}, {136, 5, 21830}, {129, 4, 21830}, {135, 4, 21830}, {130, 4, 32000}, {136, 4, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D8D58[27] = {{129, 5, 9450}, {135, 5, 11950}, {130, 5, 12950}, {136, 5, 12950}, {128, 3, 14850}, {128, 4, 14850}, {135, 3, 16950}, {135, 4, 16950}, {130, 3, 19950}, {130, 4, 19950}, {136, 3, 19950}, {136, 4, 19950}, {128, 1, 21450}, {128, 2, 21450}, {135, 1, 24250}, {135, 2, 24250}, {130, 1, 25550}, {130, 2, 25450}, {136, 1, 25450}, {136, 2, 25450}, {128, 0, 25950}, {130, 0, 27850}, {129, 5, 29850}, {135, 5, 30850}, {130, 5, 34850}, {136, 5, 34850}, {10, 0, 37000}};
-Event_800B9F50 lbl_802D8DC4[31] = {{128, 0, 6300}, {130, 0, 9700}, {129, 1, 9700}, {130, 1, 11700}, {3, 0, 13200}, {4, 0, 14800}, {128, 6, 15200}, {128, 7, 15200}, {128, 8, 15200}, {128, 9, 15200}, {128, 10, 15200}, {135, 6, 18700}, {135, 7, 18700}, {135, 8, 18700}, {135, 9, 18700}, {135, 10, 18700}, {130, 6, 19700}, {130, 7, 19700}, {130, 8, 19700}, {130, 9, 19700}, {130, 10, 19700}, {136, 6, 19700}, {136, 7, 19700}, {136, 8, 19700}, {136, 9, 19700}, {136, 10, 19700}, {129, 1, 20500}, {135, 1, 23000}, {130, 1, 24500}, {136, 1, 24500}, {10, 0, 27000}};
-Event_800B9F50 lbl_802D8E40[31] = {{129, 5, 3100}, {0, 6, 4900}, {0, 9, 5800}, {130, 5, 7300}, {2, 6, 7300}, {2, 9, 7300}, {129, 5, 8000}, {135, 5, 8600}, {130, 5, 11500}, {136, 5, 11500}, {128, 3, 14100}, {128, 4, 14100}, {135, 3, 15700}, {135, 4, 15700}, {130, 3, 18500}, {130, 4, 18500}, {136, 3, 18500}, {136, 4, 18500}, {128, 1, 20500}, {128, 2, 20500}, {135, 1, 22000}, {135, 2, 22000}, {130, 1, 23500}, {130, 2, 23500}, {136, 1, 23500}, {136, 2, 23500}, {129, 5, 24700}, {135, 5, 26000}, {136, 5, 27800}, {130, 5, 27800}, {10, 0, 30000}};
-Event_800B9F50 lbl_802D8EBC[29] = {{128, 7, 2200}, {128, 8, 2200}, {135, 7, 6520}, {135, 8, 6520}, {130, 7, 15460}, {130, 8, 15460}, {136, 7, 15460}, {136, 8, 15460}, {129, 1, 15460}, {135, 1, 16180}, {128, 7, 18070}, {128, 8, 18070}, {135, 7, 18070}, {135, 8, 18070}, {128, 0, 19870}, {129, 1, 21930}, {135, 1, 21930}, {128, 7, 23170}, {128, 8, 23170}, {135, 7, 23170}, {135, 8, 23170}, {130, 1, 32000}, {136, 1, 32000}, {130, 7, 32000}, {130, 8, 32000}, {136, 7, 32000}, {136, 8, 32000}, {130, 0, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D8F30[25] = {{128, 5, 8100}, {135, 5, 9300}, {130, 5, 10500}, {136, 5, 10500}, {128, 10, 11550}, {128, 9, 12000}, {135, 10, 13000}, {135, 9, 13000}, {128, 2, 15300}, {135, 2, 15600}, {130, 2, 17500}, {136, 2, 17500}, {130, 10, 17500}, {130, 9, 17500}, {136, 10, 17500}, {136, 9, 17500}, {129, 1, 18000}, {135, 1, 19000}, {128, 2, 20500}, {135, 2, 20500}, {130, 1, 23500}, {136, 1, 23500}, {130, 2, 23500}, {136, 2, 23500}, {10, 0, 25000}};
-Event_800B9F50 lbl_802D8F94[17] = {{128, 0, 5100}, {128, 1, 6790}, {135, 1, 6790}, {0, 1, 8530}, {0, 2, 8530}, {2, 1, 10000}, {130, 0, 10000}, {2, 2, 10000}, {5, 0, 10000}, {6, 0, 12890}, {130, 1, 12890}, {136, 1, 12890}, {129, 5, 12890}, {135, 5, 14670}, {130, 5, 32000}, {136, 5, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D8FD8[29] = {{128, 4, 3600}, {128, 3, 4400}, {128, 5, 4400}, {130, 4, 6500}, {130, 3, 6500}, {130, 5, 6500}, {128, 6, 9750}, {128, 7, 10450}, {135, 6, 12150}, {135, 7, 12150}, {130, 6, 13500}, {130, 7, 13500}, {136, 6, 13500}, {136, 7, 13500}, {128, 2, 13500}, {135, 2, 13800}, {0, 5, 15900}, {130, 2, 17500}, {136, 2, 17500}, {2, 5, 17500}, {129, 1, 18500}, {135, 1, 19900}, {128, 2, 20300}, {135, 2, 20300}, {130, 1, 22500}, {136, 1, 22500}, {130, 2, 22500}, {136, 2, 22500}, {10, 0, 24000}};
-Event_800B9F50 lbl_802D904C[21] = {{128, 5, 8500}, {128, 3, 8500}, {135, 5, 9800}, {135, 3, 9800}, {130, 5, 13000}, {130, 3, 13000}, {136, 5, 13000}, {136, 3, 13000}, {128, 4, 14400}, {135, 4, 15600}, {130, 4, 19000}, {136, 4, 19000}, {128, 1, 20100}, {135, 1, 21100}, {130, 1, 23400}, {136, 1, 23400}, {129, 5, 23600}, {135, 5, 24100}, {130, 5, 28400}, {136, 5, 28400}, {10, 0, 29000}};
-Event_800B9F50 lbl_802D90A0[33] = {{128, 9, 3230}, {128, 2, 4580}, {128, 9, 6700}, {128, 2, 7300}, {135, 9, 8290}, {135, 2, 8290}, {130, 9, 11330}, {130, 2, 11330}, {136, 9, 11330}, {136, 2, 11330}, {128, 8, 11330}, {135, 8, 12170}, {0, 2, 13070}, {2, 2, 14540}, {130, 8, 14540}, {136, 8, 14540}, {128, 10, 14540}, {128, 5, 15440}, {135, 10, 16750}, {135, 5, 16750}, {130, 10, 18170}, {130, 5, 18170}, {136, 10, 18170}, {136, 5, 18170}, {129, 1, 18170}, {135, 1, 18170}, {128, 10, 21480}, {128, 5, 21480}, {130, 10, 32000}, {130, 5, 32000}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D9124[29] = {{129, 3, 10}, {129, 4, 10}, {135, 3, 3370}, {135, 4, 3370}, {130, 3, 5850}, {136, 3, 5850}, {130, 4, 5850}, {136, 4, 5850}, {128, 1, 5850}, {135, 1, 5850}, {130, 1, 9290}, {136, 1, 9290}, {129, 3, 9290}, {129, 4, 9290}, {135, 3, 11510}, {135, 4, 11510}, {129, 3, 14300}, {129, 4, 14300}, {135, 3, 14300}, {135, 4, 14300}, {130, 3, 19810}, {130, 4, 19810}, {129, 3, 19810}, {129, 4, 19810}, {130, 3, 32000}, {136, 3, 32000}, {130, 4, 32000}, {136, 4, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D9198[29] = {{128, 0, 4570}, {135, 0, 6530}, {130, 0, 10860}, {136, 0, 10860}, {128, 6, 10860}, {128, 7, 10860}, {128, 8, 10860}, {128, 9, 10860}, {128, 10, 10860}, {130, 6, 13940}, {130, 7, 13940}, {130, 8, 13940}, {130, 9, 13940}, {130, 10, 13940}, {3, 0, 13940}, {4, 0, 18950}, {129, 1, 18950}, {135, 1, 21040}, {128, 9, 23400}, {128, 10, 23400}, {0, 2, 25240}, {0, 3, 25240}, {2, 2, 32000}, {2, 3, 32000}, {130, 9, 32000}, {130, 10, 32000}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D920C[12] = {{129, 4, 1}, {135, 4, 5880}, {135, 4, 9060}, {136, 4, 11000}, {130, 4, 11000}, {128, 5, 11000}, {135, 5, 13650}, {136, 5, 17750}, {130, 5, 17750}, {135, 4, 17750}, {136, 4, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D923C[33] = {{129, 1, 3750}, {130, 1, 5000}, {128, 2, 7750}, {128, 6, 8100}, {135, 2, 8600}, {135, 6, 8700}, {130, 2, 11000}, {130, 6, 11000}, {136, 2, 11000}, {136, 6, 11000}, {128, 7, 12500}, {135, 7, 13000}, {0, 4, 16500}, {2, 4, 19000}, {130, 7, 19000}, {136, 7, 19000}, {128, 0, 19540}, {129, 1, 21440}, {135, 1, 22000}, {130, 0, 23000}, {130, 1, 23000}, {136, 1, 23000}, {129, 1, 24000}, {128, 2, 26500}, {128, 6, 27000}, {128, 7, 27500}, {135, 1, 28000}, {130, 1, 29000}, {136, 1, 29000}, {130, 2, 29000}, {130, 6, 29000}, {130, 7, 29000}, {10, 0, 29000}};
-Event_800B9F50 lbl_802D92C0[29] = {{129, 5, 3900}, {135, 5, 5000}, {130, 5, 6000}, {136, 5, 6000}, {128, 3, 8570}, {135, 3, 9300}, {0, 8, 11000}, {2, 8, 13500}, {130, 3, 13500}, {136, 3, 13500}, {128, 2, 15500}, {135, 2, 17100}, {0, 4, 19200}, {130, 2, 22000}, {136, 2, 22000}, {2, 4, 22000}, {128, 1, 22300}, {135, 1, 22900}, {130, 1, 26500}, {136, 1, 26500}, {129, 5, 28700}, {135, 5, 29300}, {0, 5, 30200}, {130, 5, 32000}, {136, 5, 32000}, {2, 5, 32000}, {0, 6, 34000}, {2, 6, 35500}, {10, 0, 36000}};
-Event_800B9F50 lbl_802D9334[25] = {{128, 4, 6000}, {128, 3, 6000}, {128, 5, 7000}, {128, 2, 7000}, {130, 4, 8500}, {130, 3, 8500}, {130, 5, 8500}, {130, 2, 8500}, {128, 6, 11550}, {128, 7, 12050}, {135, 6, 13750}, {135, 7, 13750}, {130, 6, 15000}, {130, 7, 15000}, {136, 6, 15000}, {136, 7, 15000}, {129, 1, 14500}, {130, 1, 15000}, {128, 5, 17850}, {130, 5, 20000}, {129, 1, 24000}, {135, 1, 24500}, {130, 1, 27500}, {136, 1, 27500}, {10, 0, 29000}};
-Event_800B9F50 lbl_802D9398[23] = {{129, 1, 9170}, {135, 1, 10680}, {130, 1, 13050}, {136, 1, 13050}, {128, 5, 13050}, {135, 5, 13590}, {130, 5, 18200}, {136, 5, 18200}, {128, 6, 18200}, {128, 7, 18200}, {128, 8, 18200}, {128, 9, 18200}, {128, 10, 18200}, {130, 6, 21670}, {130, 7, 21670}, {130, 8, 21670}, {130, 9, 21670}, {130, 10, 21670}, {129, 1, 21670}, {135, 1, 21670}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D93F4[49] = {{128, 1, 5940}, {0, 6, 10780}, {2, 6, 12620}, {130, 1, 12620}, {128, 6, 12620}, {128, 7, 12620}, {128, 8, 12620}, {128, 9, 12620}, {128, 10, 12620}, {130, 6, 14730}, {130, 7, 14730}, {130, 8, 14730}, {130, 9, 14730}, {130, 10, 14730}, {3, 0, 14730}, {4, 0, 19650}, {128, 3, 19650}, {128, 4, 19650}, {128, 2, 19650}, {135, 3, 20850}, {135, 4, 20850}, {135, 2, 20850}, {136, 2, 22800}, {136, 3, 22800}, {136, 4, 22800}, {130, 2, 22800}, {130, 3, 22800}, {130, 4, 22800}, {0, 7, 22800}, {0, 10, 22800}, {0, 4, 22800}, {2, 7, 24780}, {2, 10, 24780}, {2, 4, 24780}, {129, 0, 24780}, {130, 0, 29370}, {128, 6, 29370}, {128, 7, 29370}, {128, 8, 29370}, {128, 9, 29370}, {128, 10, 29370}, {135, 0, 30620}, {130, 6, 42000}, {130, 7, 42000}, {130, 8, 42000}, {130, 9, 42000}, {130, 10, 42000}, {136, 0, 42000}, {10, 0, 42000}};
-Event_800B9F50 lbl_802D94B8[14] = {{129, 2, 4190}, {135, 2, 7730}, {128, 3, 8990}, {135, 3, 10170}, {130, 3, 15320}, {136, 3, 15320}, {128, 1, 15320}, {135, 1, 15320}, {130, 1, 19000}, {136, 1, 19000}, {135, 2, 22010}, {130, 2, 32000}, {136, 2, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D94F0[29] = {{128, 4, 6500}, {128, 5, 6700}, {128, 1, 6900}, {128, 2, 8300}, {128, 3, 8500}, {130, 4, 9500}, {130, 5, 9500}, {130, 1, 9500}, {130, 2, 9500}, {130, 3, 9500}, {129, 3, 14200}, {135, 3, 15900}, {130, 3, 24000}, {136, 3, 24000}, {128, 2, 24500}, {135, 2, 26400}, {0, 4, 28850}, {0, 8, 29850}, {2, 4, 30700}, {2, 8, 30700}, {130, 2, 30700}, {136, 2, 30700}, {0, 5, 34000}, {2, 5, 36000}, {128, 2, 37200}, {135, 2, 37200}, {130, 2, 39000}, {136, 2, 39000}, {10, 0, 40000}};
-Event_800B9F50 lbl_802D9564[35] = {{129, 0, 9940}, {130, 0, 12940}, {129, 0, 15140}, {130, 0, 18940}, {128, 6, 19940}, {128, 7, 19940}, {128, 8, 19940}, {128, 9, 19940}, {128, 10, 19940}, {130, 6, 22930}, {130, 7, 22930}, {130, 8, 22930}, {130, 9, 22930}, {130, 10, 22930}, {0, 3, 22940}, {0, 0, 22940}, {2, 3, 25940}, {2, 0, 25940}, {128, 7, 26040}, {128, 8, 26040}, {128, 9, 26040}, {135, 7, 26040}, {135, 8, 26040}, {135, 9, 26040}, {130, 7, 27940}, {130, 8, 27940}, {130, 9, 27940}, {136, 7, 27940}, {136, 8, 27940}, {136, 9, 27940}, {129, 0, 28940}, {135, 0, 29540}, {130, 0, 31940}, {136, 0, 31940}, {10, 0, 33000}};
-Event_800B9F50 lbl_802D95F0[39] = {{129, 2, 6690}, {135, 2, 7990}, {130, 2, 12990}, {136, 2, 12990}, {128, 3, 13890}, {135, 3, 14890}, {130, 3, 16190}, {136, 3, 16190}, {0, 8, 16690}, {2, 8, 17690}, {128, 2, 18190}, {130, 2, 19790}, {128, 0, 21590}, {130, 0, 27590}, {128, 6, 27740}, {128, 7, 27740}, {128, 8, 27740}, {128, 9, 27740}, {128, 10, 27740}, {135, 6, 29040}, {135, 7, 29040}, {135, 8, 29040}, {135, 9, 29040}, {135, 10, 29040}, {136, 6, 31930}, {136, 7, 31930}, {136, 8, 31930}, {136, 9, 31930}, {136, 10, 31930}, {130, 6, 31930}, {130, 7, 31930}, {130, 8, 31930}, {130, 9, 31930}, {130, 10, 31930}, {128, 5, 34190}, {135, 5, 34890}, {130, 5, 36190}, {136, 5, 36190}, {10, 0, 37000}};
-Event_800B9F50 lbl_802D968C[15] = {{128, 2, 6690}, {135, 2, 9000}, {130, 2, 11720}, {136, 2, 11720}, {128, 9, 11720}, {135, 9, 12990}, {0, 4, 14770}, {2, 4, 16490}, {130, 9, 16490}, {136, 9, 16490}, {129, 1, 16490}, {135, 1, 16780}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D96C8[21] = {{129, 3, 3110}, {135, 3, 4090}, {130, 3, 6170}, {136, 3, 6170}, {128, 5, 6170}, {135, 5, 6870}, {130, 5, 9010}, {136, 5, 9010}, {128, 4, 9010}, {135, 4, 9750}, {130, 4, 13720}, {136, 4, 13720}, {129, 3, 13720}, {135, 3, 13720}, {130, 3, 16670}, {136, 3, 16670}, {128, 1, 16670}, {135, 1, 17530}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D971C[25] = {{128, 8, 5990}, {128, 7, 6360}, {135, 8, 7350}, {135, 7, 7350}, {0, 2, 7350}, {2, 2, 9000}, {130, 8, 9000}, {136, 8, 9000}, {130, 7, 9000}, {136, 7, 9000}, {128, 2, 9000}, {135, 2, 9850}, {0, 5, 12180}, {2, 5, 13570}, {130, 2, 13570}, {136, 2, 13570}, {129, 1, 13570}, {135, 1, 15310}, {128, 2, 15310}, {135, 2, 17140}, {130, 2, 32000}, {136, 2, 32000}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D9780[29] = {{128, 3, 4690}, {128, 4, 4690}, {128, 5, 4690}, {130, 3, 6290}, {130, 4, 6290}, {130, 5, 6290}, {129, 3, 6990}, {135, 3, 8890}, {0, 8, 10890}, {130, 3, 15690}, {136, 3, 15690}, {2, 8, 15690}, {128, 5, 16690}, {128, 4, 17190}, {135, 5, 19190}, {135, 4, 19190}, {130, 5, 20290}, {130, 4, 20290}, {136, 5, 20290}, {136, 4, 20290}, {128, 1, 21690}, {135, 1, 22790}, {130, 1, 24690}, {136, 1, 24690}, {129, 3, 25690}, {135, 3, 26190}, {130, 3, 29190}, {136, 3, 29190}, {10, 0, 30000}};
-Event_800B9F50 lbl_802D97F4[17] = {{129, 2, 7710}, {130, 2, 8710}, {128, 3, 9190}, {128, 4, 9190}, {128, 5, 9190}, {130, 3, 12190}, {130, 4, 12190}, {130, 5, 12190}, {128, 1, 13090}, {135, 1, 13890}, {130, 1, 15390}, {136, 1, 15390}, {129, 2, 16610}, {135, 2, 19310}, {130, 2, 21410}, {136, 2, 21410}, {10, 0, 22000}};
-Event_800B9F50 lbl_802D9838[23] = {{129, 5, 7410}, {135, 5, 8710}, {130, 5, 14390}, {136, 5, 14390}, {128, 1, 15210}, {128, 2, 15710}, {135, 1, 18410}, {135, 2, 18410}, {130, 1, 20210}, {130, 2, 20210}, {136, 1, 20210}, {136, 2, 20210}, {128, 4, 20410}, {135, 4, 22310}, {0, 10, 23710}, {130, 4, 25390}, {136, 4, 25390}, {2, 10, 25390}, {129, 5, 26710}, {135, 5, 27210}, {130, 5, 29500}, {136, 5, 29500}, {10, 0, 30000}};
-Event_800B9F50 lbl_802D9894[15] = {{128, 2, 5210}, {135, 2, 6300}, {0, 4, 7930}, {2, 4, 9590}, {130, 2, 9590}, {136, 2, 9590}, {128, 9, 9590}, {135, 9, 10400}, {130, 9, 14120}, {136, 9, 14120}, {129, 1, 14120}, {135, 1, 15010}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D98D0[27] = {{129, 3, 1790}, {129, 4, 1790}, {135, 3, 3200}, {135, 4, 3200}, {130, 3, 8410}, {136, 3, 8410}, {130, 4, 8410}, {136, 4, 8410}, {128, 1, 8410}, {135, 1, 9530}, {130, 1, 10860}, {136, 1, 10860}, {128, 5, 10860}, {135, 5, 11690}, {130, 5, 17030}, {136, 5, 17030}, {128, 0, 17030}, {129, 3, 17940}, {129, 4, 17940}, {135, 3, 19380}, {135, 4, 19380}, {130, 4, 32000}, {136, 4, 32000}, {130, 3, 32000}, {136, 3, 32000}, {130, 0, 32000}, {10, 0, 32000}};
-Event_800B9F50 lbl_802D993C[31] = {{128, 2, 7920}, {135, 2, 12050}, {130, 2, 14270}, {136, 2, 14270}, {128, 10, 14270}, {135, 10, 15250}, {130, 10, 18330}, {136, 10, 18330}, {128, 4, 18330}, {135, 4, 20630}, {0, 10, 21070}, {2, 10, 23190}, {136, 4, 23190}, {130, 4, 23190}, {128, 10, 23190}, {128, 5, 23650}, {128, 2, 24000}, {135, 10, 24910}, {135, 5, 24910}, {135, 2, 24910}, {129, 1, 26390}, {135, 1, 26390}, {130, 1, 34000}, {136, 1, 34000}, {130, 10, 34000}, {130, 5, 34000}, {130, 2, 34000}, {136, 10, 34000}, {136, 5, 34000}, {136, 2, 34000}, {10, 0, 34000}};
-Event_800B9F50 lbl_802D99B8[23] = {{129, 4, 6510}, {135, 4, 9510}, {130, 4, 11210}, {136, 4, 11210}, {128, 3, 12210}, {135, 3, 14010}, {130, 3, 17210}, {136, 3, 17210}, {128, 1, 18610}, {128, 2, 18610}, {135, 1, 20710}, {135, 2, 20710}, {130, 1, 22210}, {130, 2, 22210}, {136, 1, 22210}, {136, 2, 22210}, {129, 4, 23510}, {135, 4, 23510}, {130, 4, 25810}, {136, 4, 25810}, {128, 0, 26510}, {130, 0, 28510}, {10, 0, 30000}};
-Event_800B9F50 lbl_802D9A14[13] = {{128, 2, 3310}, {135, 2, 5210}, {130, 2, 7210}, {136, 2, 7210}, {128, 7, 10610}, {135, 7, 11610}, {130, 7, 15210}, {136, 7, 15210}, {129, 1, 15710}, {135, 1, 20510}, {130, 1, 21210}, {136, 1, 21210}, {10, 0, 23000}};
-Event_800B9F50 lbl_802D9A48[15] = {{128, 0, 3210}, {130, 0, 5510}, {129, 5, 6010}, {135, 5, 8110}, {130, 5, 10010}, {136, 5, 10010}, {128, 4, 10910}, {135, 4, 12210}, {130, 4, 14810}, {136, 4, 14810}, {129, 5, 15810}, {135, 5, 16910}, {130, 5, 22210}, {136, 5, 22210}, {10, 0, 26000}};
-Event_800B9F50 *lbl_802D9A84[36] = {lbl_802D8C0C, lbl_802D8C60, lbl_802D8CF4, lbl_802D8D58, lbl_802D8DC4, lbl_802D8E40, lbl_802D8EBC, lbl_802D8F30, lbl_802D8F94, lbl_802D8FD8, lbl_802D904C, lbl_802D90A0, lbl_802D9124, lbl_802D9198, lbl_802D920C, lbl_802D923C, lbl_802D92C0, lbl_802D9334, lbl_802D9398, lbl_802D93F4, lbl_802D94B8, lbl_802D94F0, lbl_802D9564, lbl_802D95F0, lbl_802D968C, lbl_802D96C8, lbl_802D971C, lbl_802D9780, lbl_802D97F4, lbl_802D9838, lbl_802D9894, lbl_802D98D0, lbl_802D993C, lbl_802D99B8, lbl_802D9A14, lbl_802D9A48};
-unsigned short lbl_802D9B14[14] = {0xFFFF, 0x32, 0, 0xFFFF, 0xFFFF, 0xFFD8, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0, 0};
-Record_800BAE7C lbl_802D9B30[6] = {0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f, 1, 0, 0, 0, 1, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f, 1, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f, 1, 0, 0, 0, 1, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f, 1, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f, 1, 0, 0, 0, 9999, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0, 0, 0};
-int lbl_802D9D10[10][3][2] = {-1864135, 1864135, 0, 0, -1864135, 1864135, -1864135, 1864135, 0, 0, -1864135, 1864135, -932067, 2656392, 0, 0, -1864135, 1864135, -932067, 2656392, 0, 0, -1864135, 1864135, -932067, 2656392, 0, 0, -1864135, 1864135, -233016, 2796202, 0, 0, -1398101, 1398101, -233016, 2796202, 0, 0, -1398101, 1398101, -233016, 2796202, 0, 0, -1398101, 1398101, -233016, 2796202, 0, 0, -1398101, 1398101, -2097152, 2097152, 0, 0, -2097152, 2097152};
-int lbl_802D9E00[6][3][2] = {-2283565, -2283565, 0, 0, -1864135, -1864135, -289873, -289873, -139344, -139344, 4684105, 4684105, -289873, -289873, 139344, 139344, -4684105, -4684105, -1127801, 1598495, -71303, -71303, -31224, -31224, 1514609, 1514609, 3262, 3262, 22369, 22369, -2097152, 2097152, 0, 0, -2097152, 2097152};
-int lbl_802D9E90[3] = {0, 0, 0};
-Shot_802D9E9C lbl_802D9E9C = {{0.0f, 0.0f, 0.5f, 70.0f, 0.0f, 20.0f, 70.0f, 0.0f, 20.0f, 110.0f, 60.0f, 0.0f, 0.0f, 1.4f, 85.0f, 0.0f, 270.0f, 70.0f, 0.0f, 270.0f, 20.0f, 40.0f, 0.0f, 0.0f, 60.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSnap}, {0, 0, 0, 0, 0}};
-Shot_802D9E9C lbl_802D9F30 = {{0.0f, 0.0f, 0.5f, 70.0f, 0.0f, 20.0f, 70.0f, 0.0f, 20.0f, 90.0f, 60.0f, 0.0f, 0.0f, 1.4f, 85.0f, 0.0f, 270.0f, 70.0f, 0.0f, 270.0f, 20.0f, 40.0f, 0.0f, 0.0f, 60.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSnap}, {0, 0, 0, 0, 0}};
-Shot_802D9E9C lbl_802D9FC4 = {{0.0f, 50.0f, 0.5f, 70.0f, 0.0f, 180.0f, 85.0f, 0.0f, 180.0f, 130.0f, 120.0f, 10.0f, 0.0f, 1.4f, 85.0f, 0.0f, 270.0f, 70.0f, 0.0f, 270.0f, 30.0f, 0.0f, 0.0f, 0.0f, 60.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSnap}, {0, 0, 0, 0, 0}};
-Shot_802D9E9C lbl_802DA058 = {{0.0f, 0.0f, 0.5f, 70.0f, 0.0f, 50.0f, 75.0f, 0.0f, 50.0f, 110.0f, 60.0f, 0.0f, 0.0f, 1.4f, 60.0f, 0.0f, 290.0f, 60.0f, 0.0f, 230.0f, 60.0f, 60.0f, 0.0f, 0.0f, 60.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSnap}, {0, 0, 0, 0, 0}};
-Shot_802D9E9C lbl_802DA0EC = {{0.0f, -60.0f, 0.5f, 85.0f, 0.0f, 20.0f, 87.0f, 0.0f, 5.0f, 130.0f, 125.0f, -25.0f, -60.0f, 3.0f, 90.0f, 0.0f, 270.0f, 90.0f, 0.0f, 270.0f, 8.0f, 8.0f, 0.0f, 0.0f, 50.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSine}, {0, 0, 0, 0, 0}};
-Shot_802D9E9C lbl_802DA180 = {{0.0f, -50.0f, 0.5f, 86.0f, 0.0f, 10.0f, 88.0f, 0.0f, -10.0f, 110.0f, 110.0f, 0.0f, 0.0f, 14.0f, 85.0f, 0.0f, 270.0f, 85.0f, 0.0f, 270.0f, 0.0f, 0.0f, 0.0f, 0.0f, 60.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSine}, {0, 0, 0, 0, 0}};
-Shot_802D9E9C *lbl_802DA214[42] = {
-    &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C,
-    &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C,
-    &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C,
-    &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C,
-    &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802DA058, &lbl_802D9F30, &lbl_802D9E9C,
-    &lbl_802D9E9C, &lbl_802D9FC4, &lbl_802D9E9C, &lbl_802DA180, &lbl_802DA180, &lbl_802DA0EC,
-    &lbl_802DA180, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802D9E9C, &lbl_802DA180
+PracticeVoiceEvent_t _Practice_aVoiceEvents00[21] = {{128, 3, 7370}, {129, 4, 7370}, {135, 3, 8530}, {135, 4, 8530}, {130, 3, 12290}, {136, 3, 12290}, {130, 4, 12290}, {136, 4, 12290}, {128, 5, 12290}, {135, 5, 13590}, {130, 5, 15940}, {136, 5, 15940}, {128, 2, 15940}, {135, 2, 16740}, {130, 2, 19860}, {136, 2, 19860}, {129, 4, 19860}, {135, 4, 19860}, {130, 4, 32000}, {136, 4, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents01[37] = {{128, 2, 6850}, {135, 2, 7270}, {130, 2, 9170}, {136, 2, 9170}, {128, 7, 9500}, {135, 7, 10440}, {0, 3, 11500}, {2, 3, 12790}, {130, 7, 12790}, {136, 7, 12790}, {128, 8, 12790}, {135, 8, 13500}, {0, 1, 13500}, {2, 1, 15050}, {130, 8, 15050}, {136, 8, 15050}, {128, 3, 15050}, {128, 4, 15050}, {135, 3, 16910}, {135, 4, 16910}, {0, 7, 17390}, {0, 10, 17390}, {2, 7, 20920}, {2, 10, 20920}, {136, 3, 20920}, {136, 4, 20920}, {130, 3, 20920}, {130, 4, 20920}, {129, 1, 20920}, {135, 1, 22270}, {128, 7, 22740}, {135, 7, 23420}, {130, 7, 32000}, {136, 7, 32000}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents02[25] = {{128, 0, 7000}, {135, 0, 7600}, {130, 0, 8100}, {136, 0, 8100}, {128, 3, 8100}, {129, 4, 8100}, {135, 3, 8100}, {135, 4, 8100}, {130, 3, 11870}, {130, 4, 11870}, {136, 3, 11870}, {136, 4, 11870}, {129, 4, 11870}, {135, 4, 15940}, {130, 4, 20110}, {136, 4, 20110}, {128, 5, 20000}, {135, 5, 20000}, {130, 5, 21830}, {136, 5, 21830}, {129, 4, 21830}, {135, 4, 21830}, {130, 4, 32000}, {136, 4, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents03[27] = {{129, 5, 9450}, {135, 5, 11950}, {130, 5, 12950}, {136, 5, 12950}, {128, 3, 14850}, {128, 4, 14850}, {135, 3, 16950}, {135, 4, 16950}, {130, 3, 19950}, {130, 4, 19950}, {136, 3, 19950}, {136, 4, 19950}, {128, 1, 21450}, {128, 2, 21450}, {135, 1, 24250}, {135, 2, 24250}, {130, 1, 25550}, {130, 2, 25450}, {136, 1, 25450}, {136, 2, 25450}, {128, 0, 25950}, {130, 0, 27850}, {129, 5, 29850}, {135, 5, 30850}, {130, 5, 34850}, {136, 5, 34850}, {10, 0, 37000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents04[31] = {{128, 0, 6300}, {130, 0, 9700}, {129, 1, 9700}, {130, 1, 11700}, {3, 0, 13200}, {4, 0, 14800}, {128, 6, 15200}, {128, 7, 15200}, {128, 8, 15200}, {128, 9, 15200}, {128, 10, 15200}, {135, 6, 18700}, {135, 7, 18700}, {135, 8, 18700}, {135, 9, 18700}, {135, 10, 18700}, {130, 6, 19700}, {130, 7, 19700}, {130, 8, 19700}, {130, 9, 19700}, {130, 10, 19700}, {136, 6, 19700}, {136, 7, 19700}, {136, 8, 19700}, {136, 9, 19700}, {136, 10, 19700}, {129, 1, 20500}, {135, 1, 23000}, {130, 1, 24500}, {136, 1, 24500}, {10, 0, 27000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents05[31] = {{129, 5, 3100}, {0, 6, 4900}, {0, 9, 5800}, {130, 5, 7300}, {2, 6, 7300}, {2, 9, 7300}, {129, 5, 8000}, {135, 5, 8600}, {130, 5, 11500}, {136, 5, 11500}, {128, 3, 14100}, {128, 4, 14100}, {135, 3, 15700}, {135, 4, 15700}, {130, 3, 18500}, {130, 4, 18500}, {136, 3, 18500}, {136, 4, 18500}, {128, 1, 20500}, {128, 2, 20500}, {135, 1, 22000}, {135, 2, 22000}, {130, 1, 23500}, {130, 2, 23500}, {136, 1, 23500}, {136, 2, 23500}, {129, 5, 24700}, {135, 5, 26000}, {136, 5, 27800}, {130, 5, 27800}, {10, 0, 30000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents06[29] = {{128, 7, 2200}, {128, 8, 2200}, {135, 7, 6520}, {135, 8, 6520}, {130, 7, 15460}, {130, 8, 15460}, {136, 7, 15460}, {136, 8, 15460}, {129, 1, 15460}, {135, 1, 16180}, {128, 7, 18070}, {128, 8, 18070}, {135, 7, 18070}, {135, 8, 18070}, {128, 0, 19870}, {129, 1, 21930}, {135, 1, 21930}, {128, 7, 23170}, {128, 8, 23170}, {135, 7, 23170}, {135, 8, 23170}, {130, 1, 32000}, {136, 1, 32000}, {130, 7, 32000}, {130, 8, 32000}, {136, 7, 32000}, {136, 8, 32000}, {130, 0, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents07[25] = {{128, 5, 8100}, {135, 5, 9300}, {130, 5, 10500}, {136, 5, 10500}, {128, 10, 11550}, {128, 9, 12000}, {135, 10, 13000}, {135, 9, 13000}, {128, 2, 15300}, {135, 2, 15600}, {130, 2, 17500}, {136, 2, 17500}, {130, 10, 17500}, {130, 9, 17500}, {136, 10, 17500}, {136, 9, 17500}, {129, 1, 18000}, {135, 1, 19000}, {128, 2, 20500}, {135, 2, 20500}, {130, 1, 23500}, {136, 1, 23500}, {130, 2, 23500}, {136, 2, 23500}, {10, 0, 25000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents08[17] = {{128, 0, 5100}, {128, 1, 6790}, {135, 1, 6790}, {0, 1, 8530}, {0, 2, 8530}, {2, 1, 10000}, {130, 0, 10000}, {2, 2, 10000}, {5, 0, 10000}, {6, 0, 12890}, {130, 1, 12890}, {136, 1, 12890}, {129, 5, 12890}, {135, 5, 14670}, {130, 5, 32000}, {136, 5, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents09[29] = {{128, 4, 3600}, {128, 3, 4400}, {128, 5, 4400}, {130, 4, 6500}, {130, 3, 6500}, {130, 5, 6500}, {128, 6, 9750}, {128, 7, 10450}, {135, 6, 12150}, {135, 7, 12150}, {130, 6, 13500}, {130, 7, 13500}, {136, 6, 13500}, {136, 7, 13500}, {128, 2, 13500}, {135, 2, 13800}, {0, 5, 15900}, {130, 2, 17500}, {136, 2, 17500}, {2, 5, 17500}, {129, 1, 18500}, {135, 1, 19900}, {128, 2, 20300}, {135, 2, 20300}, {130, 1, 22500}, {136, 1, 22500}, {130, 2, 22500}, {136, 2, 22500}, {10, 0, 24000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents10[21] = {{128, 5, 8500}, {128, 3, 8500}, {135, 5, 9800}, {135, 3, 9800}, {130, 5, 13000}, {130, 3, 13000}, {136, 5, 13000}, {136, 3, 13000}, {128, 4, 14400}, {135, 4, 15600}, {130, 4, 19000}, {136, 4, 19000}, {128, 1, 20100}, {135, 1, 21100}, {130, 1, 23400}, {136, 1, 23400}, {129, 5, 23600}, {135, 5, 24100}, {130, 5, 28400}, {136, 5, 28400}, {10, 0, 29000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents11[33] = {{128, 9, 3230}, {128, 2, 4580}, {128, 9, 6700}, {128, 2, 7300}, {135, 9, 8290}, {135, 2, 8290}, {130, 9, 11330}, {130, 2, 11330}, {136, 9, 11330}, {136, 2, 11330}, {128, 8, 11330}, {135, 8, 12170}, {0, 2, 13070}, {2, 2, 14540}, {130, 8, 14540}, {136, 8, 14540}, {128, 10, 14540}, {128, 5, 15440}, {135, 10, 16750}, {135, 5, 16750}, {130, 10, 18170}, {130, 5, 18170}, {136, 10, 18170}, {136, 5, 18170}, {129, 1, 18170}, {135, 1, 18170}, {128, 10, 21480}, {128, 5, 21480}, {130, 10, 32000}, {130, 5, 32000}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents12[29] = {{129, 3, 10}, {129, 4, 10}, {135, 3, 3370}, {135, 4, 3370}, {130, 3, 5850}, {136, 3, 5850}, {130, 4, 5850}, {136, 4, 5850}, {128, 1, 5850}, {135, 1, 5850}, {130, 1, 9290}, {136, 1, 9290}, {129, 3, 9290}, {129, 4, 9290}, {135, 3, 11510}, {135, 4, 11510}, {129, 3, 14300}, {129, 4, 14300}, {135, 3, 14300}, {135, 4, 14300}, {130, 3, 19810}, {130, 4, 19810}, {129, 3, 19810}, {129, 4, 19810}, {130, 3, 32000}, {136, 3, 32000}, {130, 4, 32000}, {136, 4, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents13[29] = {{128, 0, 4570}, {135, 0, 6530}, {130, 0, 10860}, {136, 0, 10860}, {128, 6, 10860}, {128, 7, 10860}, {128, 8, 10860}, {128, 9, 10860}, {128, 10, 10860}, {130, 6, 13940}, {130, 7, 13940}, {130, 8, 13940}, {130, 9, 13940}, {130, 10, 13940}, {3, 0, 13940}, {4, 0, 18950}, {129, 1, 18950}, {135, 1, 21040}, {128, 9, 23400}, {128, 10, 23400}, {0, 2, 25240}, {0, 3, 25240}, {2, 2, 32000}, {2, 3, 32000}, {130, 9, 32000}, {130, 10, 32000}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents14[12] = {{129, 4, 1}, {135, 4, 5880}, {135, 4, 9060}, {136, 4, 11000}, {130, 4, 11000}, {128, 5, 11000}, {135, 5, 13650}, {136, 5, 17750}, {130, 5, 17750}, {135, 4, 17750}, {136, 4, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents15[33] = {{129, 1, 3750}, {130, 1, 5000}, {128, 2, 7750}, {128, 6, 8100}, {135, 2, 8600}, {135, 6, 8700}, {130, 2, 11000}, {130, 6, 11000}, {136, 2, 11000}, {136, 6, 11000}, {128, 7, 12500}, {135, 7, 13000}, {0, 4, 16500}, {2, 4, 19000}, {130, 7, 19000}, {136, 7, 19000}, {128, 0, 19540}, {129, 1, 21440}, {135, 1, 22000}, {130, 0, 23000}, {130, 1, 23000}, {136, 1, 23000}, {129, 1, 24000}, {128, 2, 26500}, {128, 6, 27000}, {128, 7, 27500}, {135, 1, 28000}, {130, 1, 29000}, {136, 1, 29000}, {130, 2, 29000}, {130, 6, 29000}, {130, 7, 29000}, {10, 0, 29000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents16[29] = {{129, 5, 3900}, {135, 5, 5000}, {130, 5, 6000}, {136, 5, 6000}, {128, 3, 8570}, {135, 3, 9300}, {0, 8, 11000}, {2, 8, 13500}, {130, 3, 13500}, {136, 3, 13500}, {128, 2, 15500}, {135, 2, 17100}, {0, 4, 19200}, {130, 2, 22000}, {136, 2, 22000}, {2, 4, 22000}, {128, 1, 22300}, {135, 1, 22900}, {130, 1, 26500}, {136, 1, 26500}, {129, 5, 28700}, {135, 5, 29300}, {0, 5, 30200}, {130, 5, 32000}, {136, 5, 32000}, {2, 5, 32000}, {0, 6, 34000}, {2, 6, 35500}, {10, 0, 36000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents17[25] = {{128, 4, 6000}, {128, 3, 6000}, {128, 5, 7000}, {128, 2, 7000}, {130, 4, 8500}, {130, 3, 8500}, {130, 5, 8500}, {130, 2, 8500}, {128, 6, 11550}, {128, 7, 12050}, {135, 6, 13750}, {135, 7, 13750}, {130, 6, 15000}, {130, 7, 15000}, {136, 6, 15000}, {136, 7, 15000}, {129, 1, 14500}, {130, 1, 15000}, {128, 5, 17850}, {130, 5, 20000}, {129, 1, 24000}, {135, 1, 24500}, {130, 1, 27500}, {136, 1, 27500}, {10, 0, 29000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents18[23] = {{129, 1, 9170}, {135, 1, 10680}, {130, 1, 13050}, {136, 1, 13050}, {128, 5, 13050}, {135, 5, 13590}, {130, 5, 18200}, {136, 5, 18200}, {128, 6, 18200}, {128, 7, 18200}, {128, 8, 18200}, {128, 9, 18200}, {128, 10, 18200}, {130, 6, 21670}, {130, 7, 21670}, {130, 8, 21670}, {130, 9, 21670}, {130, 10, 21670}, {129, 1, 21670}, {135, 1, 21670}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents19[49] = {{128, 1, 5940}, {0, 6, 10780}, {2, 6, 12620}, {130, 1, 12620}, {128, 6, 12620}, {128, 7, 12620}, {128, 8, 12620}, {128, 9, 12620}, {128, 10, 12620}, {130, 6, 14730}, {130, 7, 14730}, {130, 8, 14730}, {130, 9, 14730}, {130, 10, 14730}, {3, 0, 14730}, {4, 0, 19650}, {128, 3, 19650}, {128, 4, 19650}, {128, 2, 19650}, {135, 3, 20850}, {135, 4, 20850}, {135, 2, 20850}, {136, 2, 22800}, {136, 3, 22800}, {136, 4, 22800}, {130, 2, 22800}, {130, 3, 22800}, {130, 4, 22800}, {0, 7, 22800}, {0, 10, 22800}, {0, 4, 22800}, {2, 7, 24780}, {2, 10, 24780}, {2, 4, 24780}, {129, 0, 24780}, {130, 0, 29370}, {128, 6, 29370}, {128, 7, 29370}, {128, 8, 29370}, {128, 9, 29370}, {128, 10, 29370}, {135, 0, 30620}, {130, 6, 42000}, {130, 7, 42000}, {130, 8, 42000}, {130, 9, 42000}, {130, 10, 42000}, {136, 0, 42000}, {10, 0, 42000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents20[14] = {{129, 2, 4190}, {135, 2, 7730}, {128, 3, 8990}, {135, 3, 10170}, {130, 3, 15320}, {136, 3, 15320}, {128, 1, 15320}, {135, 1, 15320}, {130, 1, 19000}, {136, 1, 19000}, {135, 2, 22010}, {130, 2, 32000}, {136, 2, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents21[29] = {{128, 4, 6500}, {128, 5, 6700}, {128, 1, 6900}, {128, 2, 8300}, {128, 3, 8500}, {130, 4, 9500}, {130, 5, 9500}, {130, 1, 9500}, {130, 2, 9500}, {130, 3, 9500}, {129, 3, 14200}, {135, 3, 15900}, {130, 3, 24000}, {136, 3, 24000}, {128, 2, 24500}, {135, 2, 26400}, {0, 4, 28850}, {0, 8, 29850}, {2, 4, 30700}, {2, 8, 30700}, {130, 2, 30700}, {136, 2, 30700}, {0, 5, 34000}, {2, 5, 36000}, {128, 2, 37200}, {135, 2, 37200}, {130, 2, 39000}, {136, 2, 39000}, {10, 0, 40000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents22[35] = {{129, 0, 9940}, {130, 0, 12940}, {129, 0, 15140}, {130, 0, 18940}, {128, 6, 19940}, {128, 7, 19940}, {128, 8, 19940}, {128, 9, 19940}, {128, 10, 19940}, {130, 6, 22930}, {130, 7, 22930}, {130, 8, 22930}, {130, 9, 22930}, {130, 10, 22930}, {0, 3, 22940}, {0, 0, 22940}, {2, 3, 25940}, {2, 0, 25940}, {128, 7, 26040}, {128, 8, 26040}, {128, 9, 26040}, {135, 7, 26040}, {135, 8, 26040}, {135, 9, 26040}, {130, 7, 27940}, {130, 8, 27940}, {130, 9, 27940}, {136, 7, 27940}, {136, 8, 27940}, {136, 9, 27940}, {129, 0, 28940}, {135, 0, 29540}, {130, 0, 31940}, {136, 0, 31940}, {10, 0, 33000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents23[39] = {{129, 2, 6690}, {135, 2, 7990}, {130, 2, 12990}, {136, 2, 12990}, {128, 3, 13890}, {135, 3, 14890}, {130, 3, 16190}, {136, 3, 16190}, {0, 8, 16690}, {2, 8, 17690}, {128, 2, 18190}, {130, 2, 19790}, {128, 0, 21590}, {130, 0, 27590}, {128, 6, 27740}, {128, 7, 27740}, {128, 8, 27740}, {128, 9, 27740}, {128, 10, 27740}, {135, 6, 29040}, {135, 7, 29040}, {135, 8, 29040}, {135, 9, 29040}, {135, 10, 29040}, {136, 6, 31930}, {136, 7, 31930}, {136, 8, 31930}, {136, 9, 31930}, {136, 10, 31930}, {130, 6, 31930}, {130, 7, 31930}, {130, 8, 31930}, {130, 9, 31930}, {130, 10, 31930}, {128, 5, 34190}, {135, 5, 34890}, {130, 5, 36190}, {136, 5, 36190}, {10, 0, 37000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents24[15] = {{128, 2, 6690}, {135, 2, 9000}, {130, 2, 11720}, {136, 2, 11720}, {128, 9, 11720}, {135, 9, 12990}, {0, 4, 14770}, {2, 4, 16490}, {130, 9, 16490}, {136, 9, 16490}, {129, 1, 16490}, {135, 1, 16780}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents25[21] = {{129, 3, 3110}, {135, 3, 4090}, {130, 3, 6170}, {136, 3, 6170}, {128, 5, 6170}, {135, 5, 6870}, {130, 5, 9010}, {136, 5, 9010}, {128, 4, 9010}, {135, 4, 9750}, {130, 4, 13720}, {136, 4, 13720}, {129, 3, 13720}, {135, 3, 13720}, {130, 3, 16670}, {136, 3, 16670}, {128, 1, 16670}, {135, 1, 17530}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents26[25] = {{128, 8, 5990}, {128, 7, 6360}, {135, 8, 7350}, {135, 7, 7350}, {0, 2, 7350}, {2, 2, 9000}, {130, 8, 9000}, {136, 8, 9000}, {130, 7, 9000}, {136, 7, 9000}, {128, 2, 9000}, {135, 2, 9850}, {0, 5, 12180}, {2, 5, 13570}, {130, 2, 13570}, {136, 2, 13570}, {129, 1, 13570}, {135, 1, 15310}, {128, 2, 15310}, {135, 2, 17140}, {130, 2, 32000}, {136, 2, 32000}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents27[29] = {{128, 3, 4690}, {128, 4, 4690}, {128, 5, 4690}, {130, 3, 6290}, {130, 4, 6290}, {130, 5, 6290}, {129, 3, 6990}, {135, 3, 8890}, {0, 8, 10890}, {130, 3, 15690}, {136, 3, 15690}, {2, 8, 15690}, {128, 5, 16690}, {128, 4, 17190}, {135, 5, 19190}, {135, 4, 19190}, {130, 5, 20290}, {130, 4, 20290}, {136, 5, 20290}, {136, 4, 20290}, {128, 1, 21690}, {135, 1, 22790}, {130, 1, 24690}, {136, 1, 24690}, {129, 3, 25690}, {135, 3, 26190}, {130, 3, 29190}, {136, 3, 29190}, {10, 0, 30000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents28[17] = {{129, 2, 7710}, {130, 2, 8710}, {128, 3, 9190}, {128, 4, 9190}, {128, 5, 9190}, {130, 3, 12190}, {130, 4, 12190}, {130, 5, 12190}, {128, 1, 13090}, {135, 1, 13890}, {130, 1, 15390}, {136, 1, 15390}, {129, 2, 16610}, {135, 2, 19310}, {130, 2, 21410}, {136, 2, 21410}, {10, 0, 22000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents29[23] = {{129, 5, 7410}, {135, 5, 8710}, {130, 5, 14390}, {136, 5, 14390}, {128, 1, 15210}, {128, 2, 15710}, {135, 1, 18410}, {135, 2, 18410}, {130, 1, 20210}, {130, 2, 20210}, {136, 1, 20210}, {136, 2, 20210}, {128, 4, 20410}, {135, 4, 22310}, {0, 10, 23710}, {130, 4, 25390}, {136, 4, 25390}, {2, 10, 25390}, {129, 5, 26710}, {135, 5, 27210}, {130, 5, 29500}, {136, 5, 29500}, {10, 0, 30000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents30[15] = {{128, 2, 5210}, {135, 2, 6300}, {0, 4, 7930}, {2, 4, 9590}, {130, 2, 9590}, {136, 2, 9590}, {128, 9, 9590}, {135, 9, 10400}, {130, 9, 14120}, {136, 9, 14120}, {129, 1, 14120}, {135, 1, 15010}, {130, 1, 32000}, {136, 1, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents31[27] = {{129, 3, 1790}, {129, 4, 1790}, {135, 3, 3200}, {135, 4, 3200}, {130, 3, 8410}, {136, 3, 8410}, {130, 4, 8410}, {136, 4, 8410}, {128, 1, 8410}, {135, 1, 9530}, {130, 1, 10860}, {136, 1, 10860}, {128, 5, 10860}, {135, 5, 11690}, {130, 5, 17030}, {136, 5, 17030}, {128, 0, 17030}, {129, 3, 17940}, {129, 4, 17940}, {135, 3, 19380}, {135, 4, 19380}, {130, 4, 32000}, {136, 4, 32000}, {130, 3, 32000}, {136, 3, 32000}, {130, 0, 32000}, {10, 0, 32000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents32[31] = {{128, 2, 7920}, {135, 2, 12050}, {130, 2, 14270}, {136, 2, 14270}, {128, 10, 14270}, {135, 10, 15250}, {130, 10, 18330}, {136, 10, 18330}, {128, 4, 18330}, {135, 4, 20630}, {0, 10, 21070}, {2, 10, 23190}, {136, 4, 23190}, {130, 4, 23190}, {128, 10, 23190}, {128, 5, 23650}, {128, 2, 24000}, {135, 10, 24910}, {135, 5, 24910}, {135, 2, 24910}, {129, 1, 26390}, {135, 1, 26390}, {130, 1, 34000}, {136, 1, 34000}, {130, 10, 34000}, {130, 5, 34000}, {130, 2, 34000}, {136, 10, 34000}, {136, 5, 34000}, {136, 2, 34000}, {10, 0, 34000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents33[23] = {{129, 4, 6510}, {135, 4, 9510}, {130, 4, 11210}, {136, 4, 11210}, {128, 3, 12210}, {135, 3, 14010}, {130, 3, 17210}, {136, 3, 17210}, {128, 1, 18610}, {128, 2, 18610}, {135, 1, 20710}, {135, 2, 20710}, {130, 1, 22210}, {130, 2, 22210}, {136, 1, 22210}, {136, 2, 22210}, {129, 4, 23510}, {135, 4, 23510}, {130, 4, 25810}, {136, 4, 25810}, {128, 0, 26510}, {130, 0, 28510}, {10, 0, 30000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents34[13] = {{128, 2, 3310}, {135, 2, 5210}, {130, 2, 7210}, {136, 2, 7210}, {128, 7, 10610}, {135, 7, 11610}, {130, 7, 15210}, {136, 7, 15210}, {129, 1, 15710}, {135, 1, 20510}, {130, 1, 21210}, {136, 1, 21210}, {10, 0, 23000}};
+PracticeVoiceEvent_t _Practice_aVoiceEvents35[15] = {{128, 0, 3210}, {130, 0, 5510}, {129, 5, 6010}, {135, 5, 8110}, {130, 5, 10010}, {136, 5, 10010}, {128, 4, 10910}, {135, 4, 12210}, {130, 4, 14810}, {136, 4, 14810}, {129, 5, 15810}, {135, 5, 16910}, {130, 5, 22210}, {136, 5, 22210}, {10, 0, 26000}};
+PracticeVoiceEvent_t *_Practice_apVoiceEvents[36] = {_Practice_aVoiceEvents00, _Practice_aVoiceEvents01, _Practice_aVoiceEvents02, _Practice_aVoiceEvents03, _Practice_aVoiceEvents04, _Practice_aVoiceEvents05, _Practice_aVoiceEvents06, _Practice_aVoiceEvents07, _Practice_aVoiceEvents08, _Practice_aVoiceEvents09, _Practice_aVoiceEvents10, _Practice_aVoiceEvents11, _Practice_aVoiceEvents12, _Practice_aVoiceEvents13, _Practice_aVoiceEvents14, _Practice_aVoiceEvents15, _Practice_aVoiceEvents16, _Practice_aVoiceEvents17, _Practice_aVoiceEvents18, _Practice_aVoiceEvents19, _Practice_aVoiceEvents20, _Practice_aVoiceEvents21, _Practice_aVoiceEvents22, _Practice_aVoiceEvents23, _Practice_aVoiceEvents24, _Practice_aVoiceEvents25, _Practice_aVoiceEvents26, _Practice_aVoiceEvents27, _Practice_aVoiceEvents28, _Practice_aVoiceEvents29, _Practice_aVoiceEvents30, _Practice_aVoiceEvents31, _Practice_aVoiceEvents32, _Practice_aVoiceEvents33, _Practice_aVoiceEvents34, _Practice_aVoiceEvents35};
+unsigned short _PreGameIntro_auSceneStadiums[14] = {0xFFFF, 0x32, 0, 0xFFFF, 0xFFFF, 0xFFD8, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0, 0};
+PreGameIntroScene_t _PreGameIntro_aScenes[6] = {0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f, 1, 0, 0, 0, 1, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f, 1, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f, 1, 0, 0, 0, 1, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f, 1, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1f, 1, 0, 0, 0, 9999, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0, 0, 0, 0};
+int _PlyrSwing9_aiJointLimits[10][3][2] = {-1864135, 1864135, 0, 0, -1864135, 1864135, -1864135, 1864135, 0, 0, -1864135, 1864135, -932067, 2656392, 0, 0, -1864135, 1864135, -932067, 2656392, 0, 0, -1864135, 1864135, -932067, 2656392, 0, 0, -1864135, 1864135, -233016, 2796202, 0, 0, -1398101, 1398101, -233016, 2796202, 0, 0, -1398101, 1398101, -233016, 2796202, 0, 0, -1398101, 1398101, -233016, 2796202, 0, 0, -1398101, 1398101, -2097152, 2097152, 0, 0, -2097152, 2097152};
+int _PlyrSwing5_aiJointLimits[6][3][2] = {-2283565, -2283565, 0, 0, -1864135, -1864135, -289873, -289873, -139344, -139344, 4684105, 4684105, -289873, -289873, 139344, 139344, -4684105, -4684105, -1127801, 1598495, -71303, -71303, -31224, -31224, 1514609, 1514609, 3262, 3262, 22369, 22369, -2097152, 2097152, 0, 0, -2097152, 2097152};
+int _SortList_aiCounts[3] = {0, 0, 0};
+CamPath_t _CamPaths_sPath0 = {{0.0f, 0.0f, 0.5f, 70.0f, 0.0f, 20.0f, 70.0f, 0.0f, 20.0f, 110.0f, 60.0f, 0.0f, 0.0f, 1.4f, 85.0f, 0.0f, 270.0f, 70.0f, 0.0f, 270.0f, 20.0f, 40.0f, 0.0f, 0.0f, 60.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSnap}, {0, 0, 0, 0, 0}};
+CamPath_t _CamPaths_sPath28 = {{0.0f, 0.0f, 0.5f, 70.0f, 0.0f, 20.0f, 70.0f, 0.0f, 20.0f, 90.0f, 60.0f, 0.0f, 0.0f, 1.4f, 85.0f, 0.0f, 270.0f, 70.0f, 0.0f, 270.0f, 20.0f, 40.0f, 0.0f, 0.0f, 60.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSnap}, {0, 0, 0, 0, 0}};
+CamPath_t _CamPaths_sPath31 = {{0.0f, 50.0f, 0.5f, 70.0f, 0.0f, 180.0f, 85.0f, 0.0f, 180.0f, 130.0f, 120.0f, 10.0f, 0.0f, 1.4f, 85.0f, 0.0f, 270.0f, 70.0f, 0.0f, 270.0f, 30.0f, 0.0f, 0.0f, 0.0f, 60.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSnap}, {0, 0, 0, 0, 0}};
+CamPath_t _CamPaths_sPath27 = {{0.0f, 0.0f, 0.5f, 70.0f, 0.0f, 50.0f, 75.0f, 0.0f, 50.0f, 110.0f, 60.0f, 0.0f, 0.0f, 1.4f, 60.0f, 0.0f, 290.0f, 60.0f, 0.0f, 230.0f, 60.0f, 60.0f, 0.0f, 0.0f, 60.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSnap}, {0, 0, 0, 0, 0}};
+CamPath_t _CamPaths_sPath35 = {{0.0f, -60.0f, 0.5f, 85.0f, 0.0f, 20.0f, 87.0f, 0.0f, 5.0f, 130.0f, 125.0f, -25.0f, -60.0f, 3.0f, 90.0f, 0.0f, 270.0f, 90.0f, 0.0f, 270.0f, 8.0f, 8.0f, 0.0f, 0.0f, 50.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSine}, {0, 0, 0, 0, 0}};
+CamPath_t _CamPaths_sPath33 = {{0.0f, -50.0f, 0.5f, 86.0f, 0.0f, 10.0f, 88.0f, 0.0f, -10.0f, 110.0f, 110.0f, 0.0f, 0.0f, 14.0f, 85.0f, 0.0f, 270.0f, 85.0f, 0.0f, 270.0f, 0.0f, 0.0f, 0.0f, 0.0f, 60.0f, 60.0f, 0.0f, 280.0f, 280.0f}, {CamInterpUpdateLinear, CamInterpUpdateLinear, CamInterpUpdateSine}, {0, 0, 0, 0, 0}};
+CamPath_t *_CamPaths_apPaths[42] = {
+    &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0,
+    &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0,
+    &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0,
+    &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0,
+    &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath27, &_CamPaths_sPath28, &_CamPaths_sPath0,
+    &_CamPaths_sPath0, &_CamPaths_sPath31, &_CamPaths_sPath0, &_CamPaths_sPath33, &_CamPaths_sPath33, &_CamPaths_sPath35,
+    &_CamPaths_sPath33, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath0, &_CamPaths_sPath33
 };
-float lbl_802DA2BC[14] = {1.0f, 1.0f, 1.0f, 1.0f, 0.9f, 0.95f, 0.9f, 0.9f, 0.95f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
-float lbl_802DA2F4[14] = {1.0f, 1.0f, 1.0f, 1.0f, 0.9f, 0.95f, 0.9f, 0.9f, 0.95f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
-float lbl_802DA32C[14] = {1.0f, 1.0f, 1.0f, 1.0f, 0.95f, 0.85f, 0.95f, 0.95f, 0.95f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
-float lbl_802DA364[14] = {0.0f, 0.0f, 0.0f, 0.0f, 0.8f, 0.0f, 0.5f, 0.8f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-float lbl_802DA39C[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.04f, 0.09f, 0.01f, 0.04f, 0.06f, 0.07f, 0.1f, 0.15f, 0.15f, 0.25f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.02f, 0.05f, 0.0f, 0.0f};
-float lbl_802DA40C[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.01f, 0.01f, 0.05f, 0.08f, 0.02f, 0.03f, 0.08f, 0.09f, 0.2f, 0.3f, 0.65f, 0.85f, 0.0f, 0.0f, 0.02f, 0.03f, 0.01f, 0.01f, 0.03f, 0.06f, 0.0f, 0.0f};
-float lbl_802DA47C[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.03f, 0.07f, 0.02f, 0.03f, 0.08f, 0.11f, 0.2f, 0.3f, 0.65f, 0.85f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.04f, 0.07f, 0.0f, 0.0f};
-float lbl_802DA4EC[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.01f, 0.03f, 0.0f, 0.0f, 0.04f, 0.06f, 0.2f, 0.3f, 0.55f, 0.85f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-float lbl_802DA55C[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.04f, 0.08f, 0.0f, 0.0f, 0.05f, 0.08f, 0.2f, 0.3f, 0.45f, 0.65f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-float lbl_802DA5CC[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-float lbl_802DA63C[14] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-int lbl_802DA674[4] = {12582915, 6291457, 3145728, 19573420};
-int lbl_802DA684[3] = {393216, 1310720, 2228224};
-int lbl_802DA690[3] = {262144, 262144, 262144};
-float lbl_802DA69C[13] = {2.5f, 2.5f, 1.2f, 2.5f, 1.2f, 1.2f, 1.5f, 1.2f, 1.2f, 1.5f, 1.2f, 1.5f, 1.2f};
-float lbl_802DA6D0[11] = {-10.0f, 7.0f, 6.0f, -4.0f, -2.0f, 0.0f, 2.0f, 4.0f, 11.0f, 8.0f, 10.0f};
-float lbl_802DA6FC[7] = {0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f, 0.0f};
-int lbl_802DA718[4] = {22, 40, 92, 85};
-FieldPoint_t lbl_802DA728[10] = {-1000.0f, 1000.0f, -1000.0f, 0.0f, 0.0f, 1000.0f, -1000.0f, -3.0f, -4.0f, 4.0f, 3.0f, 1000.0f, -1000.0f, -7.0f, -7.0f, 0.0f, 0.0f, 7.0f, 7.0f, 1000.0f};
-FieldPoint_t lbl_802DA778[10] = {-1.0f, 1.0f, -1.0f, 0.1f, -0.1f, 1.0f, -1.0f, -0.23f, -0.43f, 0.43f, 0.23f, 1.0f, -1.0f, -0.4f, -0.6f, 0.1f, -0.1f, 0.6f, 0.4f, 1.0f};
+float _Surface_afTurnScale[14] = {1.0f, 1.0f, 1.0f, 1.0f, 0.9f, 0.95f, 0.9f, 0.9f, 0.95f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+float _Surface_afSpeedScale[14] = {1.0f, 1.0f, 1.0f, 1.0f, 0.9f, 0.95f, 0.9f, 0.9f, 0.95f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+float _Surface_afAccelScale[14] = {1.0f, 1.0f, 1.0f, 1.0f, 0.95f, 0.85f, 0.95f, 0.95f, 0.95f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+float _PlyrSurface_afMomentum[14] = {0.0f, 0.0f, 0.0f, 0.0f, 0.8f, 0.0f, 0.5f, 0.8f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+float _PlyrSurface_afSpinSlip[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.04f, 0.09f, 0.01f, 0.04f, 0.06f, 0.07f, 0.1f, 0.15f, 0.15f, 0.25f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.02f, 0.05f, 0.0f, 0.0f};
+float _PlyrSurface_afJukeSlip[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.01f, 0.01f, 0.05f, 0.08f, 0.02f, 0.03f, 0.08f, 0.09f, 0.2f, 0.3f, 0.65f, 0.85f, 0.0f, 0.0f, 0.02f, 0.03f, 0.01f, 0.01f, 0.03f, 0.06f, 0.0f, 0.0f};
+float _PlyrSurface_afMoveSlip[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.03f, 0.07f, 0.02f, 0.03f, 0.08f, 0.11f, 0.2f, 0.3f, 0.65f, 0.85f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.04f, 0.07f, 0.0f, 0.0f};
+float _PlyrSurface_afCutSlip[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.01f, 0.03f, 0.0f, 0.0f, 0.04f, 0.06f, 0.2f, 0.3f, 0.55f, 0.85f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+float _PlyrSurface_afCatchSlip[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.04f, 0.08f, 0.0f, 0.0f, 0.05f, 0.08f, 0.2f, 0.3f, 0.45f, 0.65f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+float _PlyrSurface_afDefaultSlip[14][2] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+float _Surface_afCoverage[14] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+int _PlyrModel_aiTwistWeights[4] = {12582915, 6291457, 3145728, 19573420};
+int _PlyrTurn_aiRateMax[3] = {393216, 1310720, 2228224};
+int _PlyrTurn_aiRateAccel[3] = {262144, 262144, 262144};
+float _Player_afActionScale[13] = {2.5f, 2.5f, 1.2f, 2.5f, 1.2f, 1.2f, 1.5f, 1.2f, 1.2f, 1.5f, 1.2f, 1.5f, 1.2f};
+float _PlyrLineUp_afSidelineY[11] = {-10.0f, 7.0f, 6.0f, -4.0f, -2.0f, 0.0f, 2.0f, 4.0f, 11.0f, 8.0f, 10.0f};
+float _PlyrMove_afSpeedSteps[7] = {0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f, 0.0f};
+int _PlyrContact_aiPendingMsgs[4] = {22, 40, 92, 85};
+FieldPoint_t _DefCover_aShortZoneSpans[10] = {-1000.0f, 1000.0f, -1000.0f, 0.0f, 0.0f, 1000.0f, -1000.0f, -3.0f, -4.0f, 4.0f, 3.0f, 1000.0f, -1000.0f, -7.0f, -7.0f, 0.0f, 0.0f, 7.0f, 7.0f, 1000.0f};
+FieldPoint_t _DefCover_aDeepZoneSpans[10] = {-1.0f, 1.0f, -1.0f, 0.1f, -0.1f, 1.0f, -1.0f, -0.23f, -0.43f, 0.43f, 0.23f, 1.0f, -1.0f, -0.4f, -0.6f, 0.1f, -0.1f, 0.6f, 0.4f, 1.0f};
 Record_802DA7C8 lbl_802DA7C8 = {{0.0f, 0.1f, 0.0f, 0.0f, 0.0f}, {1, 0, 0, 0}, {66, 0, 0, 0, 0, 0}};
 Record_802DA7C8 lbl_802DA7F8 = {{0.0f, 0.1f, 0.0f, 0.0f, 0.0f}, {1, 0, 0, 0}, {66, 0, 0, 0, 0, 0}};
 Record_802DA7C8 lbl_802DA828 = {{0.0f, 0.1f, 0.0f, 0.0f, 0.0f}, {1, 0, 0, 0}, {66, 0, 0, 0, 0, 0}};

@@ -32,7 +32,7 @@ extern "C" void PlayerActionMoveBall(Ball_t *pBall, Vector_80039F5C *pPos, int *
     BallSetVelocity(pBall, &delta);
 }
 
-extern "C" void PlayerActionCharAnimUpdateAttachments(Object_80039F5C *p, Character_80093BCC *pCharacter, Attachment_800DF7CC *pAttachments, Frame_800DF7CC *pFrame, int index, unsigned int frame)
+extern "C" void PlayerActionCharAnimUpdateAttachments(Object_80039F5C *p, AnmsCharacter_t *pCharacter, Attachment_800DF7CC *pAttachments, Frame_800DF7CC *pFrame, int index, unsigned int frame)
 {
     float time = (float)frame / AnimSequencerGetTicksPerSecond(p);
     Character_800DF7CC *pView = (Character_800DF7CC *)pCharacter;
@@ -93,7 +93,7 @@ extern "C" void PlayerActionCharAnimNotify(Object_80039F5C *p, void *pRecord, un
 extern "C" int PlayerActionCharAnimLoad(Object_80039F5C *p, float *pValue)
 {
     Block_800DFCEC *pBlock = (Block_800DFCEC *)&p->mUnknown336;
-    Character_80093BCC *pCharacter = AnmsGetScene(pBlock->mUnknown8);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(pBlock->mUnknown8);
     if (pCharacter) {
         Character_800DF7CC *pView = (Character_800DF7CC *)pCharacter;
         Frame_800DF7CC *pFrame = AnimSeqncrGetPlayerPtr(AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4), pBlock->mUnknown9);
@@ -165,7 +165,7 @@ extern "C" void PlayerActionCharAnimEnter(Object_80039F5C *p)
 
 extern "C" int PlayerActionCharAnimExit(Object_80039F5C *p)
 {
-    Character_80093BCC *pCharacter = AnmsGetScene(p->mUnknown344);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(p->mUnknown344);
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     PlyrObjsSetDrawFlag(1);
     p->mpUnknown4->mUnknown20 &= ~0x80;
@@ -199,7 +199,7 @@ extern "C" int PlayerActionCharAnimUpdate(Object_80039F5C *p)
 {
     int result = 0;
     Block_800DFCEC *pBlock = (Block_800DFCEC *)&p->mUnknown336;
-    Character_80093BCC *pCharacter = AnmsGetScene(pBlock->mUnknown8);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(pBlock->mUnknown8);
     Attachment_800DF7CC *pAttachments = AnmsGetSceneAttachments(pBlock->mUnknown8);
     if (!pCharacter || !pAttachments) {
         PlyrHandSetPoseByKey(p, 1, 8, 0);
@@ -299,7 +299,7 @@ extern "C" float PlayerActionDropBallGetSpeed(Object_80039F5C *p)
 
 extern "C" void PlayerActionDropBallStart(Object_80039F5C *p, Block_800E0230 *pBlock)
 {
-    if (p->mMotion.mUnknown28 > gPlyrMoveFwdSpeed * 0.2f || (unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84) != 1) {
+    if (p->mMotion.mUnknown28 > gPlyrMoveFwdSpeed * 0.2f || (unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase) != 1) {
         pBlock->mUnknown8 = 0;
         pBlock->mUnknown0 = PlayerActionDropBallGetSpeed(p);
         pBlock->mUnknown4 = p->mMotion.mFacing;
@@ -340,7 +340,7 @@ extern "C" void PlayerActionDropBallLetGo(Object_80039F5C *p, Block_800E0230 *pB
 
 extern "C" void PlayerActionDropBallWait(Object_80039F5C *p, Block_800E0230 *pBlock)
 {
-    if (!(p->mMotion.mUnknown28 / gPlyrMoveFwdSpeed > 0.2f) && (unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84) == 1) {
+    if (!(p->mMotion.mUnknown28 / gPlyrMoveFwdSpeed > 0.2f) && (unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase) == 1) {
         p->mUnknown512.mUnknown14 = 1;
         p->mUnknown512.mUnknown8 = pBlock->mUnknown4;
         p->mUnknown512.mUnknown4 = pBlock->mUnknown4;

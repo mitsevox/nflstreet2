@@ -6,7 +6,7 @@
 #include "game/PadInput.h"
 
 /* One slot's record of the pad state table (the array described as
-   Pool_800B8544 in cu_8008E978.cpp). */
+   TimedSlotPool_t in cu_8008E978.cpp). */
 struct PadState_t {
     float mUnknown00;
     float mUnknown04;

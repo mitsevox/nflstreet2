@@ -17,6 +17,6 @@ public:
 
 /* .sdata word whose initial value is the object at 0x803EC908, the .sbss word
    in which 0x800CF100 stores this vtable. */
-extern PlayCallPhase *lbl_803EAB38;
+extern PlayCallPhase *gPlayCallPhase;
 
 #endif

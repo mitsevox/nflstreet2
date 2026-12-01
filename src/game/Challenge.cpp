@@ -866,7 +866,7 @@ void ChalFormatGoalProgress(int type, unsigned int value, char *pText, int size)
                 snprintf(text, 128, pFormat, a + b + 1);
                 break;
             case 4:
-                if ((unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84)) {
+                if ((unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase)) {
                     snprintf(text, 128, pFormat, a + b);
                     break;
                 }
@@ -923,7 +923,7 @@ void ChalFormatGoalProgress(int type, unsigned int value, char *pText, int size)
                 snprintf(text, 128, pFormat, a + b + 1);
                 break;
             case 4:
-                if ((unsigned char)PostPlayIsReplayAllowed(lbl_803EAB84)) {
+                if ((unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase)) {
                     snprintf(text, 128, pFormat, a + b);
                     break;
                 }

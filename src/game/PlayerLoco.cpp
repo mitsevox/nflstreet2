@@ -35,7 +35,7 @@ int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
 void Vec2Sub(void *pOut, void *pA, void *pB);
 
-extern void *lbl_803EABA4;
+extern void *gPreSnapPhase;
 
 int PlayerMoveGetKind(Object_80039F5C *p);
 int PlayerMoveIsVariantPending(Object_80039F5C *p);
@@ -267,7 +267,7 @@ extern "C" int PlayerLocoUseAltCategory(Object_80039F5C *, Object_80039F5C *, in
 {
     int mode = GamePlayGetMode();
 
-    if (mode == 3 || (mode == 2 && (unsigned char)PreSnapIsReady(lbl_803EABA4))) {
+    if (mode == 3 || (mode == 2 && (unsigned char)PreSnapIsReady(gPreSnapPhase))) {
         return 1;
     }
     return 0;

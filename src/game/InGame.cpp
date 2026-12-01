@@ -296,7 +296,7 @@ int InGame::Init()
     if (!PracticeIsActive()) {
         CamGameApplyUserCamera();
         if (!result && !GameRestartGetFlag()) {
-            PreGamePlaybacksStart(lbl_803EAB90);
+            PreGamePlaybacksStart(gPreGamePhase);
         }
     } else {
         CamGameApplyUserCamera();
@@ -417,7 +417,7 @@ int InGame::Shutdown()
     PauseUpdate();
     GlibSyncFrame();
     InGamePlayCallDestroy();
-    GameEndCleanupPhase(lbl_803EAA8C);
+    GameEndCleanupPhase(gGameEndPhase);
     PlaybookSideClearAll();
     MemCardUtilShutdown();
     ConSetChannelInfo(-1, 2, (void *)PadInputRead);

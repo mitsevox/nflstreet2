@@ -1106,7 +1106,7 @@ extern "C" int PlyrAlignInput(Object_80039F5C *p)
     if (GamePlayGetMode() == 8) {
         return 0;
     }
-    if ((unsigned char)lbl_803EABA4->IsSlotLocked(p->mIdBytes[2]) && p->mIdBytes[2] == ScrmGetDefenseTeam() &&
+    if ((unsigned char)gPreSnapPhase->IsSlotLocked(p->mIdBytes[2]) && p->mIdBytes[2] == ScrmGetDefenseTeam() &&
         p == PlyrCtrlGetPadPlayer(PlyrCtrlGetTeamPad(p->mIdBytes[2]))) {
         return 0;
     }

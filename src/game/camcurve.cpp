@@ -44,7 +44,7 @@ void CamCurveConvertAngles(CamCurveAngles_t *,CamCurveState_t *,Actor_801C009C *
 CamCurveActorEntry_t *CamCurveGetActorEntry(GameCamera_t *);
 int FELoopIsMainFEActive(void);
 void CamSetFieldOfView(GameCamera_t *,float,float);
-CamCurveActorSettings_t *AnmsGetSceneFirstPlayer(Character_80093BCC *);
+CamCurveActorSettings_t *AnmsGetSceneFirstPlayer(AnmsCharacter_t *);
 int ScrmIsFieldFlipped(void);
 GameCamera_t *CamGameGetCamera(int);
 void CamFreeSetPos(GameCamera_t *,float,float,float);
@@ -170,7 +170,7 @@ extern "C" void CamCurveApplyPlaybackCurves(GameCamera_t *camera, Actor_801C009C
     CamCurveAngles_t resultAngles, angles, rotation;
     float matrix[4][4];
     float qx[4], qy[4], qz[4];
-    Playback_80096DA8 *playback = AnimPlaybackGet(camera->mUnknown108);
+    AnimPlayback_t *playback = AnimPlaybackGet(camera->mUnknown108);
     float t = time / AnimSequencerGetTicksPerSecond();
     AnimSeqCamSample_t *sample = AnimSeqCamFindCamera(actor, playback->mUnknown14.mParts[1], playback->mUnknown18.mParts[1], playback->mUnknown1C.mParts[1]);
     if (!sample) return;
@@ -229,7 +229,7 @@ extern "C" void CamCurveProcess(GameCamera_t *camera)
     case 10: {
         CamCurveActorEntry_t *entry = CamCurveGetActorEntry(camera);
         if (entry) {
-            Character_80093BCC *character = AnmsGetScene(entry->mUnknown8);
+            AnmsCharacter_t *character = AnmsGetScene(entry->mUnknown8);
             actor = AnmsGetScript(character->mUnknown0, character->mUnknown4);
             CamCurveActorSettings_t *settings = AnmsGetSceneFirstPlayer(character);
             if (actor->mUnknown8 & 0x200) camera->mUnknownF4 = 1.0f;
@@ -239,7 +239,7 @@ extern "C" void CamCurveProcess(GameCamera_t *camera)
         break;
     }
     case 11: {
-        Playback_80096DA8 *playback = AnimPlaybackGet(camera->mUnknown108);
+        AnimPlayback_t *playback = AnimPlaybackGet(camera->mUnknown108);
         int mirror = 0;
         if (playback->mUnknown0 != -1 && playback->mUnknown10 == 2) {
             if ((playback->mUnknownC & 0x10) && ScrmIsFieldFlipped() != 0) mirror = 1;
@@ -266,7 +266,7 @@ extern "C" void CamCurveStart(GameCamera_t *camera)
     case 10: {
         CamCurveActorEntry_t *entry = CamCurveGetActorEntry(camera);
         if (entry) {
-            Character_80093BCC *character = AnmsGetScene(entry->mUnknown8);
+            AnmsCharacter_t *character = AnmsGetScene(entry->mUnknown8);
             Actor_801C009C *actor = AnmsGetScript(character->mUnknown0, character->mUnknown4);
             if (actor->mUnknown8 & 0x400) camera->mUnknown10C = character->mUnknown14[0]->mMotion.mFacing;
             else camera->mUnknown10C = character->mUnknown14[0]->mMotion.mFacing;
@@ -275,7 +275,7 @@ extern "C" void CamCurveStart(GameCamera_t *camera)
         break;
     }
     case 11: {
-        Playback_80096DA8 *playback = AnimPlaybackGet(camera->mUnknown108);
+        AnimPlayback_t *playback = AnimPlaybackGet(camera->mUnknown108);
         int mirror = 0;
         if (playback->mUnknown0 != -1 && playback->mUnknown10 == 2) {
             if ((playback->mUnknownC & 0x10) && ScrmIsFieldFlipped() != 0) mirror = 1;
@@ -322,8 +322,8 @@ extern "C" void CamCurveSetProjection(GameCamera_t *camera)
 {
     float value=0.08f;
     if (camera->mUnknownA0!=11) {
-        if (GamePlayGetMode()==1) value=PreGameIntroGetSceneValue(lbl_803EAB90);
-        else if (GamePlayGetMode()==7) value=GameEndGetNearClip(lbl_803EAA8C);
+        if (GamePlayGetMode()==1) value=PreGameIntroGetSceneValue(gPreGamePhase);
+        else if (GamePlayGetMode()==7) value=GameEndGetNearClip(gGameEndPhase);
     }
     if (camera->mUnknown28)
         VptSetPerspective(static_cast<Viewport_t *>(camera->mUnknown28),camera->mHeader.mUnknown20,camera->mHeader.mUnknown24,value,750.0f);

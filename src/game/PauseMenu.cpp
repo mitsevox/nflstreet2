@@ -21,7 +21,7 @@ typedef void (*PauseNotifyFn_t)(int value);
 /* Camera returned by CamGameGetCamera (defined in src/game/camgame.cpp). */
 struct GameCamera_t;
 
-/* Object at lbl_803EABA4 (declared in include/game/PreSnapPhase.h). */
+/* Object at gPreSnapPhase (declared in include/game/PreSnapPhase.h). */
 class PreSnapPhase;
 
 /* mId is also read as one word, compared with 0x10002, 0x30001 and 0x30016;
@@ -396,7 +396,7 @@ void PauseOpenScreenArgs(unsigned short a, unsigned short b, int c, unsigned int
     _Pause_bAltAction = 0;
     UISGameSetLastPad(c);
     UISGameLockPad(c);
-    PreSnapCloseMenus(lbl_803EABA4);
+    PreSnapCloseMenus(gPreSnapPhase);
     _Pause_bSavedSwap1 = GameEventFlagsSetFlag1(0);
     _Pause_bSavedSwap0 = GameEventFlagsSetFlag0(2);
     _Pause_State.mUnknown0 = GamePlayGetMode();

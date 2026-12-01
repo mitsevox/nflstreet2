@@ -2085,11 +2085,11 @@ int AnmsIsSceneActive(unsigned char index);
 }
 
 extern "C" {
-Object_80039F5C *AnmsGetSceneFirstPlayer(Character_80093BCC *pCharacter);
+Object_80039F5C *AnmsGetSceneFirstPlayer(AnmsCharacter_t *pCharacter);
 }
 
 extern "C" {
-Object_80039F5C *AnmsGetSceneSecondPlayer(Character_80093BCC *pCharacter);
+Object_80039F5C *AnmsGetSceneSecondPlayer(AnmsCharacter_t *pCharacter);
 }
 
 /* View of the block at player +336 that fn_8010A4E8 clears and seeds: two
@@ -9802,7 +9802,7 @@ extern "C" int PlyrLineUpUpdate(Object_80039F5C *p)
             PlyrTurnAnimBegin(p, result, target, angle, flag);
             break;
         }
-        if (pState->mUnknown53 == 0 && lbl_803EABA4->GetTempo() == 3 && p->mIdBytes[2] == ScrmGetOffenseTeam()) {
+        if (pState->mUnknown53 == 0 && gPreSnapPhase->GetTempo() == 3 && p->mIdBytes[2] == ScrmGetOffenseTeam()) {
             pState->mUnknown53 = 1;
             pState->mUnknown0 = pState->mUnknown0 / 2;
         }
@@ -10265,7 +10265,7 @@ float fn_800FEDBC(State_800FDA58 *s, Object_80039F5C *p, float distance)
     if (mode != 1 && mode != 9 && distance > 20.0f) {
         desired = 0.72f;
     }
-    if (lbl_803EABA4->GetTempo() == 3 && p->mIdBytes[2] == ScrmGetOffenseTeam()) {
+    if (gPreSnapPhase->GetTempo() == 3 && p->mIdBytes[2] == ScrmGetOffenseTeam()) {
         desired = 1.0f;
     }
     if (distance > 4.0f && mode == 2 && ScrmTestPlayFlag(21) != 0) {
@@ -14474,7 +14474,7 @@ extern "C" void fn_80109990(Pair_80109990 *pOut) {
 
     for (i = 0; i <= 3 && pFirst == 0 && pSecond == 0; i++) {
         if (AnmsIsSceneActive(i) != 0) {
-            Character_80093BCC *pCharacter = AnmsGetScene(i);
+            AnmsCharacter_t *pCharacter = AnmsGetScene(i);
 
             pFirst = AnmsGetSceneFirstPlayer(pCharacter);
             pSecond = AnmsGetSceneSecondPlayer(pCharacter);
@@ -14726,7 +14726,7 @@ extern "C" int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b) {
 
     
 
-    if (MiniGameGetType() != 0 && MiniGameGetType() != 1 && (mode == 4 || (mode == 7 && (unsigned char)GameEndIsOutsideSummary(lbl_803EAA8C))) &&
+    if (MiniGameGetType() != 0 && MiniGameGetType() != 1 && (mode == 4 || (mode == 7 && (unsigned char)GameEndIsOutsideSummary(gGameEndPhase))) &&
         AnimStGetCurrentState(p->mpUnknown792) != 0xCB && p->mUnknown9[2] != 0) {
         if (*PlyrGetPendingMsg(p) != 62) {
             if (fn_8010BD58(p) != 0) {

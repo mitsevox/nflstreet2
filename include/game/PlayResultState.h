@@ -4,7 +4,7 @@
 #include "game/ScrmPlayResult.h"
 
 /* 24 bytes cleared by PlayResultInitState. */
-struct Record_800A0624 {
+struct PlayResultState_t {
     unsigned char mUnknown0;
     unsigned char mUnknown1[3];
     int mUnknown4;
@@ -15,7 +15,7 @@ struct Record_800A0624 {
 };
 
 /* 32 bytes cleared by PlayResultInit. */
-struct Record_800A0684 {
+struct PlayResultInfo_t {
     int mUnknown0;
     int mUnknown4;
     FieldPoint_t mUnknown8;
@@ -23,7 +23,7 @@ struct Record_800A0684 {
     unsigned char mUnknown1C;
 };
 
-struct Block_802D7C64 {
+struct PlayResultSummary_t {
     int mUnknown0;
     unsigned char mUnknown4;
     unsigned char mUnknown5;

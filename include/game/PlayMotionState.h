@@ -4,8 +4,8 @@
 #include "game/PlayBookTeam.h"
 #include "game/PlayBookDb.h"
 
-/* 72-byte entries of Block_800B0CFC. */
-struct Entry_800B0CFC {
+/* 72-byte entries of PlayMotionState_t. */
+struct PlayMotionEntry_t {
     PlayBookPosition_t *mpUnknown0[5];
     PlayBookPosition_t *mpUnknown14[5];
     int mUnknown28[5];
@@ -16,8 +16,8 @@ struct Entry_800B0CFC {
 };
 
 /* 744-byte block allocated under the id 'mmot' (PlayMotionInit). */
-struct Block_800B0CFC {
-    Entry_800B0CFC mEntries[2][5];
+struct PlayMotionState_t {
+    PlayMotionEntry_t mEntries[2][5];
     int mUnknown2D0;
     int mUnknown2D4;
     int mUnknown2D8;
@@ -29,7 +29,7 @@ struct Block_800B0CFC {
 };
 
 extern "C" {
-extern Block_800B0CFC *lbl_803EAB14;
+extern PlayMotionState_t *_PlayMotion_pState;
 }
 
 #endif

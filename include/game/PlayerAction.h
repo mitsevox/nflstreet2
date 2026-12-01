@@ -531,7 +531,7 @@ extern "C" void PlayerActionAnimMirrorAlign(Object_80039F5C *p, Block_801BE60C *
 extern "C" int PlayerActionTakeFlag1000(Object_80039F5C *p);
 extern "C" void PlayerActionGetJointPose(Object_80039F5C *p, int joint, Vector_80039F5C *pPos, QuatEulerAngles_t *pAngles);
 extern "C" void PlayerActionMoveBall(Ball_t *pBall, Vector_80039F5C *pPos, int *pAngles);
-extern "C" void PlayerActionCharAnimUpdateAttachments(Object_80039F5C *p, Character_80093BCC *pCharacter, Attachment_800DF7CC *pAttachments, Frame_800DF7CC *pFrame, int index, unsigned int frame);
+extern "C" void PlayerActionCharAnimUpdateAttachments(Object_80039F5C *p, AnmsCharacter_t *pCharacter, Attachment_800DF7CC *pAttachments, Frame_800DF7CC *pFrame, int index, unsigned int frame);
 extern "C" void PlayerActionCharAnimNotify(Object_80039F5C *p, void *pRecord, unsigned int value);
 extern "C" int PlayerActionCharAnimLoad(Object_80039F5C *p, float *pValue);
 extern "C" void PlayerActionCharAnimEnter(Object_80039F5C *p);

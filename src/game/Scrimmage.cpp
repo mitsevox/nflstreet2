@@ -512,12 +512,12 @@ extern "C" int ScrmCanSnap(void)
             ScrmGetTeamScore(0) < ScrmGetTeamScore(1)) {
             result = 1;
         }
-        if (result == 0 && (short)GameClockGetTimerValue(0) <= (short)lbl_803EABA4->GetSnapTime() && PlayMotionCheckSnap() != 0 &&
+        if (result == 0 && (short)GameClockGetTimerValue(0) <= (short)gPreSnapPhase->GetSnapTime() && PlayMotionCheckSnap() != 0 &&
             ScrmOffenseIsSet() != 0) {
             result = 1;
         }
     }
-    if (lbl_803EABA4->GetTempo() == 1 && GameClockGetTimerValue(0) > GameClockGetTimerValue(1) &&
+    if (gPreSnapPhase->GetTempo() == 1 && GameClockGetTimerValue(0) > GameClockGetTimerValue(1) &&
         ScrmGetTeamScore(ScrmGetOffenseTeam()) > ScrmGetTeamScore(ScrmGetDefenseTeam())) {
         result = 0;
     }

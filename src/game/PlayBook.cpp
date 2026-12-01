@@ -901,7 +901,7 @@ int PlayCallOffenseCommand(int id, short *p, int value)
         PlayBookSelectPlayById(team, value & ~0x8000);
         PlayCallApplyPlay(team, value);
         break;
-    case 4: lbl_803EABA4->SetSnapTime(39); break;
+    case 4: gPreSnapPhase->SetSnapTime(39); break;
     case 6: p[19] = 255; break;
     case 7: p[19] = 254; break;
     case 11:
@@ -912,21 +912,21 @@ int PlayCallOffenseCommand(int id, short *p, int value)
     case 2:
         PlayCallSetTimer(0);
         if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 255)
-            lbl_803EABA4->SetTempo(2);
+            gPreSnapPhase->SetTempo(2);
         break;
     case 3:
         PlayCallSetTimer(1);
-        lbl_803EABA4->SetTempo(1);
+        gPreSnapPhase->SetTempo(1);
         break;
     case 5:
         PlayCallSetSelectMode(1);
         if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 255)
-            lbl_803EABA4->SetTempo(2);
+            gPreSnapPhase->SetTempo(2);
         break;
     case 12:
         PlayCallSetSelectMode(2);
         if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 255)
-            lbl_803EABA4->SetTempo(2);
+            gPreSnapPhase->SetTempo(2);
         break;
     }
     return result;

@@ -3,7 +3,7 @@
 
 /* 164-byte block allocated for each team by GamebreakerInit; the two block
    pointers are the .sbss words lbl_803EC954. */
-struct Block_800A70F4 {
+struct GamebreakerTeamState_t {
     int mUnknown0;
     int mUnknown4;
     int mUnknown8;

@@ -626,7 +626,7 @@ extern "C" void PlyrUpdateControlFlag(Object_80039F5C *p, int flag)
     }
     pState[28] = value;
     // FAKEMATCH: the unsigned char casts give the target's clrlwi after each call; the result is 0 or 1 either way.
-    if (flag == 0 && ((unsigned char)lbl_803EABA4->IsSlotInLookMode(0) || (unsigned char)lbl_803EABA4->IsSlotInLookMode(1))
+    if (flag == 0 && ((unsigned char)gPreSnapPhase->IsSlotInLookMode(0) || (unsigned char)gPreSnapPhase->IsSlotInLookMode(1))
         && (PlyrCtrlGetTeamPad(0) != 0xFF || PlyrCtrlGetTeamPad(1) != 0xFF) && PlyrStarGetRingsShown() == 1
         && (((PlyrModelView_t *)p->mpUnknown4)->mFlags & 1) && PassIconsAreShown() && ScrmGetOffenseTeam() == p->mIdBytes[2]) {
         unsigned char i;
