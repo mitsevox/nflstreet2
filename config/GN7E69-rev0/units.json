@@ -10213,7 +10213,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8004FF8C",
-          "end": "0x800502C0"
+          "end": "0x800504EC"
         },
         {
           "section": ".text",
@@ -10277,10 +10277,6 @@
           {
             "function": "PhysLoadObject",
             "evidence": "evidence.tsv source-form 0x8004F754-0x8004FF8C"
-          },
-          {
-            "function": "PhysAddBall",
-            "evidence": "evidence.tsv source-form 0x800502C0-0x800504EC"
           },
           {
             "function": "PhysInit",

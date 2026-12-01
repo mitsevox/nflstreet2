@@ -2705,6 +2705,7 @@ void PhysAddBall(void)
     Vector_80039F5C velocity, force, center, center2, inertia;
     Quat_801EB488 rotation;
     Vector_80039F5C position = {0.0f, 0.0f, 3.0f};
+    RigidBody *pBody = 0;
     BallGetModel(BallGetCurrent());
     float radius = 0.12f;
     float length = 0.2f;
@@ -2717,14 +2718,14 @@ void PhysAddBall(void)
     _Phys_pBallShape = new (0) SphereShape(0.1f, 1.0f, (Vec3_801DE1E0 *)&center, 0.15f);
     ShapeCollection *pSet = new (0) ShapeCollection(1, 1);
     pSet->AddShape(_Phys_pBallShape);
-    _Phys_aBodyOwners[_Phys_iBodyCount].mpBlock = 0;
-    _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = 0;
     _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 6;
+    _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = 0;
+    _Phys_aBodyOwners[_Phys_iBodyCount].mpBlock = 0;
+    _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
-    _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
-    RigidBody *pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, 0.4f, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
+    pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, 0.4f, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
     velocity.mZ = velocity.mY = velocity.mX = 0.0f;
     force.mZ = force.mY = force.mX = 0.0f;
     SetBodyPosition(pBody, (Vec3_801DE1E0 *)&position);
