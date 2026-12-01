@@ -2872,17 +2872,22 @@ extern "C" void PlyrContactSendHitFrom(Object_80039F5C *p, int id, int *pAngle, 
 
         message.mUnknown1[0] |= _PlyrContact_aDirOctants[((heading + 0x100000) >> 21) & 7] << 4;
         message.mUnknown1[2] = value;
+        // FAKEMATCH: the block pointer is set in each flag arm, not once before the switch, so those arms reload p->mpState for their call as the target does (lwz at 0x800E9680) and p gets the target's r31, heading r30. The flags stored are the same.
+        State_800E954C *pBlock;
         switch (p->mpState->mId) {
         case 16:
-            ((State_800E954C *)&p->mUnknown336)->mUnknown31 = 1;
+            pBlock = (State_800E954C *)&p->mUnknown336;
+            pBlock->mUnknown31 = 1;
             PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
             break;
         case 17:
-            ((State_800E954C *)&p->mUnknown336)->mUnknown15 = 1;
+            pBlock = (State_800E954C *)&p->mUnknown336;
+            pBlock->mUnknown15 = 1;
             PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
             break;
         case 32:
-            ((State_800E954C *)&p->mUnknown336)->mUnknown8 = 1;
+            pBlock = (State_800E954C *)&p->mUnknown336;
+            pBlock->mUnknown8 = 1;
             PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
             break;
         case 34:
