@@ -26121,12 +26121,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8003C8C8",
-          "end": "0x8003D378"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8003D958",
           "end": "0x8003E214"
         },
         {
@@ -26157,10 +26151,6 @@
           {
             "function": "PlyrObjsClipShadowQuad",
             "evidence": "evidence.tsv source-form 0x8003BFCC-0x8003C8C8"
-          },
-          {
-            "function": "PlyrObjsCreatePlayers",
-            "evidence": "evidence.tsv source-form 0x8003D378-0x8003D958"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
