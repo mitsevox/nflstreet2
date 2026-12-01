@@ -461,7 +461,8 @@ class IncludedFilesTest(unittest.TestCase):
                        ('gFirstTable', 0x80003200, False), ('sCount__5First', 0x80003208, False),
                        ('sLocal.12', 0x8000320C, False), ('gSecondValue', 0x80003210, False),
                        ('gSecondOther', 0x80003214, False), ('SecondPlaceholder_80003130__Fi', 0x80003130, True),
-                       ('gWrapperOwn', 0x80003300, False), ('_GLOBAL_.I.x', 0x80003140, True)]
+                       ('gWrapperOwn', 0x80003300, False), ('_GLOBAL_.I.x', 0x80003140, True),
+                       ('WrapperOwnFunction', 0x80003140, True)]
 
     def survey(self, holdouts=()):
         report = self.root / 'report.json'
@@ -498,10 +499,11 @@ class IncludedFilesTest(unittest.TestCase):
         # function at 0x80003128 is not linked and lies in Second.cpp's range. Its placeholder is its own.
         self.assertEqual((second['labels'], second['placeholders'], second['linked']),
                          (2, ['SecondPlaceholder_80003130'], 'partly'))
-        # The wrapper's row counts the whole object (one generated label left out), as for any unit.
+        # The wrapper's row counts the whole object once (one generated label left out), as for any unit;
+        # WrapperOwnFunction, after every included file's range, is the wrapper's own.
         self.assertEqual((wrapper['labels'], wrapper['linked'], wrapper['file_named'], wrapper['placeholders'],
-                          wrapper['unevidenced']), (9, 'partly', False, ['SecondPlaceholder_80003130'],
-                                                    ['_vt.5First', 'gWrapperOwn']))
+                          wrapper['unevidenced']), (10, 'partly', False, ['SecondPlaceholder_80003130'],
+                                                    ['_vt.5First', 'gWrapperOwn', 'WrapperOwnFunction']))
         self.assertEqual(second['wrapper'], 'src/game/cu_80003100.cpp')
 
     def test_label_problems_reach_every_file_that_may_own_them(self):

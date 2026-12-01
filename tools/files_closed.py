@@ -130,7 +130,8 @@ def survey(source_report=ROOT / 'build/source/report.json'):
             # The wrapper's row counts the whole object, as for any unit.
             charged, blamed = [source], []
             if owners and function:
-                charged.append(owners.function(address))
+                if owners.function(address) != source:  # Else the wrapper's own function, counted once.
+                    charged.append(owners.function(address))
             elif owners:
                 # A label goes to the one included file that names it; a problem with it is charged to
                 # every included file that names it, or to all of them when neither they nor the
