@@ -13026,12 +13026,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80095FD8",
-          "end": "0x800975EC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8009780C",
           "end": "0x80097A88"
         },
         {
@@ -13146,12 +13140,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800C1C34",
-          "end": "0x800C2150"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C2788",
           "end": "0x800C3BEC"
         },
         {
@@ -13164,12 +13152,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800C5F80",
-          "end": "0x800C68BC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C6A3C",
           "end": "0x800C6DF8"
         },
         {
@@ -13250,10 +13232,6 @@
           {
             "function": "AnimSeqListRoleCandidates",
             "evidence": "evidence.tsv source-form 0x800955D8-0x80095FD8"
-          },
-          {
-            "function": "StateAnimListSetState",
-            "evidence": "evidence.tsv source-form 0x800975EC-0x8009780C"
           },
           {
             "function": "CatchAnimComputeTiming",
@@ -13344,20 +13322,12 @@
             "evidence": "evidence.tsv source-form 0x800C146C-0x800C1C34"
           },
           {
-            "function": "PlyrSwing9Update",
-            "evidence": "evidence.tsv source-form 0x800C2150-0x800C2788"
-          },
-          {
             "function": "PlyrAnimPickWallAnim",
             "evidence": "evidence.tsv source-form 0x800C3BEC-0x800C4184"
           },
           {
             "function": "PlyrContactCanHit",
             "evidence": "evidence.tsv source-form 0x800C5DE4-0x800C5F80"
-          },
-          {
-            "function": "PlyrContactIsCompatible",
-            "evidence": "evidence.tsv source-form 0x800C68BC-0x800C6A3C"
           },
           {
             "function": "PlyrContactTryTackleAnim",

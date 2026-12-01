@@ -12077,7 +12077,8 @@ extern "C" void StateAnimListSetState(unsigned short id, int flag, int index)
                     memcpy(&slot, &_CatchAnim_aStateLists[index].mUnknown8[i], sizeof(slot));
 
                     memmove(&pTable->mEntries[start + 1], &pTable->mEntries[start], (i - start) * sizeof(Entry_80089904));
-                    memcpy(&_CatchAnim_aStateLists[index].mUnknown8[_CatchAnim_aStateLists[index].mUnknownBEC[group]], &slot, sizeof(slot));
+                    // FAKEMATCH: the slot row of list index is formed by byte offset from list 0, then indexed (record term first in the add)
+                    memcpy(&((Slot_80097440 *)((char *)_CatchAnim_aStateLists[0].mUnknown8 + index * sizeof(_CatchAnim_aStateLists[0])))[_CatchAnim_aStateLists[index].mUnknownBEC[group]], &slot, sizeof(slot));
                 }
                 _CatchAnim_aStateLists[index].mUnknownBFA[group]++;
                 for (j = group; ++j <= 6;) {
@@ -31955,7 +31956,8 @@ extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBloc
             pBlock->mUnknown40[i][0] = (short)pBlock->mUnknown312->mUnknown1040[(i + 1) * 2][0] << 8;
             pBlock->mUnknown40[i][1] = (short)pBlock->mUnknown312->mUnknown1040[(i + 1) * 2][1] << 8;
             pBlock->mUnknown40[i][2] = (short)pBlock->mUnknown312->mUnknown1040[(i + 1) * 2][2] << 8;
-            int *pValues = pBlock->mUnknown148[i];
+            // FAKEMATCH: integer row address (i * 12 + pBlock) + offset, see evidence.tsv.
+            int *pValues = (int *)(i * sizeof(pBlock->mUnknown148[0]) + (int)pBlock + offsetof(Block_800C2788, mUnknown148));
             pValues[0] = pValues[1] = pValues[2] = 0;
         }
         angles[0] = pBlock->mUnknown40[i][0] + pBlock->mUnknown148[i][0];
@@ -31980,7 +31982,8 @@ extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBloc
         pBlock->mUnknown256.mUnknown48[(i + 1) * 6 + 1] = angles[1] >> 8;
         pBlock->mUnknown256.mUnknown48[(i + 1) * 6 + 2] = angles[2] >> 8;
         {
-            int *pJoint = pBlock->mUnknown40[i];
+            // FAKEMATCH: integer row address, as for pValues above.
+            int *pJoint = (int *)(i * sizeof(pBlock->mUnknown40[0]) + (int)pBlock + offsetof(Block_800C2788, mUnknown40));
             pJoint[0] = angles[0];
             pJoint[1] = angles[1];
             pJoint[2] = angles[2];
@@ -33771,6 +33774,7 @@ extern "C" void PlyrContactNothing(Object_80039F5C *p, Object_80039F5C *pOther, 
 extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int value)
 {
     Object_80039F5C *pOwner = PlyrRefGetPlayer(&pSource->mUnknown40);
+    int result;
 
     switch (pSource->mUnknown55) {
     case 9:
@@ -33794,8 +33798,9 @@ extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int valu
         case 9:
         case 10:
             return 0;
+        default:
+            return 1;
         }
-        break;
     case 2:
     case 4:
         switch (pSource->mUnknown54) {
@@ -33808,19 +33813,16 @@ extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int valu
             return 0;
         case 6:
         case 8:
-            {
-                int result = 1;
-
-                if (pOwner != 0 && (pOwner->mFlags & 0x800)) {
-                    result = 0;
-                }
-                return result;
+            if (pOwner != 0 && (pOwner->mFlags & 0x800)) {
+                result = 0;
+            } else {
+                result = 1;
             }
+            return result;
         }
         break;
-    case 0: {
-        int result = 1;
-
+    case 0:
+        result = 1;
         switch (pSource->mUnknown54) {
         case 9:
         case 10:
@@ -33828,7 +33830,6 @@ extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int valu
             break;
         }
         return result;
-    }
     }
     return 1;
 }
