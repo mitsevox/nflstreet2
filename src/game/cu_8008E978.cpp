@@ -33773,6 +33773,7 @@ extern "C" void PlyrContactNothing(Object_80039F5C *p, Object_80039F5C *pOther, 
 extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int value)
 {
     Object_80039F5C *pOwner = PlyrRefGetPlayer(&pSource->mUnknown40);
+    int result;
 
     switch (pSource->mUnknown55) {
     case 9:
@@ -33796,8 +33797,9 @@ extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int valu
         case 9:
         case 10:
             return 0;
+        default:
+            return 1;
         }
-        break;
     case 2:
     case 4:
         switch (pSource->mUnknown54) {
@@ -33810,19 +33812,16 @@ extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int valu
             return 0;
         case 6:
         case 8:
-            {
-                int result = 1;
-
-                if (pOwner != 0 && (pOwner->mFlags & 0x800)) {
-                    result = 0;
-                }
-                return result;
+            if (pOwner != 0 && (pOwner->mFlags & 0x800)) {
+                result = 0;
+            } else {
+                result = 1;
             }
+            return result;
         }
         break;
-    case 0: {
-        int result = 1;
-
+    case 0:
+        result = 1;
         switch (pSource->mUnknown54) {
         case 9:
         case 10:
@@ -33830,7 +33829,6 @@ extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int valu
             break;
         }
         return result;
-    }
     }
     return 1;
 }
