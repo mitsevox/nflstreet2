@@ -90,7 +90,7 @@ int GamebreakerGetSpeedFlag(unsigned char a);
 void PlyrHandSetPoseFor(Object_80039F5C *p, int a, int b, int c);
 float PlyrSurfaceScaleSpeed(Object_80039F5C *p, float value);
 void PlyrTurnSetTarget(Object_80039F5C *p, int a, int b, int c, float value);
-void FocusSlotsFindPlayer(Object_80039F5C *p, unsigned char *pOut, int a);
+void TurboFindPlayer(Object_80039F5C *p, unsigned char *pOut, int a);
 int PlayerMoveGetKind(Object_80039F5C *p);
 int PlayerActionAnimIsPassReady(Object_80039F5C *p);
 int AssignPlayHasSlots(void);

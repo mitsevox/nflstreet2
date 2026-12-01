@@ -915,7 +915,7 @@ void GameEventClear(void);
 void DivotRestartRecords(void);
 void AudmonEventClear(void);
 void ClockRuleSnap(void);
-void FocusSlotsResetForPlay(void);
+void TurboResetForPlay(void);
 void PauseUnblock(void);
 extern int _MiniGame_iCrushCarrierTime;
 void HudShowCallout(const char *pText);
@@ -3478,7 +3478,7 @@ void MiniGameCrushCarrierPrePlayC::OnUpdate(float dt)
         DivotRestartRecords();
         AudmonEventClear();
         ClockRuleSnap();
-        FocusSlotsResetForPlay();
+        TurboResetForPlay();
         MiniGameGetCurrent()->UpdateCountdown();
     }
     if (InGameOverlayGetState() == 3 || InGameOverlayGetState() == 4) {

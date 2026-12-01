@@ -138,7 +138,7 @@ int PracticeGetDown(void);
 int GameInfoGetTeamIds(int *pA, int *pB);
 int GameInfoGetTeamId(int team);
 void GameInfoSetTeamScore(int team, int value);
-void FocusSlotsResetForPlay(void);
+void TurboResetForPlay(void);
 int PlayerMoveGetKind(Object_80039F5C *p);
 void AssignEngageSysReset(void);
 void AssignPlayInfoResetPitchCounts(void);
@@ -713,7 +713,7 @@ extern "C" void ScrmShutdown(void)
 
 extern "C" void ScrmResetGame(int a)
 {
-    FocusSlotsResetForPlay();
+    TurboResetForPlay();
     _Scrm_pState->mpRuleSet->ResetGame(a);
 }
 

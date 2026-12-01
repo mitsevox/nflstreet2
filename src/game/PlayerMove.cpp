@@ -19,7 +19,7 @@
 extern "C" {
 void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
 int GameSkillGetTeamLevel(int team);
-int FocusSlotsTrySpend(Object_80039F5C *p, int a, int b);
+int TurboTrySpend(Object_80039F5C *p, int a, int b);
 Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
 float fn_80124FE0(Object_80039F5C *p, int kind);
 int MiniGameGetType(void);
@@ -79,10 +79,10 @@ extern "C" void PlayerMoveUpdateRun(Object_80039F5C *p)
 
     if (pBlock->mUnknown0 == 2) {
         if (pBlock->mUnknown5 == 0) {
-            if (FocusSlotsTrySpend(p, 6, 1)) {
+            if (TurboTrySpend(p, 6, 1)) {
                 pBlock->mUnknown5 = 1;
             }
-        } else if (!FocusSlotsTrySpend(p, 6, 1)) {
+        } else if (!TurboTrySpend(p, 6, 1)) {
             pBlock->mUnknown5 = 0;
         }
     }

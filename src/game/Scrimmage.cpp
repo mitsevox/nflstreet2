@@ -77,8 +77,8 @@ void PenaltyCallClearDefenseFoul(void);
 void PlyrCtrlSaveForPlay(void);
 void PlyrCtrlHoldTeamInput(int team);
 int PracticeIsActive(void);
-void FocusSlotsResetForPlay(void);
-void FocusSlotsPickReceivers(void);
+void TurboResetForPlay(void);
+void TurboPickReceivers(void);
 void PlayerMoveResetAll(void);
 void PlayerActionAnimResetSteerFrames(void);
 void HuddleGetSpot(FieldPoint_t *pOut, int *pFacing, Object_80039F5C *p, int value);
@@ -459,8 +459,8 @@ extern "C" void ScrmStartPlay(void)
     }
     ScrmLogSnap();
     AssignPursueReset();
-    FocusSlotsResetForPlay();
-    FocusSlotsPickReceivers();
+    TurboResetForPlay();
+    TurboPickReceivers();
     if (ChallengeIsActive() != 0 && ChalGetCurrent()->mUnknown1A4 != 0 && GameClockIsTimerRunning(4) == 0) {
         GameClockStartTimer(4, 0);
     }

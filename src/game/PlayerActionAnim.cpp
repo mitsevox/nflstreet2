@@ -546,7 +546,7 @@ extern "C" int PlayerActionAnimIsPassPending(Object_80039F5C *p)
         }
     }
     if (result && p && !PlayerMoveGetKind(p)) {
-        FocusSlotsFindPlayer(p, &shown, 0);
+        TurboFindPlayer(p, &shown, 0);
         if (shown) {
             TutorialSetMoveDone(21, 1);
         }

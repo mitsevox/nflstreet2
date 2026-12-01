@@ -329,7 +329,7 @@ void GameTipClose(void);
 void PlayCallSetupTeam(int team);
 void PlyrCtrlReleaseAll(void);
 int PlyrCtrlFindUnpluggedPad(void);
-void PlyrCtrlSetPadByte(int a, int b);
+void PlyrCtrlSetSavedDefender(int a, int b);
 void PostPlaySetPhase(PostPlayPhase *pObject);
 void PreGameSetPhase(PreGamePhase *pObject);
 void PreSnapResumeLookMode(int a);
@@ -998,7 +998,7 @@ int TutorialFinishCategory(void)
                 FormationLineupApplyUser(PlayBookGetTeam(1)->mUnknown40, 1);
                 PlayCallSetupTeam(1);
                 PlyrCtrlReleaseAll();
-                PlyrCtrlSetPadByte(PlyrCtrlGetTeamPad(1), 0);
+                PlyrCtrlSetSavedDefender(PlyrCtrlGetTeamPad(1), 0);
                 break;
             }
             TutorialSetupRosters();

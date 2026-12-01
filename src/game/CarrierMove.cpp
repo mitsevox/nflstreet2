@@ -46,7 +46,7 @@ void PlyrResetAnimKeys(Object_80039F5C *p);
 void AnimSeqSetSpeed(void *p, float value);
 float MathInverse(float value);
 int GamebreakerGetSpeedFlag(int team);
-int FocusSlotsTrySpend(Object_80039F5C *p, int a, int b);
+int TurboTrySpend(Object_80039F5C *p, int a, int b);
 float PlayerGetActionScale(int kind, Object_80039F5C *p);
 float LevelGetWallHeight(LevelWall_t *pRecord);
 int PlyrCtrlRollMovesRating(Object_80039F5C *p);
@@ -106,7 +106,7 @@ extern "C" void CarrierMoveStartWallAnim(Object_80039F5C *p) {
                     speed = rating * 0.0004999998f + 0.8f;
                 speed *= _CarrierMove_fRatedAnimScale;
             }
-            if (FocusSlotsTrySpend(p, 11, 1))
+            if (TurboTrySpend(p, 11, 1))
                 speed *= PlayerGetActionScale(12, p);
             AnimChannel_t *pEntry = &pRecords[entry];
             AnimSeqSetSpeed(&pEntry->mUnknown4C, MathInverse(speed));
@@ -191,7 +191,7 @@ extern "C" void CarrierMoveStartAnim(Object_80039F5C *p) {
                 speed = rating * 0.0004999998f + 0.8f;
             speed *= _CarrierMove_fRatedAnimScale;
         }
-        if (FocusSlotsTrySpend(p, 11, 1))
+        if (TurboTrySpend(p, 11, 1))
             speed *= PlayerGetActionScale(12, p);
         AnimChannel_t *pRecord = &pRecords[index];
         AnimSeqSetSpeed(&pRecord->mUnknown4C, MathInverse(speed));

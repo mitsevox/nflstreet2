@@ -15333,7 +15333,7 @@
           "end": "0x800B847C"
         },
         {
-          "symbol": "PlyrCtrlSetPadByte",
+          "symbol": "PlyrCtrlSetSavedDefender",
           "start": "0x800B847C",
           "end": "0x800B8494"
         },
@@ -16898,52 +16898,52 @@
           "end": "0x800C8BBC"
         },
         {
-          "symbol": "FocusSlotsTestPlayFlag",
+          "symbol": "TurboTestPlayFlag",
           "start": "0x800C8BBC",
           "end": "0x800C8C1C"
         },
         {
-          "symbol": "FocusSlotsIsNearSlotted",
+          "symbol": "TurboIsNearSlotted",
           "start": "0x800C8C1C",
           "end": "0x800C8CE8"
         },
         {
-          "symbol": "FocusSlotsFindReceiverTarget",
+          "symbol": "TurboFindReceiverTarget",
           "start": "0x800C8CE8",
           "end": "0x800C8DBC"
         },
         {
-          "symbol": "FocusSlotsFindClosest",
+          "symbol": "TurboFindClosest",
           "start": "0x800C8DBC",
           "end": "0x800C9070"
         },
         {
-          "symbol": "FocusSlotsFindClosestToPlayer",
+          "symbol": "TurboFindClosestToPlayer",
           "start": "0x800C9070",
           "end": "0x800C9094"
         },
         {
-          "symbol": "FocusSlotsFindClosestFlagged",
+          "symbol": "TurboFindClosestFlagged",
           "start": "0x800C9094",
           "end": "0x800C90BC"
         },
         {
-          "symbol": "FocusSlotsFindClosestToBall",
+          "symbol": "TurboFindClosestToBall",
           "start": "0x800C90BC",
           "end": "0x800C9108"
         },
         {
-          "symbol": "FocusSlotsFindIndex",
+          "symbol": "TurboFindIndex",
           "start": "0x800C9108",
           "end": "0x800C91B0"
         },
         {
-          "symbol": "FocusSlotsGetFlag",
+          "symbol": "TurboGetFlag",
           "start": "0x800C91B0",
           "end": "0x800C91F0"
         },
         {
-          "symbol": "FocusSlotsFind",
+          "symbol": "TurboFind",
           "start": "0x800C91F0",
           "end": "0x800C92CC"
         },
@@ -16968,102 +16968,102 @@
           "end": "0x800C955C"
         },
         {
-          "symbol": "FocusSlotsGetKindValue",
+          "symbol": "TurboGetKindValue",
           "start": "0x800C955C",
           "end": "0x800C9570"
         },
         {
-          "symbol": "FocusSlotsFindStatePlayer",
+          "symbol": "TurboFindStatePlayer",
           "start": "0x800C9570",
           "end": "0x800C95DC"
         },
         {
-          "symbol": "FocusSlotsPickPlayer",
+          "symbol": "TurboPickPlayer",
           "start": "0x800C95DC",
           "end": "0x800C9A80"
         },
         {
-          "symbol": "FocusSlotsFillTeam",
+          "symbol": "TurboFillTeam",
           "start": "0x800C9A80",
           "end": "0x800C9B78"
         },
         {
-          "symbol": "FocusSlotsFill",
+          "symbol": "TurboFill",
           "start": "0x800C9B78",
           "end": "0x800C9BB0"
         },
         {
-          "symbol": "FocusSlotsAssignControllers",
+          "symbol": "TurboAssignControllers",
           "start": "0x800C9BB0",
           "end": "0x800C9CF0"
         },
         {
-          "symbol": "FocusSlotsGetMeterFraction",
+          "symbol": "TurboGetMeterFraction",
           "start": "0x800C9CF0",
           "end": "0x800C9D6C"
         },
         {
-          "symbol": "FocusSlotsInit",
+          "symbol": "TurboInit",
           "start": "0x800C9D6C",
           "end": "0x800C9E40"
         },
         {
-          "symbol": "FocusSlotsShutdown",
+          "symbol": "TurboShutdown",
           "start": "0x800C9E40",
           "end": "0x800C9E4C"
         },
         {
-          "symbol": "FocusSlotsResetMeters",
+          "symbol": "TurboResetMeters",
           "start": "0x800C9E4C",
           "end": "0x800C9FC0"
         },
         {
-          "symbol": "FocusSlotsResetForPlay",
+          "symbol": "TurboResetForPlay",
           "start": "0x800C9FC0",
           "end": "0x800CA14C"
         },
         {
-          "symbol": "FocusSlotsReset",
+          "symbol": "TurboReset",
           "start": "0x800CA14C",
           "end": "0x800CA228"
         },
         {
-          "symbol": "FocusSlotsUpdateHook",
+          "symbol": "TurboUpdateHook",
           "start": "0x800CA228",
           "end": "0x800CA248"
         },
         {
-          "symbol": "FocusSlotsNextReceiver",
+          "symbol": "TurboNextReceiver",
           "start": "0x800CA248",
           "end": "0x800CA288"
         },
         {
-          "symbol": "FocusSlotsIsPlayerCharging",
+          "symbol": "TurboIsPlayerCharging",
           "start": "0x800CA288",
           "end": "0x800CA3C4"
         },
         {
-          "symbol": "FocusSlotsPickReceivers",
+          "symbol": "TurboPickReceivers",
           "start": "0x800CA3C4",
           "end": "0x800CA4A8"
         },
         {
-          "symbol": "FocusSlotsUpdateMeters",
+          "symbol": "TurboUpdateMeters",
           "start": "0x800CA4A8",
           "end": "0x800CA5CC"
         },
         {
-          "symbol": "FocusSlotsTrySpend",
+          "symbol": "TurboTrySpend",
           "start": "0x800CA5CC",
           "end": "0x800CA8EC"
         },
         {
-          "symbol": "FocusSlotsGetBlock",
+          "symbol": "TurboGetBlock",
           "start": "0x800CA8EC",
           "end": "0x800CA8F4"
         },
         {
-          "symbol": "FocusSlotsUpdatePlayerState",
+          "symbol": "TurboUpdatePlayerState",
           "start": "0x800CA8F4",
           "end": "0x800CA9B4"
         },
@@ -17073,27 +17073,27 @@
           "end": "0x800CAA6C"
         },
         {
-          "symbol": "FocusSlotsIsStateSevenOrNine",
+          "symbol": "TurboIsStateSevenOrNine",
           "start": "0x800CAA6C",
           "end": "0x800CAA8C"
         },
         {
-          "symbol": "FocusSlotsGetRef",
+          "symbol": "TurboGetRef",
           "start": "0x800CAA8C",
           "end": "0x800CAAC4"
         },
         {
-          "symbol": "FocusSlotsGetSlotPad",
+          "symbol": "TurboGetSlotPad",
           "start": "0x800CAAC4",
           "end": "0x800CAAFC"
         },
         {
-          "symbol": "FocusSlotsGetMovesLeft",
+          "symbol": "TurboGetMovesLeft",
           "start": "0x800CAAFC",
           "end": "0x800CABF4"
         },
         {
-          "symbol": "FocusSlotsFindPlayer",
+          "symbol": "TurboFindPlayer",
           "start": "0x800CABF4",
           "end": "0x800CAC14"
         },

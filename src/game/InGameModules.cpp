@@ -104,9 +104,9 @@ void FieldCreateObjects(int a);
 void FieldDestroyObjects(int a);
 void SurfaceComputeFractions(void *p);
 int GameInfoGetTeamIds(int *pA, int *pB);
-void FocusSlotsInit(unsigned char a, unsigned char b);
-void FocusSlotsShutdown(void);
-void FocusSlotsResetMeters(unsigned char a, unsigned char b);
+void TurboInit(unsigned char a, unsigned char b);
+void TurboShutdown(void);
+void TurboResetMeters(unsigned char a, unsigned char b);
 void PlyrAnimReplayRegister(void);
 void PlyrStateQueueInit(int a);
 void PlyrStateQueueShutdown(void);
@@ -1372,13 +1372,13 @@ int Turbo::Init()
     unsigned char b;
 
     _TurboGetTeamSizes(&a, &b);
-    FocusSlotsInit(a, b);
+    TurboInit(a, b);
     return 1;
 }
 
 int Turbo::Shutdown()
 {
-    FocusSlotsShutdown();
+    TurboShutdown();
     return 1;
 }
 
@@ -1388,7 +1388,7 @@ void Turbo::ResetMeters()
     unsigned char b;
 
     _TurboGetTeamSizes(&a, &b);
-    FocusSlotsResetMeters(a, b);
+    TurboResetMeters(a, b);
 }
 
 static void *sColorStyleDependencies[] = { 0 };

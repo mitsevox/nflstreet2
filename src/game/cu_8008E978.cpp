@@ -151,7 +151,7 @@ struct PreGameState_t;
 /* The unit's uninitialized objects after the static-init ones, declared here first and in address
    order: ProDG emits uninitialized globals in the order of their first declaration, and the target
    holds them in this order (.sbss 0x803EC91C-0x803EC99C, .bss 0x8030C0B4-0x803192BC; evidence.tsv
-   data rows). Defined after _FocusSlots_fCooldownFrames at the end of the file. */
+   data rows). Defined after _Turbo_fCooldownFrames at the end of the file. */
 extern void *_PlayerAnim_pFrameCache;
 extern void *_PlayerAnim_pBigObjFrameCache;
 extern AnmsState_t *_Anms_pState;
@@ -203,7 +203,7 @@ struct SortListEntry_t {
 };
 
 /* 3044-byte records of the array at 0x803103F0. */
-struct PlyrAnimContactList_t {
+struct StateAnimList_t {
     Table_80089904 mTable;
     unsigned char mUnknown12[3032];
 };
@@ -227,10 +227,10 @@ extern PlyrIKJointSource_t _PlyrIK_aJoints[32];
 extern PenaltyState_t _PenaltyCall_sSaved;
 extern Handler_800B4D7C _PlyrAnim_apHandlers[248];
 extern SortListEntry_t _SortList_aEntries[3][50];
-extern PlyrAnimContactList_t _PlyrAnim_aContactLists[10];
+extern StateAnimList_t _PlyrAnim_aContactLists[10];
 extern Object_80039F5C *_PlyrContact_apTacklers[7];
-extern PlyrAnimContactList_t _PlyrTurnAnim_sState143List;
-extern PlyrAnimContactList_t _PlyrTurnAnim_sState144List;
+extern StateAnimList_t _PlyrTurnAnim_sState143List;
+extern StateAnimList_t _PlyrTurnAnim_sState144List;
 
 
 
@@ -896,8 +896,7 @@ void Vec2Rotate(void *pOut, void *pIn, int angle);
 }
 
 extern "C" {
-// FAKEMATCH: parameters interleaved by register class (same r3-r6 and f1-f3 under the EABI as the definition); orders the argument moves fmr f1 before mr r4 in DefReactGetInterceptAngle
-int AssignGetPursuitHeading(Object_800B26B0 *pA, float speedA, Object_800B26B0 *pB, float speedB, float *pVelocity,
+int AssignGetPursuitHeading(Object_800B26B0 *pA, Object_800B26B0 *pB, float *pVelocity, float speedA, float speedB,
                 int angle, float distance);
 }
 
@@ -1143,11 +1142,11 @@ extern float _PlyrSurface_afDefaultSlip[14][2];
 }
 
 extern "C" {
-extern Block_800C9D6C *_FocusSlots_pState;
+extern Block_800C9D6C *_Turbo_pState;
 }
 
 extern "C" {
-extern unsigned int _FocusSlots_auMoveCost[];
+extern unsigned int _Turbo_auMoveCost[];
 }
 
 /* Nearby eligible tacklers that PlyrContactCollectTacklers rebuilds; PlyrContactQueryPutFirst copies the
@@ -1205,15 +1204,15 @@ void RumbleStartPulse(int channel, int onTime, int offTime, int duration, int fo
 }
 
 extern "C" {
-extern unsigned char _FocusSlots_uRumbleOnTime;
+extern unsigned char _Turbo_uRumbleOnTime;
 }
 
 extern "C" {
-extern unsigned char _FocusSlots_uRumbleOffTime;
+extern unsigned char _Turbo_uRumbleOffTime;
 }
 
 extern "C" {
-extern float _FocusSlots_fCooldownFrames;
+extern float _Turbo_fCooldownFrames;
 }
 
 extern "C" {
@@ -1293,7 +1292,7 @@ extern unsigned char _Gamebreaker_uCinemaSide;
 }
 
 extern "C" {
-extern unsigned char _Gamebreaker_bForceEnabled;
+extern unsigned char _Gamebreaker_bForceDisabled;
 }
 
 extern "C" {
@@ -2642,7 +2641,8 @@ extern int _DefPred_iReactMaxChance;
 }
 
 extern "C" {
-extern LivePlayPhase *gLivePlayPhase;
+extern LivePlayPhase *_LivePlay_pPhase;
+extern PlayCallPhase *_PlayCall_pPhase;
 }
 
 extern "C" {
@@ -3061,7 +3061,7 @@ extern SortListEntry_t _SortList_aEntries[3][50];
 }
 
 extern "C" {
-extern PlyrAnimContactList_t _PlyrAnim_aContactLists[10];
+extern StateAnimList_t _PlyrAnim_aContactLists[10];
 }
 
 extern "C" {
@@ -5359,27 +5359,27 @@ extern float _Player_afActionScale[];
 }
 
 extern "C" {
-extern PlyrAnimContactList_t _PlyrTurnAnim_sState143List;
+extern StateAnimList_t _PlyrTurnAnim_sState143List;
 }
 
 extern "C" {
-extern PlyrAnimContactList_t _PlyrTurnAnim_sState144List;
+extern StateAnimList_t _PlyrTurnAnim_sState144List;
 }
 
 extern "C" {
-extern float _FocusSlots_fAheadBonus;
+extern float _Turbo_fAheadBonus;
 }
 
 extern "C" {
-extern float _FocusSlots_fSlottedBonus;
+extern float _Turbo_fSlottedBonus;
 }
 
 extern "C" {
-extern float _FocusSlots_fFlaggedPenalty;
+extern float _Turbo_fFlaggedPenalty;
 }
 
 extern "C" {
-extern float _FocusSlots_fStatePenalty;
+extern float _Turbo_fStatePenalty;
 }
 
 extern "C" {
@@ -7287,7 +7287,7 @@ extern "C" int PlyrCtrlRollMovesRating(Object_80039F5C *p);
 
 extern "C" int PlyrCtrlRollWeakMove(Object_80039F5C *p);
 
-extern "C" void PlyrCtrlSetPadByte(int index, unsigned char value);
+extern "C" void PlyrCtrlSetSavedDefender(int index, unsigned char value);
 
 extern "C" void _PostPlayShotDone(int value);
 
@@ -7823,25 +7823,25 @@ extern "C" void PlyrTurnUpdateTwist(Object_80039F5C *p);
 
 extern "C" int PlyrTurnGetAngle(Object_80039F5C *p, int which);
 
-extern "C" int FocusSlotsTestPlayFlag(Object_80039F5C *p);
+extern "C" int TurboTestPlayFlag(Object_80039F5C *p);
 
-extern "C" int FocusSlotsIsNearSlotted(Object_80039F5C *p);
+extern "C" int TurboIsNearSlotted(Object_80039F5C *p);
 
-extern "C" Object_80039F5C *FocusSlotsFindReceiverTarget(void);
+extern "C" Object_80039F5C *TurboFindReceiverTarget(void);
 
-extern "C" Object_80039F5C *FocusSlotsFindClosest(int team, Vector_80039F5C *pPos, Object_80039F5C *pExclude, int mode);
+extern "C" Object_80039F5C *TurboFindClosest(int team, Vector_80039F5C *pPos, Object_80039F5C *pExclude, int mode);
 
-extern "C" Object_80039F5C *FocusSlotsFindClosestToPlayer(int team, Object_80039F5C *p, Object_80039F5C *pOther, int mode);
+extern "C" Object_80039F5C *TurboFindClosestToPlayer(int team, Object_80039F5C *p, Object_80039F5C *pOther, int mode);
 
-extern "C" Object_80039F5C *FocusSlotsFindClosestFlagged(int team, Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" Object_80039F5C *TurboFindClosestFlagged(int team, Object_80039F5C *p, Object_80039F5C *pOther);
 
-extern "C" Object_80039F5C *FocusSlotsFindClosestToBall(int team, Object_80039F5C *pOther);
+extern "C" Object_80039F5C *TurboFindClosestToBall(int team, Object_80039F5C *pOther);
 
-extern "C" int FocusSlotsFindIndex(Object_80039F5C *p, unsigned char *pTeam);
+extern "C" int TurboFindIndex(Object_80039F5C *p, unsigned char *pTeam);
 
-extern "C" int FocusSlotsGetFlag(Object_80039F5C *p);
+extern "C" int TurboGetFlag(Object_80039F5C *p);
 
-extern "C" int FocusSlotsFind(Object_80039F5C *p, unsigned char *pOut, int second);
+extern "C" int TurboFind(Object_80039F5C *p, unsigned char *pOut, int second);
 
 extern "C" int _FocusSlotsCompare(void *p, void *q);
 
@@ -7851,57 +7851,57 @@ extern "C" int _FocusSlotsLoad(void *p, void *pBuffer);
 
 extern "C" int _FocusSlotsGetSize(void *p);
 
-extern "C" unsigned int FocusSlotsGetKindValue(Object_80039F5C *p, int kind);
+extern "C" unsigned int TurboGetKindValue(Object_80039F5C *p, int kind);
 
-extern "C" Object_80039F5C *FocusSlotsFindStatePlayer(int team);
+extern "C" Object_80039F5C *TurboFindStatePlayer(int team);
 
-extern "C" int FocusSlotsPickPlayer(int team, unsigned char index, int *pRef);
+extern "C" int TurboPickPlayer(int team, unsigned char index, int *pRef);
 
-extern "C" void FocusSlotsFillTeam(int team);
+extern "C" void TurboFillTeam(int team);
 
-extern "C" void FocusSlotsFill(void);
+extern "C" void TurboFill(void);
 
-extern "C" void FocusSlotsAssignControllers(void);
+extern "C" void TurboAssignControllers(void);
 
-extern "C" float FocusSlotsGetMeterFraction(int team, int index);
+extern "C" float TurboGetMeterFraction(int team, int index);
 
-extern "C" void FocusSlotsInit(unsigned char a, unsigned char b);
+extern "C" void TurboInit(unsigned char a, unsigned char b);
 
-extern "C" void FocusSlotsShutdown(void);
+extern "C" void TurboShutdown(void);
 
-extern "C" void FocusSlotsResetMeters(unsigned char count0, unsigned char count1);
+extern "C" void TurboResetMeters(unsigned char count0, unsigned char count1);
 
-extern "C" void FocusSlotsResetForPlay(void);
+extern "C" void TurboResetForPlay(void);
 
-extern "C" void FocusSlotsReset(void);
+extern "C" void TurboReset(void);
 
-extern "C" void FocusSlotsUpdateHook(void);
+extern "C" void TurboUpdateHook(void);
 
-extern "C" Object_80039F5C *FocusSlotsNextReceiver(void);
+extern "C" Object_80039F5C *TurboNextReceiver(void);
 
-extern "C" int FocusSlotsIsPlayerCharging(Object_80039F5C *p);
+extern "C" int TurboIsPlayerCharging(Object_80039F5C *p);
 
-extern "C" void FocusSlotsPickReceivers(void);
+extern "C" void TurboPickReceivers(void);
 
-extern "C" void FocusSlotsUpdateMeters(void);
+extern "C" void TurboUpdateMeters(void);
 
-extern "C" int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply);
+extern "C" int TurboTrySpend(Object_80039F5C *p, int kind, int apply);
 
-extern "C" Table_800CA8EC *FocusSlotsGetBlock(void);
+extern "C" Table_800CA8EC *TurboGetBlock(void);
 
-extern "C" void FocusSlotsUpdatePlayerState(Object_80039F5C *p);
+extern "C" void TurboUpdatePlayerState(Object_80039F5C *p);
 
 extern "C" float PlayerGetActionScale(int kind, Object_80039F5C *p);
 
-extern "C" int FocusSlotsIsStateSevenOrNine(int value);
+extern "C" int TurboIsStateSevenOrNine(int value);
 
-extern "C" int FocusSlotsGetRef(int index, unsigned int item);
+extern "C" int TurboGetRef(int index, unsigned int item);
 
-extern "C" int FocusSlotsGetSlotPad(int index, unsigned int item);
+extern "C" int TurboGetSlotPad(int index, unsigned int item);
 
-extern "C" float FocusSlotsGetMovesLeft(Object_80039F5C *p);
+extern "C" float TurboGetMovesLeft(Object_80039F5C *p);
 
-extern "C" int FocusSlotsFindPlayer(Object_80039F5C *p, unsigned char *pOut, int which);
+extern "C" int TurboFindPlayer(Object_80039F5C *p, unsigned char *pOut, int which);
 
 extern "C" int PlyrTurnAnimGetFoot(Info_800CAC14 *p, int swap);
 
@@ -16143,9 +16143,9 @@ extern "C" void DefPredRefreshRatings(void)
 extern "C" void LivePlayPhaseSetActive(LivePlayPhase *pObject)
 {
     if (pObject == 0) {
-        gLivePlayPhase = &_LivePlay_sPhase;
+        _LivePlay_pPhase = &_LivePlay_sPhase;
     } else {
-        gLivePlayPhase = pObject;
+        _LivePlay_pPhase = pObject;
     }
 }
 
@@ -17904,7 +17904,6 @@ extern "C" int PlyrTurnAnimCallback(Table_80089904 *table, unsigned short key, v
 extern "C" int DefReactGetInterceptAngle(Object_80039F5C *p, Object_80039F5C *pTarget, int reverse)
 {
     float velocity[3];
-    float targetSpeed;
 
     velocity[0] = pTarget->mMotion.mUnknown40;
     velocity[1] = pTarget->mMotion.mUnknown44;
@@ -17912,8 +17911,7 @@ extern "C" int DefReactGetInterceptAngle(Object_80039F5C *p, Object_80039F5C *pT
     if (reverse) {
         Vec2Rotate(velocity, velocity, 0x800000);
     }
-    targetSpeed = pTarget->mMotion.mUnknown28;
-    return AssignGetPursuitHeading(&p->mMotion, p->mMotion.mUnknown28, &pTarget->mMotion, targetSpeed, velocity,
+    return AssignGetPursuitHeading(&p->mMotion, &pTarget->mMotion, velocity, p->mMotion.mUnknown28, pTarget->mMotion.mUnknown28,
                        MathArcTan2(velocity[1], velocity[0]), Vec2Distance(&p->mMotion, &pTarget->mMotion));
 }
 
@@ -18682,14 +18680,14 @@ extern "C" void GamebreakerGetPlayers(int team, Object_80039F5C **ppOut)
     } else {
         pBall = BallGetCurrent();
         if (team == 0) {
-            ref = FocusSlotsGetRef(0, 0);
+            ref = TurboGetRef(0, 0);
             pFirst = PlyrRefGetPlayer(&ref);
-            ref = FocusSlotsGetRef(0, 1);
+            ref = TurboGetRef(0, 1);
             pSecond = PlyrRefGetPlayer(&ref);
         } else {
-            ref = FocusSlotsGetRef(1, 0);
+            ref = TurboGetRef(1, 0);
             pFirst = PlyrRefGetPlayer(&ref);
-            ref = FocusSlotsGetRef(1, 1);
+            ref = TurboGetRef(1, 1);
             pSecond = PlyrRefGetPlayer(&ref);
         }
         if (ScrmGetOffenseTeam() == team && BallGetCurrentHolder() != 0) {
@@ -19075,7 +19073,7 @@ extern "C" void GamebreakerInit(void)
     _Gamebreaker_iCinemaScene = -1;
     _Gamebreaker_bCutscenePlaying = 0;
     _Gamebreaker_uCinemaSide = 0;
-    _Gamebreaker_bForceEnabled = 0;
+    _Gamebreaker_bForceDisabled = 0;
     GamebreakerClearSavedStates();
     for (team = 0; team <= 1; team++) {
         AnmsCelebSetEnabled(_Gamebreaker_aCinematics[team][0], 1);
@@ -19648,12 +19646,12 @@ extern "C" void GamebreakerOnReplayExit(void)
 
 extern "C" void GamebreakerSetDisabled(int value)
 {
-    _Gamebreaker_bForceEnabled = value;
+    _Gamebreaker_bForceDisabled = value;
 }
 
 extern "C" int GamebreakerIsDisabled(void)
 {
-    if (_Gamebreaker_bForceEnabled != 0) {
+    if (_Gamebreaker_bForceDisabled != 0) {
         return 1;
     }
     if (GameModeTypeGet() == 11 && TutorialGetLesson() == 4) {
@@ -22099,9 +22097,9 @@ extern "C" void GamePlayTickObjects(float dt)
 {
     SortListSortAll();
     BigObjInstTickAll();
-    FocusSlotsReset();
+    TurboReset();
     PlyrMgrUpdate();
-    FocusSlotsUpdateHook();
+    TurboUpdateHook();
     if (PracticeIsActive() == 0) {
         AnmsQueueUpdate();
     }
@@ -22173,9 +22171,9 @@ extern "C" void GamePlayInit(float dt)
     SyncStateCommit(pHandle);
     gPreGamePhase->InitState();
     gPreSnapPhase->InitState();
-    gLivePlayPhase->InitState();
+    _LivePlay_pPhase->InitState();
     gPostPlayPhase->InitState();
-    gPlayCallPhase->InitState();
+    _PlayCall_pPhase->InitState();
     gQuarterEndPhase->InitState();
     gGameEndPhase->InitState();
     OvertimeInit();
@@ -22193,8 +22191,8 @@ extern "C" void GamePlayShutdown(void)
     }
     gPreGamePhase->Shutdown();
     gPreSnapPhase->Shutdown();
-    gPlayCallPhase->Shutdown();
-    gLivePlayPhase->Shutdown();
+    _PlayCall_pPhase->Shutdown();
+    _LivePlay_pPhase->Shutdown();
     gPostPlayPhase->Shutdown();
     gGameEndPhase->Shutdown();
     ConSetChannelInfo(-1, 2, (void *)PadInputRead);
@@ -25079,9 +25077,9 @@ extern "C" int PlayCallUpdateHuddleScene(void)
 extern "C" void PlayCallSetPhase(PlayCallPhase *p)
 {
     if (p == 0) {
-        gPlayCallPhase = &_PlayCall_sPhase;
+        _PlayCall_pPhase = &_PlayCall_sPhase;
     } else {
-        gPlayCallPhase = p;
+        _PlayCall_pPhase = p;
     }
 }
 
@@ -26833,7 +26831,7 @@ extern "C" int PlyrCtrlRunInput(Object_80039F5C *p)
         }
         if (PlayerMoveGetKind(p) == 0 && (input.mUnknown95 & 8)) {
             p->mFlags |= 0x4000;
-            if (FocusSlotsTrySpend(p, 0, 1) != 0) {
+            if (TurboTrySpend(p, 0, 1) != 0) {
                 if ((unsigned int)(p->mUnknown528.mUnknown15 - 10) <= 1) {
                     p->mUnknown512.mUnknown15 = 11;
                 } else {
@@ -26844,7 +26842,7 @@ extern "C" int PlyrCtrlRunInput(Object_80039F5C *p)
         }
     } else if (input.mUnknown95 & 8) {
         p->mFlags |= 0x4000;
-        if (FocusSlotsTrySpend(p, 0, 1) != 0) {
+        if (TurboTrySpend(p, 0, 1) != 0) {
             p->mUnknown512.mUnknown15 = 1;
             PlyrMoveClearHold(p);
         }
@@ -26898,7 +26896,7 @@ extern "C" int PlyrCtrlDefenseInput(Object_80039F5C *p)
     }
     if (input.mUnknown95 & 8) {
         p->mFlags |= 0x4000;
-        if (FocusSlotsTrySpend(p, 0, 1) != 0) {
+        if (TurboTrySpend(p, 0, 1) != 0) {
             p->mUnknown512.mUnknown15 = 1;
             PlyrMoveClearHold(p);
         }
@@ -27000,7 +26998,7 @@ extern "C" int PlyrCtrlOffenseInput(Object_80039F5C *p)
     PlyrCtrlReadInput(p, &input);
     if (input.mUnknown95 & 8) {
         p->mFlags |= 0x4000;
-        if (FocusSlotsTrySpend(p, 0, 1) != 0) {
+        if (TurboTrySpend(p, 0, 1) != 0) {
             p->mUnknown512.mUnknown15 = 1;
         }
     }
@@ -27215,7 +27213,7 @@ extern "C" int PlyrCtrlRollWeakMove(Object_80039F5C *p)
     return result;
 }
 
-extern "C" void PlyrCtrlSetPadByte(int index, unsigned char value)
+extern "C" void PlyrCtrlSetSavedDefender(int index, unsigned char value)
 {
     if (_PlyrCtrl_pState != 0) {
         _PlyrCtrl_pState->mUnknown8[index] = value;
@@ -27669,7 +27667,7 @@ void PostPlayPhase::OnEnter(float dt)
 
     pos.mX = pos.mY = pos.mZ = 0.0f;
     SpchIGResetPlayResult();
-    FocusSlotsResetForPlay();
+    TurboResetForPlay();
     GameTipClearSuppressed();
     ParticleTrailSetEnabled(0);
     ScrmSetPlayFlag(21, 0);
@@ -30869,7 +30867,7 @@ void PreSnapPhase::OnEnter(float dt)
     EngineParamWords desc = { 0, 14 };
     fn_802345C4(&desc, 2);
     AudmonEventPost(115, 0);
-    FocusSlotsAssignControllers();
+    TurboAssignControllers();
     for (i = 0; i <= 1; i++) {
         if (GamebreakerIsEarned(i) && !GamebreakerIsActive(i)) {
             unsigned int j;
@@ -33171,9 +33169,9 @@ extern "C" int PlyrContactTestEvenHit(Object_80039F5C *p, Object_80039F5C *pOthe
 extern "C" void PlyrContactSetEngaged(Object_80039F5C *p, Object_80039F5C *pOther)
 {
     if (p->mUnknown528.mUnknown15 != 7 && p->mUnknown528.mUnknown15 != 9) {
-        FocusSlotsTrySpend(p, 10, 1);
+        TurboTrySpend(p, 10, 1);
     }
-    FocusSlotsTrySpend(pOther, 9, 1);
+    TurboTrySpend(pOther, 9, 1);
 }
 
 extern "C" void PlyrContactQueryPutFirst(Query_800CE770 *pQuery, Object_80039F5C *pTarget)
@@ -33340,7 +33338,7 @@ extern "C" void PlyrContactApplyHit(Object_80039F5C *p, int value, int chance)
             }
             break;
         }
-        if (FocusSlotsIsStateSevenOrNine(p->mUnknown528.mUnknown15)) {
+        if (TurboIsStateSevenOrNine(p->mUnknown528.mUnknown15)) {
             mode = 2;
         }
         if (canStrip || canKnock) {
@@ -33353,7 +33351,7 @@ extern "C" void PlyrContactApplyHit(Object_80039F5C *p, int value, int chance)
             if (mode == 2 && fromBehind) {
                 stripChance = stripChance * PlayerGetActionScale(5, p);
             }
-            if (FocusSlotsTrySpend(pOther, 9, 0)) {
+            if (TurboTrySpend(pOther, 9, 0)) {
                 stripChance = stripChance * PlayerGetActionScale(7, pOther);
             }
             if (PlyrContactIsGamebreakerOffense(p)) {
@@ -33671,10 +33669,10 @@ extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, PlyrContactDodgeIn
                     }
                 }
                 scale = 0.0f;
-                if (FocusSlotsTrySpend(pTarget, 9, 0)) {
+                if (TurboTrySpend(pTarget, 9, 0)) {
                     scale = PlayerGetActionScale(7, pTarget) - 1.0f;
                 }
-                if (FocusSlotsTrySpend(p, 10, 0)) {
+                if (TurboTrySpend(p, 10, 0)) {
                     scale -= PlayerGetActionScale(8, p) - 1.0f;
                 }
                 chance = chance + chance * scale;
@@ -34753,7 +34751,7 @@ extern "C" int PlyrTurnGetAngle(Object_80039F5C *p, int which)
     return p->mTurn.mAngle[which];
 }
 
-extern "C" int FocusSlotsTestPlayFlag(Object_80039F5C *p)
+extern "C" int TurboTestPlayFlag(Object_80039F5C *p)
 {
     int result = 0;
 
@@ -34764,15 +34762,15 @@ extern "C" int FocusSlotsTestPlayFlag(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int FocusSlotsIsNearSlotted(Object_80039F5C *p)
+extern "C" int TurboIsNearSlotted(Object_80039F5C *p)
 {
     int result = 0;
     unsigned char team = p->mIdBytes[2];
     unsigned char i;
 
-    for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
-        if (_FocusSlots_pState->mEntries[team][i].mUnknown8 != -1) {
-            Object_80039F5C *pOther = PlyrRefGetPlayer(&_FocusSlots_pState->mEntries[team][i].mRef);
+    for (i = 0; i < _Turbo_pState->mCounts[team]; i++) {
+        if (_Turbo_pState->mEntries[team][i].mUnknown8 != -1) {
+            Object_80039F5C *pOther = PlyrRefGetPlayer(&_Turbo_pState->mEntries[team][i].mRef);
 
             if (Vec2DistanceSqr(&p->mMotion.mPos, &pOther->mMotion.mPos) < 16.0f) {
                 result = 1;
@@ -34783,7 +34781,7 @@ extern "C" int FocusSlotsIsNearSlotted(Object_80039F5C *p)
     return result;
 }
 
-extern "C" Object_80039F5C *FocusSlotsFindReceiverTarget(void)
+extern "C" Object_80039F5C *TurboFindReceiverTarget(void)
 {
     Record_8011F4EC *pRecord = fn_8011F4EC();
     Object_80039F5C *pResult = 0;
@@ -34797,11 +34795,11 @@ extern "C" Object_80039F5C *FocusSlotsFindReceiverTarget(void)
 
     for (i = 0; i <= 2; i++) {
         p = PlyrGet(team, pRecord->mUnknown199[i]);
-        found = FocusSlotsFind(p, &flag, 1);
-        if (pRecord->mUnknown19C[i] != 0 && found && flag && !FocusSlotsIsNearSlotted(p)) {
+        found = TurboFind(p, &flag, 1);
+        if (pRecord->mUnknown19C[i] != 0 && found && flag && !TurboIsNearSlotted(p)) {
             pTarget = fn_800FB9D4(p);
             if (pTarget == 0) {
-                pTarget = FocusSlotsFindClosestToPlayer(other, p, p, 0);
+                pTarget = TurboFindClosestToPlayer(other, p, p, 0);
             }
             pResult = pTarget;
             break;
@@ -34810,7 +34808,7 @@ extern "C" Object_80039F5C *FocusSlotsFindReceiverTarget(void)
     return pResult;
 }
 
-extern "C" Object_80039F5C *FocusSlotsFindClosest(int team, Vector_80039F5C *pPos, Object_80039F5C *pExclude, int mode)
+extern "C" Object_80039F5C *TurboFindClosest(int team, Vector_80039F5C *pPos, Object_80039F5C *pExclude, int mode)
 {
     float best = 10000.0f;
     Object_80039F5C *pBest = 0;
@@ -34843,12 +34841,12 @@ extern "C" Object_80039F5C *FocusSlotsFindClosest(int team, Vector_80039F5C *pPo
             }
             break;
         }
-        if (AnimStGetCurrentState(p->mpUnknown792) == 173 && count > _FocusSlots_pState->mCounts[team]) {
+        if (AnimStGetCurrentState(p->mpUnknown792) == 173 && count > _Turbo_pState->mCounts[team]) {
             valid = 0;
         }
         PlyrRefSetPlayer(p, &ref);
-        for (j = 0; j < _FocusSlots_pState->mCounts[team]; j++) {
-            if (_FocusSlots_pState->mEntries[team][j].mRef == ref) {
+        for (j = 0; j < _Turbo_pState->mCounts[team]; j++) {
+            if (_Turbo_pState->mEntries[team][j].mRef == ref) {
                 valid = 0;
                 break;
             }
@@ -34856,26 +34854,26 @@ extern "C" Object_80039F5C *FocusSlotsFindClosest(int team, Vector_80039F5C *pPo
         if (valid) {
             float dist = Vec2DistanceSqr(pPos, &p->mMotion.mPos);
 
-            if (FocusSlotsFind(p, 0, 1)) {
-                dist -= _FocusSlots_fSlottedBonus;
+            if (TurboFind(p, 0, 1)) {
+                dist -= _Turbo_fSlottedBonus;
                 if (dist < 0.0f) {
                     dist = 0.0f;
                 }
             }
             if (favourHigher && p->mMotion.mPos.mY > pPos->mY) {
-                dist -= _FocusSlots_fAheadBonus;
+                dist -= _Turbo_fAheadBonus;
                 if (dist < 0.0f) {
                     dist = 0.0f;
                 }
             }
             if (penaliseState1032 && (unsigned int)(p->mUnknown1032 - 4) <= 2) {
-                dist += _FocusSlots_fStatePenalty;
+                dist += _Turbo_fStatePenalty;
                 if (dist > 9999.0f) {
                     dist = 9999.0f;
                 }
             }
             if (p->mFlags & 0x800) {
-                dist += _FocusSlots_fFlaggedPenalty;
+                dist += _Turbo_fFlaggedPenalty;
                 if (dist > 9999.0f) {
                     dist = 9999.0f;
                 }
@@ -34889,25 +34887,25 @@ extern "C" Object_80039F5C *FocusSlotsFindClosest(int team, Vector_80039F5C *pPo
     return pBest;
 }
 
-extern "C" Object_80039F5C *FocusSlotsFindClosestToPlayer(int team, Object_80039F5C *p, Object_80039F5C *pOther, int mode)
+extern "C" Object_80039F5C *TurboFindClosestToPlayer(int team, Object_80039F5C *p, Object_80039F5C *pOther, int mode)
 {
-    return FocusSlotsFindClosest(team, &p->mMotion.mPos, pOther, mode);
+    return TurboFindClosest(team, &p->mMotion.mPos, pOther, mode);
 }
 
-extern "C" Object_80039F5C *FocusSlotsFindClosestFlagged(int team, Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" Object_80039F5C *TurboFindClosestFlagged(int team, Object_80039F5C *p, Object_80039F5C *pOther)
 {
-    return FocusSlotsFindClosest(team, &p->mMotion.mPos, pOther, 1);
+    return TurboFindClosest(team, &p->mMotion.mPos, pOther, 1);
 }
 
-extern "C" Object_80039F5C *FocusSlotsFindClosestToBall(int team, Object_80039F5C *pOther)
+extern "C" Object_80039F5C *TurboFindClosestToBall(int team, Object_80039F5C *pOther)
 {
     Vector_80039F5C pos;
 
     BallGetPosition(BallGetCurrent(), &pos);
-    return FocusSlotsFindClosest(team, &pos, pOther, 0);
+    return TurboFindClosest(team, &pos, pOther, 0);
 }
 
-extern "C" int FocusSlotsFindIndex(Object_80039F5C *p, unsigned char *pTeam)
+extern "C" int TurboFindIndex(Object_80039F5C *p, unsigned char *pTeam)
 {
     int result = -1;
     int ref;
@@ -34915,8 +34913,8 @@ extern "C" int FocusSlotsFindIndex(Object_80039F5C *p, unsigned char *pTeam)
 
     PlyrRefSetPlayer(p, &ref);
     *pTeam = (ref & 0xFF00) >> 8;
-    for (i = 0; i < _FocusSlots_pState->mCounts[(ref & 0xFF00) >> 8]; i++) {
-        if (_FocusSlots_pState->mEntries[(ref & 0xFF00) >> 8][i].mRef == ref) {
+    for (i = 0; i < _Turbo_pState->mCounts[(ref & 0xFF00) >> 8]; i++) {
+        if (_Turbo_pState->mEntries[(ref & 0xFF00) >> 8][i].mRef == ref) {
             result = i;
             break;
         }
@@ -34924,15 +34922,15 @@ extern "C" int FocusSlotsFindIndex(Object_80039F5C *p, unsigned char *pTeam)
     return result;
 }
 
-extern "C" int FocusSlotsGetFlag(Object_80039F5C *p)
+extern "C" int TurboGetFlag(Object_80039F5C *p)
 {
     unsigned char team;
-    int index = FocusSlotsFindIndex(p, &team);
+    int index = TurboFindIndex(p, &team);
 
-    return _FocusSlots_pState->mEntries[team][index].mUnknown10;
+    return _Turbo_pState->mEntries[team][index].mUnknown10;
 }
 
-extern "C" int FocusSlotsFind(Object_80039F5C *p, unsigned char *pOut, int second)
+extern "C" int TurboFind(Object_80039F5C *p, unsigned char *pOut, int second)
 {
     int found = 0;
     int ref;
@@ -34941,14 +34939,14 @@ extern "C" int FocusSlotsFind(Object_80039F5C *p, unsigned char *pOut, int secon
 
     PlyrRefSetPlayer(p, &ref);
     team = ref >> 8 & 0xFF;
-    for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
-        if (_FocusSlots_pState->mEntries[team][i].mRef == ref) {
+    for (i = 0; i < _Turbo_pState->mCounts[team]; i++) {
+        if (_Turbo_pState->mEntries[team][i].mRef == ref) {
             found = 1;
             if (pOut != 0) {
                 if (second) {
-                    *pOut = _FocusSlots_pState->mEntries[team][i].mUnknown11 == 1;
+                    *pOut = _Turbo_pState->mEntries[team][i].mUnknown11 == 1;
                 } else {
-                    *pOut = _FocusSlots_pState->mEntries[team][i].mUnknown10 == 1;
+                    *pOut = _Turbo_pState->mEntries[team][i].mUnknown10 == 1;
                 }
             }
             break;
@@ -34970,7 +34968,7 @@ extern "C" int _FocusSlotsCompare(void *p, void *q)
             result |= pBlock->mRefs[i] != pOther->mRefs[i];
         }
         for (team = 0; team <= 1; team++) {
-            for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
+            for (i = 0; i < _Turbo_pState->mCounts[team]; i++) {
                 result |= pBlock->mEntries[team][i].mUnknown4 != pOther->mEntries[team][i].mUnknown4;
                 result |= pBlock->mEntries[team][i].mUnknown14 != pOther->mEntries[team][i].mUnknown14;
                 result |= pBlock->mEntries[team][i].mRef != pOther->mEntries[team][i].mRef;
@@ -35005,12 +35003,12 @@ extern "C" int _FocusSlotsGetSize(void *p)
     return sizeof(Block_800C9D6C);
 }
 
-extern "C" unsigned int FocusSlotsGetKindValue(Object_80039F5C *p, int kind)
+extern "C" unsigned int TurboGetKindValue(Object_80039F5C *p, int kind)
 {
-    return _FocusSlots_auMoveCost[kind];
+    return _Turbo_auMoveCost[kind];
 }
 
-extern "C" Object_80039F5C *FocusSlotsFindStatePlayer(int team)
+extern "C" Object_80039F5C *TurboFindStatePlayer(int team)
 {
     unsigned char i;
     unsigned int count = ScrmGetTeamPlayerCount(team);
@@ -35025,7 +35023,7 @@ extern "C" Object_80039F5C *FocusSlotsFindStatePlayer(int team)
     return 0;
 }
 
-extern "C" int FocusSlotsPickPlayer(int team, unsigned char index, int *pRef)
+extern "C" int TurboPickPlayer(int team, unsigned char index, int *pRef)
 {
     int result = 0;
     Object_80039F5C *p = 0;
@@ -35046,24 +35044,24 @@ extern "C" int FocusSlotsPickPlayer(int team, unsigned char index, int *pRef)
             case 4:
                 p = BallGetTarget(pBall);
                 if (p == 0) {
-                    p = FocusSlotsFindClosestToBall(team, 0);
+                    p = TurboFindClosestToBall(team, 0);
                 }
                 break;
             case 1:
                 p = pCarrier;
                 if (p == 0) {
-                    p = FocusSlotsFindClosestToBall(team, 0);
+                    p = TurboFindClosestToBall(team, 0);
                 }
                 break;
             default:
-                p = FocusSlotsFindClosestToBall(team, 0);
+                p = TurboFindClosestToBall(team, 0);
                 break;
             }
             PlyrRefSetPlayer(p, pRef);
             pPrev = p;
             taken = 0;
-            for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
-                if (i != index && _FocusSlots_pState->mEntries[team][i].mRef == *pRef) {
+            for (i = 0; i < _Turbo_pState->mCounts[team]; i++) {
+                if (i != index && _Turbo_pState->mEntries[team][i].mRef == *pRef) {
                     taken = 1;
                     break;
                 }
@@ -35072,33 +35070,33 @@ extern "C" int FocusSlotsPickPlayer(int team, unsigned char index, int *pRef)
                 result = 1;
                 switch (state) {
                 case 4:
-                    p = FocusSlotsFindClosestToPlayer(team, pPrev, pPrev, 0);
+                    p = TurboFindClosestToPlayer(team, pPrev, pPrev, 0);
                     break;
                 case 1:
                 case 3:
                     p = 0;
                     if (pCarrier != 0) {
-                        if (FocusSlotsTestPlayFlag(pCarrier)) {
-                            p = FocusSlotsNextReceiver();
+                        if (TurboTestPlayFlag(pCarrier)) {
+                            p = TurboNextReceiver();
                         }
                         if (p == 0 || p == pPrev) {
-                            if (!_FocusSlots_pState->mUnknown104) {
-                                p = FocusSlotsFindStatePlayer(team);
-                                _FocusSlots_pState->mUnknown104 = 1;
+                            if (!_Turbo_pState->mUnknown104) {
+                                p = TurboFindStatePlayer(team);
+                                _Turbo_pState->mUnknown104 = 1;
                             } else {
-                                p = FocusSlotsFindClosestFlagged(team, pPrev, pPrev);
+                                p = TurboFindClosestFlagged(team, pPrev, pPrev);
                             }
                         }
                         if (p == 0 || p == pPrev) {
-                            p = FocusSlotsFindClosestFlagged(team, pPrev, pPrev);
+                            p = TurboFindClosestFlagged(team, pPrev, pPrev);
                         }
                     }
                     if (p == 0) {
-                        p = FocusSlotsFindClosestToBall(team, pPrev);
+                        p = TurboFindClosestToBall(team, pPrev);
                     }
                     break;
                 default:
-                    p = FocusSlotsFindClosestToBall(team, pPrev);
+                    p = TurboFindClosestToBall(team, pPrev);
                     break;
                 }
                 PlyrRefSetPlayer(p, pRef);
@@ -35111,32 +35109,32 @@ extern "C" int FocusSlotsPickPlayer(int team, unsigned char index, int *pRef)
             case 4:
                 pHolder = BallGetTarget(pBall);
                 if (pHolder != 0) {
-                    p = FocusSlotsFindClosestToPlayer(team, pHolder, pHolder, 0);
+                    p = TurboFindClosestToPlayer(team, pHolder, pHolder, 0);
                 } else {
-                    p = FocusSlotsFindClosestToBall(team, 0);
+                    p = TurboFindClosestToBall(team, 0);
                 }
                 break;
             case 1:
                 if (pCarrier != 0) {
-                    if (FocusSlotsTestPlayFlag(pCarrier)) {
-                        p = FocusSlotsFindReceiverTarget();
+                    if (TurboTestPlayFlag(pCarrier)) {
+                        p = TurboFindReceiverTarget();
                     }
                     if (p == 0) {
-                        p = FocusSlotsFindClosestToPlayer(team, pCarrier, pCarrier, 0);
+                        p = TurboFindClosestToPlayer(team, pCarrier, pCarrier, 0);
                     }
                 } else {
-                    p = FocusSlotsFindClosestToBall(team, 0);
+                    p = TurboFindClosestToBall(team, 0);
                 }
                 break;
             default:
-                p = FocusSlotsFindClosestToBall(team, 0);
+                p = TurboFindClosestToBall(team, 0);
                 break;
             }
             PlyrRefSetPlayer(p, pRef);
             pPrev = p;
             taken = 0;
-            for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
-                if (i != index && _FocusSlots_pState->mEntries[team][i].mRef == *pRef) {
+            for (i = 0; i < _Turbo_pState->mCounts[team]; i++) {
+                if (i != index && _Turbo_pState->mEntries[team][i].mRef == *pRef) {
                     taken = 1;
                     break;
                 }
@@ -35149,25 +35147,25 @@ extern "C" int FocusSlotsPickPlayer(int team, unsigned char index, int *pRef)
                 case 4:
                     pHolder = BallGetTarget(pBall);
                     if (pHolder != 0) {
-                        p = FocusSlotsFindClosestToPlayer(team, pHolder, pPrev, 0);
+                        p = TurboFindClosestToPlayer(team, pHolder, pPrev, 0);
                     } else {
-                        p = FocusSlotsFindClosestToBall(team, pPrev);
+                        p = TurboFindClosestToBall(team, pPrev);
                     }
                     break;
                 case 1:
-                    if (FocusSlotsTestPlayFlag(pCarrier)) {
-                        p = FocusSlotsFindClosestToPlayer(team, pCarrier, pPrev, 2);
+                    if (TurboTestPlayFlag(pCarrier)) {
+                        p = TurboFindClosestToPlayer(team, pCarrier, pPrev, 2);
                     }
                     if (p == 0) {
                         if (pCarrier != 0) {
-                            p = FocusSlotsFindClosestToPlayer(team, pCarrier, pPrev, 0);
+                            p = TurboFindClosestToPlayer(team, pCarrier, pPrev, 0);
                         } else {
-                            p = FocusSlotsFindClosestToBall(team, pPrev);
+                            p = TurboFindClosestToBall(team, pPrev);
                         }
                     }
                     break;
                 default:
-                    p = FocusSlotsFindClosestToBall(team, pPrev);
+                    p = TurboFindClosestToBall(team, pPrev);
                     break;
                 }
                 PlyrRefSetPlayer(p, pRef);
@@ -35195,31 +35193,31 @@ extern "C" int FocusSlotsPickPlayer(int team, unsigned char index, int *pRef)
     return result;
 }
 
-extern "C" void FocusSlotsFillTeam(int team)
+extern "C" void TurboFillTeam(int team)
 {
     unsigned char i;
 
-    for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
+    for (i = 0; i < _Turbo_pState->mCounts[team]; i++) {
         if (i < (unsigned int)ScrmGetActivePlayerCount(team)) {
-            if (_FocusSlots_pState->mEntries[team][i].mUnknown8 == -1
+            if (_Turbo_pState->mEntries[team][i].mUnknown8 == -1
                 && (!PracticeIsActive() || team == ScrmGetOffenseTeam() || !PracticeIsDefenseOff())) {
-                FocusSlotsPickPlayer(team, i, &_FocusSlots_pState->mEntries[team][i].mRef);
+                TurboPickPlayer(team, i, &_Turbo_pState->mEntries[team][i].mRef);
             }
         } else {
-            _FocusSlots_pState->mEntries[team][i].mRef = 0;
+            _Turbo_pState->mEntries[team][i].mRef = 0;
         }
     }
 }
 
-extern "C" void FocusSlotsFill(void)
+extern "C" void TurboFill(void)
 {
-    FocusSlotsFillTeam(ScrmGetOffenseTeam());
+    TurboFillTeam(ScrmGetOffenseTeam());
     if (ScrmUsesBothTeams()) {
-        FocusSlotsFillTeam(ScrmGetDefenseTeam());
+        TurboFillTeam(ScrmGetDefenseTeam());
     }
 }
 
-extern "C" void FocusSlotsAssignControllers(void)
+extern "C" void TurboAssignControllers(void)
 {
     unsigned char team;
     unsigned char count;
@@ -35236,9 +35234,9 @@ extern "C" void FocusSlotsAssignControllers(void)
                         p = PlyrCtrlGetPadPlayer(i);
                         if (p != 0) {
                             PlyrRefSetPlayer(p, &ref);
-                            if (count < _FocusSlots_pState->mCounts[team]) {
-                                _FocusSlots_pState->mEntries[team][count].mRef = ref;
-                                _FocusSlots_pState->mEntries[team][count].mUnknown8 = i;
+                            if (count < _Turbo_pState->mCounts[team]) {
+                                _Turbo_pState->mEntries[team][count].mRef = ref;
+                                _Turbo_pState->mEntries[team][count].mUnknown8 = i;
                                 count++;
                             }
                         }
@@ -35246,29 +35244,29 @@ extern "C" void FocusSlotsAssignControllers(void)
                 }
             }
         } else {
-            for (count = 0; count < _FocusSlots_pState->mCounts[team]; count++) {
-                _FocusSlots_pState->mEntries[team][count].mUnknown8 = -1;
+            for (count = 0; count < _Turbo_pState->mCounts[team]; count++) {
+                _Turbo_pState->mEntries[team][count].mUnknown8 = -1;
             }
         }
     }
 }
 
-extern "C" float FocusSlotsGetMeterFraction(int team, int index)
+extern "C" float TurboGetMeterFraction(int team, int index)
 {
     float result;
 
-    if (_FocusSlots_pState->mEntries[team][index].mUnknown4 == 0) {
+    if (_Turbo_pState->mEntries[team][index].mUnknown4 == 0) {
         result = 0.0f;
     } else {
-        result = (float)_FocusSlots_pState->mEntries[team][index].mUnknown4
-                 / (float)_FocusSlots_pState->mEntries[team][index].mUnknown14;
+        result = (float)_Turbo_pState->mEntries[team][index].mUnknown4
+                 / (float)_Turbo_pState->mEntries[team][index].mUnknown14;
     }
     return result;
 }
 
-extern "C" void FocusSlotsInit(unsigned char a, unsigned char b)
+extern "C" void TurboInit(unsigned char a, unsigned char b)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&_FocusSlots_pState, sizeof(Block_800C9D6C), 0, 0x74757262);
+    void *pHandle = SyncStateRegister(0, (void **)&_Turbo_pState, sizeof(Block_800C9D6C), 0, 0x74757262);
     Block_800C9D6C *pBlock;
     unsigned char i;
 
@@ -35283,70 +35281,70 @@ extern "C" void FocusSlotsInit(unsigned char a, unsigned char b)
         pBlock->mRefs[i] = 0;
     }
     SyncStateCommit(pHandle);
-    FocusSlotsResetMeters(a, b);
+    TurboResetMeters(a, b);
 }
 
-extern "C" void FocusSlotsShutdown(void)
+extern "C" void TurboShutdown(void)
 {
-    _FocusSlots_pState = 0;
+    _Turbo_pState = 0;
 }
 
-extern "C" void FocusSlotsResetMeters(unsigned char count0, unsigned char count1)
+extern "C" void TurboResetMeters(unsigned char count0, unsigned char count1)
 {
     int *pRefs;
     int i;
 
-    _FocusSlots_pState->mCounts[0] = count0;
-    _FocusSlots_pState->mCounts[1] = count1;
-    pRefs = _FocusSlots_pState->mRefs;
+    _Turbo_pState->mCounts[0] = count0;
+    _Turbo_pState->mCounts[1] = count1;
+    pRefs = _Turbo_pState->mRefs;
     for (i = 0; i < 3; i++) {
         *pRefs++ = 0;
     }
     for (i = 0; i < 5; i++) {
-        _FocusSlots_pState->mEntries[0][i].mUnknown4 = 1000000000;
-        _FocusSlots_pState->mEntries[0][i].mUnknown14 = 1000000000;
-        _FocusSlots_pState->mEntries[0][i].mRef = 0;
-        _FocusSlots_pState->mEntries[0][i].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
-        _FocusSlots_pState->mEntries[0][i].mUnknown8 = -1;
-        _FocusSlots_pState->mEntries[0][i].mUnknown10 = 0;
-        _FocusSlots_pState->mEntries[0][i].mUnknown11 = _FocusSlots_pState->mEntries[0][i].mUnknown12 = 0;
-        _FocusSlots_pState->mEntries[1][i].mUnknown4 = 1000000000;
-        _FocusSlots_pState->mEntries[1][i].mUnknown14 = 1000000000;
-        _FocusSlots_pState->mEntries[1][i].mRef = 0;
-        _FocusSlots_pState->mEntries[1][i].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
-        _FocusSlots_pState->mEntries[1][i].mUnknown8 = -1;
-        _FocusSlots_pState->mEntries[1][i].mUnknown10 = 0;
-        _FocusSlots_pState->mEntries[1][i].mUnknown11 = _FocusSlots_pState->mEntries[1][i].mUnknown12 = 0;
+        _Turbo_pState->mEntries[0][i].mUnknown4 = 1000000000;
+        _Turbo_pState->mEntries[0][i].mUnknown14 = 1000000000;
+        _Turbo_pState->mEntries[0][i].mRef = 0;
+        _Turbo_pState->mEntries[0][i].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
+        _Turbo_pState->mEntries[0][i].mUnknown8 = -1;
+        _Turbo_pState->mEntries[0][i].mUnknown10 = 0;
+        _Turbo_pState->mEntries[0][i].mUnknown11 = _Turbo_pState->mEntries[0][i].mUnknown12 = 0;
+        _Turbo_pState->mEntries[1][i].mUnknown4 = 1000000000;
+        _Turbo_pState->mEntries[1][i].mUnknown14 = 1000000000;
+        _Turbo_pState->mEntries[1][i].mRef = 0;
+        _Turbo_pState->mEntries[1][i].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
+        _Turbo_pState->mEntries[1][i].mUnknown8 = -1;
+        _Turbo_pState->mEntries[1][i].mUnknown10 = 0;
+        _Turbo_pState->mEntries[1][i].mUnknown11 = _Turbo_pState->mEntries[1][i].mUnknown12 = 0;
     }
 }
 
-extern "C" void FocusSlotsResetForPlay(void)
+extern "C" void TurboResetForPlay(void)
 {
     unsigned char i;
     unsigned char team;
     unsigned char j;
 
     for (i = 0; i <= 2; i++) {
-        _FocusSlots_pState->mRefs[i] = 0;
+        _Turbo_pState->mRefs[i] = 0;
     }
     for (team = 0; team <= 1; team++) {
-        for (j = 0; j < _FocusSlots_pState->mCounts[team]; j++) {
+        for (j = 0; j < _Turbo_pState->mCounts[team]; j++) {
             if (!GamebreakerGetTimerFlag(team)) {
-                _FocusSlots_pState->mEntries[team][j].mUnknown4 = 0;
-                _FocusSlots_pState->mEntries[team][j].mUnknownC = 0;
+                _Turbo_pState->mEntries[team][j].mUnknown4 = 0;
+                _Turbo_pState->mEntries[team][j].mUnknownC = 0;
             } else {
-                _FocusSlots_pState->mEntries[team][j].mUnknown4 = GameSkillGetMoveBudget(team);
-                _FocusSlots_pState->mEntries[team][j].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
+                _Turbo_pState->mEntries[team][j].mUnknown4 = GameSkillGetMoveBudget(team);
+                _Turbo_pState->mEntries[team][j].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
             }
-            _FocusSlots_pState->mEntries[team][j].mUnknown14 = _FocusSlots_pState->mEntries[team][j].mUnknown4;
-            _FocusSlots_pState->mEntries[team][j].mRef = 0;
-            _FocusSlots_pState->mEntries[team][j].mUnknown10 = 0;
-            _FocusSlots_pState->mEntries[team][j].mUnknown11 = 0;
+            _Turbo_pState->mEntries[team][j].mUnknown14 = _Turbo_pState->mEntries[team][j].mUnknown4;
+            _Turbo_pState->mEntries[team][j].mRef = 0;
+            _Turbo_pState->mEntries[team][j].mUnknown10 = 0;
+            _Turbo_pState->mEntries[team][j].mUnknown11 = 0;
         }
     }
 }
 
-extern "C" void FocusSlotsReset(void)
+extern "C" void TurboReset(void)
 {
     unsigned int i;
 
@@ -35359,30 +35357,30 @@ extern "C" void FocusSlotsReset(void)
         for (team = 0; team < 2; team++) {
             unsigned char j;
 
-            for (j = 0; j < _FocusSlots_pState->mCounts[team]; j++) {
-                _FocusSlots_pState->mEntries[team][j].mRef = 0;
+            for (j = 0; j < _Turbo_pState->mCounts[team]; j++) {
+                _Turbo_pState->mEntries[team][j].mRef = 0;
             }
         }
-        _FocusSlots_pState->mUnknown104 = 0;
-        _FocusSlots_pState->mUnknown105 = 0;
-        FocusSlotsAssignControllers();
-        FocusSlotsFill();
+        _Turbo_pState->mUnknown104 = 0;
+        _Turbo_pState->mUnknown105 = 0;
+        TurboAssignControllers();
+        TurboFill();
     }
 }
 
-extern "C" void FocusSlotsUpdateHook(void)
+extern "C" void TurboUpdateHook(void)
 {
-    FocusSlotsUpdateMeters();
+    TurboUpdateMeters();
 }
 
-extern "C" Object_80039F5C *FocusSlotsNextReceiver(void)
+extern "C" Object_80039F5C *TurboNextReceiver(void)
 {
-    int ref = _FocusSlots_pState->mRefs[_FocusSlots_pState->mUnknown105++];
+    int ref = _Turbo_pState->mRefs[_Turbo_pState->mUnknown105++];
 
     return PlyrRefGetPlayer(&ref);
 }
 
-extern "C" int FocusSlotsIsPlayerCharging(Object_80039F5C *p)
+extern "C" int TurboIsPlayerCharging(Object_80039F5C *p)
 {
     int result = 0;
     int busy = 0;
@@ -35429,7 +35427,7 @@ extern "C" int FocusSlotsIsPlayerCharging(Object_80039F5C *p)
     return result;
 }
 
-extern "C" void FocusSlotsPickReceivers(void)
+extern "C" void TurboPickReceivers(void)
 {
     int ref = 0;
     unsigned char i;
@@ -35443,47 +35441,47 @@ extern "C" void FocusSlotsPickReceivers(void)
         index = PlayBookGetReceiver(team, i, &out);
         if (index != 255) {
             PlyrRefSetPlayer(PlyrGet(team, index), &ref);
-            _FocusSlots_pState->mRefs[i] = ref;
+            _Turbo_pState->mRefs[i] = ref;
         } else {
-            _FocusSlots_pState->mRefs[i] = 0;
+            _Turbo_pState->mRefs[i] = 0;
         }
     }
     for (i = 0; i <= 2; i++) {
         j = SyncRandGetRange(0, 3);
         if (j != i) {
-            tmp = _FocusSlots_pState->mRefs[i];
-            _FocusSlots_pState->mRefs[i] = _FocusSlots_pState->mRefs[j];
-            _FocusSlots_pState->mRefs[j] = tmp;
+            tmp = _Turbo_pState->mRefs[i];
+            _Turbo_pState->mRefs[i] = _Turbo_pState->mRefs[j];
+            _Turbo_pState->mRefs[j] = tmp;
         }
     }
 }
 
-extern "C" void FocusSlotsUpdateMeters(void)
+extern "C" void TurboUpdateMeters(void)
 {
     unsigned char team;
     unsigned char i;
     Object_80039F5C *p;
 
     for (team = 0; team <= 1; team++) {
-        for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
-            if (_FocusSlots_pState->mEntries[team][i].mUnknown12 != 0) {
-                _FocusSlots_pState->mEntries[team][i].mUnknown12--;
+        for (i = 0; i < _Turbo_pState->mCounts[team]; i++) {
+            if (_Turbo_pState->mEntries[team][i].mUnknown12 != 0) {
+                _Turbo_pState->mEntries[team][i].mUnknown12--;
             }
-            p = PlyrRefGetPlayer(&_FocusSlots_pState->mEntries[team][i].mRef);
-            if (_FocusSlots_pState->mEntries[team][i].mUnknown10 == 0 && FocusSlotsIsPlayerCharging(p)) {
-                _FocusSlots_pState->mEntries[team][i].mUnknown4 =
-                    _FocusSlots_pState->mEntries[team][i].mUnknown4 + _FocusSlots_pState->mEntries[team][i].mUnknownC
-                            > _FocusSlots_pState->mEntries[team][i].mUnknown14
-                        ? _FocusSlots_pState->mEntries[team][i].mUnknown14
-                        : _FocusSlots_pState->mEntries[team][i].mUnknown4 + _FocusSlots_pState->mEntries[team][i].mUnknownC;
+            p = PlyrRefGetPlayer(&_Turbo_pState->mEntries[team][i].mRef);
+            if (_Turbo_pState->mEntries[team][i].mUnknown10 == 0 && TurboIsPlayerCharging(p)) {
+                _Turbo_pState->mEntries[team][i].mUnknown4 =
+                    _Turbo_pState->mEntries[team][i].mUnknown4 + _Turbo_pState->mEntries[team][i].mUnknownC
+                            > _Turbo_pState->mEntries[team][i].mUnknown14
+                        ? _Turbo_pState->mEntries[team][i].mUnknown14
+                        : _Turbo_pState->mEntries[team][i].mUnknown4 + _Turbo_pState->mEntries[team][i].mUnknownC;
             }
-            _FocusSlots_pState->mEntries[team][i].mUnknown11 = _FocusSlots_pState->mEntries[team][i].mUnknown10;
-            _FocusSlots_pState->mEntries[team][i].mUnknown10 = 0;
+            _Turbo_pState->mEntries[team][i].mUnknown11 = _Turbo_pState->mEntries[team][i].mUnknown10;
+            _Turbo_pState->mEntries[team][i].mUnknown10 = 0;
         }
     }
 }
 
-extern "C" int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply)
+extern "C" int TurboTrySpend(Object_80039F5C *p, int kind, int apply)
 {
     Input_800B6D34 input;
     int found = 0;
@@ -35515,10 +35513,10 @@ extern "C" int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply)
     }
     PlyrRefSetPlayer(p, &ref);
     team = ref >> 8;
-    for (i = 0; i < _FocusSlots_pState->mCounts[team]; i++) {
+    for (i = 0; i < _Turbo_pState->mCounts[team]; i++) {
         unsigned int cost;
 
-        if (_FocusSlots_pState->mEntries[team][i].mRef != ref) {
+        if (_Turbo_pState->mEntries[team][i].mRef != ref) {
             continue;
         }
         if (GamebreakerGetTimerFlag(team) == 2
@@ -35526,17 +35524,17 @@ extern "C" int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply)
             || (CheatFlagsIsSet(22) != 0 && GameModeTypeGet() == 0)) {
             cost = 0;
         } else {
-            cost = FocusSlotsGetKindValue(p, kind);
+            cost = TurboGetKindValue(p, kind);
         }
         if (allowed == 0) {
             continue;
         }
-        if (_FocusSlots_pState->mEntries[team][i].mUnknown4 >= cost && _FocusSlots_pState->mEntries[team][i].mUnknown12 == 0) {
+        if (_Turbo_pState->mEntries[team][i].mUnknown4 >= cost && _Turbo_pState->mEntries[team][i].mUnknown12 == 0) {
             if (apply != 0) {
-                _FocusSlots_pState->mEntries[team][i].mUnknown4 -= cost;
-                _FocusSlots_pState->mEntries[team][i].mUnknown10 = 1;
+                _Turbo_pState->mEntries[team][i].mUnknown4 -= cost;
+                _Turbo_pState->mEntries[team][i].mUnknown10 = 1;
                 if (pressed != 0) {
-                    if (!(FocusSlotsGetMeterFraction(team, i) > GameTipGetMoveThreshold())) {
+                    if (!(TurboGetMeterFraction(team, i) > GameTipGetMoveThreshold())) {
                         GameTipTrigger(4, team, 0);
                     }
                     if (PlayerMoveGetKind(p) == 0) {
@@ -35546,34 +35544,34 @@ extern "C" int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply)
                 if (p->mUnknown8 != 255) {
                     GamebreakerOnEvent(0, p->mIdBytes[2], p);
                 }
-                ParticleTrailStart(p->mpUnknown4, 16, _FocusSlots_pState->mEntries[team][i].mUnknown8, 0);
+                ParticleTrailStart(p->mpUnknown4, 16, _Turbo_pState->mEntries[team][i].mUnknown8, 0);
             }
             found = 1;
-        } else if (apply != 0 && _FocusSlots_pState->mEntries[team][i].mUnknown12 == 0) {
-            _FocusSlots_pState->mEntries[team][i].mUnknown10 = 2;
+        } else if (apply != 0 && _Turbo_pState->mEntries[team][i].mUnknown12 == 0) {
+            _Turbo_pState->mEntries[team][i].mUnknown10 = 2;
             if ((p->mFlags & 0x4000) == 0) {
-                _FocusSlots_pState->mEntries[team][i].mUnknown12 = (int)_FocusSlots_fCooldownFrames;
+                _Turbo_pState->mEntries[team][i].mUnknown12 = (int)_Turbo_fCooldownFrames;
                 AudmonEventPostArgs(15, &p->mMotion.mPos, 0, 0, 0);
             } else {
-                int duration = _FocusSlots_uRumbleOnTime + _FocusSlots_uRumbleOffTime;
+                int duration = _Turbo_uRumbleOnTime + _Turbo_uRumbleOffTime;
 
                 AudmonEventPostArgs(15, &p->mMotion.mPos, 1, 0, 0);
-                RumbleStartPulse(p->mUnknown8, _FocusSlots_uRumbleOnTime, _FocusSlots_uRumbleOffTime, duration, 0);
+                RumbleStartPulse(p->mUnknown8, _Turbo_uRumbleOnTime, _Turbo_uRumbleOffTime, duration, 0);
             }
         }
     }
     return found;
 }
 
-extern "C" Table_800CA8EC *FocusSlotsGetBlock(void)
+extern "C" Table_800CA8EC *TurboGetBlock(void)
 {
-    return _FocusSlots_pState;
+    return _Turbo_pState;
 }
 
-extern "C" void FocusSlotsUpdatePlayerState(Object_80039F5C *p)
+extern "C" void TurboUpdatePlayerState(Object_80039F5C *p)
 {
-    if (FocusSlotsFind(p, 0, 0) != 0 && FocusSlotsGetFlag(p) != 2) {
-        if ((p->mFlags & 0x4000) == 0 && p->mUnknown512.mUnknown15 == 1 && FocusSlotsTrySpend(p, 0, 1) == 0) {
+    if (TurboFind(p, 0, 0) != 0 && TurboGetFlag(p) != 2) {
+        if ((p->mFlags & 0x4000) == 0 && p->mUnknown512.mUnknown15 == 1 && TurboTrySpend(p, 0, 1) == 0) {
             p->mUnknown512.mUnknown15 = 0;
         }
     } else {
@@ -35612,7 +35610,7 @@ extern "C" float PlayerGetActionScale(int kind, Object_80039F5C *p)
     return scale;
 }
 
-extern "C" int FocusSlotsIsStateSevenOrNine(int value)
+extern "C" int TurboIsStateSevenOrNine(int value)
 {
     if (value == 9 || value == 7) {
         return 1;
@@ -35620,41 +35618,41 @@ extern "C" int FocusSlotsIsStateSevenOrNine(int value)
     return 0;
 }
 
-extern "C" int FocusSlotsGetRef(int index, unsigned int item)
+extern "C" int TurboGetRef(int index, unsigned int item)
 {
     int result = 0;
 
-    if (item < _FocusSlots_pState->mCounts[index]) {
-        result = _FocusSlots_pState->mEntries[index][item].mRef;
+    if (item < _Turbo_pState->mCounts[index]) {
+        result = _Turbo_pState->mEntries[index][item].mRef;
     }
     return result;
 }
 
-extern "C" int FocusSlotsGetSlotPad(int index, unsigned int item)
+extern "C" int TurboGetSlotPad(int index, unsigned int item)
 {
-    if (item >= _FocusSlots_pState->mCounts[index]) {
+    if (item >= _Turbo_pState->mCounts[index]) {
         return -1;
     }
-    return _FocusSlots_pState->mEntries[index][item].mUnknown8;
+    return _Turbo_pState->mEntries[index][item].mUnknown8;
 }
 
-extern "C" float FocusSlotsGetMovesLeft(Object_80039F5C *p)
+extern "C" float TurboGetMovesLeft(Object_80039F5C *p)
 {
     unsigned char team;
-    signed char index = FocusSlotsFindIndex(p, &team);
+    signed char index = TurboFindIndex(p, &team);
     float result;
 
     if (index != -1) {
-        result = (float)(unsigned int)(FocusSlotsGetMeterFraction(team, index) * 1000000000.0f) / _FocusSlots_auMoveCost[0];
+        result = (float)(unsigned int)(TurboGetMeterFraction(team, index) * 1000000000.0f) / _Turbo_auMoveCost[0];
     } else {
-        result = 1000000000.0f / _FocusSlots_auMoveCost[0];
+        result = 1000000000.0f / _Turbo_auMoveCost[0];
     }
     return result;
 }
 
-extern "C" int FocusSlotsFindPlayer(Object_80039F5C *p, unsigned char *pOut, int which)
+extern "C" int TurboFindPlayer(Object_80039F5C *p, unsigned char *pOut, int which)
 {
-    return FocusSlotsFind(p, pOut, which);
+    return TurboFind(p, pOut, which);
 }
 
 extern "C" int PlyrTurnAnimGetFoot(Info_800CAC14 *p, int swap)
@@ -36757,7 +36755,7 @@ extern "C" int PlyrContactPlayTestNodes(Group_800CC98C *pGroup, PlyrContactPlay_
 
 extern "C" int PlyrContactPlayHitsWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vector_80039F5C *pPoint, int angle)
 {
-    PlyrAnimContactList_t table;
+    StateAnimList_t table;
     Vector_80039F5C start;
     Vector_80039F5C end;
     unsigned char value;
@@ -37440,7 +37438,7 @@ extern "C" void PlyrContactCommandSetAnchor(Command_800CEE74 *p, Table_80089904 
 
 extern "C" int PlyrContactCommandHitWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vector_80039F5C *pOut, int *pAngle)
 {
-    PlyrAnimContactList_t table;
+    StateAnimList_t table;
     int result = 0;
     AnimFileGetStateAnimList(1, pRecord->mUnknown60, &table.mTable);
     PlyrContactCommandSetAnchor(pRecord, &table.mTable, 0);
@@ -37537,7 +37535,7 @@ extern "C" void PlyrContactCommandInit(Command_800CEE74 *pOut, Object_80039F5C *
 extern "C" void PlyrContactGetAnimEnd(unsigned short key, int index, Command_800CEE74 *pRecord, Object_80039F5C *pPlayer,
                             Vector_80039F5C *pPoint, int angle, Vector_80039F5C *pOut, int *pAngle, unsigned char *pValue)
 {
-    PlyrAnimContactList_t table;
+    StateAnimList_t table;
     AnimFileGetStateAnimList(1, key, &table.mTable);
     Info_80089904 *pInfo = table.mTable.mEntries[index].mpInfo;
     *pAngle = (int)(pInfo->mUnknown16Float * 46603.37890625f);
@@ -37637,32 +37635,32 @@ static inline void _GamePhase7Exit(float dt)
 
 static inline void _PlayCallPhaseEnter(float dt)
 {
-    gPlayCallPhase->OnEnter(dt);
+    _PlayCall_pPhase->OnEnter(dt);
 }
 
 static inline void _PlayCallPhaseUpdate(float dt)
 {
-    gPlayCallPhase->OnUpdate(dt);
+    _PlayCall_pPhase->OnUpdate(dt);
 }
 
 static inline void _PlayCallPhaseExit(float dt)
 {
-    gPlayCallPhase->OnExit(dt);
+    _PlayCall_pPhase->OnExit(dt);
 }
 
 static inline void _LivePlayPhaseEnter(float dt)
 {
-    gLivePlayPhase->OnEnter(dt);
+    _LivePlay_pPhase->OnEnter(dt);
 }
 
 static inline void _LivePlayPhaseUpdate(float dt)
 {
-    gLivePlayPhase->OnUpdate(dt);
+    _LivePlay_pPhase->OnUpdate(dt);
 }
 
 static inline void _LivePlayPhaseExit(float dt)
 {
-    gLivePlayPhase->OnExit();
+    _LivePlay_pPhase->OnExit();
 }
 
 static inline void _QuarterEndPhaseEnter(float dt)
@@ -37695,7 +37693,7 @@ PreGamePhase _PreGame_sPhase;
 
 PreSnapPhase _PreSnap_sPhase;
 
-float _FocusSlots_fCooldownFrames = 100.0f / gFrameTimeScale;
+float _Turbo_fCooldownFrames = 100.0f / gFrameTimeScale;
 
 /* .sbss 0x803EC91C-0x803EC99C and .bss 0x8030C0B4-0x803192BC (declared in address order after the
    includes). */
@@ -37755,12 +37753,12 @@ PlyrIKJointSource_t _PlyrIK_aJoints[32];
 PenaltyState_t _PenaltyCall_sSaved;
 Handler_800B4D7C _PlyrAnim_apHandlers[248];
 SortListEntry_t _SortList_aEntries[3][50];
-PlyrAnimContactList_t _PlyrAnim_aContactLists[10];
+StateAnimList_t _PlyrAnim_aContactLists[10];
 Object_80039F5C *_PlyrContact_apTacklers[7];
-PlyrAnimContactList_t _PlyrTurnAnim_sState143List;
-PlyrAnimContactList_t _PlyrTurnAnim_sState144List;
+StateAnimList_t _PlyrTurnAnim_sState143List;
+StateAnimList_t _PlyrTurnAnim_sState144List;
 
-unsigned int _FocusSlots_auMoveCost[12] = {
+unsigned int _Turbo_auMoveCost[12] = {
     (unsigned int)(gFrameTimeScale * 5416666.5f),
     200000000,
     150000000,
@@ -37857,7 +37855,7 @@ int _DefPred_iReactMinChance = 12;
 int _DefPred_iReactMaxChance = 255;
 int _DefPred_aDependencies = 0;
 unsigned char _DefPred_bShowAlerts = 0;
-LivePlayPhase *gLivePlayPhase = &_LivePlay_sPhase;
+LivePlayPhase *_LivePlay_pPhase = &_LivePlay_sPhase;
 void **_LivePlay_pPadHandlers = 0;
 unsigned int _PlayResult_uEventBits = 0;
 unsigned char _Stadium_bResOpen = 0;
@@ -37881,7 +37879,7 @@ unsigned char _Gamebreaker_bCutscenePlaying = 0;
 unsigned char _Gamebreaker_bSavedTrails = 0;
 unsigned char _Gamebreaker_bCinemaStarted = 0;
 unsigned char _Gamebreaker_uCinemaSide = 0;
-unsigned char _Gamebreaker_bForceEnabled = 0;
+unsigned char _Gamebreaker_bForceDisabled = 0;
 float _Gamebreaker_fOffBoostRating4 = 1.15f;
 float _Gamebreaker_fOffBoostRating3 = 1.0f;
 float _Gamebreaker_fOffBoostRating0 = 1.0f;
@@ -37942,7 +37940,7 @@ unsigned char _PlayCall_bResumeClockPending = 0;
 unsigned char _PlayCall_bClockHeld = 0;
 int _PlayCall_iLastHuddleScene = 0;
 PlayCallState_t *_PlayCall_pState = 0;
-PlayCallPhase *gPlayCallPhase = &_PlayCall_sPhase;
+PlayCallPhase *_PlayCall_pPhase = &_PlayCall_sPhase;
 AnimStateHandlers_t gPlyrAnimHandlers = {248, _PlyrAnim_apHandlers};
 unsigned char _PlyrCtrl_uLeadFrames = 0xA;
 float _PlyrCtrl_fSwitchFarScale = 2.0f;
@@ -38019,13 +38017,13 @@ float _PlyrContact_fBallApproachAngle = 45.0f;
 float _PlyrContact_fTackleRangeScale = 1.0f;
 float _PlyrContact_fDiveSpeedScale = 1.0f;
 float _PlyrContact_fDiveReachScale = 1.0f;
-float _FocusSlots_fAheadBonus = 4.0f;
-float _FocusSlots_fSlottedBonus = 25.0f;
-float _FocusSlots_fFlaggedPenalty = 900.0f;
-float _FocusSlots_fStatePenalty = 16.0f;
-Block_800C9D6C *_FocusSlots_pState = 0;
-unsigned char _FocusSlots_uRumbleOnTime = 0xA;
-unsigned char _FocusSlots_uRumbleOffTime = 0xA;
+float _Turbo_fAheadBonus = 4.0f;
+float _Turbo_fSlottedBonus = 25.0f;
+float _Turbo_fFlaggedPenalty = 900.0f;
+float _Turbo_fStatePenalty = 16.0f;
+Block_800C9D6C *_Turbo_pState = 0;
+unsigned char _Turbo_uRumbleOnTime = 0xA;
+unsigned char _Turbo_uRumbleOffTime = 0xA;
 Table_80089904 *_PlyrTurnAnim_pTable = 0;
 int _PlyrTurnAnim_iState = 0;
 unsigned char _PlyrTurnAnim_bMirror = 0;

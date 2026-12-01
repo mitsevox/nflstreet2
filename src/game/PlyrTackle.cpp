@@ -494,7 +494,7 @@ float MathSin(int angle);
 }
 
 extern "C" {
-int FocusSlotsTrySpend(Object_80039F5C *p, int a, int b);
+int TurboTrySpend(Object_80039F5C *p, int a, int b);
 }
 
 extern "C" {
@@ -1482,7 +1482,7 @@ int PlyrEngageAiWinsShed(Object_80039F5C *p, Object_80039F5C *pOther, Record_800
     if (defense < 0) {
         defense = 0;
     }
-    if (FocusSlotsTrySpend(p, 4, 1)) {
+    if (TurboTrySpend(p, 4, 1)) {
         offense = (int)(offense * PlayerGetActionScale(6, p));
     }
     if (p->mFlags & 0x400) {

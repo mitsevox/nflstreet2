@@ -244,7 +244,7 @@ int PlyrCtrlNonCarrierSwitchInput(Object_80039F5C *p);
 }
 
 extern "C" {
-int FocusSlotsTrySpend(Object_80039F5C *p, int a, int b);
+int TurboTrySpend(Object_80039F5C *p, int a, int b);
 }
 
 extern "C" {
@@ -1568,7 +1568,7 @@ static inline float MapRange(float v, float inLo, float inHi, float outLo, float
 extern unsigned char _Assign_uPassAccuracyMin;
 
 extern "C" {
-int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply);
+int TurboTrySpend(Object_80039F5C *p, int kind, int apply);
 }
 
 extern "C" {
@@ -1723,7 +1723,7 @@ extern float _Assign_fPassRangeMax;
 
 extern "C" float SurfaceScaleAverageSpeed(float limit);
 
-extern "C" float FocusSlotsGetMovesLeft(Object_80039F5C *p);
+extern "C" float TurboGetMovesLeft(Object_80039F5C *p);
 
 extern "C" float MathSin(int angle);
 
@@ -3225,7 +3225,7 @@ void GameSkillBoostEngageStrengths(int team, Block_80119DB4 *p);
 }
 
 extern "C" {
-int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int value);
+int TurboTrySpend(Object_80039F5C *p, int kind, int value);
 }
 
 extern "C" {
@@ -4800,7 +4800,7 @@ extern "C" void AssignBlockEngageBegin(Object_80039F5C *p) {
             AnimChanSetMirrored(&pEntries[index], AnimChanIsMirrored(&pEntries[index]) == 0);
         }
         speed = 1.0f;
-        if (FocusSlotsTrySpend(p, 1, 1) != 0) {
+        if (TurboTrySpend(p, 1, 1) != 0) {
             a *= PlayerGetActionScale(1, p);
             b *= PlayerGetActionScale(0, p);
         }
@@ -4860,7 +4860,7 @@ extern "C" void CarrierJukeBeginMove(Object_80039F5C *p) {
             float b = 0.05f;
             float speed = 1.0f;
 
-            if (FocusSlotsTrySpend(p, 1, 1) != 0) {
+            if (TurboTrySpend(p, 1, 1) != 0) {
                 a = PlayerGetActionScale(1, p) * a;
                 b = PlayerGetActionScale(0, p) * b;
             }
@@ -11545,7 +11545,7 @@ extern "C" int PlyrBallReleaseEnter(Object_80039F5C *p)
             case 0x4A:
             default:
                 if (p->mMotion.mUnknown28 > 40.0f / (210.0f / gFrameTimeScale) * 0.25f) {
-                    if (FocusSlotsTrySpend(p, 5, 1) != 0) {
+                    if (TurboTrySpend(p, 5, 1) != 0) {
                         mode = 5;
                     } else if (p->mUnknown2913 == 1
                                && MathAngleDiff(p->mMotion.mUnknown32, 0) <= 0x2AAAA9) {
@@ -11865,7 +11865,7 @@ extern "C" int QbPassInput(Object_80039F5C *p)
             CamGameSetModeAll(1);
             TutorialSetMoveDone(19, 1);
         }
-        if ((input.mUnknown95 & 8) && FocusSlotsTrySpend(p, 0, 1) != 0) {
+        if ((input.mUnknown95 & 8) && TurboTrySpend(p, 0, 1) != 0) {
             p->mUnknown512.mUnknown15 = 1;
         }
     }
@@ -12375,7 +12375,7 @@ extern "C" void fn_80103F80(Ball_t *pBall, Vector_80039F5C pos, Vector_80039F5C 
     pOut->mZ = 1.3f;
     Vec2Sub(&delta, pOut, &p->mMotion.mPos);
     distance = Vec2Magnitude(&delta);
-    burst = FocusSlotsGetMovesLeft(p);
+    burst = TurboGetMovesLeft(p);
     slack = runSpeed - PlyrMoveGetRatedSpeed(p, 0.72f, 1.0f);
     if (slack < 0.0f) {
         slack = 0.0f;
@@ -17291,7 +17291,7 @@ extern "C" void fn_801104E4(Object_80039F5C *p, Block_8011067C *pBlock)
     float scale = 0.4f;
     short rating;
 
-    if (FocusSlotsTrySpend(p, 1, 1)) {
+    if (TurboTrySpend(p, 1, 1)) {
         scale *= PlayerGetActionScale(3, p);
         PlayerGetActionScale(2, p);
     }
@@ -17704,7 +17704,7 @@ extern "C" int CarrierStiffArmEnter(Object_80039F5C *p)
             pState->mUnknown6 = _Assign_uStiffArmFrames + (pState->mUnknown4 >> 4);
             value = pState->mUnknown4 + 20;
             p->mRatings[2] = value > 255 ? 255 : value;
-            if (FocusSlotsTrySpend(p, 2, 1)) {
+            if (TurboTrySpend(p, 2, 1)) {
                 pState->mUnknown0++;
             }
             p->mUnknown512.mUnknown15 = pState->mUnknown0Bytes[3];
@@ -21039,13 +21039,13 @@ extern "C" int AssignEngageTryShed(Object_80039F5C *p, Pair_8011BAE0 *pPair)
     FieldPoint_t delta;
     int moves[2];
 
-    FocusSlotsTrySpend(p, 8, 0);
+    TurboTrySpend(p, 8, 0);
     result = 0;
     close = 0;
     if (!BallFindHeldBy(p) && (p->mUnknown1032 == 2 || p->mUnknown1032 == 3)) {
         pOther = PlyrRefGetPlayer(&p->mUnknown1036);
         pOtherBlock = (Block_80118B4C *)&pOther->mBlock1032;
-        if (FocusSlotsTrySpend(pOther, 8, 0) && PlyrCtrlGetTeamPad(pOther->mIdBytes[2]) == 255) {
+        if (TurboTrySpend(pOther, 8, 0) && PlyrCtrlGetTeamPad(pOther->mIdBytes[2]) == 255) {
             AssignPlayHasSlots();
         }
         if (AssignPlayHasSlots() && _Assign_pEngageSys->mUnknown84 <= 45) goto done;
@@ -21117,9 +21117,9 @@ extern "C" int AssignEngageTryShed(Object_80039F5C *p, Pair_8011BAE0 *pPair)
                     AssignEngageStart(p, pOther, 0, 6);
                     AssignEngageSetOpponent(pOther, p, 6);
                 }
-                FocusSlotsTrySpend(p, 8, 1);
+                TurboTrySpend(p, 8, 1);
                 if (PlyrCtrlGetTeamPad(pOther->mIdBytes[2]) != 255 || !AssignPlayHasSlots()) {
-                    FocusSlotsTrySpend(pOther, 8, 1);
+                    TurboTrySpend(pOther, 8, 1);
                 }
                 break;
             }
@@ -21262,7 +21262,7 @@ extern "C" void AssignEngageTryStartContact(void)
     unsigned int count = ScrmGetActivePlayerCount(team);
     for (; i < count; i++) {
         Object_80039F5C *p = PlyrGet(team, i);
-        FocusSlotsTrySpend(p, 8, 0);
+        TurboTrySpend(p, 8, 0);
         Block_801194F0 *pBlock = (Block_801194F0 *)&p->mBlock1032;
         if (BallFindHeldBy(p)) continue;
         if (p->mUnknown1032 != 2 && p->mUnknown1032 != 3) continue;
@@ -21274,7 +21274,7 @@ extern "C" void AssignEngageTryStartContact(void)
             covered = 1;
         }
         Block_801194F0 *pOtherBlock = (Block_801194F0 *)&pOther->mBlock1032;
-        FocusSlotsTrySpend(pOther, 8, 0);
+        TurboTrySpend(pOther, 8, 0);
         if (AssignPlayHasSlots() && _Assign_pEngageSys->mUnknown84 <= 45) continue;
         if (covered) continue;
         float slow = gPlyrMoveFwdSpeed * 0.14f;
@@ -21369,8 +21369,8 @@ extern "C" void AssignEngageTryStartContact(void)
                     AssignEngageStart(p, pOther, 0, 6);
                     AssignEngageSetOpponent(pOther, p, 6);
                 }
-                FocusSlotsTrySpend(p, 8, 1);
-                FocusSlotsTrySpend(pOther, 8, 1);
+                TurboTrySpend(p, 8, 1);
+                TurboTrySpend(pOther, 8, 1);
                 break;
             }
         }
@@ -21390,13 +21390,13 @@ extern "C" void AssignEngageTryDoubleTeam(void)
         Object_80039F5C *p = PlyrGet(team, i);
         Ball_t *pBall;
 
-        FocusSlotsTrySpend(p, 8, 0);
+        TurboTrySpend(p, 8, 0);
         pBall = BallFindHeldBy(p);
         if (pBall == 0 && p->mUnknown1032 == 7) {
             Object_80039F5C *pA = PlyrRefGetPlayer(&p->mUnknown1036);
             Object_80039F5C *pB = PlyrRefGetPlayer(&p->mUnknown1040);
 
-            FocusSlotsTrySpend(pB, 8, 0);
+            TurboTrySpend(pB, 8, 0);
             if (AssignEngageCanBlock(p, pB) && Vec2DistanceSqr(&p->mMotion.mPos, &pB->mMotion.mPos) < 25.0f
                 && AssignIsPathClear(p, 0, &pB->mMotion.mPos, 0, 0.0f, 0.5f, 0, pA)) {
                 Query_800CE770 query;
@@ -21425,8 +21425,8 @@ extern "C" void AssignEngageTryDoubleTeam(void)
                     AssignEngageStart(p, pA, pB, 5);
                     AssignEngageSetOpponent(pA, p, 6);
                     AssignEngageSetOpponent(pB, p, 6);
-                    FocusSlotsTrySpend(p, 8, 1);
-                    FocusSlotsTrySpend(pB, 8, 1);
+                    TurboTrySpend(p, 8, 1);
+                    TurboTrySpend(pB, 8, 1);
                 }
                 AssignEngageClearFlags(p, 2);
             }
@@ -21508,7 +21508,7 @@ extern "C" void AssignEngageComputeStrengths(Object_80039F5C *p, Object_80039F5C
     GameSkillBoostEngageStrengths(p->mIdBytes[2], pBlock);
     GameSkillBoostEngageStrengths(pOther->mIdBytes[2], pOtherBlock);
     if (apply) {
-        fn_80118894(pRecord, pOtherRecord, FocusSlotsTrySpend(p, 8, 0), FocusSlotsTrySpend(pOther, 8, 0), p, pOther);
+        fn_80118894(pRecord, pOtherRecord, TurboTrySpend(p, 8, 0), TurboTrySpend(pOther, 8, 0), p, pOther);
     }
 }
 

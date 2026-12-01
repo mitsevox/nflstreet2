@@ -2040,8 +2040,8 @@ int ScrmGetTeamScore(int team);
 int GamebreakerIsActive(int team);
 int GamebreakerIsDisabled(void);
 void HudSetGameBreakerHalf(int team,int mode);
-int FocusSlotsGetSlotPad(int team,unsigned char index);
-float FocusSlotsGetMeterFraction(int team, int index);
+int TurboGetSlotPad(int team,unsigned char index);
+float TurboGetMeterFraction(int team, int index);
 int ScrmIsTimed(void);
 unsigned int GameClockGetTimerTicks(int key);
 int GameClockGetTimerRate(int key);
@@ -2166,11 +2166,11 @@ void InGameGetPadRatings(float *pValues)
             int team = PlyrCtrlGetPadTeam(id);
             if (team != 255) {
                 if ((unsigned int)MiniGameGetType() > 1) {
-                    if (team == 1) {pValues[lo] = FocusSlotsGetMeterFraction(1, lo); lo++;}
-                    else if (team == 0) {pValues[hi] = FocusSlotsGetMeterFraction(0, 3 - hi); hi--;}
+                    if (team == 1) {pValues[lo] = TurboGetMeterFraction(1, lo); lo++;}
+                    else if (team == 0) {pValues[hi] = TurboGetMeterFraction(0, 3 - hi); hi--;}
                 } else {
                     for (unsigned char j = 0; j < 4; j++) {
-                        if (FocusSlotsGetSlotPad(team, j) == id) {pValues[i] = FocusSlotsGetMeterFraction(team, j); break;}
+                        if (TurboGetSlotPad(team, j) == id) {pValues[i] = TurboGetMeterFraction(team, j); break;}
                     }
                 }
             }

@@ -29,7 +29,7 @@ unsigned char PlyrBallHandFromAnim(Object_80039F5C *p, unsigned short id);
 void PlyrAnimTurnComputeStep(Object_80039F5C *p, Block_801BE60C *pBlock);
 void PlyrTackleAimAtCarrier(Object_80039F5C *p, State_800D7A4C *pState);
 int PlayerAnimTablePickRandomBest(Table_80089904 *pTable, Key_80110630 *pKey);
-int FocusSlotsTrySpend(Object_80039F5C *p, int kind, int apply);
+int TurboTrySpend(Object_80039F5C *p, int kind, int apply);
 float PlayerGetActionScale(int kind, Object_80039F5C *p);
 void AnimMomentumInit(AnimMomentum_t *p, AnimMomentumActor_t *pOther, int entry);
 void AnimMomentumUpdate(AnimMomentum_t *p, AnimMomentumActor_t *pOther);
@@ -320,7 +320,7 @@ extern "C" int fn_800D7E9C(Table_80089904 *pTable, unsigned short key, void *pRe
         } else {
             scale = lbl_803EAD08;
         }
-        if (FocusSlotsTrySpend(p, 3, 1)) {
+        if (TurboTrySpend(p, 3, 1)) {
             scale *= PlayerGetActionScale(pState->mUnknown5 == 3 ? 11 : 10, p);
         }
         pBlock->mUnknown8 = scale;
