@@ -59,12 +59,12 @@ struct PadStateTable_t {
     unsigned char mCount;
 };
 
-extern PadStateTable_t lbl_803EC930;
+extern PadStateTable_t gTimedSlots;
 
 extern "C" void PadStateSetValue(unsigned int index, unsigned int id, float value)
 {
-    if (index >= lbl_803EC930.mCount) return;
-    PadState_t *pRecord = &lbl_803EC930.mpRecords[index];
+    if (index >= gTimedSlots.mCount) return;
+    PadState_t *pRecord = &gTimedSlots.mpRecords[index];
     if (pRecord->mActive != 1) return;
     switch (id) {
     case 0x33:

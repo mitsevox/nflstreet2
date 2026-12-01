@@ -2,7 +2,7 @@
 #define GAME_GAMEBREAKERTEAMSTATE_H
 
 /* 164-byte block allocated for each team by GamebreakerInit; the two block
-   pointers are the .sbss words lbl_803EC954. */
+   pointers are the .sbss words _Gamebreaker_apTeamState. */
 struct GamebreakerTeamState_t {
     int mUnknown0;
     int mUnknown4;

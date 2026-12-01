@@ -108,7 +108,7 @@ struct AnmsQueueEntry_t {
     int mUnknown24;
 };
 
-/* 24-byte items of the array at lbl_803EC97C. */
+/* 24-byte items of the array at _PlyrIK_pLimits. */
 struct PlyrIKLimit_t {
     unsigned char mUnknown0[24];
 };
