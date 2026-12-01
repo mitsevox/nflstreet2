@@ -123,6 +123,14 @@ Build: the unit's named profile supplies `-ffunction-sections`; the tool adds no
 
 Measurement: holdouts stay registered partials and are measured by `tools/matching.py` like any draft; their ranges earn no linked credit. `tools/files_closed.py` reports the file as linked `partly` and never closed while the report lists holdouts for it, even if `comparisons.json` registered nothing; it checks the holdouts' names and evidence at their target starts like the linked functions'. Promotion of a holdout that becomes exact removes it from `holdouts` and joins the runs around it into one `.text` entry; when none remain, the `holdouts` key and the comparisons registration go, the unit returns to its profile without `-ffunction-sections`, and the file can close.
 
+### Included source files
+
+**Owner ruling (2026-11-04).** An object that holds several original source files compiled as one translation unit (first `src/game/cu_8008E978.cpp`, one object with one static initializer) is built from a wrapper that `#include`s the files in address order; an included file counts as closed only once its wrapper links, plus the rest of the closing rule. Nothing changes for the build: `units.json`, `comparisons.json`, the link, holdouts and the report name the wrapper, and the compiler's dependency file brings the included files into the compile cache key. The per-file tools read the wrapper's quoted `#include "....cpp"` (or `.c`) lines, resolved from the wrapper's folder (`tools/included.py`):
+
+- `tools/files_closed.py` writes a `files.tsv` row for each included file as well as the wrapper. A function belongs to the included file whose evidence.tsv `unit` row (subject the included path) holds its address, so each included file needs that row (the build fails without it); a function in no included file's row is the wrapper's own, such as its static initializer. A label belongs to the included file whose text defines it at namespace scope (or as a `static`); a vtable or type-info object to the file that defines its class's functions; any other label to the wrapper. An included file is linked `yes` when the wrapper is linked and none of the holdouts or registered partials lies in its range, else `partly`; the wrapper's own row stays `partly` while the object has any holdout. `tools/closes.py` then accepts an included path in a `Closes:` line like any other file.
+- `tools/trial.py` takes an included path, compiles its wrapper and compares the included file's registered functions (or the ones named).
+- `tools/rename.py` already covers every file under `src/` and `include/`.
+
 ### Independent exact and fuzzy comparisons
 
 `tools/matching.py --original /path/to/main.dol` produces private measurements in `build/matching/report.json` using checksum-pinned objdiff 3.8.2. Pass `--comparison-report build/matching/report.json` to both progress exporters and `check_progress_maps.py`. CI performs this measurement before publishing either report.

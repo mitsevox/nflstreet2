@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import closes
 import files_closed
 import function_compare
+import included
 import naming
 import prodg_cc
 import rename
@@ -424,6 +425,88 @@ class HoldoutReport(unittest.TestCase):
         references, _ = function_compare.reference_addresses(self.root, {'externals': {}},
                                                              [dict(self.unit, holdouts=None)])
         self.assertEqual(references, {'a': 0x80003110})
+
+
+class IncludedFilesTest(unittest.TestCase):
+    """A wrapper that #includes source files: each included file gets its own files.tsv row."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        game = self.root / 'src/game'
+        game.mkdir(parents=True)
+        (game / 'cu_80003100.cpp').write_text('#include "game/Shared.h"\n#include "First.cpp"\n'
+                                              '  #include "Second.cpp"\n// #include "Not.cpp"\nint gWrapperOwn;\n')
+        (game / 'First.cpp').write_text('extern "C" {\nint gFirstTable[2] = { 1, 2 };\n}\n'
+                                        'extern int gSecondValue;\nstruct First { void Run(); static int sCount; };\n'
+                                        'int First::sCount = 0;\nvoid First::Run() { static int sLocal; gSecondValue = 1; }\n')
+        (game / 'Second.cpp').write_text('/* int gFirstTable; */\nint gSecondValue = 3, gSecondOther;\n'
+                                         'int SecondPlaceholder_80003130(int a) { return a + gFirstTable[0]; }\n')
+        config = self.root / f'config/{files_closed.TARGET}'
+        config.mkdir(parents=True)
+        (config / 'comparisons.json').write_text(json.dumps({'schema': 2, 'units': [
+            {'source': 'src/game/cu_80003100.cpp', 'functions': [{'symbol': 'Held', 'start': '0x80003128'}]}]}))
+        rows = ['kind\tstart\tend\tsubject\torigin\tstart_boundary\tend_boundary\tevidence',
+                'unit\t0x80003100\t0x80003120\tsrc/game/First.cpp\tinferred\tprovisional\tprovisional\tx',
+                'unit\t0x80003120\t0x80003140\tsrc/game/Second.cpp\tinferred\tprovisional\tprovisional\tx']
+        rows += [f'name\t0x{a:08X}\t-\t{n}\tinferred\t-\t-\tx' for a, n in (
+            (0x80003100, 'First::Run'), (0x80003200, 'gFirstTable'), (0x80003208, 'First::sCount'),
+            (0x8000320C, 'sLocal'), (0x80003210, 'gSecondValue'), (0x80003214, 'gSecondOther'),
+            (0x80003128, 'Held'))]
+        (config / 'evidence.tsv').write_text('\n'.join(rows) + '\n')
+        self.labels = [('Run__5First', 0x80003100, True), ('_vt.5First', 0x80003220, False),
+                       ('gFirstTable', 0x80003200, False), ('sCount__5First', 0x80003208, False),
+                       ('sLocal.12', 0x8000320C, False), ('gSecondValue', 0x80003210, False),
+                       ('gSecondOther', 0x80003214, False), ('SecondPlaceholder_80003130__Fi', 0x80003130, True),
+                       ('gWrapperOwn', 0x80003300, False), ('_GLOBAL_.I.x', 0x80003140, True)]
+
+    def survey(self, holdouts=()):
+        report = self.root / 'report.json'
+        report.write_text(json.dumps({'complete': 'identical', 'units': [
+            {'source': 'src/game/cu_80003100.cpp', 'holdouts': list(holdouts)}]}))
+        labels = [label for label in self.labels if not naming.generated(label[0])]
+        with patch.object(files_closed, 'ROOT', self.root), patch.object(sb, 'ROOT', self.root), \
+                patch.object(files_closed, 'unit_labels', return_value=labels):
+            return {row['source']: row for row in files_closed.survey(report)}
+
+    def test_included_lists_quoted_source_includes_in_order(self):
+        self.assertEqual(included.included(self.root, 'src/game/cu_80003100.cpp'),
+                         ['src/game/First.cpp', 'src/game/Second.cpp'])
+        self.assertEqual(included.included(self.root, 'src/game/First.cpp'), [])
+        self.assertEqual(included.wrapper_of(self.root, 'src/game/Second.cpp', ['src/game/cu_80003100.cpp']),
+                         'src/game/cu_80003100.cpp')
+
+    def test_definitions_skip_declarations_comments_and_uses(self):
+        self.assertEqual(included.definitions((self.root / 'src/game/First.cpp').read_text())
+                         - {'Run'}, {'gFirstTable', 'First::sCount', 'sCount', 'sLocal'})
+        self.assertEqual(included.definitions((self.root / 'src/game/Second.cpp').read_text()),
+                         {'gSecondValue', 'gSecondOther'})
+
+    def test_each_included_file_gets_a_row(self):
+        rows = self.survey()
+        self.assertEqual(set(rows), {'src/game/cu_80003100.cpp', 'src/game/First.cpp', 'src/game/Second.cpp'})
+        first, second, wrapper = rows['src/game/First.cpp'], rows['src/game/Second.cpp'], rows['src/game/cu_80003100.cpp']
+        # Its function by unit row; its table, class static, local static and vtable by definition.
+        self.assertEqual((first['labels'], first['unevidenced'], first['linked'], first['closed']),
+                         (5, ['_vt.5First'], 'yes', False))
+        # The registered partial at 0x80003128 lies in Second.cpp's range; its placeholder is its own.
+        self.assertEqual((second['labels'], second['placeholders'], second['linked']),
+                         (3, ['SecondPlaceholder_80003130'], 'partly'))
+        self.assertEqual((wrapper['labels'], wrapper['linked'], wrapper['file_named']), (1, 'partly', False))
+
+    def test_an_included_file_without_a_unit_row_fails(self):
+        evidence = self.root / f'config/{files_closed.TARGET}/evidence.tsv'
+        evidence.write_text('\n'.join(l for l in evidence.read_text().splitlines() if 'Second.cpp' not in l) + '\n')
+        with self.assertRaisesRegex(ValueError, 'Second.cpp, which has no evidence.tsv unit row'):
+            self.survey()
+
+    def test_closes_accepts_an_included_file(self):
+        rows = self.survey()
+        table = self.root / 'files.tsv'
+        files_closed.write(list(rows.values()), table)
+        self.assertEqual(len(closes.check(['src/game/First.cpp'], table)), 1)
+        self.assertIn('without an evidence row', closes.check(['src/game/First.cpp'], table)[0])
 
 
 if __name__ == '__main__':
