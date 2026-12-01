@@ -13002,12 +13002,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8008E978",
-          "end": "0x80090558"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80090BDC",
           "end": "0x800919F0"
         },
         {
@@ -13223,10 +13217,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "AnimSeqPushPlayersFromArea",
-            "evidence": "evidence.tsv source-form 0x80090558-0x80090BDC"
-          },
           {
             "function": "AnimSeqReleaseTaggedBalls",
             "evidence": "evidence.tsv source-form 0x800919F0-0x80091AD0"
