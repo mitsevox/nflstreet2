@@ -27839,14 +27839,14 @@
     },
     {
       "source": "src/game/PlayerGearRecords.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv whole800817CC-80081C10 provisional unit, native table extent and RTL-backed writer HOLDOUT. Exact reader and complete data link; no artificial source split.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv whole 0x800817CC-0x80081C10 provisional unit, native table extent and complete data; the whole file linked (its last holdout PlayerDbWriteGear exact since wave cl1, 2026-11-29).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800817CC",
-          "end": "0x8008199C"
+          "end": "0x80081C10"
         },
         {
           "section": ".data",
@@ -27854,16 +27854,7 @@
           "start": "0x802D6898",
           "end": "0x802D68D0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlayerDbWriteGear",
-            "evidence": "evidence.tsv source-form 0x8008199C-0x80081C10"
-          }
-        ],
-        "evidence": "Complete628-byte writer remains original after distinct query-scope/lifetime/declaration/store/helper hypotheses and ProDG RTL analysis; direct natural source retained."
-      }
+      ]
     },
     {
       "source": "src/engine/sndvd.c",

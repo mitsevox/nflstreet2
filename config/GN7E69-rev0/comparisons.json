@@ -10068,32 +10068,6 @@
       ]
     },
     {
-      "source": "src/game/PlayerGearRecords.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv PlayerGearRecords.cpp whole provisional unit and writer HOLDOUT. Reader464bytes and complete native56-byte table link; complete628-byte writer remains original and measured partial.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800817CC",
-          "end": "0x80081C10"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802D6898",
-          "end": "0x802D68D0"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "PlayerDbWriteGear",
-          "start": "0x8008199C",
-          "end": "0x80081C10"
-        }
-      ]
-    },
-    {
       "source": "src/game/PlyrObjs.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x8003BA00-0x8003E214 (src/game/PlyrObjs.cpp), projected geometry and resource group rows. The source is linked with holdouts (units.json); the three non-exact functions stay registered here as its partials.",
