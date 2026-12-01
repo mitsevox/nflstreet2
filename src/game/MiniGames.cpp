@@ -3818,7 +3818,11 @@ void MiniGameCrushCarrierC::UpdateRecords()
         }
         if (score < mpUnknown1C->mpUnknown34[i].mUnknown4) {
             int id = 0;
+            int code = 0; // FAKEMATCH: code only receives the dead store of the error status below
             int status = TDbCompilePerformOp(0, "use 'EVAS' select 'KPSH' into \202 from 'RCSH' where 'KUSH' = \210\n", &id, name);
+            if (status != 0 && status != 23) {
+                code = status; // FAKEMATCH: dead store of the error status (the target's status == 0 / == 23 tests)
+            }
             if (status == 23) {
                 id = UserProfileGetFreeKey(0x52435348, 0x4B505348, 0, 255);
                 if (id == -1) {
@@ -4060,8 +4064,9 @@ int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, Objec
     int original = GetPlayerStat(kind, team, index, pPlayer);
     int result = 0;
     bool found = false;
+    int count = 6;
     for (unsigned char t = 0; t <= 1; t++) {
-        for (unsigned char i = 0; i < 6; i++) {
+        for (unsigned char i = 0; i < (unsigned int)count; i++) {
             Object_80039F5C *pCandidate = PlyrGet(t, i);
             if (pCandidate->mUnknown9[2] != 0) {
                 if (!found) {
@@ -5063,7 +5068,11 @@ void MiniGameJumpBallC::UpdateRecords()
         MiniGameJumpBallGetEntryInfo(this, i, &info);
         if (score < (unsigned int)info.mUnknown8) {
             int id = 0;
+            int code = 0; // FAKEMATCH: code only receives the dead store of the error status below
             int status = TDbCompilePerformOp(0, "use 'EVAS' select 'KPSH' into \202 from 'RCSH' where 'KUSH' = \210\n", &id, name);
+            if (status != 0 && status != 23) {
+                code = status; // FAKEMATCH: dead store of the error status (the target's status == 0 / == 23 tests)
+            }
             if (status == 23) {
                 id = UserProfileGetFreeKey(0x52435348, 0x4B505348, 0, 255);
                 if (id == -1) {
@@ -5883,7 +5892,8 @@ int MiniGameOpenFieldC::vfn_05(int team)
 
 void MiniGameOpenFieldC::SetOption(int kind, int value)
 {
-    switch (kind) {
+    // FAKEMATCH: the unsigned switch index and the empty case 2 only shape GCC's case tree (root 1, the case-0 node bounded below by 0) as in the target.
+    switch ((unsigned int)kind) {
     case 0:
         switch (value) {
         case 0:
@@ -5900,6 +5910,8 @@ void MiniGameOpenFieldC::SetOption(int kind, int value)
         break;
     case 1:
         mUnknown25 = value;
+        break;
+    case 2:
         break;
     }
 }

@@ -2473,11 +2473,13 @@ void PhysSetShapeNames(PhysBodyOwner_t *p, char (*pNames)[32], unsigned int coun
         char *unique[20];
         unsigned char names = 1;
         unsigned char i = 1;
+        int bytes = 0;
         map[0] = 0;
-        int bytes = strlen(pNames[0]) + 1;
+        bytes += strlen(pNames[0]) + 1;
         for (; i < count; i++) {
+            unsigned char j = 0;
             int found = 0;
-            for (unsigned char j = 0; j < names; j++) {
+            for (; j < names; j++) {
                 if (!strcmp(pNames[j], pNames[i])) {
                     map[i] = j; found = 1; break;
                 }
