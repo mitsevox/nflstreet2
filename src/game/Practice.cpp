@@ -53,7 +53,7 @@ extern "C" void PracticeStartHook(void)
 extern "C" int PracticeUpdateVoiceEvents(void)
 {
     SndStreamPlayStatus_t status;
-    SndStreamPlayPos_t position;
+    SndStreamRequestStatus_t position;
     int done = 0;
 
     SndStreamGetStatus(SndgChannelGetStream(4), &status);

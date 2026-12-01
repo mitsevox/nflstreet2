@@ -606,7 +606,7 @@ extern CatchUpState_t *_CatchUp_pState;
 }
 
 extern "C" {
-extern CelebrationBlockSlot_t *_Celebration_apBlocks[2];
+extern CelebrationBlock_t *_Celebration_apBlocks[2];
 }
 
 extern "C" {
@@ -1876,7 +1876,8 @@ struct PlyrStar_t {
     float mUnknown18, mUnknown1C;
     unsigned int mUnknown20;
     void *mUnknown24;
-    int mUnknown28, mUnknown2C, mUnknown30, mUnknown34;
+    unsigned int mUnknown28;
+    int mUnknown2C, mUnknown30, mUnknown34;
     float mUnknown38;
     unsigned char mUnknown3C[192];
     int mUnknownFC;
@@ -4788,8 +4789,9 @@ extern "C" {
 void BallRestAtAngles(Ball_t *pBall, int *pAngles);
 }
 
-/* Position that SndStreamGetPosition writes for a playing stream. */
-struct SndStreamPlayPos_t {
+/* Request status that SndStreamGetPosition has SNDSTRM_requeststatus write (the 16-byte
+   SndStreamRequestStatus_t of include/engine/sndstrm.h). */
+struct SndStreamRequestStatus_t {
     int mUnknown0;
     int mUnknown4;
     char mUnknown8[8];
@@ -4812,7 +4814,7 @@ void PlyrStarPlace(PlyrStar_t *item, Vec3_t *point);
 }
 
 extern "C" {
-void SndStreamGetPosition(int a, SndStreamPlayPos_t *pPosition);
+void SndStreamGetPosition(int a, SndStreamRequestStatus_t *pPosition);
 }
 
 extern "C" {
@@ -5848,7 +5850,7 @@ extern "C" int CatchUpAdjustTargetRoll(int team, int value);
 
 extern "C" int CatchUpAdjustContactChance(int team, int value);
 
-extern "C" void CelebrationBlockReset(CelebrationBlockSlot_t *p);
+extern "C" void CelebrationBlockReset(CelebrationBlock_t *p);
 
 extern "C" int CelebrationReplayStart(int value, int *pState);
 
@@ -5856,9 +5858,9 @@ extern "C" int CelebrationReplayUpdate(unsigned int *pState);
 
 extern "C" void CelebrationReplayStop(int *pState);
 
-extern "C" void CelebrationBlocksInstallReplay(CelebrationBlockSlot_t *p);
+extern "C" void CelebrationBlocksInstallReplay(CelebrationBlock_t *p);
 
-extern "C" void CelebrationBlocksRemoveReplay(CelebrationBlockSlot_t *p);
+extern "C" void CelebrationBlocksRemoveReplay(CelebrationBlock_t *p);
 
 extern "C" int CelebrationBlocksTryStart(int value, int index);
 
@@ -8414,7 +8416,7 @@ float _CatchUp_fContactOtherScale = 2.0f;
 float _CatchUp_fContactOwnScale = 0.75f;
 float _CatchUp_fUnusedOtherScale2 = 4.0f;
 float _CatchUp_fUnusedOwnScale2 = 1.0f;
-CelebrationBlockSlot_t *_Celebration_apBlocks[2] = {0, 0};
+CelebrationBlock_t *_Celebration_apBlocks[2] = {0, 0};
 unsigned char _Celebration_bUnusedFlag = 0;
 int _Celebration_iReplayChannel = -1;
 char _Celebration_szReplay[7] = "Replay";

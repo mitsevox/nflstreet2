@@ -79,7 +79,7 @@ struct CatchUpState_t {
     unsigned char mUnknown8;
 };
 
-/* 16-byte callback records copied into CelebrationBlock_t by CelebrationBlocksSetEntry. */
+/* 16-byte callback records copied into CelebrationBlockData_t by CelebrationBlocksSetEntry. */
 struct CelebrationBlockFns_t {
     int (*mpCallback0)(int value, int *pData);
     int (*mpCallback4)(int *pData);
@@ -87,9 +87,9 @@ struct CelebrationBlockFns_t {
     float (*mpCallbackC)(int *pData);
 };
 
-/* The 300 bytes at +4 of CelebrationBlockSlot_t that CelebrationBlockLoad copies and
+/* The 300 bytes at +4 of CelebrationBlock_t that CelebrationBlockLoad copies and
    CelebrationBlockCompare checks. */
-struct CelebrationBlock_t {
+struct CelebrationBlockData_t {
     int mUnknown0;
     CelebrationBlockFns_t mEntries[2];
     unsigned int mUnknown24;
@@ -100,9 +100,9 @@ struct CelebrationBlock_t {
 };
 
 /* 304-byte blocks allocated by CelebrationBlocksInit under the id 'celb'. */
-struct CelebrationBlockSlot_t {
+struct CelebrationBlock_t {
     void *mpUnknown0;
-    CelebrationBlock_t mUnknown4;
+    CelebrationBlockData_t mUnknown4;
 };
 
 /* 24-byte entries at +44 of PlyrTrack_t. */
