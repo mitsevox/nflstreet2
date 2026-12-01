@@ -6049,6 +6049,8 @@ extern "C" int JumpBallChaseUpdate(Object_80039F5C *p) {
         FieldPoint_t aim;
         float value;
         Object_80039F5C *pOther;
+        // FAKEMATCH: one flag local holds the zero the block bytes are cleared with and the 1 stored to +60 in case 0 (the target keeps both in r28)
+        int flag;
 
         if (pBlock->mUnknown63 != 0) {
             JumpBallChaseGetBallInfo(&points, pBlock->mUnknown62);
@@ -6065,6 +6067,7 @@ extern "C" int JumpBallChaseUpdate(Object_80039F5C *p) {
         }
         if (pBlock->mUnknown63 != 0) {
             pOther = JumpBallChaseFindRival(p, &points);
+            flag = 0;
             if (--pBlock->mUnknown58 < 0) {
                 int rating;
                 int spread;
@@ -6075,23 +6078,24 @@ extern "C" int JumpBallChaseUpdate(Object_80039F5C *p) {
                 target.mX = 0.0f;
                 aim.mY = 0.0f;
                 aim.mX = 0.0f;
-                rating = p->mRatings[3];
-                if (p->mRatings[8] > rating) {
+                if (p->mRatings[8] > p->mRatings[3]) {
                     rating = p->mRatings[8];
+                } else {
+                    rating = p->mRatings[3];
                 }
                 spread = 255 - rating;
                 if (spread < 0) {
                     spread = 0;
                 }
                 delay = SyncRandGetRange(0, spread >> 5) + GameSkillGetJumpBallDelay(p);
-                pBlock->mUnknown48 = 0;
-                pBlock->mUnknown52 = 0;
-                pBlock->mUnknown53 = 0;
-                pBlock->mUnknown54 = 0;
-                pBlock->mUnknown55 = 0;
-                pBlock->mUnknown61 = 0;
                 pBlock->mUnknown58 = delay;
+                pBlock->mUnknown52 = flag;
+                pBlock->mUnknown53 = flag;
+                pBlock->mUnknown54 = flag;
+                pBlock->mUnknown55 = flag;
+                pBlock->mUnknown61 = flag;
                 pBlock->mUnknown60 = 1;
+                pBlock->mUnknown48 = flag;
                 if (ScrmTestPlayFlag(11) == 0) {
                     ScrmTestPlayFlag(12);
                 }
@@ -6103,7 +6107,8 @@ extern "C" int JumpBallChaseUpdate(Object_80039F5C *p) {
                 switch (pBlock->mUnknown49) {
                 case 0:
                     JumpBallChaseGetReceiverSpot(p, pOther, &target, &aim, &points);
-                    pBlock->mUnknown60 = 1;
+                    flag = 1;
+                    pBlock->mUnknown60 = flag;
                     break;
                 case 1:
                     fn_800F3D38(p, pOther, &target, &aim, &info, &points, &value);
@@ -16811,7 +16816,7 @@ extern "C" int PlyrTrackTargetEnter(Object_80039F5C *p)
     int time = p->mpState->mUnknown1;
     float fraction = (time & 0x1F) / 31.0f;
 
-    pState->mUnknown16 = (time >> 5) * 60 + (int)(fraction * 60.0f);
+    pState->mUnknown16 = (int)(fraction * 60.0f) + (time >> 5) * 60;
     if (pState->mUnknown16 == 0) {
         pState->mUnknown20 = 0;
     } else {
@@ -16826,10 +16831,10 @@ extern "C" int PlyrTrackTargetEnter(Object_80039F5C *p)
             pState->mUnknown12 = 0;
         }
         pState->mUnknown8 = p->mMotion.mFacing;
-        pState->mUnknown0 = 0.4f;
         pState->mUnknown4 = p->mMotion.mFacing;
-        pState->mUnknown21 = 0;
+        pState->mUnknown0 = 0.4f;
         pState->mUnknown22 = 0;
+        pState->mUnknown21 = 0;
         if (ScrmIsNotReplay()) {
             pState->mUnknown12 = 99999;
         }
@@ -16841,9 +16846,9 @@ extern "C" int PlyrTrackTargetEnter(Object_80039F5C *p)
         pState->mUnknown0 = p->mUnknown528.mUnknown0;
         pState->mUnknown4 = p->mMotion.mFacing;
         pState->mUnknown8 = p->mMotion.mFacing;
+        pState->mUnknown22 = p->mUnknown528.mUnknown15;
         pState->mUnknown12 = 0;
         pState->mUnknown21 = 0;
-        pState->mUnknown22 = p->mUnknown528.mUnknown15;
         p->mUnknown512.mUnknown0 = p->mUnknown528.mUnknown0;
         p->mUnknown512.mUnknown4 = p->mUnknown512.mUnknown8 = p->mMotion.mFacing;
         p->mUnknown512.mUnknown14 = 1;

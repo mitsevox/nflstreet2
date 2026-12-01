@@ -14181,12 +14181,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F3838",
-          "end": "0x800F4AD4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F4E14",
           "end": "0x800F6370"
         },
         {
@@ -14417,10 +14411,6 @@
           {
             "function": "fn_800F3344",
             "evidence": "evidence.tsv source-form 0x800F3344-0x800F3838"
-          },
-          {
-            "function": "JumpBallChaseUpdate",
-            "evidence": "evidence.tsv source-form 0x800F4AD4-0x800F4E14"
           },
           {
             "function": "PlyrMoveToSpotUpdate",
