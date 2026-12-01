@@ -869,19 +869,13 @@
     },
     {
       "source": "src/game/SndgEvents.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row of src/game/SndgEvents.cpp (0x8006F810-0x80071C3C) and the data row 0x80290B58-0x80290BC8 of its whole .rodata (pools and the two constant tables); linked with holdouts (owner ruling of 2026-11-20): 36 of 37 functions exact, the holdout keeps the original bytes. Its .bss _SndgEvent_DelayedPos 0x8030AA7C-0x8030AA88 and .sbss (nine pool handles 0x803EC820-0x803EC844) are linked from the compiled object (data rows).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row of src/game/SndgEvents.cpp (0x8006F810-0x80071C3C) and the data row 0x80290B58-0x80290BC8 of its whole .rodata (pools and the two constant tables); the whole file linked (its last holdout SndgEventGetSurfaceSfx exact since wave g1, 2026-12-01). Its .bss _SndgEvent_DelayedPos 0x8030AA7C-0x8030AA88 and .sbss (nine pool handles 0x803EC820-0x803EC844) are linked from the compiled object (data rows).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8006F810",
-          "end": "0x80071BDC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80071C2C",
           "end": "0x80071C3C"
         },
         {
@@ -902,16 +896,7 @@
           "start": "0x803EC820",
           "end": "0x803EC844"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SndgEventGetSurfaceSfx",
-            "evidence": "evidence.tsv source-form 0x80071BDC-0x80071C2C"
-          }
-        ],
-        "evidence": "x1f merge notes (swarm x1 tracking table): src/game/SndgEvents.cpp holds out fn_8006F850 and fn_80071BDC; wave p1 lane p1e made SndgEventProcess (fn_8006F850) exact, leaving SndgEventGetSurfaceSfx (fn_80071BDC)."
-      }
+      ]
     },
     {
       "source": "src/game/OptionRun.cpp",
