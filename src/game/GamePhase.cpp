@@ -2030,7 +2030,7 @@ extern "C" {
 extern PreGameIntroScene_t _PreGameIntro_aScenes[];
 }
 
-extern "C" int fn_80081E3C(Object_8008044C *pObject);
+extern "C" int PlayerDbGetSkinTone(Object_8008044C *pObject);
 
 /* 8-byte block allocated under the id 'gskl' by GameSkillInit. */
 struct GameSkillState_t {

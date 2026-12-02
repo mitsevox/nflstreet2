@@ -8476,7 +8476,7 @@
           "end": "0x80081E3C"
         },
         {
-          "symbol": "fn_80081E3C",
+          "symbol": "PlayerDbGetSkinTone",
           "start": "0x80081E3C",
           "end": "0x80081E64"
         },
