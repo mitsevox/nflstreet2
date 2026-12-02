@@ -15330,13 +15330,19 @@
     {
       "source": "src/engine/llsound.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801F5034-0x801F5100 (src/engine/llsound.c) and its data rows; every function exact, promoted from comparison-only.",
+      "evidence": "evidence.tsv unit row 0x801F5034-0x801F5100 (src/engine/llsound.c) and its data rows; every function exact, promoted from comparison-only. The four-byte allocation-heap state starts at one and is defined by the file; data/name/source-form rows at 0x803EBE18 and 0x801F5034.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801F5034",
           "end": "0x801F5100"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBE18",
+          "end": "0x803EBE1C"
         }
       ]
     },
