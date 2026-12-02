@@ -21142,32 +21142,6 @@
       ]
     },
     {
-      "source": "src/game/StoryTeamList.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional comparison slice 0x8018EF6C-0x8018F1F0 and the SstlRebuildForTeam function, name and source-form rows. The ordinary index-fill loop improved the pinned-profile comparison from 90.31677% to 91.72050%, and one function-scope loop counter shared by the fill and swap loops to 92.39751%. All 272 query bytes at 0x802AB254-0x802AB364 remain byte-identical. The neighboring slices probably share an original file; the original executable bytes stay linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8018EF6C",
-          "end": "0x8018F1F0"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802AB254",
-          "end": "0x802AB364"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SstlRebuildForTeam",
-          "start": "0x8018EF6C",
-          "end": "0x8018F1F0"
-        }
-      ]
-    },
-    {
       "source": "src/engine/sndvd.c",
       "profile": "sndvd_native_c",
       "evidence": "evidence.tsv sndvd.c whole unit, native data sections, labeled hardware-assembly input sections and DSIHandler HOLDOUT. Eleven exact functions956bytes and complete82native data bytes link. All9state objects have identical definitions in both builds; ordinary -fdata-sections maps every native section whole, with no COMMON/storage map, data omission or fake padding. Full628-byte handler stays original/partial.",
