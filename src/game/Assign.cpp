@@ -1289,7 +1289,7 @@ extern "C" {
 extern float _Assign_fLineSpotOutside;
 }
 
-/* View of the block at player +336 used by AssignBlockApproachUpdate and fn_800F9024. */
+/* View of the block at player +336 used by AssignBlockApproachUpdate and AssignBlockLateralUpdate. */
 struct Block_800F8D2C {
     int mRef;
     int mUnknown4;
@@ -3502,7 +3502,7 @@ extern "C" void fn_800F8588(PlyrInfo_t *p, PlyrInfo_t *pOther);
 extern "C" void fn_800F8A88(PlyrInfo_t *p, PlyrInfo_t *pOther);
 extern "C" int AssignBlockIdleUpdate(PlyrInfo_t *p);
 extern "C" int AssignBlockApproachUpdate(PlyrInfo_t *p);
-extern "C" int fn_800F9024(PlyrInfo_t *p);
+extern "C" int AssignBlockLateralUpdate(PlyrInfo_t *p);
 extern "C" int AssignBlockAngleBackUpdate(PlyrInfo_t *p);
 extern "C" PlyrInfo_t *fn_800F9480(PlyrInfo_t *p);
 extern "C" PlyrInfo_t *AssignFindUnblockedSlotPlayer(PlyrInfo_t *p);
@@ -3794,7 +3794,7 @@ PlyrCtrlInput_t _Assign_EmptyInput = {0};
 }
 
 static int (*_Assign_apBlockHandlers[4])(PlyrInfo_t *p) = {
-    AssignBlockIdleUpdate, AssignBlockApproachUpdate, fn_800F9024, AssignBlockAngleBackUpdate,
+    AssignBlockIdleUpdate, AssignBlockApproachUpdate, AssignBlockLateralUpdate, AssignBlockAngleBackUpdate,
 };
 
 extern "C" {
@@ -7633,7 +7633,7 @@ extern "C" int AssignBlockApproachUpdate(PlyrInfo_t *p) {
     return 0;
 }
 
-extern "C" int fn_800F9024(PlyrInfo_t *p) {
+extern "C" int AssignBlockLateralUpdate(PlyrInfo_t *p) {
     Block_800F8D2C *pBlock = (Block_800F8D2C *)&p->mUnknown336;
     PlyrInfo_t *pOther = PlyrRefGetPlayer(&pBlock->mRef);
 

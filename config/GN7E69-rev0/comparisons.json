@@ -3697,7 +3697,7 @@
           "end": "0x800F9024"
         },
         {
-          "symbol": "fn_800F9024",
+          "symbol": "AssignBlockLateralUpdate",
           "start": "0x800F9024",
           "end": "0x800F930C"
         },
