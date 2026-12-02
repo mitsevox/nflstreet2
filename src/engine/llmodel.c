@@ -425,6 +425,7 @@ void ModelPoseBuildMatrices(ModelPose_t *pPose, ModelPoseSkeleton_t *pSkeleton, 
 {
     Mtx44 *pMatrices = pCache;
     short *pAngles;
+    ModelPoseBone_t *pBone;
     Mtx44 root;
     unsigned int i;
 
@@ -439,11 +440,12 @@ void ModelPoseBuildMatrices(ModelPose_t *pPose, ModelPoseSkeleton_t *pSkeleton, 
         }
     }
     MatStore(root);
-    _BuildBoneMatrix(&root, &pMatrices[0], pAngles[0], pAngles[1], pAngles[2],
-                     pSkeleton->mBones[0].mPos);
+    pBone = pSkeleton->mBones;
+    _BuildBoneMatrix(&root, &pMatrices[0], pAngles[0], pAngles[1], pAngles[2], pBone->mPos);
     for (i = 1; i < pSkeleton->mNumBones; i++) {
-        _BuildBoneMatrix(&pMatrices[pSkeleton->mBones[i].mParent], &pMatrices[i], pAngles[i * 3],
-                         pAngles[i * 3 + 1], pAngles[i * 3 + 2], pSkeleton->mBones[i].mPos);
+        pBone = &pSkeleton->mBones[i];
+        _BuildBoneMatrix(&pMatrices[pBone->mParent], &pMatrices[i], pAngles[i * 3],
+                         pAngles[i * 3 + 1], pAngles[i * 3 + 2], pBone->mPos);
     }
     if (pCache != 0) {
         DCFlushRange(pPose->mpMatrices, i * sizeof(Mtx44));
