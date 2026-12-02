@@ -979,6 +979,7 @@ int DbManagerMode2Leave(void)
 {
     struct QueryCursor cursor;
     int id;
+    int dead = 0;
     int err = TDbCompilePerformOp(0, "use 'TATS' declare \212 cursor for select 'DIGT' from 'MAET' where 'PYTT' = \202 or 'PYTT' = \202\n", &cursor, 6, 5);
 
     if (err == 0) {
@@ -1005,6 +1006,8 @@ int DbManagerMode2Leave(void)
     }
     if (err == 0) {
         err = TDbCompilePerformOp(0, "use 'TATS' delete from 'MAET' where 'PYTT' = \202 or 'PYTT' = \202\n", 6, 5);
+        /* FAKEMATCH: dead increment of an unused counter; its compare gives the target's status-copy-first schedule, nothing reads dead. */
+        if (err != 0) dead++;
         if (QUERY_STATUS_ACCEPTED(err) == 1) {
             err = 0;
         }
