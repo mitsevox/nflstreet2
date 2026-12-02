@@ -521,6 +521,18 @@
       ],
       "language": "c++",
       "evidence": "evidence.tsv compiler rows for 0x801D9634-0x801D9A88 (rcmpbase.cpp) and 0x801D9A88-0x801DA4F8 (rcmp_mad_codec.cpp): -O2 C++ with -fno-weak (the vtables, inline destructors and static-init stubs sit in the plain .text/.rodata runs of the target, not in link-once sections) and -fno-implement-inlines (the target has no out-of-line copies of the classes' inline members); complete-output comparison of both units confirms."
+    },
+    "player_move_cpp_data": {
+      "flags": [
+        "-O2",
+        "-fno-weak",
+        "-ffast-math",
+        "-fdata-sections"
+      ],
+      "include_dirs": [
+        "include/libc"
+      ],
+      "evidence": "evidence.tsv compiler row 0x800D0474-0x800D0D48: same game_cpp options plus whole-file -fdata-sections; independently placed complete native byte/array/float objects preserve the unresolved surrounding zeros without filler."
     }
   },
   "externals": {
@@ -956,8 +968,8 @@
     },
     {
       "source": "src/game/PlayerMove.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800D0474-0x800D0D48 (src/game/PlayerMove.cpp) and its function rows; every function exact. Code and .rodata linked on researched edges; its .sdata bytes 0x803EACAB-0x803EACC0 stay original bytes because the .sdata object edge is unresolved.",
+      "profile": "player_move_cpp_data",
+      "evidence": "evidence.tsv provisional PlayerMove.cpp unit row and six data/name rows: all thirteen functions and existing .rodata remain exact, plus six complete native data sections totaling 18 bytes; surrounding unresolved zero bytes stay original.",
       "sections": [
         {
           "section": ".text",
@@ -970,6 +982,42 @@
           "placement": ".data3",
           "start": "0x80298090",
           "end": "0x80298098"
+        },
+        {
+          "section": ".sdata._PlayerMove_cVariantDelayTicks",
+          "placement": ".data5",
+          "start": "0x803EACAB",
+          "end": "0x803EACAC"
+        },
+        {
+          "section": ".sdata._PlayerMove_acRandomVariants",
+          "placement": ".data5",
+          "start": "0x803EACAC",
+          "end": "0x803EACB0"
+        },
+        {
+          "section": ".sdata._PlayerMove_fStickThreshold",
+          "placement": ".data5",
+          "start": "0x803EACB0",
+          "end": "0x803EACB4"
+        },
+        {
+          "section": ".sdata._PlayerMove_fRunLimit",
+          "placement": ".data5",
+          "start": "0x803EACB4",
+          "end": "0x803EACB8"
+        },
+        {
+          "section": ".sdata._PlayerMove_fActiveRunScale",
+          "placement": ".data5",
+          "start": "0x803EACB8",
+          "end": "0x803EACBC"
+        },
+        {
+          "section": ".sdata._PlayerMove_cSkillZeroRunThreshold",
+          "placement": ".data5",
+          "start": "0x803EACBC",
+          "end": "0x803EACBD"
         }
       ]
     },
