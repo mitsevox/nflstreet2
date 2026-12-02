@@ -1,4 +1,4 @@
-/* Partial source for model, level-of-detail and render wrappers over the TM renderer, not yet cut into their files. */
+/* The GameCube model layer the game's renderers call: blend buffers, skeleton and pose matrices, swap parts, model levels of detail and their per-frame budget, texture and material binding, render packets and model texture loading and copying. */
 
 #include "engine/TDbCreate.h"
 #include "engine/tdbext.h"
