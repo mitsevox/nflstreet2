@@ -7,7 +7,7 @@
 
 extern "C" {
 extern void *gpReplay;
-extern unsigned char lbl_803EB874;
+static unsigned char _UVScroll_bDisableV = 0;
 int ReplayIsStepping(void *p);
 int ReplayIsShowing(void *p);
 int ReplayGetSpeed(void *p);
@@ -127,7 +127,7 @@ void UVScrollFixed(UVScrollFixedMesh *pMesh, UVScrollState *pScroll)
     unsigned int i;
 
     if (pScroll->mAxis == 1) {
-        if (lbl_803EB874) return;
+        if (_UVScroll_bDisableV) return;
         if (pScroll->mType == 0) {
             float speed = 1.0f;
             if (ReplayIsShowing(gpReplay)) {
