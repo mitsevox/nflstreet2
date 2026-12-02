@@ -744,6 +744,62 @@
     "_DbSrpt_szDeclareTeamIdsQuery": {
       "address": "0x802B3888",
       "evidence": "evidence.tsv data and name rows for 0x802B3888 (original .rodata query literal used by src/engine/dbsrpt.c, which references it through an extern; its bytes stay original)."
+    },
+    "_LLModel_szBase": {
+      "address": "0x802B7128",
+      "evidence": "evidence.tsv data row for 0x802B7128 (_LLModel_szBase, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_szOver": {
+      "address": "0x802B7130",
+      "evidence": "evidence.tsv data row for 0x802B7130 (_LLModel_szOver, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_szOnePass": {
+      "address": "0x802B7154",
+      "evidence": "evidence.tsv data row for 0x802B7154 (_LLModel_szOnePass, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_szTwoPass": {
+      "address": "0x802B715C",
+      "evidence": "evidence.tsv data row for 0x802B715C (_LLModel_szTwoPass, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_afZero": {
+      "address": "0x802B7168",
+      "evidence": "evidence.tsv data row for 0x802B7168 (_LLModel_afZero, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_afOne": {
+      "address": "0x802B7170",
+      "evidence": "evidence.tsv data row for 0x802B7170 (_LLModel_afOne, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_auLodBudget": {
+      "address": "0x802FB3F8",
+      "evidence": "evidence.tsv data row for 0x802FB3F8 (_LLModel_auLodBudget, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_ScreenBox": {
+      "address": "0x802FB418",
+      "evidence": "evidence.tsv data row for 0x802FB418 (_LLModel_ScreenBox, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_auLodCount": {
+      "address": "0x803A2628",
+      "evidence": "evidence.tsv data row for 0x803A2628 (_LLModel_auLodCount, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_apLodInstances": {
+      "address": "0x803A2648",
+      "evidence": "evidence.tsv data row for 0x803A2648 (_LLModel_apLodInstances, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_nLodInstances": {
+      "address": "0x803EC0F0",
+      "evidence": "evidence.tsv data row for 0x803EC0F0 (_LLModel_nLodInstances, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_pMaterialLib": {
+      "address": "0x803EC0F4",
+      "evidence": "evidence.tsv data row for 0x803EC0F4 (_LLModel_pMaterialLib, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_iOnePassShader": {
+      "address": "0x803ED020",
+      "evidence": "evidence.tsv data row for 0x803ED020 (_LLModel_iOnePassShader, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_iTwoPassShader": {
+      "address": "0x803ED024",
+      "evidence": "evidence.tsv data row for 0x803ED024 (_LLModel_iTwoPassShader, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
     }
   },
   "units": [
@@ -4464,7 +4520,7 @@
       "holdouts": {
         "functions": [
           {
-            "function": "fn_802338D4",
+            "function": "ModelPoseBuildMatrices",
             "evidence": "evidence.tsv source-form 0x802338D4-0x80233BB8"
           }
         ],

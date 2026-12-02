@@ -17715,187 +17715,187 @@
       ],
       "functions": [
         {
-          "symbol": "fn_802336C4",
+          "symbol": "ModelBlendInit",
           "start": "0x802336C4",
           "end": "0x80233728"
         },
         {
-          "symbol": "fn_80233728",
+          "symbol": "ModelBlendFree",
           "start": "0x80233728",
           "end": "0x80233760"
         },
         {
-          "symbol": "fn_80233760",
+          "symbol": "ModelBlendUpdate",
           "start": "0x80233760",
           "end": "0x802337D4"
         },
         {
-          "symbol": "fn_802337D4",
+          "symbol": "ModelClusterBuildMatrices",
           "start": "0x802337D4",
           "end": "0x80233850"
         },
         {
-          "symbol": "fn_80233850",
+          "symbol": "ModelClusterBuildMatricesSlerp",
           "start": "0x80233850",
           "end": "0x802338D4"
         },
         {
-          "symbol": "fn_80233BB8",
+          "symbol": "ModelClusterInit",
           "start": "0x80233BB8",
           "end": "0x80233BD8"
         },
         {
-          "symbol": "fn_80233BD8",
+          "symbol": "ModelClusterFree",
           "start": "0x80233BD8",
           "end": "0x80233BDC"
         },
         {
-          "symbol": "fn_80233BDC",
+          "symbol": "ModelClusterSetSkeleton",
           "start": "0x80233BDC",
           "end": "0x80233BE0"
         },
         {
-          "symbol": "fn_80233BE0",
+          "symbol": "ModelClusterBeginPose",
           "start": "0x80233BE0",
           "end": "0x80233BE4"
         },
         {
-          "symbol": "fn_80233BE4",
+          "symbol": "ModelSwapBuildGeomList",
           "start": "0x80233BE4",
           "end": "0x80233C7C"
         },
         {
-          "symbol": "fn_80233C7C",
+          "symbol": "ModelSwapReset",
           "start": "0x80233C7C",
           "end": "0x80233CBC"
         },
         {
-          "symbol": "fn_80233CBC",
+          "symbol": "ModelSwapSetState",
           "start": "0x80233CBC",
           "end": "0x80233CF0"
         },
         {
-          "symbol": "fn_80233CF0",
+          "symbol": "ModelLodBindData",
           "start": "0x80233CF0",
           "end": "0x80233D64"
         },
         {
-          "symbol": "fn_80233D64",
+          "symbol": "ModelLodLoadRes",
           "start": "0x80233D64",
           "end": "0x80233EAC"
         },
         {
-          "symbol": "fn_80233EAC",
+          "symbol": "ModelLodLoad",
           "start": "0x80233EAC",
           "end": "0x80233FCC"
         },
         {
-          "symbol": "fn_80233FCC",
+          "symbol": "ModelLodUnload",
           "start": "0x80233FCC",
           "end": "0x80234070"
         },
         {
-          "symbol": "fn_80234070",
+          "symbol": "ModelBoxArea",
           "start": "0x80234070",
           "end": "0x80234094"
         },
         {
-          "symbol": "fn_80234094",
+          "symbol": "ModelBoxClip",
           "start": "0x80234094",
           "end": "0x80234098"
         },
         {
-          "symbol": "fn_80234098",
+          "symbol": "ModelLodSelectBySize",
           "start": "0x80234098",
           "end": "0x80234144"
         },
         {
-          "symbol": "fn_80234144",
+          "symbol": "ModelLodSelectByBox",
           "start": "0x80234144",
           "end": "0x8023417C"
         },
         {
-          "symbol": "fn_8023417C",
+          "symbol": "ModelLodGetModel",
           "start": "0x8023417C",
           "end": "0x802341AC"
         },
         {
-          "symbol": "fn_802341AC",
+          "symbol": "ModelLodInstancesInit",
           "start": "0x802341AC",
           "end": "0x802341B8"
         },
         {
-          "symbol": "fn_802341B8",
+          "symbol": "ModelLodInstancesShutdown",
           "start": "0x802341B8",
           "end": "0x802341C4"
         },
         {
-          "symbol": "fn_802341C4",
+          "symbol": "ModelLodAddInstance",
           "start": "0x802341C4",
           "end": "0x802341E8"
         },
         {
-          "symbol": "fn_802341E8",
+          "symbol": "ModelLodRemoveInstance",
           "start": "0x802341E8",
           "end": "0x8023424C"
         },
         {
-          "symbol": "fn_8023424C",
+          "symbol": "ModelLodRateInstance",
           "start": "0x8023424C",
           "end": "0x80234394"
         },
         {
-          "symbol": "fn_80234394",
+          "symbol": "ModelLodDemoteInstance",
           "start": "0x80234394",
           "end": "0x80234424"
         },
         {
-          "symbol": "fn_802345BC",
+          "symbol": "ModelSetMaterialLib",
           "start": "0x802345BC",
           "end": "0x802345C4"
         },
         {
-          "symbol": "fn_802345C4",
+          "symbol": "ModelLodSetBudgets",
           "start": "0x802345C4",
           "end": "0x802345F8"
         },
         {
-          "symbol": "fn_802345F8",
+          "symbol": "ModelTexDescFind",
           "start": "0x802345F8",
           "end": "0x8023465C"
         },
         {
-          "symbol": "fn_8023465C",
+          "symbol": "ModelTexDescBindModel",
           "start": "0x8023465C",
           "end": "0x8023472C"
         },
         {
-          "symbol": "fn_8023472C",
+          "symbol": "ModelMaterialBindTexture",
           "start": "0x8023472C",
           "end": "0x802347EC"
         },
         {
-          "symbol": "fn_802347EC",
+          "symbol": "ModelTexDescLoad",
           "start": "0x802347EC",
           "end": "0x80234844"
         },
         {
-          "symbol": "fn_80234844",
+          "symbol": "ModelTexDescUnload",
           "start": "0x80234844",
           "end": "0x8023488C"
         },
         {
-          "symbol": "fn_8023488C",
+          "symbol": "ModelMaterialListAlloc",
           "start": "0x8023488C",
           "end": "0x802348AC"
         },
         {
-          "symbol": "fn_802348AC",
+          "symbol": "ModelMaterialListFree",
           "start": "0x802348AC",
           "end": "0x802348CC"
         },
         {
-          "symbol": "fn_802348CC",
+          "symbol": "ModelPassShadersInit",
           "start": "0x802348CC",
           "end": "0x80234908"
         },
@@ -17905,137 +17905,137 @@
           "end": "0x8023491C"
         },
         {
-          "symbol": "fn_80234994",
+          "symbol": "ModelFloatArrayFree",
           "start": "0x80234994",
           "end": "0x802349B8"
         },
         {
-          "symbol": "fn_802349B8",
+          "symbol": "ModelFloatArraySetMode",
           "start": "0x802349B8",
           "end": "0x802349CC"
         },
         {
-          "symbol": "fn_80234A14",
+          "symbol": "ModelPacketSetDirty",
           "start": "0x80234A14",
           "end": "0x80234A30"
         },
         {
-          "symbol": "fn_80234A30",
+          "symbol": "ModelPacketInit",
           "start": "0x80234A30",
           "end": "0x80234A90"
         },
         {
-          "symbol": "fn_80234A90",
+          "symbol": "ModelPacketFree",
           "start": "0x80234A90",
           "end": "0x80234A94"
         },
         {
-          "symbol": "fn_80234A94",
+          "symbol": "ModelPacketSetModel",
           "start": "0x80234A94",
           "end": "0x80234AD8"
         },
         {
-          "symbol": "fn_80234AD8",
+          "symbol": "ModelPacketSetBlendModel",
           "start": "0x80234AD8",
           "end": "0x80234AFC"
         },
         {
-          "symbol": "fn_80234AFC",
+          "symbol": "ModelDrawContextInit",
           "start": "0x80234AFC",
           "end": "0x80234B1C"
         },
         {
-          "symbol": "fn_80234B1C",
+          "symbol": "ModelDrawContextBegin",
           "start": "0x80234B1C",
           "end": "0x80234B20"
         },
         {
-          "symbol": "fn_80234B20",
+          "symbol": "ModelDrawContextSetMatrix",
           "start": "0x80234B20",
           "end": "0x80234B80"
         },
         {
-          "symbol": "fn_80234B80",
+          "symbol": "ModelDrawContextFinish",
           "start": "0x80234B80",
           "end": "0x80234B88"
         },
         {
-          "symbol": "fn_80234B88",
+          "symbol": "ModelPacketUpdateGeomList",
           "start": "0x80234B88",
           "end": "0x80234BF4"
         },
         {
-          "symbol": "fn_80234BF4",
+          "symbol": "ModelPacketDraw",
           "start": "0x80234BF4",
           "end": "0x80234CA4"
         },
         {
-          "symbol": "fn_80234CA4",
+          "symbol": "ModelPacketSetClusterObj",
           "start": "0x80234CA4",
           "end": "0x80234CAC"
         },
         {
-          "symbol": "fn_80234CAC",
+          "symbol": "ModelPacketSetFloatArray",
           "start": "0x80234CAC",
           "end": "0x80234CF0"
         },
         {
-          "symbol": "fn_80234CF0",
+          "symbol": "ModelPacketSetMaterialList",
           "start": "0x80234CF0",
           "end": "0x80234D00"
         },
         {
-          "symbol": "fn_80234D00",
+          "symbol": "ModelClipBBox",
           "start": "0x80234D00",
           "end": "0x80234D4C"
         },
         {
-          "symbol": "fn_80234D4C",
+          "symbol": "ModelProjectBBox",
           "start": "0x80234D4C",
           "end": "0x80234DC0"
         },
         {
-          "symbol": "fn_80234DC0",
+          "symbol": "ModelPacketSetMode",
           "start": "0x80234DC0",
           "end": "0x80234DC4"
         },
         {
-          "symbol": "fn_80234DC4",
+          "symbol": "ModelDrawContextSetMode",
           "start": "0x80234DC4",
           "end": "0x80234DC8"
         },
         {
-          "symbol": "fn_80234DC8",
+          "symbol": "ModelDrawContextSetClipFlags",
           "start": "0x80234DC8",
           "end": "0x80234DCC"
         },
         {
-          "symbol": "fn_80234DCC",
+          "symbol": "ModelTexLoad",
           "start": "0x80234DCC",
           "end": "0x80234DFC"
         },
         {
-          "symbol": "fn_80234DFC",
+          "symbol": "ModelTexLoadEx",
           "start": "0x80234DFC",
           "end": "0x80234EA0"
         },
         {
-          "symbol": "fn_80234EA0",
+          "symbol": "ModelTexUnload",
           "start": "0x80234EA0",
           "end": "0x80234EEC"
         },
         {
-          "symbol": "fn_80234EEC",
+          "symbol": "ModelTexCopyImage",
           "start": "0x80234EEC",
           "end": "0x80234F74"
         },
         {
-          "symbol": "fn_80234F74",
+          "symbol": "ModelTexCopyPalette",
           "start": "0x80234F74",
           "end": "0x80235010"
         },
         {
-          "symbol": "fn_802338D4",
+          "symbol": "ModelPoseBuildMatrices",
           "start": "0x802338D4",
           "end": "0x80233BB8"
         },
@@ -18045,12 +18045,12 @@
           "end": "0x802345BC"
         },
         {
-          "symbol": "FloatArrayAlloc",
+          "symbol": "ModelFloatArrayAlloc",
           "start": "0x8023491C",
           "end": "0x80234994"
         },
         {
-          "symbol": "ScaleBlockReset",
+          "symbol": "ModelDrawContextReset",
           "start": "0x802349CC",
           "end": "0x80234A14"
         }
