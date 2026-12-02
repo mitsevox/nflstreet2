@@ -13071,12 +13071,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800CA14C",
-          "end": "0x800CDE50"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800CE158",
           "end": "0x800CF84C"
         },
         {
@@ -13231,13 +13225,9 @@
           {
             "function": "TurboResetForPlay",
             "evidence": "evidence.tsv source-form 0x800C9FC0-0x800CA14C"
-          },
-          {
-            "function": "PlyrContactStartTriple",
-            "evidence": "evidence.tsv source-form 0x800CDE50-0x800CE158"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 28 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 27 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
