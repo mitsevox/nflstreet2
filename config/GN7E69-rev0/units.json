@@ -13017,12 +13017,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800B6988",
-          "end": "0x800B8028"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B81A4",
           "end": "0x800BB5DC"
         },
         {
@@ -13189,10 +13183,6 @@
           {
             "function": "PlyrCtrlCycle",
             "evidence": "evidence.tsv source-form 0x800B6868-0x800B6988"
-          },
-          {
-            "function": "PlyrCtrlLoadPadTeams",
-            "evidence": "evidence.tsv source-form 0x800B8028-0x800B81A4"
           },
           {
             "function": "PreGameIntroShowPlayers",
