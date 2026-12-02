@@ -14654,13 +14654,19 @@
     {
       "source": "src/engine/ctype.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801C1F54-0x801C1F94 (src/engine/ctype.c) and its data rows; every function exact, promoted from comparison-only.",
+      "evidence": "evidence.tsv ctype.c provisional unit and character-class data/name rows: both case-conversion functions, the native 257-byte biased table and its three compiler-generated section-alignment bytes. Code/read-only-data order supports inferred ownership.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801C1F54",
           "end": "0x801C1F94"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AEF10",
+          "end": "0x802AF014"
         }
       ]
     },
