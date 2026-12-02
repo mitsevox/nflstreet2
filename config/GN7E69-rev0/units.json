@@ -20889,18 +20889,12 @@
     {
       "source": "src/engine/vfprintf.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv provisional whole-file grouping and exact function rows; native first-three-function prefix plus complete digit alphabet, scratch allocations and staging state. Linked with holdouts (da1c; owner ruling of 2026-11-20, config README Holdouts): all eight bodies compile with the file; strround, strrev, itoa, _vfwrite, vfprintf and _vfprintf_r are exact and link as the runs 0x8026247C-0x802625A0 and 0x80262A88-0x80264424 (_vfprintf_r since the da1 fix round: source-form row _vfprintf_r expstr local); fftoa and add_separators keep their original bytes (their HOLDOUT: rows); the whole .rodata 0x802B7538-0x802B7608 links. No whole-file closure.",
+      "evidence": "evidence.tsv provisional whole-file grouping and exact function rows; native first-three-function prefix plus complete digit alphabet, scratch allocations and staging state. Linked with holdouts (da1c; owner ruling of 2026-11-20, config README Holdouts): all eight bodies compile with the file; strround, strrev, itoa, fftoa, _vfwrite, vfprintf and _vfprintf_r are exact and link as the run 0x8026247C-0x80264424 (_vfprintf_r since the da1 fix round: source-form row _vfprintf_r expstr local; fftoa since close lane 6 of 2026-12-02: its source-form row); add_separators keeps its original bytes (its HOLDOUT: row); the whole .rodata 0x802B7538-0x802B7608 links. No whole-file closure.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8026247C",
-          "end": "0x802625A0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80262A88",
           "end": "0x80264424"
         },
         {
@@ -20931,15 +20925,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "fftoa",
-            "evidence": "evidence.tsv source-form 0x802625A0-0x80262A88"
-          },
-          {
             "function": "add_separators",
             "evidence": "evidence.tsv source-form 0x80264424-0x802645AC"
           }
         ],
-        "evidence": "da1c merge notes (swarm o1/da1/da1c report) and the da1 fix round (PR #1376): src/engine/vfprintf.c holds out fftoa and add_separators (their HOLDOUT: rows); _vfprintf_r matched in the fix round and links. Linked with holdouts so its .rodata 0x802B7538-0x802B7608 and the exact _vfwrite, vfprintf and _vfprintf_r link."
+        "evidence": "da1c merge notes (swarm o1/da1/da1c report) and the da1 fix round (PR #1376): src/engine/vfprintf.c holds out add_separators (its HOLDOUT: row); _vfprintf_r matched in the fix round and fftoa in close lane 6 (2026-12-02), both link. Linked with holdouts so its .rodata 0x802B7538-0x802B7608 and the exact _vfwrite, vfprintf and _vfprintf_r link."
       }
     },
     {
