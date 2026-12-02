@@ -36,7 +36,7 @@ struct UVScrollFixedMesh {
 /* Texture-scroll settings: frame lengths in seconds, then per-axis scroll
    values whose meaning depends on the scroll type. */
 struct UVScrollState {
-    int mUnknown0;
+    unsigned char mUnknown0[4];
     float mDurations[11];
     unsigned int mPeriodV;
     unsigned int mPeriodU;
