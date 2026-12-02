@@ -13964,7 +13964,7 @@
     {
       "source": "src/game/PlayArt.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80166110-0x80167910 (src/game/PlayArt.cpp), its function rows and the data rows 0x802A4850-0x802A4908 and 0x8031D38C-0x8036167C.",
+      "evidence": "evidence.tsv unit row 0x80166110-0x80167910 (src/game/PlayArt.cpp), all fifteen function/name rows, data rows for existing rodata/BSS and initialized .data 0x802E98E0-0x802E9970 and .sdata 0x803EB3B8-0x803EB40C; shared caller-contract source-form row.",
       "link_roots": {
         "symbols": [
           "PlayArtBuildArrowQuad",
@@ -14007,6 +14007,18 @@
           "placement": ".bss",
           "start": "0x8031D38C",
           "end": "0x8036167C"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802E98E0",
+          "end": "0x802E9970"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EB3B8",
+          "end": "0x803EB40C"
         }
       ]
     },
