@@ -521,6 +521,31 @@
       ],
       "language": "c++",
       "evidence": "evidence.tsv compiler rows for 0x801D9634-0x801D9A88 (rcmpbase.cpp) and 0x801D9A88-0x801DA4F8 (rcmp_mad_codec.cpp): -O2 C++ with -fno-weak (the vtables, inline destructors and static-init stubs sit in the plain .text/.rodata runs of the target, not in link-once sections) and -fno-implement-inlines (the target has no out-of-line copies of the classes' inline members); complete-output comparison of both units confirms."
+    },
+    "player_query_cpp_data": {
+      "flags": [
+        "-O2",
+        "-fno-weak",
+        "-ffast-math",
+        "-fdata-sections"
+      ],
+      "include_dirs": [
+        "include/libc"
+      ],
+      "evidence": "evidence.tsv compiler 0x8007FA48-0x800808F8: PlayerQuery.cpp uses the established game_cpp options plus file-wide -fdata-sections to place its three initialized arrays without taking the intervening PlayerRatings.cpp table."
+    },
+    "player_query_cpp_data_holdouts": {
+      "flags": [
+        "-O2",
+        "-fno-weak",
+        "-ffast-math",
+        "-fdata-sections",
+        "-ffunction-sections"
+      ],
+      "include_dirs": [
+        "include/libc"
+      ],
+      "evidence": "evidence.tsv compiler 0x8007FA48-0x800808F8; same whole-file options as player_query_cpp_data plus the existing holdouts function-section mechanism."
     }
   },
   "externals": {
@@ -19446,8 +19471,8 @@
     },
     {
       "source": "src/game/PlayerQuery.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8007FA48-0x800808F8 (src/game/PlayerQuery.cpp), its function, name and data rows; linked with holdouts (owner ruling of 2026-11-20), the two holdouts keeping their original bytes.",
+      "profile": "player_query_cpp_data_holdouts",
+      "evidence": "evidence.tsv PlayerQuery.cpp provisional unit, three exact initialized-array data rows and PlayerRecordFindFreeIds HOLDOUT row. Fifteen functions remain linked; the complete 552-byte free-ID scan remains measured at its original address. All three column/sort arrays and all existing query strings/cursor storage link.",
       "sections": [
         {
           "section": ".text",
@@ -19466,6 +19491,24 @@
           "placement": ".bss",
           "start": "0x8030BC58",
           "end": "0x8030BC88"
+        },
+        {
+          "section": ".data._PlayerQuery_aCopyColumns",
+          "placement": ".data4",
+          "start": "0x802D68D0",
+          "end": "0x802D6928"
+        },
+        {
+          "section": ".data._PlayerQuery_aNameSortKeys",
+          "placement": ".data4",
+          "start": "0x802D6950",
+          "end": "0x802D6990"
+        },
+        {
+          "section": ".data._PlayerQuery_aPositionSortKeys",
+          "placement": ".data4",
+          "start": "0x802D6990",
+          "end": "0x802D69E0"
         }
       ],
       "holdouts": {
