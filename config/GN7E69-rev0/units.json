@@ -29019,6 +29019,25 @@
         ],
         "evidence": "r1b merge notes (wave r1 lane r1b, PR #1494): src/game/InGameModules.cpp holds out its static initializer and that function's .rodata constant pool."
       }
+    },
+    {
+      "source": "src/game/StoryTeamList.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional StoryTeamList.cpp unit row 0x8018EF6C-0x8018F1F0, complete SstlRebuildForTeam function/name/FAKEMATCH source-form rows and exact six-query pool data row 0x802AB254-0x802AB364; whole existing comparison file linked, historical file identity not established.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x8018EF6C",
+          "end": "0x8018F1F0"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AB254",
+          "end": "0x802AB364"
+        }
+      ]
     }
   ]
 }
