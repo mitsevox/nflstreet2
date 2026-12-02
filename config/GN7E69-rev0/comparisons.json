@@ -25558,62 +25558,6 @@
       ]
     },
     {
-      "source": "src/engine/sprintf.c",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x801C20F0-0x801C2EB4 (src/engine/sprintf.c, renamed from the neutral cu_801C20F0.c), its compiler row and function rows and the exact data row for its .rodata 0x802AF018-0x802AF058. Draft comparisons only; original assembly remains linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801C20F0",
-          "end": "0x801C2EB4"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802AF018",
-          "end": "0x802AF058"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_WriteFloat",
-          "start": "0x801C21D0",
-          "end": "0x801C2428"
-        },
-        {
-          "symbol": "_WriteSci",
-          "start": "0x801C2428",
-          "end": "0x801C2728"
-        },
-        {
-          "symbol": "_WriteHex",
-          "start": "0x801C2728",
-          "end": "0x801C27D0"
-        },
-        {
-          "symbol": "_WriteString",
-          "start": "0x801C27D0",
-          "end": "0x801C289C"
-        },
-        {
-          "symbol": "vsnprintf",
-          "start": "0x801C289C",
-          "end": "0x801C2D88"
-        },
-        {
-          "symbol": "snprintf",
-          "start": "0x801C2D88",
-          "end": "0x801C2E18"
-        },
-        {
-          "symbol": "sprintf",
-          "start": "0x801C2E18",
-          "end": "0x801C2EB4"
-        }
-      ]
-    },
-    {
       "source": "src/engine/stagpat.c",
       "profile": "sound_cxx",
       "evidence": "evidence.tsv unit row 0x80270494-0x80270D6C (src/engine/stagpat.c), its function, name and data rows and the sound_cxx compiler row. SNDBANKI_playtimbre 0x80270518-0x80270B10 is the file's holdout (units.json holdouts, HOLDOUT: row); SNDBANKI_findfreekey and SNDBANKI_playpatch are exact and linked.",
