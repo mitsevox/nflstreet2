@@ -2590,35 +2590,35 @@ extern "C" int PlyrTurnUpdate(PlyrInfo_t *p) {
     State_800E8BE8 *state = (State_800E8BE8 *)&p->mUnknown336;
     unsigned int flags = p->mFlags;
     p->mFlags = flags & ~0x40000;
-    if (p->mFlags & 0x4000)
+    // FAKEMATCH: bit 0x4000 tested through the sign of the word shifted left by 17, so cse neither folds the test onto the word loaded before the 0x40000 clear nor reuses the tested bit as the zero stored below; true for the same flags.
+    if ((int)(p->mFlags << 17) < 0)
         return 1;
     if (state->mUnknown8) {
         if (flags & 4) {
             p->mFlags &= ~4;
             state->mUnknown8 = 0;
-
-            p->mUnknown512.mUnknown0 = 0.0f;
+            p->mUnknown512.mUnknown4 = state->mUnknown0;
             p->mUnknown512.mUnknown14 = 3;
             p->mUnknown512.mUnknown8 = state->mUnknown0;
-            p->mUnknown512.mUnknown4 = state->mUnknown0;
+            p->mUnknown512.mUnknown0 = 0.0f;
         } else if (state->mUnknown9) {
+            p->mUnknown512.mUnknown4 = state->mUnknown0;
             p->mUnknown512.mUnknown14 = 6;
-            p->mUnknown512.mUnknown0 = 1.0f;
             p->mUnknown512.mUnknown8 = state->mUnknown0;
-            p->mUnknown512.mUnknown4 = state->mUnknown0;
+            p->mUnknown512.mUnknown0 = 1.0f;
         } else {
-            p->mUnknown512.mUnknown14 = 7;
-            p->mUnknown512.mUnknown0 = 1.0f;
-            p->mUnknown512.mUnknown8 = state->mUnknown0;
             p->mUnknown512.mUnknown4 = state->mUnknown0;
+            p->mUnknown512.mUnknown14 = 7;
+            p->mUnknown512.mUnknown8 = state->mUnknown0;
+            p->mUnknown512.mUnknown0 = 1.0f;
         }
     } else {
         if (p->mMotion.mFacing == state->mUnknown0)
             return 1;
-        p->mUnknown512.mUnknown14 = 3;
-        p->mUnknown512.mUnknown0 = 0.0f;
-        p->mUnknown512.mUnknown8 = state->mUnknown0;
         p->mUnknown512.mUnknown4 = state->mUnknown0;
+        p->mUnknown512.mUnknown14 = 3;
+        p->mUnknown512.mUnknown8 = state->mUnknown0;
+        p->mUnknown512.mUnknown0 = 0.0f;
     }
     return 0;
 }
