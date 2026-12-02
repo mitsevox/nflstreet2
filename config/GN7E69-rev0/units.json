@@ -12993,12 +12993,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800A4790",
-          "end": "0x800A8954"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800A8EA4",
           "end": "0x800A9D84"
         },
         {
@@ -13179,10 +13173,6 @@
           {
             "function": "DefReactGetInterceptAngle",
             "evidence": "evidence.tsv source-form 0x800A46D8-0x800A4790"
-          },
-          {
-            "function": "GamebreakerOnEvent",
-            "evidence": "evidence.tsv source-form 0x800A8954-0x800A8EA4"
           },
           {
             "function": "GamebreakerSceneAdjustSpot",
