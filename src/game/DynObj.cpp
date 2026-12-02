@@ -713,13 +713,11 @@ void BigObjAnimReplayBlend(BigObj_t *pObject, BigObjInst *pLinked, BitStream_t *
     if (pStream3) {
         BigObjAnimReadPose(&pose3, pStream3, count);
     }
-    if (!pStream2) {
-        if (!pStream3) {
-            AnimBlendPose(&pObject->mUnknown172, &pose1, 0, 0, t, 0);
-        } else {
-            AnimBlendPose(&pObject->mUnknown172, &pose1, 0, &pose3, t, 0);
-        }
-    } else if (!pStream3) {
+    if (!pStream2 && !pStream3) {
+        AnimBlendPose(&pObject->mUnknown172, &pose1, 0, 0, t, 0);
+    } else if (!pStream2 && pStream3) {
+        AnimBlendPose(&pObject->mUnknown172, &pose1, 0, &pose3, t, 0);
+    } else if (pStream2 && !pStream3) {
         AnimBlendPose(&pObject->mUnknown172, &pose1, &pose2, 0, t, 0);
     } else {
         AnimBlendPose(&pObject->mUnknown172, &pose1, &pose2, &pose3, t, 0);
