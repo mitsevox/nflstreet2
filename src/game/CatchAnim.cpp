@@ -1253,7 +1253,7 @@ extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind)
 
     if (!(p->mFlags & 0x800)) {
         float blend;
-        short value;
+        int value;
         AnimChannel_t *pRecords;
         float duration;
         int index;
@@ -1263,15 +1263,15 @@ extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind)
 
         p->mUnknown512.mUnknown14 = 0;
         _Catch_pState->mUnknown4.mUnknown0 = p->mpUnknown796->mUnknown8;
-        _Catch_pState->mUnknown4.mUnknown14 = 0;
-        _Catch_pState->mUnknown4.mUnknown10 = 0.0f;
         _Catch_pState->mUnknown4.mUnknown4 = 0.0f;
         _Catch_pState->mUnknown4.mUnknown8 = 0.0f;
         _Catch_pState->mUnknown4.mUnknownC = 0.0f;
-        duration = CatchAnimComputeTiming(p, handle, BallGet(kind), &blend, (int *)&value);
+        _Catch_pState->mUnknown4.mUnknown10 = 0.0f;
+        _Catch_pState->mUnknown4.mUnknown14 = 0;
+        duration = CatchAnimComputeTiming(p, handle, BallGet(kind), &blend, &value);
         index = (handle >> 29) & 3;
-        key = _CatchAnim_aStateLists[index].mUnknown8[handle & 0x1FFFFFFF].mUnknown0;
         group = _CatchAnim_aStateLists[index].mUnknown8[handle & 0x1FFFFFFF].mUnknown2;
+        key = _CatchAnim_aStateLists[index].mUnknown8[handle & 0x1FFFFFFF].mUnknown0;
         p->mFlags &= ~4;
         p->mUnknown1011 = key >> 8;
         p->mUnknown1008.mUnknown1 = group >> 8;
@@ -1281,10 +1281,18 @@ extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind)
             unsigned char type = _CatchAnim_aStateLists[index].mUnknown8[handle & 0x1FFFFFFF].mpUnknown4->mUnknown4;
 
             if (type == 3 || type == 4 || type == 7) {
-                float scale = p->mRatings[1] * (1.0f / 255.0f);
+                float rating = p->mRatings[1] * (1.0f / 255.0f);
+                float maxScale = 1.0f;
+                float scale;
 
-                if (scale > 1.0f) {
-                    scale = 1.0f;
+                // FAKEMATCH: dead increment of type (unused after this test); the
+                // branch keeps the rating-to-scale copy in its own block.
+                if (rating != duration) {
+                    type++;
+                }
+                scale = rating;
+                if (scale > maxScale) {
+                    scale = maxScale;
                 }
                 p->mUnknown772 = scale * 1.1f;
             }
@@ -1304,7 +1312,7 @@ extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind)
         CatchAnimPackHandle(kind, handle, &high, &low);
         message.mUnknown1[0] = high;
         message.mUnknown1[1] = low;
-        message.mUnknown1[2] = value;
+        message.mUnknown1[2] = value >> 16;
         if (p->mpState->mId == 28) {
             PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
         } else {

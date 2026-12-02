@@ -12956,7 +12956,7 @@
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x8009A1A8",
+          "start": "0x80099F04",
           "end": "0x8009A5DC"
         },
         {
@@ -13151,10 +13151,6 @@
           {
             "function": "CatchFindLeadInReachAnim",
             "evidence": "evidence.tsv source-form 0x80099C80-0x80099F04"
-          },
-          {
-            "function": "CatchStartAnim",
-            "evidence": "evidence.tsv source-form 0x80099F04-0x8009A1A8"
           },
           {
             "function": "CatchAnimUnpackHandle",
