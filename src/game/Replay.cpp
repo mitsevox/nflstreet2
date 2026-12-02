@@ -1140,11 +1140,16 @@ extern "C" unsigned char ReplayIsShowing(Type_803EA368 *p)
     unsigned char result = 0;
 
     if (p != 0) {
+        unsigned int flags;
+        unsigned int any;
+
         result = (p->mUnknownD90 == 4);
-        result |= (p->mUnknownD94 >> 7) & 1;
-        result |= (p->mUnknownD94 >> 11) & 1;
-        result |= (p->mUnknownD94 >> 22) & 1;
-        result |= (p->mUnknownD94 >> 23) & 1;
+        flags = p->mUnknownD94;
+        any = ((flags >> 22) & 1) | (((flags >> 11) & 1) | (((flags >> 7) & 1) | result));
+        // FAKEMATCH: flags is reused for the last bit, so combine cannot prove the OR fits a byte and keeps the unsigned char truncation (clrlwi).
+        flags = (flags >> 23) & 1;
+        flags |= any;
+        result = flags;
     }
     return result;
 }
