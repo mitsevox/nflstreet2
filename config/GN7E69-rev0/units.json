@@ -13721,19 +13721,13 @@
     },
     {
       "source": "src/game/PlayAlign.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x80164568-0x80166110 (src/game/PlayAlign.cpp), its function rows and data rows 0x802A4610-0x802A4624, 0x802A4624-0x802A4850, 0x803EB3B0-0x803EB3B8 and 0x8031D2B8-0x8031D370; linked with holdouts (owner ruling of 2026-11-20), the holdout keeping its original bytes; every data section linked whole.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x80164568-0x80166110 (src/game/PlayAlign.cpp), its function rows and data rows 0x802A4610-0x802A4624, 0x802A4624-0x802A4850, 0x803EB3B0-0x803EB3B8 and 0x8031D2B8-0x8031D370; the whole file linked (its last holdout PlayAlignIssuePlayerRoute exact in close lane 3, 2026-12-02; linked with holdouts from close files round 2, lane 5).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80164568",
-          "end": "0x80164CE4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80164E30",
           "end": "0x80166110"
         },
         {
@@ -13754,16 +13748,7 @@
           "start": "0x8031D2B8",
           "end": "0x8031D370"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlayAlignIssuePlayerRoute",
-            "evidence": "evidence.tsv source-form 0x80164CE4-0x80164E30"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (close files round 2, lane 5, holdouts table)"
-      }
+      ]
     },
     {
       "source": "src/game/UISModel.cpp",
@@ -20317,19 +20302,13 @@
     },
     {
       "source": "src/game/CarrierRun.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8012CE60-0x80130494 (src/game/CarrierRun.cpp), function, name and data rows; whole readonly pool and initialized data.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8012CE60-0x80130494 (src/game/CarrierRun.cpp), function, name and data rows; the whole file linked (its last holdout CarrierRunAvoidPlayer exact in close lane 3, 2026-12-02; linked with holdouts from PR #1402).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8012CE60",
-          "end": "0x8012D8A8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8012DDCC",
           "end": "0x80130494"
         },
         {
@@ -20350,16 +20329,7 @@
           "start": "0x803EB118",
           "end": "0x803EB128"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "CarrierRunAvoidPlayer",
-            "evidence": "evidence.tsv source-form 0x8012D8A8-0x8012DDCC"
-          }
-        ],
-        "evidence": "Holdout and merge notes of PR #1402."
-      }
+      ]
     },
     {
       "source": "src/game/PlayerCut.cpp",

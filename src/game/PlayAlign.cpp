@@ -269,7 +269,9 @@ void PlayAlignIssuePlayerRoute(PlayBookPlay_t *record, PlyrInfo_t *p, int remap)
     short count = 0;
     Record_8011F4E0 *info = AssignPlayInfoGetCover();
     int kind = p->mUnknown2914;
+    PlayBookPlay_t *play = record;
     if (info->mUnknown6 && (unsigned int)(kind - 17) <= 1) remap = !remap;
+    record = play; // FAKEMATCH: round-trip copy gives record a second set, so the argument copies issue in the target's order (p, remap, record)
     unsigned char index;
     if (!remap) index = p->mIdBytes[1];
     else index = PlaySetGetEntry(PlayBookGetFormation(p->mIdBytes[2]), p->mIdBytes[1], 0)->mUnknownB;
