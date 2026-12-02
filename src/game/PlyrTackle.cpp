@@ -243,7 +243,7 @@ int PlyrIsIdleForCpu(PlyrInfo_t *p);
 }
 
 extern "C" {
-void fn_800D7A18(PlyrInfo_t *p);
+void PlyrBallHandKeepState(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -3078,7 +3078,7 @@ extern "C" int CarrierMomentumEnter(PlyrInfo_t *p) {
         }
     }
     if (state->mUnknown20[0] == 1 || state->mUnknown20[1] == 1)
-        fn_800D7A18(p);
+        PlyrBallHandKeepState(p);
     return 0;
 }
 

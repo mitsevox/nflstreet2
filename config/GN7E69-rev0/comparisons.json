@@ -18340,12 +18340,12 @@
           "end": "0x800D7A0C"
         },
         {
-          "symbol": "fn_800D7A0C",
+          "symbol": "PlyrBallHandSet",
           "start": "0x800D7A0C",
           "end": "0x800D7A18"
         },
         {
-          "symbol": "fn_800D7A18",
+          "symbol": "PlyrBallHandKeepState",
           "start": "0x800D7A18",
           "end": "0x800D7A4C"
         },
@@ -18365,7 +18365,7 @@
           "end": "0x800D7E9C"
         },
         {
-          "symbol": "fn_800D7E9C",
+          "symbol": "PlyrAnimTurnPhase",
           "start": "0x800D7E9C",
           "end": "0x800D8140"
         }
@@ -18521,12 +18521,12 @@
           "end": "0x8015E2FC"
         },
         {
-          "symbol": "fn_8015E2FC",
+          "symbol": "PlaModelGetPartLod",
           "start": "0x8015E2FC",
           "end": "0x8015E440"
         },
         {
-          "symbol": "fn_8015E440",
+          "symbol": "PlaModelGetPart",
           "start": "0x8015E440",
           "end": "0x8015E548"
         },
@@ -18571,12 +18571,12 @@
           "end": "0x8015E73C"
         },
         {
-          "symbol": "fn_8015E73C",
+          "symbol": "PlaModelLoadFace",
           "start": "0x8015E73C",
           "end": "0x8015E908"
         },
         {
-          "symbol": "fn_8015E908",
+          "symbol": "PlaModelFreeFace",
           "start": "0x8015E908",
           "end": "0x8015E950"
         },
@@ -18591,7 +18591,7 @@
           "end": "0x8015E9F4"
         },
         {
-          "symbol": "fn_8015E9F4",
+          "symbol": "PlaModelSetHair",
           "start": "0x8015E9F4",
           "end": "0x8015EB00"
         },
@@ -18601,7 +18601,7 @@
           "end": "0x8015EB4C"
         },
         {
-          "symbol": "fn_8015EB4C",
+          "symbol": "PlaModelSetHat",
           "start": "0x8015EB4C",
           "end": "0x8015EC28"
         },
@@ -18611,7 +18611,7 @@
           "end": "0x8015EC74"
         },
         {
-          "symbol": "fn_8015EC74",
+          "symbol": "PlaModelSetGlasses",
           "start": "0x8015EC74",
           "end": "0x8015ED50"
         },
@@ -18621,37 +18621,37 @@
           "end": "0x8015ED9C"
         },
         {
-          "symbol": "fn_8015ED9C",
+          "symbol": "PlaModelSetJewel",
           "start": "0x8015ED9C",
           "end": "0x8015EE74"
         },
         {
-          "symbol": "fn_8015EE74",
+          "symbol": "PlaModelQueueBegin",
           "start": "0x8015EE74",
           "end": "0x8015EF10"
         },
         {
-          "symbol": "fn_8015EF10",
+          "symbol": "PlaModelQueueRead",
           "start": "0x8015EF10",
           "end": "0x8015F068"
         },
         {
-          "symbol": "fn_8015F068",
+          "symbol": "PlaModelQueueHair",
           "start": "0x8015F068",
           "end": "0x8015F124"
         },
         {
-          "symbol": "fn_8015F124",
+          "symbol": "PlaModelQueueHat",
           "start": "0x8015F124",
           "end": "0x8015F1D4"
         },
         {
-          "symbol": "fn_8015F1D4",
+          "symbol": "PlaModelQueueGlasses",
           "start": "0x8015F1D4",
           "end": "0x8015F298"
         },
         {
-          "symbol": "fn_8015F298",
+          "symbol": "PlaModelQueueJewel",
           "start": "0x8015F298",
           "end": "0x8015F35C"
         },
@@ -18666,17 +18666,17 @@
           "end": "0x8015F3FC"
         },
         {
-          "symbol": "fn_8015F3FC",
+          "symbol": "PlaModelResetFace",
           "start": "0x8015F3FC",
           "end": "0x8015F484"
         },
         {
-          "symbol": "fn_8015F484",
+          "symbol": "PlaModelSetSkeletons",
           "start": "0x8015F484",
           "end": "0x8015F5BC"
         },
         {
-          "symbol": "fn_8015F5BC",
+          "symbol": "PlaModelFindFace",
           "start": "0x8015F5BC",
           "end": "0x8015F638"
         },
@@ -18691,7 +18691,7 @@
           "end": "0x8015F82C"
         },
         {
-          "symbol": "fn_8015F82C",
+          "symbol": "PlaModelLoadFaceAsync",
           "start": "0x8015F82C",
           "end": "0x8015F958"
         },
@@ -19971,7 +19971,7 @@
           "end": "0x801533D4"
         },
         {
-          "symbol": "vfn_22__23MiniGameOpenFieldRulesCi",
+          "symbol": "GetStopCount__23MiniGameOpenFieldRulesCi",
           "start": "0x801533D4",
           "end": "0x80153414"
         },

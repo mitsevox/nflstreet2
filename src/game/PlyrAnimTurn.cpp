@@ -203,13 +203,13 @@ static float _StrippedGetHoldWeight(int index)
 }
 }
 
-extern "C" void fn_800D7A0C(PlyrInfo_t *p, int value)
+extern "C" void PlyrBallHandSet(PlyrInfo_t *p, int value)
 {
     p->mUnknown776 = value;
     p->mUnknown777 = value;
 }
 
-extern "C" void fn_800D7A18(PlyrInfo_t *p)
+extern "C" void PlyrBallHandKeepState(PlyrInfo_t *p)
 {
     p->mUnknown778Unsigned = AnimStGetCurrentState(p->mpUnknown792);
 }
@@ -293,7 +293,7 @@ extern "C" void PlyrAnimRampLevels(PlyrInfo_t *p, AnimStStateData_t *pBlock)
     }
 }
 
-extern "C" int fn_800D7E9C(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
+extern "C" int PlyrAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
                            PlyrInfo_t *p, unsigned int phase)
 {
     AnimStStateData_t *pBlock = AnimStGetStateData(p->mpUnknown792, key);
