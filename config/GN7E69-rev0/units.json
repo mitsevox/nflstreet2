@@ -3651,14 +3651,14 @@
     },
     {
       "source": "src/game/PlyrAnimTurn.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x800D760C-0x800D8140 (src/game/PlyrAnimTurn.cpp), its function, name and data rows and the linker rows of its four discarded file-static functions; linked with holdouts (owner ruling of 2026-11-20), the holdout PlyrAnimTurnPhase (0x800D7E9C) keeping its original bytes. Its .bss gPlyrAnimReplayStates/gPlyrAnimReplayAnims 0x803192BC-0x803192F4 is linked from the compiled object (data row).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x800D760C-0x800D8140 (src/game/PlyrAnimTurn.cpp), its function, name and data rows and the linker rows of its four discarded file-static functions; the whole file linked (its last holdout PlyrAnimTurnPhase (0x800D7E9C) exact since the close lanes of 2026-12-02). Its .bss gPlyrAnimReplayStates/gPlyrAnimReplayAnims 0x803192BC-0x803192F4 is linked from the compiled object (data row).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800D760C",
-          "end": "0x800D7E9C"
+          "end": "0x800D8140"
         },
         {
           "section": ".rodata",
@@ -3673,23 +3673,27 @@
           "end": "0x803192F4"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlyrAnimTurnPhase",
-            "evidence": "evidence.tsv source-form 0x800D7E9C-0x800D8140"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (round 2 lane 3 holdout table)"
-      },
       "link_roots": {
+        "symbols": [
+          "PlyrAnimReplayWrite",
+          "PlyrAnimReplayRead",
+          "PlyrAnimReplayRegister",
+          "PlyrBallHandUpdate",
+          "PlyrBallHandFromAnim",
+          "PlyrBallHandSet",
+          "PlyrBallHandKeepState",
+          "PlyrAnimTurnComputeStep",
+          "PlyrAnimTurnTowardCarrier",
+          "PlyrAnimRampLevels",
+          "PlyrAnimTurnPhase"
+        ],
         "discarded": [
           "_StrippedFramesToTime",
           "_StrippedPrintBlankName",
           "_StrippedCheckDownOpcodes",
           "_StrippedGetHoldWeight"
         ],
-        "evidence": "evidence.tsv linker rows 0x8029D678-0x8029D684, 0x8029D684-0x8029D6BC, 0x8029D6C8-0x8029D758 and 0x8029D75C-0x8029D77C: file-static functions SN linker discarded; only their pools and strings remain"
+        "evidence": "the eleven global functions of the file are its retention roots (each is placed in the target at its function row); evidence.tsv linker rows 0x8029D678-0x8029D684, 0x8029D684-0x8029D6BC, 0x8029D6C8-0x8029D758 and 0x8029D75C-0x8029D77C: file-static functions SN linker discarded; only their pools and strings remain"
       }
     },
     {
@@ -25418,12 +25422,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800DAEE4",
-          "end": "0x800DB688"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800DB7A4",
           "end": "0x800DCE2C"
         },
         {
@@ -25453,10 +25451,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "PlayerActionAnimTossUpdate",
-            "evidence": "evidence.tsv source-form 0x800DB688-0x800DB7A4"
-          },
           {
             "function": "PlayerActionAnimScoreReaction",
             "evidence": "evidence.tsv source-form 0x800DCE2C-0x800DD2E8"

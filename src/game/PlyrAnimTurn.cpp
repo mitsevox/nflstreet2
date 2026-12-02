@@ -321,7 +321,9 @@ extern "C" int PlyrAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short
             scale = lbl_803EAD08;
         }
         if (TurboTrySpend(p, 3, 1)) {
-            scale *= PlayerGetActionScale(pState->mUnknown5 == 3 ? 11 : 10, p);
+            unsigned char st = pState->mUnknown5;
+            if (st != 0) phase++; // FAKEMATCH: dead increment (phase is not read after the switch) keeps a block boundary after the state load, so the selection's li 10 stays after the compare and phase wins r31
+            scale *= PlayerGetActionScale(st == 3 ? 11 : 10, p);
         }
         pBlock->mUnknown8 = scale;
         for (int i = 0; i != 11; i++) {
@@ -330,9 +332,9 @@ extern "C" int PlyrAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short
         p->mpUnknown800[pBlock->mUnknown4Word].mUnknown2C = scale;
         AnimMomentumInit(&pBlock->mUnknown28, (AnimMomentumActor_t *)p, pBlock->mUnknown4Word);
         PlyrAnimTurnComputeStep(p, pBlock);
-        if (pState->mUnknown5 == 3) {
+        if (((State_800D7A4C *)&p->mUnknown336)->mUnknown5 == 3) {
             GameTipTrigger(6, ScrmGetDefenseTeam(), p);
-            if (pState->mUnknown5 == 3 && pBlock->mUnknownCHalf != 0) {
+            if (((State_800D7A4C *)&p->mUnknown336)->mUnknown5 == 3 && pBlock->mUnknownCHalf != 0) {
                 pBlock->mUnknownCHalf += 6;
             }
         }
