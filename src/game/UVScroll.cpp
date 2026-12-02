@@ -1,6 +1,6 @@
 /* Texture scrolling of world objects (UVs advanced per frame in float or
    fixed point) and the lighting set-up for dynamic objects. */
-#include "game/LightTracker.h"
+#include "game/UVScroll.h"
 #include "game/DynObjRender.h"
 
 #include <math.h>
@@ -12,41 +12,6 @@ int ReplayIsStepping(void *p);
 int ReplayIsShowing(void *p);
 int ReplayGetSpeed(void *p);
 }
-
-struct UVScrollUV {
-    float u;
-    float v;
-};
-
-struct UVScrollMesh {
-    UVScrollUV *mpUVs;
-    unsigned short mCount;
-};
-
-struct UVScrollFixedUV {
-    short u;
-    short v;
-};
-
-struct UVScrollFixedMesh {
-    UVScrollFixedUV *mpUVs;
-    unsigned short mCount;
-};
-
-/* Texture-scroll settings: frame lengths in seconds, then per-axis scroll
-   values whose meaning depends on the scroll type. */
-struct UVScrollState {
-    unsigned char mUnknown0[4];
-    float mDurations[11];
-    unsigned int mPeriodV;
-    unsigned int mPeriodU;
-    unsigned char mUnknown38[8];
-    unsigned int mFrame;
-    unsigned int mFrameCount;
-    float mTimer;
-    int mAxis;
-    int mType;
-};
 
 extern "C" {
 void UVScrollFloat(UVScrollMesh *pMesh, UVScrollState *pScroll)
@@ -114,12 +79,12 @@ void UVScrollFloat(UVScrollMesh *pMesh, UVScrollState *pScroll)
 
 /* Scroll texture coordinates in 1/4096 units. The V path repeatedly
    updates the first quad and carries its minima across iterations. */
-void UVScrollFixed(UVScrollFixedMesh *pMesh, UVScrollState *pScroll)
+void UVScrollFixed(UVScrollMesh *pMesh, UVScrollState *pScroll)
 {
     float step = 0.0f;
     int one = 0x1000;
     float minV = one * 2;
-    UVScrollFixedUV *uv = pMesh->mpUVs;
+    UVScrollFixedUV *uv = pMesh->mpFixedUVs;
     signed char corner = 0;
     float minU = minV;
     signed char corners[4];
