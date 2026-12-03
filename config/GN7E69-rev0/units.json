@@ -26059,19 +26059,13 @@
     },
     {
       "source": "src/engine/T3DB_Compiler.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/T3DB_Compiler.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/T3DB_Compiler.c and its function, name, compiler and source-form rows; all functions exact and linked (the last holdout _T3DBFillPartialTableColRefs exact in wave h7, 2026-12-03, natural form, source-form row); every data section the file compiles is linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801FC9D4",
-          "end": "0x801FFEE4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801FFFC4",
           "end": "0x802009B0"
         },
         {
@@ -26080,16 +26074,7 @@
           "start": "0x8039B43C",
           "end": "0x8039B48C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_T3DBFillPartialTableColRefs",
-            "evidence": "evidence.tsv source-form 0x801FFEE4-0x801FFFC4"
-          }
-        ],
-        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/T3DB_Compiler.c holds out _T3DBFillPartialTableColRefs (TDbSQLDestroyCursor and _T3DBParse_OrderBy are exact and linked; _T3DBParse_SubEquivalent is exact since wave m1 lane m1d, 2026-11-28)."
-      }
+      ]
     },
     {
       "source": "src/engine/t3db.c",
