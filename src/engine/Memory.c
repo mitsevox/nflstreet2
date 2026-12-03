@@ -41,7 +41,7 @@ static int _Mem_heapCreatedByLib = 0;
 static MemHeap_t *_Mem_pHeapList = 0;
 static MemHeap_t *_Mem_pHeapDefault = 0;
 static int _Mem_iHeapCount = 0;
-static void (*_Mem_HeapPrint)() = 0;
+static void (*_Mem_HeapPrint)(const char *pMessage) = 0;
 static unsigned short _Mem_uHeapDebug = 0;
 static unsigned char _Mem_uConsistCheck = 0;
 static unsigned char _Mem_uMemoryFill = 0x80;
@@ -49,7 +49,7 @@ static unsigned char _Mem_bForceLabel = 0;
 static unsigned int _Mem_uDebugOptions = 0;
 static unsigned char _Mem_bTimeStampIsCounter = 0;
 static int _Mem_uSerialCounter = 0;
-static void (*_Mem_CheckSentinelAll)(void) = 0;
+static void (*_Mem_CheckSentinelAll)(int ident) = 0;
 static int (*_Mem_CheckSentinel)(int a, void *pAddr) = 0;
 static int (*_Mem_HeapBreakdown)(int ident, int flags, const char *pMessage, int d) = 0;
 static MemHeapRange_t _Mem_pAddrToHeap[16];
@@ -603,203 +603,287 @@ static void _DebugSetup(MemDebugInfo_t *pInfo, const char *pFile, unsigned int l
     }
 }
 
-/* FAKEMATCH: _PrintInfo through MemDebugSetup below, and MemPrintStatistics at the end of the file, are
-   the heap printers and checkers that SN's linker strips from the game (nothing calls
-   MemDebugSetup, which installs them). Only their string literals and pKind survive, in
-   Memory.c's .rodata and .data; the bodies are rebuilt from those strings (no build keeps their
-   code) so the literals come out in the target's order. */
+/* The heap printers and checkers below (through MemDebugSetup), and the two statistics printers at the
+   end of the file, are the debug code SN's linker strips from the game: nothing calls MemDebugSetup,
+   which installs them, so only their string literals and pKind survive in Memory.c's .rodata and
+   .data. The bodies follow the NFL Street 2 Xbox prototype's (NFLBig.xbe); _PrintBlock's one
+   deviation is labeled FAKEMATCH where it stands. */
 static void _PrintInfo(MemHeap_t *pHeap)
 {
-    const char *pName;
-    char release[16];
-    int freeBytes;
+    char free[8];
+    char msg[256];
 
-    pName = pHeap->mName;
-    if (pName[0] == 0) {
-        pName = "???";
-    }
-    freeBytes = pHeap->mFreeBytes - pHeap->mDebugBytes;
-    if (freeBytes <= 0) {
-        strcpy(release, "0K");
+    if (pHeap->mUnk74 == 0x7FFFFFFF) {
+        strcpy(free, "???");
+    } else if (pHeap->mDebugBytes >= (unsigned int)pHeap->mUnk74) {
+        strcpy(free, "0K");
     } else {
-        sprintf(release, "%dK", freeBytes >> 10);
+        sprintf(free, "%dK", ((unsigned int)pHeap->mUnk74 - pHeap->mDebugBytes + 1023) >> 10);
     }
-    _Mem_HeapPrint("heap %d-%s (address/size=%08x/%08x)", pHeap->mId, pName, pHeap->mpStart,
-                   pHeap->mSize);
-    _Mem_HeapPrint("  blocks used/free=%d(%dpk)/%d(%dpk)", pHeap->mNumUsed, pHeap->mMaxUsed,
-                   pHeap->mNumFree, pHeap->mMaxFree);
-    _Mem_HeapPrint("  bytes used/free/peak=%dK/%dK/%dK", pHeap->mUsedBytes >> 10,
-                   pHeap->mFreeBytes >> 10, pHeap->mMaxUsedBytes >> 10);
-    _Mem_HeapPrint("  release used/free/peak=%dK/%s/%dK", (pHeap->mUsedBytes - pHeap->mDebugBytes) >> 10,
-                   release, (pHeap->mMaxUsedBytes - pHeap->mMaxDebugBytes) >> 10);
+    sprintf(msg, "heap %d-%s (address/size=%08x/%08x)", pHeap->mId, pHeap->mName, pHeap->mpStart,
+            pHeap->mSize);
+    _Mem_HeapPrint(msg);
+    sprintf(msg, "  blocks used/free=%d(%dpk)/%d(%dpk)", pHeap->mNumUsed, pHeap->mMaxUsed, pHeap->mNumFree,
+            pHeap->mMaxFree);
+    _Mem_HeapPrint(msg);
+    sprintf(msg, "  bytes used/free/peak=%dK/%dK/%dK", (pHeap->mUsedBytes + 1023) >> 10,
+            pHeap->mFreeBytes >> 10, (pHeap->mMaxUsedBytes + 1023) >> 10);
+    _Mem_HeapPrint(msg);
+    sprintf(msg, "  release used/free/peak=%dK/%s/%dK", (pHeap->mDebugBytes + 1023) >> 10, free,
+            (pHeap->mMaxDebugBytes + 1023) >> 10);
+    _Mem_HeapPrint(msg);
 }
 
-static void _PrintBlock(MemBlock_t *pBlock, int header)
+static void _PrintBlock(MemBlock_t *pBlock)
 {
     static char *pKind[] = { "FREE", "USED", "HEAD", "TAIL" };
     MemDebugInfo_t *pInfo;
-    int size;
+    char msg[256];
 
-    if (header) {
-        _Mem_HeapPrint("-header- --data--, --size--, kind, hid, aud, timestamp, -relsiz-, "
-                       "-----group-----, ----module-----, -caller-");
-    }
-    size = (char *)pBlock->mpTail - (char *)*pBlock->mpTail;
-    pInfo = 0;
-    if (pBlock->mOffset > 0x6B) {
-        pInfo = (MemDebugInfo_t *)((char *)pBlock - (pBlock->mOffset - 0xC));
-    }
-    if (pInfo == 0) {
-        _Mem_HeapPrint("%08x:%08x, %8d, %4s, %3d,", pBlock, pBlock + 1, size, pKind[pBlock->mState & 3],
-                       pBlock->mpHeap->mId);
-    } else {
-        _Mem_HeapPrint("%08x:%08x, %8d, %4s, %3d,  %c, %9d, %8d, %15s, %15s, %s ", pBlock, pBlock + 1,
-                       size, pKind[pBlock->mState & 3], pBlock->mpHeap->mId,
-                       pInfo->mGuard[0] == '*' ? ' ' : '!', pInfo->mSerial, pInfo->mSize, pInfo->mLabel,
-                       pInfo->mName, pInfo->mFile);
-    }
-}
-
-static void _PrintFree2(MemHeap_t *pHeap, MemNode_t *pNode)
-{
-    if (pNode == 0) {
+    if (pBlock == 0) {
+        sprintf(msg, "-header- --data--, --size--, kind, hid, aud, timestamp, -relsiz-, -----group-----, "
+                     "----module-----, -caller-");
+        _Mem_HeapPrint(msg);
         return;
     }
-    _PrintFree2(pHeap, pNode->mpLeft);
-    _Mem_HeapPrint("%08x:%08x, %06x, LIST, %8d,  %s, *", (char *)pNode - 0xC, pNode, pNode->mSize,
-                   pHeap->mId, pHeap->mName);
-    _PrintFree2(pHeap, pNode->mpRight);
+    if (pBlock->mOffset > 0x6B) {
+        pInfo = (MemDebugInfo_t *)((char *)pBlock - (pBlock->mOffset - 0xC));
+    } else {
+        pInfo = 0;
+    }
+    // FAKEMATCH: the Xbox body tests the debug-info case first; the GameCube .rodata holds the short
+    // format before the long one, so the branches are swapped here (same output for every block).
+    if (pInfo == 0 || pBlock->mState != 1) {
+        sprintf(msg, "%08x:%08x, %8d, %4s, %3d,", (char *)pBlock - (pBlock->mOffset - 0xC), pBlock + 1,
+                (char *)pBlock->mpTail - (char *)*pBlock->mpTail - 4, pKind[pBlock->mState],
+                pBlock->mpHeap->mId);
+    } else {
+        sprintf(msg, "%08x:%08x, %8d, %4s, %3d,  %c, %9d, %8d, %15s, %15s, %s ", pInfo, pBlock + 1,
+                (char *)pBlock->mpTail - (char *)*pBlock->mpTail - 4, pKind[pBlock->mState],
+                pBlock->mpHeap->mId, pInfo->mExtra != 0 ? 'Y' : 'N', pInfo->mSerial, pInfo->mSize,
+                pInfo->mName, pInfo->mLabel, pInfo->mFile);
+    }
+    _Mem_HeapPrint(msg);
 }
 
-static void _PrintFree(MemHeap_t *pHeap)
+static void _PrintFree2(MemNode_t *pNode, unsigned int depth)
 {
-    _PrintFree2(pHeap, pHeap->mRoot.mpLeft);
-    _PrintFree2(pHeap, pHeap->mRoot.mpRight);
+    MemBlock_t *pBlock = (MemBlock_t *)pNode - 1;
+    char indent[256];
+    char msg[256];
+
+    if (depth > 255) {
+        depth = 255;
+    }
+    indent[depth] = 0;
+    while (depth != 0) {
+        depth--;
+        indent[depth] = 0;
+    }
+    sprintf(msg, "%08x:%08x, %06x, LIST, %8d,  %s, *", (char *)pBlock - (pBlock->mOffset - 0xC), pNode,
+            pNode->mSize, (char *)pBlock->mpTail - (char *)*pBlock->mpTail - 4, indent);
+    _Mem_HeapPrint(msg);
 }
 
-static void _PrintDefault(void)
+static void _PrintFree(MemNode_t *pNode, int depth)
+{
+    if (pNode != 0) {
+        _PrintFree(pNode->mpRight, depth + 1);
+        _PrintFree2(pNode, depth);
+        _PrintFree(pNode->mpLeft, depth + 1);
+    }
+}
+
+static void _PrintDefault(const char *pMessage)
 {
 }
 
-static void _MemCheckSentinelAll(void)
+static void _MemCheckSentinelAll(int ident)
 {
-    MemHeap_t *pHeap;
+    MemHeap_t *pHeap = _FindHeapByIdent(ident);
     MemBlock_t *pBlock;
     MemNode_t *pNode;
-    char *pAddr;
-    int i;
+    char msg[256];
 
-    for (pHeap = _Mem_pHeapList; pHeap != 0; pHeap = pHeap->mpNext) {
-        if (pHeap->mpFuncs != 0) {
-            continue;
+    if (pHeap == 0 || pHeap->mpSelf != pHeap) {
+        return;
+    }
+    if (pHeap->mpFuncs != 0) {
+        pHeap->mpFuncs->mVerify(pHeap + 1);
+        return;
+    }
+    SysEnterCriticalSectionFunc(&_Mem_Crit);
+    for (pBlock = (MemBlock_t *)pHeap - 1; pBlock->mState != 3;
+         pBlock = (MemBlock_t *)((char *)pBlock->mpTail + 4 + *(short *)((char *)pBlock->mpTail + 4)) - 1) {
+        if (*pBlock->mpTail != &pBlock->mpTail) {
+            sprintf(msg, "MemCheckSentinelAll: block %08x has sentinel mismatch", pBlock);
+            if (_Mem_HeapBreakdown != 0) {
+                _Mem_HeapBreakdown(ident, 0x21, msg, 0);
+                if (_Mem_HeapBreakdown != 0) {
+                    _Mem_HeapBreakdown(ident, 0x20, 0, 0);
+                }
+            }
+            break;
         }
-        for (pAddr = pHeap->mpStart; pAddr < pHeap->mpEnd; pAddr = (char *)pBlock->mpTail + 4) {
-            pBlock = (MemBlock_t *)(pAddr + *(short *)pAddr - 0xC);
-            if (pBlock->mState == 0) {
-                pNode = (MemNode_t *)(pBlock + 1);
-                if (pNode->mSize != (char *)pBlock->mpTail - (char *)pNode) {
-                    _Mem_HeapPrint("MemCheckSentinelAll: block %08x has sentinel mismatch", pBlock);
-                }
-                continue;
+        if (pBlock->mOffset < 0xC || pBlock->mOffset > 0x200) {
+            sprintf(msg, "MemCheckSentinelAll: block %08x has invalid size (%d)", pBlock, pBlock->mOffset);
+            if (_Mem_HeapBreakdown != 0) {
+                _Mem_HeapBreakdown(ident, 0x21, msg, 0);
             }
-            if (pBlock->mOffset > 0x6B) {
-                MemDebugInfo_t *pInfo = (MemDebugInfo_t *)((char *)pBlock - (pBlock->mOffset - 0xC));
-
-                for (i = 0; i < 16; i++) {
-                    if (pInfo->mGuard[i] != '*') {
-                        _Mem_HeapPrint("MemCheckSentinelAll: block %08x has sentinel mismatch", pBlock);
-                        break;
-                    }
-                }
-            }
-            if ((char *)pBlock->mpTail < (char *)(pBlock + 1) || (char *)pBlock->mpTail >= pHeap->mpEnd) {
-                _Mem_HeapPrint("MemCheckSentinelAll: block %08x has invalid size (%d)", pBlock,
-                               (char *)pBlock->mpTail - (char *)(pBlock + 1));
+            break;
+        }
+        if (pBlock->mpHeap->mpSelf != pBlock->mpHeap) {
+            sprintf(msg, "MemCheckSentinelAll: block %08x has bad heap ref", pBlock);
+            MemHeapBreakdown(ident, 1, msg);
+            break;
+        }
+        if (pBlock->mState == 0) {
+            pNode = (MemNode_t *)(pBlock + 1);
+            if ((unsigned int)pNode->mSize < 16 || (unsigned int)pNode->mSize > pHeap->mSize
+                || (pNode->mSize & 3) != 0) {
+                sprintf(msg, "MemCheckSentinelAll: free block %08x has bad size", pBlock);
+                MemHeapBreakdown(ident, 1, msg);
                 break;
             }
-            if (pBlock->mpHeap != pHeap) {
-                _Mem_HeapPrint("MemCheckSentinelAll: block %08x has bad heap ref", pBlock);
+            if ((char *)pNode->mpParent < pHeap->mpStart || (char *)pNode->mpParent > pHeap->mpEnd
+                || ((unsigned int)pNode->mpParent & 15) != 0) {
+                sprintf(msg, "MemCheckSentinelAll: free block %08x has bad pParent", pBlock);
+                MemHeapBreakdown(ident, 1, msg);
+                break;
+            }
+            if (pNode->mpLeft != 0
+                && ((char *)pNode->mpLeft < pHeap->mpStart || (char *)pNode->mpLeft > pHeap->mpEnd
+                    || ((unsigned int)pNode->mpLeft & 15) != 0)) {
+                sprintf(msg, "MemCheckSentinelAll: free block %08x has bad pLess", pBlock);
+                MemHeapBreakdown(ident, 1, msg);
+                break;
+            }
+            if (pNode->mpRight != 0
+                && ((char *)pNode->mpRight < pHeap->mpStart || (char *)pNode->mpRight > pHeap->mpEnd
+                    || ((unsigned int)pNode->mpRight & 15) != 0)) {
+                sprintf(msg, "MemCheckSentinelAll: free block %08x has bad pMore", pBlock);
+                MemHeapBreakdown(ident, 1, msg);
+                break;
             }
         }
     }
-    for (pHeap = _Mem_pHeapList; pHeap != 0; pHeap = pHeap->mpNext) {
-        if (pHeap->mpFuncs != 0) {
-            continue;
-        }
-        for (pNode = pHeap->mRoot.mpRight; pNode != 0; pNode = pNode->mpRight) {
-            if (pNode->mSize < 0 || (char *)pNode + pNode->mSize > pHeap->mpEnd) {
-                _Mem_HeapPrint("MemCheckSentinelAll: free block %08x has bad size", pNode);
-            }
-            if (pNode->mpParent == 0 || (pNode->mpParent->mpLeft != pNode && pNode->mpParent->mpRight != pNode)) {
-                _Mem_HeapPrint("MemCheckSentinelAll: free block %08x has bad pParent", pNode);
-            }
-            if (pNode->mpLeft != 0 && pNode->mpLeft->mSize > pNode->mSize) {
-                _Mem_HeapPrint("MemCheckSentinelAll: free block %08x has bad pLess", pNode);
-            }
-            if (pNode->mpRight != 0 && pNode->mpRight->mSize < pNode->mSize) {
-                _Mem_HeapPrint("MemCheckSentinelAll: free block %08x has bad pMore", pNode);
-            }
-        }
-    }
+    SysExitCriticalSectionFunc(&_Mem_Crit);
 }
 
 static int _MemCheckSentinel(int a, void *pAddr)
 {
-    MemBlock_t *pBlock = (MemBlock_t *)pAddr - 1;
-    MemDebugInfo_t *pInfo;
-    int i;
+    MemHeap_t *pHeap = _FindHeapByAddr(pAddr);
+    MemBlock_t *pBlock;
 
-    if (pBlock->mOffset <= 0x6B) {
-        return 0;
-    }
-    pInfo = (MemDebugInfo_t *)((char *)pBlock - (pBlock->mOffset - 0xC));
-    for (i = 0; i < 16; i++) {
-        if (pInfo->mGuard[i] != '*') {
-            _Mem_HeapPrint("MemCheckSentinelAll: block %08x has sentinel mismatch", pBlock);
-            return -1;
+    if (pHeap != 0) {
+        if (pHeap->mpFuncs != 0) {
+            return pHeap->mpFuncs->mVerifyAddr(pHeap + 1, pAddr);
+        }
+        if (((unsigned int)pAddr & 15) == 0 && (char *)pAddr >= pHeap->mpStart && (char *)pAddr <= pHeap->mpEnd) {
+            SysEnterCriticalSectionFunc(&_Mem_Crit);
+            pBlock = (MemBlock_t *)pAddr - 1;
+            if (pBlock->mOffset >= 0xC && pBlock->mOffset <= 0x200 && pBlock->mpHeap == pHeap
+                && pHeap->mpSelf == pHeap && (char *)pBlock->mpTail >= pHeap->mpStart
+                && (char *)pBlock->mpTail <= pHeap->mpEnd && ((unsigned int)pBlock->mpTail & 3) == 0
+                && *pBlock->mpTail == &pBlock->mpTail) {
+                SysExitCriticalSectionFunc(&_Mem_Crit);
+                return 0;
+            }
+            SysExitCriticalSectionFunc(&_Mem_Crit);
         }
     }
-    return 0;
+    return 0x10009;
 }
 
 static int _MemHeapBreakdown(int ident, int flags, const char *pMessage, int size)
 {
     MemHeap_t *pHeap = _FindHeapByIdent(ident);
-    char *pAddr;
+    MemBlock_t *pBlock;
+    char msg[256];
 
-    if (pHeap == 0 || pHeap->mpFuncs != 0) {
-        return -1;
+    if ((flags & 0x20) && pMessage != 0 && *pMessage != 0) {
+        sprintf(msg, "MemHeapBreakdown: %s", pMessage);
+        _Mem_HeapPrint(msg);
     }
-    if (pMessage != 0) {
-        _Mem_HeapPrint("MemHeapBreakdown: %s", pMessage);
+    if (flags & 0x10) {
+        sprintf(msg, "memory.lib: pAlloc %d bytes failed: free list follows:", size);
+        _Mem_HeapPrint(msg);
     }
-    if (size != 0) {
-        _Mem_HeapPrint("memory.lib: pAlloc %d bytes failed: free list follows:", size);
-        _PrintFree(pHeap);
+    if (ident == -1) {
+        for (pHeap = _Mem_pHeapList; pHeap != 0; pHeap = pHeap->mpNext) {
+            if (_Mem_HeapBreakdown != 0) {
+                _Mem_HeapBreakdown(pHeap->mId, (unsigned char)flags | 0x20, 0, 0);
+            }
+        }
+        return 0;
+    }
+    if (pHeap == 0 || pHeap->mpSelf != pHeap) {
+        return 0;
+    }
+    if (flags == 0) {
+        flags = 7;
+    }
+    if (pHeap->mpFuncs != 0) {
+        pHeap->mpFuncs->mDisplay(pHeap + 1, flags);
         return 0;
     }
     _PrintInfo(pHeap);
-    if (flags & 0x20) {
-        for (pAddr = pHeap->mpStart; pAddr < pHeap->mpEnd;) {
-            MemBlock_t *pBlock = (MemBlock_t *)(pAddr + *(short *)pAddr - 0xC);
-
-            _PrintBlock(pBlock, pAddr == pHeap->mpStart);
-            pAddr = (char *)pBlock->mpTail + 4;
+    if (flags & 0x45) {
+        _PrintBlock(0);
+        for (pBlock = (MemBlock_t *)pHeap - 1;;
+             pBlock = (MemBlock_t *)((char *)pBlock->mpTail + 4 + *(short *)((char *)pBlock->mpTail + 4)) - 1) {
+            if (!(flags & 0x40) || (unsigned int)((char *)pBlock->mpTail - (char *)*pBlock->mpTail - 4) >= 0x8000) {
+                _PrintBlock(pBlock);
+            }
+            if (pBlock->mState == 3) {
+                break;
+            }
         }
     }
+    if (flags & 2) {
+        _PrintFree(pHeap->mRoot.mpRight, 0);
+    }
+    _Mem_HeapPrint(0);
     return 0;
 }
 
-void MemDebugSetup(int debug, int fill, void (*pPrint)())
+void MemDebugSetup(unsigned int flags, void (*pPrint)(const char *pMessage))
 {
-    _Mem_uHeapDebug = debug;
-    _Mem_uMemoryFill = fill;
+    unsigned int options = _Mem_uDebugOptions;
+
+    if (flags & 1) {
+        _Mem_uMemoryFill = 0xCC;
+        options |= 1;
+    }
+    if (flags & 2) {
+        _Mem_uHeapDebug = 0x60;
+        options |= 2;
+    }
+    if (flags & 4) {
+        _Mem_uConsistCheck = 1;
+        options |= 4;
+    }
     if (pPrint != 0) {
         _Mem_HeapPrint = pPrint;
     }
-    _Mem_CheckSentinelAll = _MemCheckSentinelAll;
-    _Mem_CheckSentinel = _MemCheckSentinel;
-    _Mem_HeapBreakdown = _MemHeapBreakdown;
+    if (flags & 8) {
+        _Mem_CheckSentinelAll = _MemCheckSentinelAll;
+        _Mem_CheckSentinel = _MemCheckSentinel;
+        options |= 8;
+    } else {
+        _Mem_CheckSentinelAll = 0;
+        _Mem_CheckSentinel = 0;
+        options &= ~8;
+    }
+    if (flags & 0x10) {
+        options |= 0x10;
+        _Mem_HeapBreakdown = _MemHeapBreakdown;
+    }
+    if (flags & 0x20) {
+        options |= 0x20;
+        _Mem_bForceLabel = 1;
+    }
+    _Mem_uDebugOptions = options;
 }
 
 int MemInit(MemInitParams_t *pParams)
@@ -1034,7 +1118,7 @@ int MemShutdownHeap(int ident)
 void MemCheckSentinelAll(int ident)
 {
     if (_Mem_CheckSentinelAll != 0) {
-        _Mem_CheckSentinelAll();
+        _Mem_CheckSentinelAll(ident);
     }
 }
 
@@ -1509,80 +1593,122 @@ void MemGetGroupLabelByAddr(void *pAddr, char *pOut, int size)
     }
 }
 
-void MemPrintStatistics(int ident, const char *pMessage)
+void MemPrintHeapStatistics(int ident, const char *pMessage)
 {
-    MemHeap_t *pHeap = _FindHeapByIdent(ident);
-    const char *apGroup[32];
-    int aGroupBytes[32];
-    int aGroupPeak[32];
-    int numGroups;
+    MemHeap_t *pHeap;
+    char msg[256];
+
+    if (pMessage != 0 && *pMessage != 0) {
+        _Mem_HeapPrint("--------------------------------------------------------------------------");
+        sprintf(msg, "MEMORY.LIB: %s", pMessage);
+        _Mem_HeapPrint(msg);
+        _Mem_HeapPrint("--------------------------------------------------------------------------");
+    }
+    for (pHeap = _Mem_pHeapList; pHeap != 0; pHeap = pHeap->mpNext) {
+        if (ident != -1 && ident != pHeap->mId) {
+            continue;
+        }
+        _Mem_HeapPrint("--------------------------------------------------------------------------");
+        sprintf(msg, "MEMORY.LIB: Memory statistics of Memory Heap %d", pHeap->mId);
+        _Mem_HeapPrint(msg);
+        _Mem_HeapPrint("--------------------------------------------------------------------------");
+        _Mem_HeapPrint("\n");
+        _Mem_HeapPrint("Statistic              Value             ");
+        _Mem_HeapPrint("--------------------   ------------------");
+        sprintf(msg, "Min Free Memory        %-8d  ", pHeap->mSize - pHeap->mMaxUsedBytes);
+        _Mem_HeapPrint(msg);
+        sprintf(msg, "Max Used Memory        %-8d  ", pHeap->mMaxUsedBytes);
+        _Mem_HeapPrint(msg);
+        sprintf(msg, "Min Largest Block      %-8d  ", pHeap->mMinLargestFree);
+        _Mem_HeapPrint(msg);
+        sprintf(msg, "Min Free Blocks        %-8d  ", pHeap->mMaxFree);
+        _Mem_HeapPrint(msg);
+        sprintf(msg, "Max Used Blocks        %-8d  ", pHeap->mMaxUsed);
+        _Mem_HeapPrint(msg);
+        sprintf(msg, "Max Total Blocks       %-8d  ", pHeap->mMaxFree + pHeap->mMaxUsed);
+        _Mem_HeapPrint(msg);
+        sprintf(msg, "Num Allocations        %-8d  ", pHeap->mAllocCount);
+        _Mem_HeapPrint(msg);
+        sprintf(msg, "Num Frees              %-8d  ", pHeap->mFreeCount);
+        _Mem_HeapPrint(msg);
+        _Mem_HeapPrint("\n\n");
+    }
+}
+
+void MemPrintGroupStatistics(int ident, const char *pMessage)
+{
+    MemHeap_t *pHeap;
+    MemBlock_t *pBlock;
+    MemDebugInfo_t *pInfo;
+    char msg[256];
+    char aGroup[128][16];
+    int aGroupBytes[128];
     int total;
+    int size;
     int i;
-    char *pAddr;
+    char overflow = 0;
 
-    if (pHeap == 0) {
-        return;
+    if (pMessage != 0 && *pMessage != 0) {
+        _Mem_HeapPrint("--------------------------------------------------------------------------");
+        sprintf(msg, "MEMORY.LIB: %s", pMessage);
+        _Mem_HeapPrint(msg);
+        _Mem_HeapPrint("--------------------------------------------------------------------------");
     }
-    _Mem_HeapPrint("--------------------------------------------------------------------------");
-    if (pMessage != 0) {
-        _Mem_HeapPrint("MEMORY.LIB: %s", pMessage);
-    }
-    _Mem_HeapPrint("MEMORY.LIB: Memory statistics of Memory Heap %d", pHeap->mId);
-    _Mem_HeapPrint("\n");
-    _Mem_HeapPrint("Statistic              Value             ");
-    _Mem_HeapPrint("--------------------   ------------------");
-    _Mem_HeapPrint("Min Free Memory        %-8d  ", pHeap->mSize - pHeap->mMaxUsedBytes);
-    _Mem_HeapPrint("Max Used Memory        %-8d  ", pHeap->mMaxUsedBytes);
-    _Mem_HeapPrint("Min Largest Block      %-8d  ", pHeap->mMinLargestFree);
-    _Mem_HeapPrint("Min Free Blocks        %-8d  ", pHeap->mNumFree);
-    _Mem_HeapPrint("Max Used Blocks        %-8d  ", pHeap->mMaxUsed);
-    _Mem_HeapPrint("Max Total Blocks       %-8d  ", pHeap->mMaxUsed + pHeap->mMaxFree);
-    _Mem_HeapPrint("Num Allocations        %-8d  ", pHeap->mAllocCount);
-    _Mem_HeapPrint("Num Frees              %-8d  ", pHeap->mFreeCount);
-    _Mem_HeapPrint("\n\n");
-    if (pHeap->mpFuncs != 0) {
-        return;
-    }
-    _Mem_HeapPrint("MEMORY.LIB: Group memory statistics of Memory Heap %d", pHeap->mId);
-    numGroups = 0;
-    for (pAddr = pHeap->mpStart; pAddr < pHeap->mpEnd;) {
-        MemBlock_t *pBlock = (MemBlock_t *)(pAddr + *(short *)pAddr - 0xC);
-
-        if (pBlock->mState == 1 && pBlock->mOffset > 0x6B) {
-            MemDebugInfo_t *pInfo = (MemDebugInfo_t *)((char *)pBlock - (pBlock->mOffset - 0xC));
-
-            for (i = 0; i < numGroups; i++) {
-                if (strcmp(apGroup[i], pInfo->mLabel) == 0) {
+    for (pHeap = _Mem_pHeapList; pHeap != 0; pHeap = pHeap->mpNext) {
+        if (ident != -1 && ident != pHeap->mId) {
+            continue;
+        }
+        _Mem_HeapPrint("--------------------------------------------------------------------------");
+        sprintf(msg, "MEMORY.LIB: Group memory statistics of Memory Heap %d", pHeap->mId);
+        _Mem_HeapPrint(msg);
+        _Mem_HeapPrint("--------------------------------------------------------------------------");
+        _Mem_HeapPrint("\n");
+        memset(aGroupBytes, 0, sizeof(aGroupBytes));
+        for (i = 0; i < 128; i++) {
+            aGroup[i][0] = (char)0xFF;
+            aGroup[i][1] = 0;
+        }
+        total = 0;
+        for (pBlock = (MemBlock_t *)pHeap - 1; pBlock->mState != 3;
+             pBlock = (MemBlock_t *)((char *)pBlock->mpTail + 4 + *(short *)((char *)pBlock->mpTail + 4)) - 1) {
+            if (pBlock->mOffset > 0x6B) {
+                pInfo = (MemDebugInfo_t *)((char *)pBlock - (pBlock->mOffset - 0xC));
+            } else {
+                pInfo = 0;
+            }
+            if (pInfo == 0 || pBlock->mState != 1) {
+                continue;
+            }
+            for (i = 0; i < 128; i++) {
+                if (strcmp(aGroup[i], pInfo->mName) == 0) {
+                    break;
+                }
+                if (aGroup[i][0] == (char)0xFF) {
+                    strcpy(aGroup[i], pInfo->mName);
                     break;
                 }
             }
-            if (i == numGroups) {
-                if (numGroups == 32) {
-                    _Mem_HeapPrint("!!Warning: MEM_MAX_NUM_GROUPS=%d groups exceeded; Results inaccurate", 32);
-                    break;
-                }
-                apGroup[i] = pInfo->mLabel;
-                aGroupBytes[i] = 0;
-                aGroupPeak[i] = 0;
-                numGroups++;
+            if (i >= 128) {
+                overflow = 1;
+                continue;
             }
-            aGroupBytes[i] += pInfo->mSize;
-            if (pInfo->mSize > aGroupPeak[i]) {
-                aGroupPeak[i] = pInfo->mSize;
-            }
+            size = (char *)pBlock->mpTail - (char *)*pBlock->mpTail - 4;
+            aGroupBytes[i] += size;
+            total += size;
         }
-        pAddr = (char *)pBlock->mpTail + 4;
-    }
-    _Mem_HeapPrint("Group               Usage             ");
-    _Mem_HeapPrint("------------------  ------------------");
-    total = 0;
-    for (i = 0; i < numGroups; i++) {
-        if (aGroupPeak[i] == aGroupBytes[i]) {
-            _Mem_HeapPrint("%18s  %dK", apGroup[i], aGroupBytes[i] >> 10);
-        } else {
-            _Mem_HeapPrint("%18s  %dK / %dK", apGroup[i], aGroupBytes[i] >> 10, aGroupPeak[i] >> 10);
+        if (overflow) {
+            sprintf(msg, "!!Warning: MEM_MAX_NUM_GROUPS=%d groups exceeded; Results inaccurate", 128);
+            _Mem_HeapPrint(msg);
         }
-        total += aGroupBytes[i];
+        _Mem_HeapPrint("Group               Usage             ");
+        _Mem_HeapPrint("------------------  ------------------");
+        for (i = 0; i < 128 && aGroup[i][0] != (char)0xFF; i++) {
+            sprintf(msg, "%18s  %dK", aGroup[i], (aGroupBytes[i] + 1023) / 1024);
+            _Mem_HeapPrint(msg);
+        }
+        _Mem_HeapPrint("------------------  ------------------");
+        sprintf(msg, "%18s  %dK / %dK", "Total", (total + 1023) / 1024, (pHeap->mSize + 1023) >> 10);
+        _Mem_HeapPrint(msg);
+        _Mem_HeapPrint("\n\n");
     }
-    _Mem_HeapPrint("%18s  %dK", "Total", total >> 10);
 }

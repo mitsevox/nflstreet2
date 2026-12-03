@@ -1324,7 +1324,7 @@
       ],
       "link_roots": {
         "symbols": ["MemInit", "MemShutdown", "MemInitHeap", "MemCustomHeap", "MemShutdownHeap", "MemCheckSentinelAll", "MemHeapBreakdown", "MemHeapActive", "MemFindUnusedHeap", "MemSetDefaultHeap", "MemGetDefaultHeap", "MemGetHeapStart", "MemGetLargestFree", "MemCheckSentinel", "MemAllocMem", "MemHAllocMem", "MemFree", "MemHReallocMem", "MemReallocMem", "MemGetSizeByAddr", "MemCopy", "MemSetGroupLabel", "MemPushGroupLabel", "MemPopGroupLabel", "MemGetGroupLabelByAddr"],
-        "discarded": ["_PrintInfo", "_PrintBlock", "_PrintFree2", "_PrintFree", "_MemCheckSentinelAll", "_MemCheckSentinel", "_MemHeapBreakdown", "MemDebugSetup", "MemPrintStatistics"],
+        "discarded": ["_PrintInfo", "_PrintBlock", "_PrintFree2", "_PrintFree", "_MemCheckSentinelAll", "_MemCheckSentinel", "_MemHeapBreakdown", "MemDebugSetup", "MemPrintHeapStatistics", "MemPrintGroupStatistics"],
         "evidence": "evidence.tsv linker row Memory.c stripped heap printers and checkers"
       },
       "storage": [
