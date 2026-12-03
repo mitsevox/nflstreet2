@@ -665,14 +665,6 @@
       "address": "0x802796DC",
       "evidence": "evidence.tsv function and name rows for 0x802796DC (SNDI_validrendermode, srender.c, registered in comparisons.json, original bytes linked); called by SNDPKTPLAY_start (spktplay.c, linked)."
     },
-    "SNDPLATFORM_outputcaps": {
-      "address": "0x802733A0",
-      "evidence": "evidence.tsv function and name rows for 0x802733A0 (SNDPLATFORM_outputcaps, a registered holdout of src/engine/snddrv.c, original bytes linked); called by name from src/engine/ssysinit.c (n1e naming wave)."
-    },
-    "SNDPLATFORM_init": {
-      "address": "0x80273648",
-      "evidence": "evidence.tsv function and name rows for 0x80273648 (SNDPLATFORM_init, a registered holdout of src/engine/snddrv.c, original bytes linked); called by name from src/engine/ssysinit.c (n1e naming wave)."
-    },
     "STREAM_kill": {
       "address": "0x801F7208",
       "evidence": "evidence.tsv function and name rows for 0x801F7208 (STREAM_kill, a registered holdout of src/engine/stream.c, original bytes linked); called by name from src/engine/sst.c (n1e naming wave)."
@@ -25228,20 +25220,14 @@
     },
     {
       "source": "src/engine/saems.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x80266E88-0x802697D8 (src/engine/saems.c, NASCAR 2005 saems.c), its function, name and data rows (.rodata 0x802B77C8-0x802B78A0, .data 0x802FFB3C-0x802FFC90) and the sound_cxx compiler row; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): 71 of 74 functions exact, the 3 holdouts keep the original bytes and stay registered partials; the whole .rodata and .data are linked.",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x80266E88-0x802697D8 (src/engine/saems.c, NASCAR 2005 saems.c), its function, name and data rows (.rodata 0x802B77C8-0x802B78A0, .data 0x802FFB3C-0x802FFC90) and the sound_cxx compiler row; all 74 functions exact and the whole file linked (the last holdouts, SNDAEMSI_resolvemodulebank and UpdateControlClass, made exact in wave h6 lane h6f, 2026-12-03); the whole .rodata and .data are linked.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80266E88",
-          "end": "0x802671D0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8026739C",
-          "end": "0x802694AC"
+          "end": "0x802697D8"
         },
         {
           "section": ".rodata",
@@ -25255,20 +25241,7 @@
           "start": "0x802FFB3C",
           "end": "0x802FFC90"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "UpdateControlClass",
-            "evidence": "evidence.tsv source-form 0x802671D0-0x8026739C"
-          },
-          {
-            "function": "SNDAEMSI_resolvemodulebank",
-            "evidence": "evidence.tsv source-form 0x802694AC-0x802697D8"
-          }
-        ],
-        "evidence": "merge notes of the e2a pull request: src/engine/saems.c holds out UpdateControlClass and SNDAEMSI_resolvemodulebank (SNDAEMSI_updateoscillator made exact in wave g1 lane g1d, 2026-12-01; lane 8 merge notes, 2026-11-27: UpdateCallFunction, SNDAEMSI_updateenvelope, SNDAEMSI_updatetable, SNDAEMSI_playerupdatebank, SNDAEMSI_updateplayer and SNDAEMSI_updateramp made exact; round 5 lane 5 merge notes, 2026-11-27: SNDAEMSI_updatedestroy, SNDAEMSI_CreateModuleInstance and SNDAEMS_removemodulebank made exact); their HOLDOUT: source-form rows in evidence.tsv list the forms tried and the cause."
-      }
+      ]
     },
     {
       "source": "src/engine/saemsamb.c",
@@ -25771,25 +25744,13 @@
     },
     {
       "source": "src/engine/snddrv.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x8027257C-0x802753F0 (src/engine/snddrv.c), its compiler rows and the data rows of its data sections (.rodata; .data 0x80300850-0x8030085C everyother, curTick, araminited and .bss 0x803A8D40-0x803B4E20 ptr and the driver state snddrv, da1a and p1a; their data rows); linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): the 2 non-exact functions keep the original bytes and stay registered partials in comparisons.json (iSNDserve exact since wave m1 lane m1c).",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x8027257C-0x802753F0 (src/engine/snddrv.c), its compiler rows and the data rows of its data sections (.rodata; .data 0x80300850-0x8030085C everyother, curTick, araminited and .bss 0x803A8D40-0x803B4E20 ptr and the driver state snddrv, da1a and p1a; their data rows); every function exact and the whole file linked (iSNDserve exact since wave m1 lane m1c; SNDPLATFORM_outputcaps and SNDPLATFORM_init, the last holdouts, since wave h6 lane h6f, 2026-12-03).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8027257C",
-          "end": "0x802733A0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80273458",
-          "end": "0x80273648"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80273960",
           "end": "0x802753F0"
         },
         {
@@ -25810,20 +25771,7 @@
           "start": "0x803A8D40",
           "end": "0x803B4E20"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SNDPLATFORM_outputcaps",
-            "evidence": "evidence.tsv source-form 0x802733A0-0x80273458"
-          },
-          {
-            "function": "SNDPLATFORM_init",
-            "evidence": "evidence.tsv source-form 0x80273648-0x80273960"
-          }
-        ],
-        "evidence": "merge notes of the x1 wave (lane x1d) holdouts table; each HOLDOUT: row lists the forms tried and the RTL-dump finding."
-      }
+      ]
     },
     {
       "source": "src/game/StoryEvents.cpp",
@@ -28076,18 +28024,12 @@
     {
       "source": "src/engine/particleLib.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row0x801DD498-0x801DFE0C (provisional sibling-supported particleLib.c); all45 functions reconstructed, whole native data placed, five documented HOLDOUT source-form rows kept original function bytes; round 5 lane 3 (2026-11-27) made _sumGasMotionForces, ParticleLibInit and ParticleObjInitState exact and linked them, two holdouts remain.",
+      "evidence": "evidence.tsv unit row0x801DD498-0x801DFE0C (provisional sibling-supported particleLib.c); all45 functions reconstructed, whole native data placed, five documented HOLDOUT source-form rows kept original function bytes; round 5 lane 3 (2026-11-27) made _sumGasMotionForces, ParticleLibInit and ParticleObjInitState exact and linked them; wave h6 lane h6f (2026-12-03) made _particleIntegrateTimestep exact; one holdout remains (ParticleLibShutdown).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801DD498",
-          "end": "0x801DDFB0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801DE010",
           "end": "0x801DE410"
         },
         {
@@ -28130,15 +28072,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "_particleIntegrateTimestep",
-            "evidence": "evidence.tsv source-form 0x801DDFB0-0x801DE010"
-          },
-          {
             "function": "ParticleLibShutdown",
             "evidence": "evidence.tsv source-form 0x801DE410-0x801DE4F8"
           }
         ],
-        "evidence": "PR1445 merge notes: five measured partials in particleLib.c, each retained in comparisons.json and tracked by a HOLDOUT row; owner holdouts ruling2026-11-20 (round 5 lane 3 merge notes, 2026-11-27: _sumGasMotionForces, ParticleLibInit and ParticleObjInitState made exact)."
+        "evidence": "PR1445 merge notes: five measured partials in particleLib.c, each retained in comparisons.json and tracked by a HOLDOUT row; owner holdouts ruling2026-11-20 (round 5 lane 3 merge notes, 2026-11-27: _sumGasMotionForces, ParticleLibInit and ParticleObjInitState made exact; wave h6 lane h6f, 2026-12-03: _particleIntegrateTimestep made exact)."
       },
       "link_roots": {
         "discarded": [

@@ -404,13 +404,19 @@ static void _updateParticles(ParticleSysObj_t *pObj, float dt)
 static void _particleIntegrateTimestep(ParticleSysObj_t *pObj, PsysParticle_t *pParticle, float dt)
 {
     float scale = pObj->mUnknown2B0 * dt;
+    float vx = pParticle->mVel.x + pParticle->mForce.x * scale;
+    float vy = pParticle->mVel.y + pParticle->mForce.y * scale;
+    float vz = pParticle->mVel.z + pParticle->mForce.z * scale;
+    float px = vx * dt + pParticle->mPrevPos.x;
+    float py = vy * dt + pParticle->mPrevPos.y;
+    float pz = vz * dt + pParticle->mPrevPos.z;
 
-    pParticle->mVel.x += pParticle->mForce.x * scale;
-    pParticle->mVel.y += pParticle->mForce.y * scale;
-    pParticle->mVel.z += pParticle->mForce.z * scale;
-    pParticle->mPos.x = pParticle->mVel.x * dt + pParticle->mPrevPos.x;
-    pParticle->mPos.y = pParticle->mVel.y * dt + pParticle->mPrevPos.y;
-    pParticle->mPos.z = pParticle->mVel.z * dt + pParticle->mPrevPos.z;
+    pParticle->mVel.x = vx;
+    pParticle->mVel.y = vy;
+    pParticle->mVel.z = vz;
+    pParticle->mPos.x = px;
+    pParticle->mPos.y = py;
+    pParticle->mPos.z = pz;
 }
 
 static void _sumParticleForces(ParticleSysObj_t *pObj)
@@ -552,6 +558,7 @@ static inline void _ParticleCopyVec3(Vector3_t *pDst, Vector3_t *pSrc)
 void ParticleLibShutdown(void)
 {
     ParticleLibState_t *pState = &partLibState;
+    int zero;
 
     _ParticlePoolShutdown();
     ParticleLibShutdownCustomBehavior();
@@ -562,10 +569,14 @@ void ParticleLibShutdown(void)
         MemShutdownHeap(pState->mHeap);
     }
     pState->mUnknown64 = 0;
-    pState->mUnknown00 = 0;
+    // FAKEMATCH: holdout draft only: the first two zeros through a local that is then
+    // redefined (dead store), so the later zeros take a new register; values unchanged.
+    zero = 0;
+    pState->mUnknown00 = zero;
     pState->mUnknown74 = 0.0f;
+    pState->mUnknown1C = zero;
+    zero = 1;
     _ParticleCopyVec3(&pState->mUnknown78, &gGravNorm);
-    pState->mHeap = 0;
     pState->mUnknown68 = 0;
     pState->mpUnknown04 = 0;
     pState->mpUnknown08 = 0;
@@ -574,7 +585,7 @@ void ParticleLibShutdown(void)
     pState->mUnknown62 = 0;
     pState->mpRandom = 0;
     pState->mUnknown84 = 0;
-    pState->mUnknown1C = 0;
+    pState->mHeap = 0;
     pState->mUnknown18 = 0;
     MatPush();
     MatMakeUnit();
