@@ -404,13 +404,19 @@ static void _updateParticles(ParticleSysObj_t *pObj, float dt)
 static void _particleIntegrateTimestep(ParticleSysObj_t *pObj, PsysParticle_t *pParticle, float dt)
 {
     float scale = pObj->mUnknown2B0 * dt;
+    float vx = pParticle->mVel.x + pParticle->mForce.x * scale;
+    float vy = pParticle->mVel.y + pParticle->mForce.y * scale;
+    float vz = pParticle->mVel.z + pParticle->mForce.z * scale;
+    float px = vx * dt + pParticle->mPrevPos.x;
+    float py = vy * dt + pParticle->mPrevPos.y;
+    float pz = vz * dt + pParticle->mPrevPos.z;
 
-    pParticle->mVel.x += pParticle->mForce.x * scale;
-    pParticle->mVel.y += pParticle->mForce.y * scale;
-    pParticle->mVel.z += pParticle->mForce.z * scale;
-    pParticle->mPos.x = pParticle->mVel.x * dt + pParticle->mPrevPos.x;
-    pParticle->mPos.y = pParticle->mVel.y * dt + pParticle->mPrevPos.y;
-    pParticle->mPos.z = pParticle->mVel.z * dt + pParticle->mPrevPos.z;
+    pParticle->mVel.x = vx;
+    pParticle->mVel.y = vy;
+    pParticle->mVel.z = vz;
+    pParticle->mPos.x = px;
+    pParticle->mPos.y = py;
+    pParticle->mPos.z = pz;
 }
 
 static void _sumParticleForces(ParticleSysObj_t *pObj)
