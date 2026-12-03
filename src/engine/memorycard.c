@@ -886,10 +886,13 @@ static int _MemCAsyncWrite(int handle, char *pBuffer, int length)
         _MemCOp.mTransferred += count;
         _MemCOp.mCacheDirty = 1;
         if (_MemCOp.mCachePos < _MemCOp.mChunkSize) {
-            _MemCOp.mBusy = 0;
-            _MemCOp.mHandle = handle;
-            _MemCOp.mState = 21;
-            _MemCOp.mResult = 0;
+            // FAKEMATCH: (holdout draft) the empty do-while(0) only raises the loop-weighted refs of handle (r27, as the target)
+            do {
+                _MemCOp.mBusy = 0;
+                _MemCOp.mHandle = handle;
+                _MemCOp.mState = 21;
+                _MemCOp.mResult = 0;
+            } while (0);
             return 0;
         }
         _MemCOp.mResult = -99;
