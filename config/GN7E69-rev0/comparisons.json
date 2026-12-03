@@ -9295,152 +9295,6 @@
       ]
     },
     {
-      "source": "src/game/StoreDb.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit/source-form/type/data rows for 80086C10\u201380087BE4 and existing exact function extents. Complete twenty-two-body comparison scope; original bytes remain linked. The native readonly section lacks the unidentified 52-byte query literal at 80294C1C, so the full original readonly extent remains a partial comparison without patched symbol offsets. Original unit edges and names are unresolved.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80086C10",
-          "end": "0x80087BE4"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x80294B38",
-          "end": "0x80294F0C"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802D6B8C",
-          "end": "0x802D6BD8"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EA808",
-          "end": "0x803EA80C"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "StoreTeamAddPlayer",
-          "start": "0x80086C10",
-          "end": "0x80086CE8"
-        },
-        {
-          "symbol": "StoreGetCategory",
-          "start": "0x80086CE8",
-          "end": "0x80086D0C"
-        },
-        {
-          "symbol": "StoreGetItem",
-          "start": "0x80086D0C",
-          "end": "0x80087128"
-        },
-        {
-          "symbol": "StoreCountItems",
-          "start": "0x80087128",
-          "end": "0x800872E8"
-        },
-        {
-          "symbol": "StoreGetItemCount",
-          "start": "0x800872E8",
-          "end": "0x8008731C"
-        },
-        {
-          "symbol": "StoreGetItemByRow",
-          "start": "0x8008731C",
-          "end": "0x8008736C"
-        },
-        {
-          "symbol": "StoreIsItemLocked",
-          "start": "0x8008736C",
-          "end": "0x80087460"
-        },
-        {
-          "symbol": "StoreIsItemNew",
-          "start": "0x80087460",
-          "end": "0x8008754C"
-        },
-        {
-          "symbol": "StoreClearItemNew",
-          "start": "0x8008754C",
-          "end": "0x80087600"
-        },
-        {
-          "symbol": "StoreUnlockItem",
-          "start": "0x80087600",
-          "end": "0x800876C0"
-        },
-        {
-          "symbol": "StoreClose",
-          "start": "0x800876C0",
-          "end": "0x80087704"
-        },
-        {
-          "symbol": "StoreOpen",
-          "start": "0x80087704",
-          "end": "0x8008775C"
-        },
-        {
-          "symbol": "StoreTeamCreate",
-          "start": "0x8008775C",
-          "end": "0x80087880"
-        },
-        {
-          "symbol": "StoreTeamDelete",
-          "start": "0x80087880",
-          "end": "0x800878D8"
-        },
-        {
-          "symbol": "StoreGetRowItemId",
-          "start": "0x800878D8",
-          "end": "0x80087938"
-        },
-        {
-          "symbol": "StoreFindUnlockedRow",
-          "start": "0x80087938",
-          "end": "0x800879E8"
-        },
-        {
-          "symbol": "StoreIsRowItemNew",
-          "start": "0x800879E8",
-          "end": "0x80087A30"
-        },
-        {
-          "symbol": "StoreClearRowItemNew",
-          "start": "0x80087A30",
-          "end": "0x80087A78"
-        },
-        {
-          "symbol": "StoreGetUnlockedOrdinal",
-          "start": "0x80087A78",
-          "end": "0x80087B00"
-        },
-        {
-          "symbol": "StoreCountUnlocked",
-          "start": "0x80087B00",
-          "end": "0x80087B5C"
-        },
-        {
-          "symbol": "StoreTattooLocationToKind",
-          "start": "0x80087B5C",
-          "end": "0x80087BA0"
-        },
-        {
-          "symbol": "StoreGetTattooLocation",
-          "start": "0x80087BA0",
-          "end": "0x80087BE4"
-        }
-      ],
-      "discarded": [
-        "_StoreGetStringById"
-      ]
-    },
-    {
       "source": "src/dolphin/gx/GXPerf.c",
       "profile": "dolphin_release",
       "evidence": "Private complete genuine bodies under ordinary approved profile, original scheduling controls preserved reference-only and explicitly omitted here; no forced matching.",
@@ -20269,7 +20123,7 @@
     {
       "source": "src/Common/UIStudio/UISStack.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit, compiler and function rows 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c); the file is linked with holdouts (units.json) and these comparisons register the holdouts UISStackProcess as partials (HOLDOUT source-form rows) and keep the exact functions measured; its .rodata data is compiled and linked (data rows 0x802B1E78-0x802B1E88).",
+      "evidence": "evidence.tsv unit, compiler and function rows 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c); the file is linked with holdouts (units.json) and these comparisons register the holdout UISStackProcess as a partial (HOLDOUT source-form row) and keep the exact functions measured; its .rodata and .bss are compiled and linked (data rows 0x802B1E78-0x802B1E88 and 0x8039F808-0x8039F858).",
       "sections": [
         {
           "section": ".text",
@@ -20282,6 +20136,12 @@
           "placement": ".data3",
           "start": "0x802B1E78",
           "end": "0x802B1E88"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x8039F808",
+          "end": "0x8039F858"
         }
       ],
       "functions": [
@@ -23415,7 +23275,7 @@
     {
       "source": "src/engine/srender.c",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv provisional unit row 0x802796DC-0x80279798 (src/engine/srender.c), the sound_cxx compiler rows and the function, name and source-form rows of SNDI_validrendermode. The separate comparisons now emit, at 89.21% objdiff and 192 bytes versus the target's 188. Their predicates and loop register allocation remain different. The original code stays linked.",
+      "evidence": "evidence.tsv provisional unit row 0x802796DC-0x80279798 (src/engine/srender.c), the sound_cxx compiler rows and the function, name and source-form rows of SNDI_validrendermode. The comparison now emits 97.45% objdiff at the target's 188 bytes (89.21% and 192 bytes before 2026-12-03); only the condition register of the first request-mask test differs (cr7 against the target's cr0 at 0x8027971C-0x80279720). The original code stays linked.",
       "sections": [
         {
           "section": ".text",
@@ -23779,38 +23639,6 @@
       ]
     },
     {
-      "source": "src/engine/stagpat.c",
-      "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x80270494-0x80270D6C (src/engine/stagpat.c), its function, name and data rows and the sound_cxx compiler row. SNDBANKI_playtimbre 0x80270518-0x80270B10 is the file's holdout (units.json holdouts, HOLDOUT: row); SNDBANKI_findfreekey and SNDBANKI_playpatch are exact and linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80270494",
-          "end": "0x80270D6C"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B7A78",
-          "end": "0x802B7A88"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x80300038",
-          "end": "0x8030003C"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SNDBANKI_playtimbre",
-          "start": "0x80270518",
-          "end": "0x80270B10"
-        }
-      ]
-    },
-    {
       "source": "src/engine/sst.c",
       "profile": "sound_cxx",
       "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494. SNDSTRMI_parsedata is the file's holdout (units.json holdouts, HOLDOUT: row); the other 19 functions are exact and linked (SNDSTRMI_create since wave m1).",
@@ -23832,6 +23660,12 @@
           "placement": ".data4",
           "start": "0x802FFFFC",
           "end": "0x80300020"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803A7648",
+          "end": "0x803A76C8"
         }
       ],
       "functions": [
