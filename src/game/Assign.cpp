@@ -12317,11 +12317,12 @@ extern "C" void AssignPassGetCatchPoint(Ball_t *pBall, Vec3_t pos, Vec3_t veloci
         turn = MathAngleDiff(0x800000, turn);
         closing = MathCos(MathArcSin(runSpeed * MathSin(turn) / ballSpeed));
         closing = ballSpeed * closing - runSpeed * MathCos(turn);
+        ballSpeed = distance / closing;
     } else {
         closing = MathCos(MathArcSin(runSpeed * MathSin(turn) / ballSpeed));
         closing = ballSpeed * closing + runSpeed * MathCos(turn);
+        ballSpeed = distance / closing;
     }
-    ballSpeed = distance / closing;
     ballSpeed /= gFrameTimeScale;
     pOut->mX = pos.mX;
     pOut->mY = pos.mY;

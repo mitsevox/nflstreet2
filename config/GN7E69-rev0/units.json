@@ -14385,12 +14385,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801021C0",
-          "end": "0x80103F80"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80104328",
           "end": "0x80104D98"
         },
         {
@@ -14533,10 +14527,6 @@
           {
             "function": "PlyrBallReleaseEnter",
             "evidence": "evidence.tsv source-form 0x80101CB4-0x801021C0"
-          },
-          {
-            "function": "AssignPassGetCatchPoint",
-            "evidence": "evidence.tsv source-form 0x80103F80-0x80104328"
           },
           {
             "function": "PitchStartAnim",
