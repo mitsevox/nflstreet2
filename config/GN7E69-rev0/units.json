@@ -14343,12 +14343,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FA0DC",
-          "end": "0x800FA300"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FAD10",
           "end": "0x800FAECC"
         },
         {
@@ -14493,10 +14487,6 @@
           {
             "function": "AssignBlockShouldShove",
             "evidence": "evidence.tsv source-form 0x800FA098-0x800FA0DC"
-          },
-          {
-            "function": "AssignBlockUpdate",
-            "evidence": "evidence.tsv source-form 0x800FA300-0x800FAD10"
           },
           {
             "function": "AssignCoverAssignSlots",
