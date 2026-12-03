@@ -13,6 +13,7 @@ static int work[64];
 
 #define IDCT_MUL(a, c) ((int)(((long long)(a) * (c) + 0x8000) >> 16))
 
+// FAKEMATCH: holdout draft; the order of the product statements is the best of 120 sampled orders, not a natural order
 void IdctColumn(int *pIn, int *pOut)
 {
     int x0, x1, x2, x3, x4, x5, x6, x7;
@@ -70,6 +71,7 @@ void IdctColumn(int *pIn, int *pOut)
     }
 }
 
+// FAKEMATCH: holdout draft; the input loads follow the target's load order and the product statements are the best of 260 sampled orders, not a natural order
 void IdctRow(int *pIn, int *pOut)
 {
     int x0, x1, x2, x3, x4, x5, x6, x7;

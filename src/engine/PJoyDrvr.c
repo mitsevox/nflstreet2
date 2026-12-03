@@ -18,6 +18,7 @@ typedef struct PerJoyData_t {
     char mPad0F;
 } PerJoyData_t;
 
+// FAKEMATCH: holdout draft; a byte view of the device data chosen for code generation (an array index keeps j + 8 whole), not a recovered layout
 typedef struct PerDataBytes_t {
     signed char mBytes[16];
 } PerDataBytes_t;
@@ -209,6 +210,7 @@ int _PerJoyDriverPoll(PerDevice_t *pDevice, int (*pCounter)(unsigned int))
             if (stickY > 1.0f) {
                 stickY = 1.0f;
             }
+            // FAKEMATCH: holdout draft; the main-stick bytes go through the counter from 0 so constant propagation stops before the C-stick stores
             j = 0;
             out = (signed char)(stickX * (xPositive == 1 ? 127.0f : -127.0f));
             ((PerDataBytes_t *)pDevice->mpData)->mBytes[j + 8] = out;
