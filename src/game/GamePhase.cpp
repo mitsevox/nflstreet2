@@ -3075,18 +3075,18 @@ int ConSetChannelInfo(int a, int b, void *p);
 }
 
 extern "C" {
-extern char lbl_802ED3FC[];
+extern char gPreSnapPredictConEntries[];
 }
 
 extern "C" {
-extern char lbl_802ECD44[];
+extern char gPreSnapConEntries[];
 }
 
 extern "C" void ScrmStartPlay(void);
 
 extern "C" void HudHidePressPrompt(int team);
 
-extern "C" char lbl_802ECF88[];
+extern "C" char gPreSnapLookConEntries[];
 
 extern "C" void HudShowPressPrompt(int team);
 
@@ -3104,7 +3104,7 @@ extern "C" void HudShowEvent31(int index);
 
 extern "C" void HudHideEvent3D(int index);
 
-extern "C" char lbl_802ED104[];
+extern "C" char gPreSnapAudibleConEntries[];
 
 extern "C" void Vec3ClosestPointOnSegment(void *, void *, void *, void *, float *, float *);
 
