@@ -28826,7 +28826,7 @@
     {
       "source": "src/Common/UIStudio/UISStack.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 1 of 2 functions exact, the holdouts UISStackProcess keep the original bytes.",
+      "evidence": "evidence.tsv unit row 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 1 of 2 functions exact, the holdout UISStackProcess keeps the original bytes; its .rodata and its .bss (_UISStack_aiFormatArgs 0x8039F808-0x8039F858, data row) are linked from the compiled object.",
       "sections": [
         {
           "section": ".text",
@@ -28839,6 +28839,12 @@
           "placement": ".data3",
           "start": "0x802B1E78",
           "end": "0x802B1E88"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x8039F808",
+          "end": "0x8039F858"
         }
       ],
       "holdouts": {
