@@ -9,7 +9,7 @@
 #include "engine/physworld.h"
 #include "engine/physcollide.h"
 #include "engine/animchan.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "engine/llmodel.h"
 #include "game/BigObjDesc.h"
 #include "game/ParticleSys.h"
@@ -2653,7 +2653,7 @@ void PhysAddPlayers(void)
     Quat_t rotation;
     Vec3_t position = {0.0f, 0.0f, 3.0f};
     unsigned int team = 0;
-    Object_8008044C query;
+    PlayerCursor query;
     PlayerCursorOpenDefault(&query, 0);
     for (; team < 2; team++) {
         for (unsigned int index = 0; index < 7; index++) {
