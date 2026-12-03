@@ -22225,19 +22225,13 @@
     },
     {
       "source": "src/engine/t3db_query.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/t3db_query.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/t3db_query.c and its function, name, compiler and source-form rows; the whole file linked (its last holdout _TDbQryScoreIndex exact since wave h8, 2026-12-03).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80205754",
-          "end": "0x802067D4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x802069BC",
           "end": "0x8020B564"
         },
         {
@@ -22252,16 +22246,7 @@
           "start": "0x802F9B78",
           "end": "0x802F9B90"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_TDbQryScoreIndex",
-            "evidence": "evidence.tsv source-form 0x802067D4-0x802069BC"
-          }
-        ],
-        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db_query.c holds out fn_802067D4 (_TDbQryScoreIndex); fn_8020AE88 (_TDbQryUpdateExpr) is exact since wave m1 lane m1d (2026-11-28)."
-      }
+      ]
     },
     {
       "source": "src/engine/physworld.cpp",
