@@ -28438,7 +28438,7 @@
     {
       "source": "src/engine/charik.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/charik.c (0x801C3EFC-0x801C4960) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 6 of 7 functions exact, the 1 holdout keeps the original bytes.",
+      "evidence": "evidence.tsv unit row of src/engine/charik.c (0x801C3EFC-0x801C4960) and the data rows of its data sections (.rodata 0x802AF0F0-0x802AF100, .data 0x802F489C-0x802F48B4, .sdata 0x803EBBD8-0x803EBBE8); linked with holdouts (owner ruling of 2026-11-20): 6 of 7 functions exact, the 1 holdout keeps the original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -28457,6 +28457,18 @@
           "placement": ".data3",
           "start": "0x802AF0F0",
           "end": "0x802AF100"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F489C",
+          "end": "0x802F48B4"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBBD8",
+          "end": "0x803EBBE8"
         }
       ],
       "holdouts": {
