@@ -19566,44 +19566,6 @@
       ]
     },
     {
-      "source": "src/game/MemCardFiles.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80029500-0x8002A9B8 (src/game/MemCardFiles.cpp) and the source-form row 0x8002A86C-0x8002A9B8. Documented holdout: 0x8002A86C is compiled with DECOMP_COMPARE for comparison only and keeps its original bytes; the rest of the file is linked through units.json",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80029500",
-          "end": "0x8002A9B8"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x8028A360",
-          "end": "0x8028A3C0"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802CC780",
-          "end": "0x802CC830"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EA320",
-          "end": "0x803EA33C"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "MemCardFilesFindNameOnPort",
-          "start": "0x8002A86C",
-          "end": "0x8002A9B8"
-        }
-      ]
-    },
-    {
       "source": "src/game/camreplay.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv source-form 0x8013CC7C-0x8013CD58, whole native literal section 0x802A00F8-0x802A01C0, and provisional unit row 0x8013CC7C-0x8013E514. The 220-byte original code range stays in the executable.",

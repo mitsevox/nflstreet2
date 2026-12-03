@@ -673,10 +673,6 @@
       "address": "0x802CC670",
       "evidence": "evidence.tsv external row 0x802CC670: destructor table formed by lis/addi at 0x8023E8BC/0x8023E8C0 in exit; needed to relocate the src/dolphin/os/__ppc_eabi_init.c comparison bodies."
     },
-    "MemCardFilesFindNameOnPort": {
-      "address": "0x8002A86C",
-      "evidence": "evidence.tsv function/name rows for 0x8002A86C (target extent, inferred name); the documented holdout of src/game/MemCardFiles.cpp keeps its original bytes until its draft in comparisons.json is linked."
-    },
     "CamInterpUpdateEaseInOut": {
       "address": "0x8013CC7C",
       "evidence": "evidence.tsv source-form 0x8013CC7C-0x8013CD58; original code stays in place and its literal pool now links with src/game/camreplay.cpp."
@@ -19150,13 +19146,13 @@
     {
       "source": "src/game/MemCardFiles.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80029500-0x8002A9B8 (src/game/MemCardFiles.cpp), its function, name and data rows; 0x80029500-0x8002A86C and all of the file's data are linked, the documented holdout 0x8002A86C-0x8002A9B8 keeps its original bytes and stays a comparison.",
+      "evidence": "evidence.tsv unit row 0x80029500-0x8002A9B8 (src/game/MemCardFiles.cpp), its function, name and data rows; all functions exact and linked with the file's data (MemCardFilesFindNameOnPort, the last holdout, made exact in wave h8 lane h8b, 2026-12-03, with a labeled FAKEMATCH).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80029500",
-          "end": "0x8002A86C"
+          "end": "0x8002A9B8"
         },
         {
           "section": ".rodata",
