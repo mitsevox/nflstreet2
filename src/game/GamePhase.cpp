@@ -564,19 +564,19 @@ extern Record_80097518 _CatchAnim_aStateLists[];
 }
 
 extern "C" {
-int ReplayHandleCommand(Type_803EA368 *p, int msg, int value);
+int ReplayHandleCommand(Replay_t *p, int msg, int value);
 }
 
 extern "C" {
-int ReplayHandleControl(Type_803EA368 *p, int msg, int value);
+int ReplayHandleControl(Replay_t *p, int msg, int value);
 }
 
 extern "C" {
-void ReplayUpdate(Type_803EA368 *p);
+void ReplayUpdate(Replay_t *p);
 }
 
 extern "C" {
-unsigned char ReplayIsShowing(Type_803EA368 *p);
+unsigned char ReplayIsShowing(Replay_t *p);
 }
 
 extern "C" {
@@ -668,7 +668,7 @@ void InGameOverlayShow(void);
 }
 
 extern "C" {
-void ReplayStartAutoPlayback(Type_803EA368 *p);
+void ReplayStartAutoPlayback(Replay_t *p);
 }
 
 extern "C" {
@@ -1715,7 +1715,7 @@ int FEPlyrPoseTransitionCallback(AnimFileStateAnimList_t *pTable, unsigned short
 }
 
 extern "C" {
-int fn_800D7E9C(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
+int PlyrAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
@@ -2030,7 +2030,7 @@ extern "C" {
 extern PreGameIntroScene_t _PreGameIntro_aScenes[];
 }
 
-extern "C" int fn_80081E3C(Object_8008044C *pObject);
+extern "C" int PlayerDbGetSkinTone(Object_8008044C *pObject);
 
 /* 8-byte block allocated under the id 'gskl' by GameSkillInit. */
 struct GameSkillState_t {
@@ -2881,7 +2881,7 @@ void PlyrMoveClearHold(PlyrInfo_t *p);
 }
 
 extern "C" {
-int ReplayIsHalted(Type_803EA368 *p);
+int ReplayIsHalted(Replay_t *p);
 }
 
 extern "C" {
@@ -3542,7 +3542,7 @@ int PlayerActionAnimIsPitchArmed(PlyrInfo_t *);
 }
 
 extern "C" {
-void fn_800D7A0C(PlyrInfo_t *,int);
+void PlyrBallHandSet(PlyrInfo_t *,int);
 }
 
 extern "C" {
@@ -3619,7 +3619,7 @@ float CurveListEvaluate(float, CurveList_t *, int);
 }
 
 extern "C" {
-void fn_800D7A0C(PlyrInfo_t *p, int a);
+void PlyrBallHandSet(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
@@ -3679,7 +3679,7 @@ extern unsigned char _Anms_bForceNoCollision;
 
 extern PostPlayPhase *gPostPlayPhase;
 
-extern Type_803EA368 *gpReplay;
+extern Replay_t *gpReplay;
 
 extern "C" {
 int AnimFileGetSlotFromFileNum(int objectType, int fileNum);
@@ -4708,11 +4708,11 @@ struct EngineParamWords {
 };
 
 extern "C" {
-int ReplayIsRecording(Type_803EA368 *p);
+int ReplayIsRecording(Replay_t *p);
 }
 
 extern "C" {
-void ReplaySetHoldFlag(Type_803EA368 *p, unsigned char value);
+void ReplaySetHoldFlag(Replay_t *p, unsigned char value);
 }
 
 extern "C" {
@@ -5019,7 +5019,7 @@ void GameSetupInit(void);
 }
 
 extern "C" {
-void ReplayStopAndClear(Type_803EA368 *p);
+void ReplayStopAndClear(Replay_t *p);
 }
 
 extern "C" {
