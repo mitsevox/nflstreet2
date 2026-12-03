@@ -26,7 +26,6 @@
 struct CardStreamTarget;
 struct SaveStreamOps_t;
 #include "engine/DbUserEntry.h"
-extern char lbl_802B5C8C[];
 extern char gDbYalpCropWeights[];
 extern char *_DbEvas_pFileName;
 extern int _DbEvas_iMode;
@@ -59,8 +58,6 @@ extern int TDbQryGetCount(int ref, unsigned short *pCount);
 extern int DbCacheDeleteRows(int id, int a, int b);
 extern char _DbSrpt_szFetchTeamIdQuery[];
 extern char _DbSrpt_szDeclareSrptQuery[];
-extern char lbl_802B5CB4[];
-extern char lbl_802B5CF0[];
 extern int TDbExists(int db);
 extern char _DbSrpt_szDeclareTeamIdsQuery[];
 extern char _DbSrpt_szFetchSrptQuery[];
@@ -91,12 +88,12 @@ int DbMttsApplySlotTeams(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned 
 extern int DbCacheGetTableId(int index);
 extern int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode,
                            unsigned int tableMask, int flags);
-extern char lbl_802B32D8[];
-extern char lbl_802B3384[];
-extern char lbl_802B33B8[];
-extern char lbl_802B33F8[];
-extern char lbl_802B3438[];
-extern char lbl_802B3494[];
+extern char _DbMtts_szFetchSlotQuery[];
+extern char _DbMtts_szGetTeamTeftQuery[];
+extern char _DbMtts_szCountTatsTeamQuery[];
+extern char _DbMtts_szSetSlotTeamAppliedQuery[];
+extern char _DbMtts_szGetTeamDetailsQuery[];
+extern char _DbMtts_szSetTeamDetailsQuery[];
 extern int DbCacheOpen(int key, unsigned short *pId);
 extern int DbCacheClose(unsigned short id);
 extern int DbLockAcquire(void);
@@ -157,7 +154,7 @@ extern int TDbQrySetFirstRow(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExp
 extern int TDbQryUpdateExpr(int db, TDbSQLTableRef_801FDC18 *pTables, TDbExpr_t *pWhere,
                             unsigned long long *pKeys, TDbExpr_t *pTerms, void *pRes, int cb);
 /* Set index per column letter ('A'/'a' first); neutral label. */
-extern unsigned char lbl_802FA614[];
+extern unsigned char _DbMtts_aLetterTableIndex[];
 extern int *_DbMtts_apPlayerTableSets[1];
 extern unsigned char _DbMtts_aPlayerTableCounts[1];
 extern TDbCol_801F9718 **_DbMtts_appPlayerColumnLists[1];
@@ -626,12 +623,12 @@ int DbMttsApplySlotTeams(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned 
         int *pSlot = &slot;
 
         do {
-            err = TDbCompilePerformOp(0, lbl_802B32D8, &cursor, pSlot, &team, &oldTeam, &type, &res,
+            err = TDbCompilePerformOp(0, _DbMtts_szFetchSlotQuery, &cursor, pSlot, &team, &oldTeam, &type, &res,
                                       &digc, &digd, &nsid, &applied);
             if (err != 0) {
                 break;
             }
-            err = TDbCompilePerformOp(0, lbl_802B3384, &teft, team);
+            err = TDbCompilePerformOp(0, _DbMtts_szGetTeamTeftQuery, &teft, team);
             if (QUERY_STATUS_ACCEPTED(err) == 1) {
                 if (err != 0) {
                     teft = 0;
@@ -658,7 +655,7 @@ int DbMttsApplySlotTeams(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned 
                             }
                         }
                     }
-                    err = TDbCompilePerformOp(0, lbl_802B33B8, &rows, oldTeam);
+                    err = TDbCompilePerformOp(0, _DbMtts_szCountTatsTeamQuery, &rows, oldTeam);
                     if (err != 0) {
                         break;
                     }
@@ -688,13 +685,13 @@ int DbMttsApplySlotTeams(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned 
                     if (err != 0) {
                         break;
                     }
-                    err = TDbCompilePerformOp(0, lbl_802B33F8, team, applied | mask, slot);
+                    err = TDbCompilePerformOp(0, _DbMtts_szSetSlotTeamAppliedQuery, team, applied | mask, slot);
                 }
             }
             if (err != 0) {
                 break;
             }
-            err = TDbCompilePerformOp(0, lbl_802B3438, &newDigc, &newDigd, &newNsid, team);
+            err = TDbCompilePerformOp(0, _DbMtts_szGetTeamDetailsQuery, &newDigc, &newDigd, &newNsid, team);
             if (digc == 3) {
                 digc = newDigc;
             }
@@ -711,7 +708,7 @@ int DbMttsApplySlotTeams(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned 
             if (err != 0) {
                 break;
             }
-            err = TDbCompilePerformOp(0, lbl_802B3494, digc, digd, nsid, team);
+            err = TDbCompilePerformOp(0, _DbMtts_szSetTeamDetailsQuery, digc, digd, nsid, team);
             if (err != 0) {
                 break;
             }
@@ -1041,9 +1038,9 @@ int DbMttsSetPlayerColumn(int key, unsigned int col, int value)
 
     c = (col >> 8) & 0xFF;
     if (c > 96) {
-        index = lbl_802FA614[c - 97];
+        index = _DbMtts_aLetterTableIndex[c - 97];
     } else {
-        index = lbl_802FA614[c - 65];
+        index = _DbMtts_aLetterTableIndex[c - 65];
     }
     if (index >= 0) {
         table = _DbMtts_apPlayerTableSets[0][index];
@@ -1079,9 +1076,9 @@ int DbMttsGetPlayerColumn(int key, unsigned int col, int *pOut)
     *pOut = err;
     c = (col >> 8) & 0xFF;
     if (c > 96) {
-        index = lbl_802FA614[c - 97];
+        index = _DbMtts_aLetterTableIndex[c - 97];
     } else {
-        index = lbl_802FA614[c - 65];
+        index = _DbMtts_aLetterTableIndex[c - 65];
     }
     if (index >= 0) {
         table = _DbMtts_apPlayerTableSets[0][index];
@@ -1128,9 +1125,9 @@ int DbMttsUpdatePlayerColumn(int key, unsigned int col, int value)
 
     c = (col >> 8) & 0xFF;
     if (c > 96) {
-        index = lbl_802FA614[c - 97];
+        index = _DbMtts_aLetterTableIndex[c - 97];
     } else {
-        index = lbl_802FA614[c - 65];
+        index = _DbMtts_aLetterTableIndex[c - 65];
     }
     if (index >= 0) {
         table = _DbMtts_apPlayerTableSets[0][index];

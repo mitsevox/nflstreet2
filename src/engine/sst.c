@@ -8,7 +8,7 @@
 
 extern "C" {
 
-static SndStreamChannel_t *_SndStrm_apChannel[32];
+static SndStreamChannel_t *sndss[32];
 
 void *memset(void *dest, int ch, unsigned int count);
 int memcmp(const void *a, const void *b, unsigned int count);
@@ -205,12 +205,12 @@ SndStreamChannel_t *SNDSTRMI_getstreamptr(int index)
     if (index >= lbl_803A6C24.m1C.m22 || index < 0) {
         return 0;
     }
-    return _SndStrm_apChannel[index];
+    return sndss[index];
 }
 
 void SNDSTRMI_removerequest(int id)
 {
-    SndStreamChannel_t *channel = _SndStrm_apChannel[(unsigned char)id];
+    SndStreamChannel_t *channel = sndss[(unsigned char)id];
     SndStreamRequest_t *request = SNDSTRMI_getrequestptr(id);
 
     SNDLINKI_remove(&channel->mRequests, &request->mLink);
@@ -224,7 +224,7 @@ void SNDSTRMI_releasecallback(void *buffer, void *unused)
 {
     SndStreamBufferTag_t *tag = ((SndStreamBufferTag_t **)buffer)[-1];
 
-    STREAM_release(_SndStrm_apChannel[tag->mStream]->mpTap, tag);
+    STREAM_release(sndss[tag->mStream]->mpTap, tag);
 }
 
 void SNDSTRMI_framescallback(int unused, unsigned int frames, void *context)
@@ -268,7 +268,7 @@ typedef struct SndStreamUserDataMessage_t {
 
 int SNDSTRMI_parseheader(int stream, SndStreamChunk_t *chunk)
 {
-    SndStreamChannel_t *channel = _SndStrm_apChannel[stream];
+    SndStreamChannel_t *channel = sndss[stream];
     SndStreamRequest_t *request;
     SndSampleDesc_t desc;
     SndStreamUserDataMessage_t message;
@@ -358,7 +358,7 @@ void SNDSTRMI_parsedata(SndStreamChannel_t *channel, SndStreamChunk_t *chunk)
 
 int SNDSTRMI_parsechunk(int stream, SndStreamChunk_t *chunk)
 {
-    SndStreamChannel_t *channel = _SndStrm_apChannel[stream];
+    SndStreamChannel_t *channel = sndss[stream];
 
     if (chunk->mId == 0x5343446C) {
         SNDSTRMI_parsedata(channel, chunk);
@@ -410,7 +410,7 @@ void SNDSTRMI_service(void)
 
     SNDSYS_entercritical();
     for (stream = 0; stream < lbl_803A6C24.m1C.m22; stream++) {
-        channel = _SndStrm_apChannel[stream];
+        channel = sndss[stream];
         if (channel == 0 || channel->mRequests.mCount == 0) {
             continue;
         }
@@ -453,7 +453,7 @@ int SNDSTRMI_numcreated(void)
     int i;
 
     for (i = 0; i < lbl_803A6C24.m1C.m22; i++) {
-        if (_SndStrm_apChannel[i] != 0) {
+        if (sndss[i] != 0) {
             count++;
         }
     }
@@ -478,7 +478,7 @@ int SNDSTRMI_create(void *opts, int numRequests, int numPackets, void *memory, i
 
     SNDSYS_entercritical();
     for (; i < lbl_803A6C24.m1C.m22; i++) {
-        if (_SndStrm_apChannel[i] == 0) {
+        if (sndss[i] == 0) {
             goto found;
         }
     }
@@ -547,7 +547,7 @@ found:
         iSNDserveraddclient(SNDSTRMI_service);
         lbl_803A6C24.m1C8 = (void (*)(void))SNDSTRMI_destroyall;
     }
-    _SndStrm_apChannel[id] = channel;
+    sndss[id] = channel;
     if (shared == 0) {
         SNDSTRM_setgreedylevel(id, STREAM_buffersize(channel->mpTap) / 3);
     }
@@ -622,7 +622,7 @@ int SNDSTRM_destroy(int stream)
     SNDPKTPLAY_destroy(channel->mBuffer);
     tap = channel->mpTap;
     shared = channel->mSharedTap;
-    _SndStrm_apChannel[stream] = 0;
+    sndss[stream] = 0;
     SNDSYS_leavecritical();
     if (shared == 0) {
         STREAM_destroy(tap);

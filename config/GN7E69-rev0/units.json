@@ -565,6 +565,30 @@
       "address": "0x802B3180",
       "evidence": "evidence.tsv data and name rows for 0x802B3180 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
     },
+    "_DbMtts_szFetchSlotQuery": {
+      "address": "0x802B32D8",
+      "evidence": "evidence.tsv data and name rows for 0x802B32D8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szGetTeamTeftQuery": {
+      "address": "0x802B3384",
+      "evidence": "evidence.tsv data and name rows for 0x802B3384 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szCountTatsTeamQuery": {
+      "address": "0x802B33B8",
+      "evidence": "evidence.tsv data and name rows for 0x802B33B8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szSetSlotTeamAppliedQuery": {
+      "address": "0x802B33F8",
+      "evidence": "evidence.tsv data and name rows for 0x802B33F8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szGetTeamDetailsQuery": {
+      "address": "0x802B3438",
+      "evidence": "evidence.tsv data and name rows for 0x802B3438 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szSetTeamDetailsQuery": {
+      "address": "0x802B3494",
+      "evidence": "evidence.tsv data and name rows for 0x802B3494 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
     "_DbMtts_szDeclareSlotCursorQuery": {
       "address": "0x802B3524",
       "evidence": "evidence.tsv data and name rows for 0x802B3524 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
@@ -584,6 +608,10 @@
     "_DbMtts_aPlayerTables": {
       "address": "0x802FA600",
       "evidence": "evidence.tsv data and name rows for 0x802FA600 (original .data table-id table used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_aLetterTableIndex": {
+      "address": "0x802FA614",
+      "evidence": "evidence.tsv data and name rows for 0x802FA614 (original .data letter-to-table index table used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
     },
     "_DbMtts_apPlayerTableSets": {
       "address": "0x803EC010",
