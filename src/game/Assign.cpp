@@ -20201,19 +20201,14 @@ extern "C" int AssignZoneIsTargetCovered(void *pTarget, PlyrInfo_t *p)
     if (pTarget != 0) {
         unsigned int i = 0;
         unsigned int count = ScrmGetTeamPlayerCount(p->mIdBytes[2]);
-        for (; i < count && found == 0; i++) {
+        for (i = 0; i < count && found == 0; i++) {
             PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2], i);
             if (pOther != p) {
                 unsigned char id = pOther->mpState->mId;
                 if (id == 40 || id == 92) {
                     DefCoverFindZoneReceivers(pOther, (unsigned char)PlyrGetZoneIndex(pOther));
                     if (DefCoverIsZoneReceiver(pTarget) != 0) {
-                        // FAKEMATCH: (holdout draft) loop-depth weight on found gives
-                        // the target's found r28 / count r27; left: the target's i = found copy
-                        // (mr r30,r28), see the evidence row.
-                        do {
-                            found = 1;
-                        } while (0);
+                        found = 1;
                     }
                 }
             }

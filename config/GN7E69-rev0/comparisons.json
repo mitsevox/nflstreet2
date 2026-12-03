@@ -18887,50 +18887,7 @@
         }
       ]
     },
-    {
-      "source": "src/engine/Speech.cpp",
-      "profile": "speech_frontend_cpp",
-      "evidence": "evidence.tsv Speech.cpp whole unit, complete native data and _Spch_AddEvent HOLDOUT row. Fourteen exact functions and all native data link; event-wrapper original code stays measured partial.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F5760",
-          "end": "0x801F5D84"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B1AA8",
-          "end": "0x802B1AD0"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EBE28",
-          "end": "0x803EBE2C"
-        },
-        {
-          "section": ".sbss",
-          "placement": ".sbss",
-          "start": "0x803ECF8C",
-          "end": "0x803ECFA0"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8039AEF0",
-          "end": "0x8039B3D8"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_Spch_AddEvent__Fiie",
-          "start": "0x801F58B8",
-          "end": "0x801F5B30"
-        }
-      ]
-    },
+    
     {
       "source": "src/engine/charik.c",
       "profile": "engine_c",
