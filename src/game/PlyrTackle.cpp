@@ -674,6 +674,11 @@ extern "C" void PlyrAlignGetCallTarget(PlyrInfo_t *p, FieldPoint_t *pOut)
         if (pMessage->mId == 40) {
             goal = ScrmGetTeamSetupSpot(p->mIdBytes[2]);
             switch (pMessage->mUnknown1[0]) {
+            case 0:
+            case 4:
+                target.mX = goal.mX;
+                target.mY = goal.mY + 8.0f;
+                break;
             case 1:
                 target.mX = goal.mX - 5.0f;
                 target.mY = goal.mY + 8.0f;
@@ -684,11 +689,6 @@ extern "C" void PlyrAlignGetCallTarget(PlyrInfo_t *p, FieldPoint_t *pOut)
                 break;
             case 3:
                 target.mX = goal.mX - 7.0f;
-                target.mY = goal.mY + 8.0f;
-                break;
-            case 0:
-            case 4:
-                target.mX = goal.mX;
                 target.mY = goal.mY + 8.0f;
                 break;
             case 5:
