@@ -12746,11 +12746,11 @@ extern "C" void PitchStartAnim(PlyrInfo_t *p)
             pRecord->mUnknown5 = 3;
             facing = 0x800000;
         }
-        facing = MathRLerp(facing, angle, rate);
+        angle = MathRLerp(facing, angle, rate);
         p->mUnknown512.mUnknown14 = 6;
-        p->mUnknown512.mUnknown8 = facing;
+        p->mUnknown512.mUnknown8 = angle;
         p->mUnknown512.mUnknown0 = 1.0f;
-        p->mUnknown512.mUnknown4 = facing;
+        p->mUnknown512.mUnknown4 = angle;
         p->mUnknown1008.mUnknown0 = pRecord->mUnknown5;
     }
     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, animation, 1.0f, p);
@@ -16821,7 +16821,8 @@ extern "C" int PlyrTrackTargetEnter(PlyrInfo_t *p)
     int time = p->mpState->mUnknown1;
     float fraction = (time & 0x1F) / 31.0f;
 
-    pState->mUnknown16 = (int)(fraction * 60.0f) + (time >> 5) * 60;
+    pState->mUnknown16 = (time >> 5) * 60;
+    pState->mUnknown16 += (int)(fraction * 60.0f);
     if (pState->mUnknown16 == 0) {
         pState->mUnknown20 = 0;
     } else {
@@ -18947,19 +18948,20 @@ extern "C" int PlyrHitImpactEnter(PlyrInfo_t *p)
     PlyrContactClearHit(&p->mUnknown1240);
     PlyrContactClearFoul(&p->mUnknown1240);
     PlayerActionAnimPitchInit(&state->mUnknown32, p, pOther, state->mUnknown4);
-    state->mUnknown8 = 0.0f;
-    state->mUnknown16 = 0.0f;
-    state->mUnknown26 = -1;
-    state->mUnknown59 = 0;
     state->mUnknown31 = 0;
     state->mUnknown30 = 0;
+    state->mUnknown8 = 0.0f;
+    state->mUnknown26 = -1;
     state->mUnknown28 = 0;
     state->mUnknown29 = 0;
+    state->mUnknown16 = 0.0f;
+    state->mUnknown59 = 0;
     if (p->mFlags & 0x1000) {
         state->mUnknown29 = 1;
     }
     pState = p->mpState;
-    key = (pState->mUnknown1 << 8) | pState->mUnknown2;
+    key = pState->mUnknown1 << 8;
+    key |= pState->mUnknown2;
     pBall = BallFindHeldBy(p);
     if (pBall != 0) {
         AssignBallRelease_t *pRecord = AssignPlayInfoGetBallRelease(BallGetIndex(pBall));
@@ -19675,6 +19677,8 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
     Vec3_t ballPos;
     float xs[4];
     float weights[4];
+    float low = 0.0f;
+    float high = 0.0f;
     float total = 0.0f;
     float minX = 1000.0f;
     float maxX = -1000.0f;
@@ -19683,6 +19687,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
     const float kDepth = 10.0f;
     const float kSlow = 0.6f;
     const float kMargin = 2.0f;
+    PlyrInfo_t *pOther = 0;
     unsigned char numPlayers = 0;
     unsigned char numBelow = 0;
     unsigned char numAbove = 0;
@@ -19691,25 +19696,25 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
     int count;
 
     bonus = 0.0f;
-    zone.mX = 0.0f;
     zone.mY = 0.0f;
-    target.mX = 0.0f;
+    zone.mX = 0.0f;
     target.mY = 0.0f;
-    ball.mX = 0.0f;
+    target.mX = 0.0f;
     ball.mY = 0.0f;
-    spot.mX = 0.0f;
+    ball.mX = 0.0f;
     spot.mY = 0.0f;
-    ballPos.mX = 0.0f;
-    ballPos.mY = 0.0f;
+    spot.mX = 0.0f;
     ballPos.mZ = 0.0f;
-    target.mX = 0.0f;
+    ballPos.mY = 0.0f;
+    ballPos.mX = 0.0f;
     target.mY = 0.0f;
+    target.mX = 0.0f;
     side = p->mpState->mUnknown1;
     count = DefCoverFindZoneReceivers(p, side);
     DefCoverGetZoneCenter(p, side, &zone);
     AssignDefCoverZone_t *pZone = &((AssignDefCoverZones_t *)AssignPlayInfoGetDefCoverData())->mZones[side];
-    float low = pZone->mLow;
-    float high = pZone->mHigh;
+    low = pZone->mLow;
+    high = pZone->mHigh;
     ball = ScrmGetBallSpot();
     BallGetPosition(BallGetCurrent(), &ballPos);
     if (count != 1) {
@@ -19749,9 +19754,17 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
             float x;
             if (DefCoverGetZoneSideline(side) != 0) {
                 if (zone.mX < ScrmGetBallSpot().mX) {
-                    x = minX < zone.mX ? zone.mX : minX;
+                    if (minX < zone.mX) {
+                        x = zone.mX;
+                    } else {
+                        x = minX;
+                    }
                 } else {
-                    x = maxX > zone.mX ? zone.mX : maxX;
+                    if (maxX > zone.mX) {
+                        x = zone.mX;
+                    } else {
+                        x = maxX;
+                    }
                 }
             } else {
                 x = zone.mX;
@@ -19776,7 +19789,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
         }
     } else {
         if (count == 1) {
-            PlyrInfo_t *pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
+            pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
             int covered = 0;
             int handled = 0;
 
@@ -19865,6 +19878,8 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
         } else {
             PlyrInfo_t *pOther = 0;
             unsigned int i;
+            float maxX = -1000.0f;
+            float minX = 1000.0f;
 
             for (i = 0; i < count; i++) {
                 FieldPoint_t pos;
@@ -19999,13 +20014,12 @@ extern "C" int AssignZoneFindDeepHelpSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, Ass
     float best = -1000.0f;
     float extra = 0.0f;
     PlyrInfo_t *pBest = 0;
-    int i = 0;
+    unsigned int i = 0;
     int found = 0;
     int result = 0;
     int slots[24];
     unsigned int count;
     unsigned int j;
-    unsigned int k;
     int ok;
     PlyrInfo_t *pMate;
     PlyrInfo_t *pGuard;
@@ -20104,9 +20118,9 @@ extern "C" int AssignZoneFindDeepHelpSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, Ass
                 pState->mUnknown12 = 0.0f;
             }
         } else {
-            for (k = 0; k <= 2; k++) {
+            for (i = 0; i <= 2; i++) {
                 pRecord = AssignPlayInfoGetCover();
-                q = PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown8[k]);
+                q = PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown8[i]);
                 if (q) {
                     pMark = AssignFindNearestCoverDefender(q);
                     if (pMark && (Vec2Distance(&pMark->mMotion.mPos, &q->mMotion.mPos) > 5.0f || (pMark->mFlags & 0x20000)) &&
@@ -22132,6 +22146,8 @@ extern "C" void AssignEngageGetFocusPoint(AssignEngageFocus_t *pOut)
     int kicking = ScrmTestPlayFlag(0);
     int offense = AssignIsPlayType11To18();
     FieldPoint_t origin;
+    FieldPoint_t offset;
+    FieldPoint_t *pOffset;
 
     origin = ScrmGetBallSpot();
     if (!kicking && offense) {
@@ -22147,17 +22163,18 @@ extern "C" void AssignEngageGetFocusPoint(AssignEngageFocus_t *pOut)
                 pOut->mUnknown0 = -pOut->mUnknown0;
             }
             pOut->mUnknown4 = ScrmGetBallSpot().mY - 1.0f;
+            // FAKEMATCH: dead pointer store; it orders the offset and origin stack slots
+            pOffset = &offset;
         } else {
             pOut->mUnknown0 = AssignPlayInfoGetSpotX();
             pOut->mUnknown4 = origin.mY - 1.0f;
         }
     } else if (pCarrier != 0) {
         if (offense || kicking) {
-            FieldPoint_t offset;
-
         lead:
-            Vec2Scale(&offset, &pCarrier->mMotion.mUnknown40, 5.0f);
-            Vec2Add(pOut, &pCarrier->mMotion.mPos, &offset);
+            pOffset = &offset;
+            Vec2Scale(pOffset, &pCarrier->mMotion.mUnknown40, 5.0f);
+            Vec2Add(pOut, &pCarrier->mMotion.mPos, pOffset);
         } else if (BallGetCurrentHolder() != 0 && !(BallGetCurrentHolder()->mFlags & 0x8000)) {
             pOut->mUnknown0 = origin.mX;
             pOut->mUnknown4 = pCarrier->mMotion.mPos.mY;
@@ -25295,6 +25312,9 @@ void AssignGapScore(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEntry)
                 }
             }
         }
+    } else {
+        // FAKEMATCH: dead store; value is set again before every read
+        value = 0.0f;
     }
 
     if (((flagsA | flagsB) & 8) && pEntry->mUnknown24 < 5.0f) {
@@ -26062,16 +26082,19 @@ int AssignDirGetBestHeading(AssignDirCosts_t *pValues)
     float next = pValues->mCost[(best + 1) % 8];
     float previous = pValues->mCost[(best - 1) % 8];
     float scale = pValues->mCost[best];
-    float lower = next;
+    float lower;
     int offset = 0x100000;
-    if (!(next < previous)) {
+    if (next < previous) {
+        lower = next;
+    } else {
         lower = previous;
         offset = -0x100000;
     }
     if (!(scale <= 0.0f)) scale /= lower;
     else if (!(scale >= 0.0f) && !(lower >= 0.0f)) scale = lower / scale;
     else scale = 0.0f;
-    return (angle + (int)(offset * scale)) & 0xFFFFFF;
+    offset = (int)(offset * scale);
+    return (angle + offset) & 0xFFFFFF;
 }
 }
 
