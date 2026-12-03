@@ -130,13 +130,10 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             pControlInfo = (UISControlInfoT *)*--*ppTop;
             pSubControlInfo = (UISControlInfoT *)*--*ppTop;
             if (NumArgs > 4) {
-                if (NumArgs > 5) {
-                    Offset = *--*ppTop;
-                    if (Offset != 0) {
-                        pAcelFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
-                    } else {
-                        pAcelFnc = NULL;
-                    }
+                if (NumArgs > 5 && (Offset = *--*ppTop) != 0) {
+                    pAcelFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
+                } else {
+                    pAcelFnc = NULL;
                 }
                 Offset = *--*ppTop;
                 if (Offset != 0) {
