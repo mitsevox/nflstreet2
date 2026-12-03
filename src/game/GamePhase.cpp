@@ -242,16 +242,6 @@ extern StateAnimList_t _PlyrTurnAnim_sState144List;
 
 
 
-/* 16-byte records of the .data tables used by AnmsCelebGetScriptId, AnmsBankGetEntryParam,
-   AnmsBankFindEntryParam and AnmsCelebSetEnabled. */
-struct AnmsScript_t {
-    int mUnknown0;
-    int mUnknown4;
-    unsigned int mUnknown8;
-    unsigned char mUnknownC;
-    unsigned char mUnknownD[3];
-};
-
 /* 12-byte records of the .data table searched by AnmsFindPoidPair. */
 struct AnmsPoidPair_t {
     int mUnknown0;
@@ -428,17 +418,6 @@ extern unsigned char _Anms_bForceNoCollision;
 
 extern "C" {
 extern unsigned char _Anms_bCastScaled;
-}
-
-/* 12-byte .data block at 0x802D72BC: AnmsLoad clears the byte at +0
-   and the halfword at +2; AnmsIsCastOverride returns the byte. */
-extern "C" {
-struct AnmsCastOverride_t {
-    unsigned char mUnknown0;
-    unsigned char mUnknown1;
-    short mUnknown2;
-    unsigned char mUnknown4[8];
-};
 }
 
 extern "C" {

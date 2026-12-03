@@ -1067,7 +1067,7 @@
     {
       "source": "src/game/StatGen.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80003C94-0x80003F10 (src/game/StatGen.cpp), its function and name rows, its .sdata data row 0x803EB8D8-0x803EB8DC, the linker row 0x80003CF0-0x80003F10 for the in-text query strings of the discarded simulation functions, and the .bss data row 0x80367590-0x80369D64 (_StatGen_sGame, the simulated-game record whose users the linker discards).",
+      "evidence": "evidence.tsv unit row 0x80003C94-0x80003F10 (src/game/StatGen.cpp), its function and name rows, its .sdata data row 0x803EB8D8-0x803EB8DC, the linker row 0x80003CF0-0x80003F10 for the in-text query strings of the discarded simulation functions,, the .data linker row 0x802F3B60-0x802F3E60 (simulation tables) and the .bss data row 0x80367590-0x80369D64 (_StatGen_sGame, the simulated-game record whose users the linker discards).",
       "link_roots": {
         "symbols": [
           "StatGenCreateRandomStream",
@@ -1095,6 +1095,12 @@
           "start": "0x80003CF0",
           "end": "0x80003F10",
           "follows": ".text"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F3B60",
+          "end": "0x802F3E60"
         },
         {
           "section": ".sdata",
@@ -1892,6 +1898,11 @@
       "source": "src/game/DecalTable.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x800238A0-0x80023E08 (src/game/DecalTable.cpp) and its data rows.",
+      "link_roots": {
+        "symbols": ["DecalCountUnlocked", "DecalCountNew", "DecalGetName", "DecalIsNew", "DecalClearNew", "DecalFindIndex", "DecalGetIdAt"],
+        "discarded": ["DecalIsCinematicLocked", "DecalUnlockCinematic", "DecalUnlockAllCinematics", "DecalLockAllCinematics"],
+        "evidence": "evidence.tsv linker row 0x802F4664-0x802F4684: the four cinematic-flag functions have no GameCube code and no caller; their column table remains as this file's first .data object."
+      },
       "sections": [
         {
           "section": ".text",
@@ -1909,7 +1920,7 @@
         {
           "section": ".data",
           "placement": ".data4",
-          "start": "0x802F4684",
+          "start": "0x802F4664",
           "end": "0x802F46C4"
         }
       ]
@@ -4394,7 +4405,7 @@
     {
       "source": "src/engine/dbsrpt.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x8022C0E0-0x8022C894 (src/engine/dbsrpt.c), its function, name and data rows and the engine_c compiler row of the range it was split from (src/engine/cu_802297D8.c); every function exact (its former holdout DbFindUnusedTeamIds 0x8022C628 matched in lane 7), complete .text linked. The file's .rodata 0x802B3610-0x802B45F0 (its query strings, including those of functions the linker removed, and the constant pool of one of them), .sdata 0x803EC030-0x803EC03C and .bss 0x803A2390-0x803A23E8 link from this file.",
+      "evidence": "evidence.tsv provisional unit row 0x8022C0E0-0x8022C894 (src/engine/dbsrpt.c), its function, name and data rows and the engine_c compiler row of the range it was split from (src/engine/cu_802297D8.c); every function exact (its former holdout DbFindUnusedTeamIds 0x8022C628 matched in lane 7), complete .text linked. The file's .rodata 0x802B3610-0x802B45F0 (its query strings, including those of functions the linker removed, and the constant pool of one of them), .data 0x802FA630-0x802FA8B0 (the rating weights of a removed function), .sdata 0x803EC030-0x803EC03C and .bss 0x803A2390-0x803A23E8 link from this file.",
       "link_roots": {
         "symbols": [
           "DbSrptDeleteCursorTeams",
@@ -4423,6 +4434,12 @@
           "placement": ".data3",
           "start": "0x802B3610",
           "end": "0x802B45F0"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802FA630",
+          "end": "0x802FA8B0"
         },
         {
           "section": ".sdata",
@@ -6883,7 +6900,12 @@
     {
       "source": "src/game/ReplayScreen.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80054D34-0x80054EDC (src/game/ReplayScreen.cpp) and its data rows.",
+      "evidence": "evidence.tsv unit row 0x80054D34-0x80054EDC (src/game/ReplayScreen.cpp), its data rows and the linker row 0x8028DEC8-0x8028DEF0.",
+      "link_roots": {
+        "symbols": ["ReplayScreenEnter", "ReplayScreenGetPosition", "ReplayScreenExit", "ReplayScreenGetLength", "ReplayScreenNotify", "ReplayScreenHandleMessage"],
+        "discarded": ["ReplayScreenPickScriptMsg"],
+        "evidence": "evidence.tsv linker row 0x8028DEC8-0x8028DEF0: ReplayScreenPickScriptMsg has no GameCube code and no caller; its five literals remain as this file's .rodata and its selection word as the last word of its .sdata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -6892,10 +6914,16 @@
           "end": "0x80054EDC"
         },
         {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x8028DEC8",
+          "end": "0x8028DEF0"
+        },
+        {
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EA568",
-          "end": "0x803EA570"
+          "end": "0x803EA574"
         }
       ]
     },
@@ -10402,7 +10430,12 @@
     {
       "source": "src/game/StoryTournament.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80060948-0x80061F04 (src/game/StoryTournament.cpp) and its data rows; the whole file linked (its last holdout StoryTournamentPlaceDrafted exact since the permuter N1 batch, 2026-11-28).",
+      "evidence": "evidence.tsv unit row 0x80060948-0x80061F04 (src/game/StoryTournament.cpp), its data rows and the linker row 0x8030A3B0-0x8030A478; the whole file linked (its last holdout StoryTournamentPlaceDrafted exact since the permuter N1 batch, 2026-11-28).",
+      "link_roots": {
+        "symbols": ["StoryTournamentGetTeamName", "StoryTournamentFindFeederRow", "StoryTournamentCloseDbs", "StoryTournamentOpenDbs", "StoryTournamentFetchSkill", "StoryTournamentPurgeRosters", "StoryTournamentGetGameSlot", "StoryTournamentPickWinner", "StoryTournamentGetUserTeam", "StoryTournamentDrawBracket", "StoryTournamentAdvanceRound", "StoryTournamentIsWon", "StoryTournamentFindUserGame", "StoryTournamentRestoreOptions", "StoryTournamentSetOptions", "StoryTournamentPlaceDrafted", "StoryTournamentLoadCpuTeam", "StoryTournamentLoadUserTeam", "StoryTournamentSetupMatch", "StoryTournamentStartMatch", "StoryTournamentHasMatches", "StoryTournamentFetchEvent", "StoryTournamentRunEvent", "StoryTournamentGetGame", "StoryTournamentEnterScreen", "StoryTournamentExitScreen", "StoryTournamentRecordResult", "StoryTournamentScreenMessage", "StoryTournamentGetEvent", "StoryTournamentClearEvent", "StoryTournamentBegin", "StoryTournamentSetTeamPlayers", "StoryTournamentIsActive", "StoryTournamentIsComplete", "StoryTournamentOnGameEnd", "StoryTournamentForceWin", "StoryTournamentClearWin", "StoryTournamentDropEvent", "StoryTournamentCountRows"],
+        "discarded": ["StoryTournamentGetText"],
+        "evidence": "evidence.tsv linker row 0x8030A3B0-0x8030A478: StoryTournamentGetText has no GameCube code and no caller; its buffer _StoryTournament_aText remains at the end of this file's .bss."
+      },
       "sections": [
         {
           "section": ".text",
@@ -10432,7 +10465,7 @@
           "section": ".bss",
           "placement": ".bss",
           "start": "0x8030A2BC",
-          "end": "0x8030A3B0"
+          "end": "0x8030A478"
         },
         {
           "section": ".ctors",
@@ -14792,13 +14825,24 @@
     {
       "source": "src/engine/strmath.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801C333C-0x801C33E8 (src/engine/strmath.c) and its data rows; every function exact, promoted from comparison-only.",
+      "evidence": "evidence.tsv unit row 0x801C333C-0x801C33E8 (src/engine/strmath.c), its data rows and the linker row 0x802AF058-0x802AF0B8; every function exact, promoted from comparison-only.",
+      "link_roots": {
+        "symbols": ["atoi"],
+        "discarded": ["atoff", "atof"],
+        "evidence": "evidence.tsv linker row 0x802AF058-0x802AF0B8: atoff and atof have no GameCube code and no caller; atoff's .rodata remains as this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801C333C",
           "end": "0x801C33E8"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AF058",
+          "end": "0x802AF0B8"
         }
       ]
     },
@@ -19091,7 +19135,7 @@
           "section": ".bss",
           "placement": ".bss",
           "start": "0x8036B168",
-          "end": "0x8036B22C"
+          "end": "0x8036B2B0"
         },
         {
           "section": ".sbss",
@@ -28203,7 +28247,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x802FA8C0",
-          "end": "0x802FB270"
+          "end": "0x802FB300"
         },
         {
           "section": ".sdata",
