@@ -683,7 +683,7 @@
     },
     "_Handoff_auTurnDirections": {
       "address": "0x803EADE8",
-      "evidence": "evidence.tsv data and name rows for 0x803EADE8 (original .sdata used by the TurnToPlayPickDirection holdout; storage is unclaimed)."
+      "evidence": "evidence.tsv data and name rows for 0x803EADE8 (original .sdata used by TurnToPlayPickDirection; storage is unclaimed)."
     },
     "T3DB_Lexer_Number": {
       "address": "0x80200DD4",
@@ -9391,12 +9391,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8014E220",
-          "end": "0x8014FF34"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8014FFC4",
           "end": "0x80150AC4"
         },
         {
@@ -9476,10 +9470,6 @@
           {
             "function": "OnEnter__28MiniGameCrushCarrierPreGameCf",
             "evidence": "evidence.tsv source-form 0x8014DDCC-0x8014E220"
-          },
-          {
-            "function": "MiniGameCrushCarrierGetUserRank",
-            "evidence": "evidence.tsv source-form 0x8014FF34-0x8014FFC4"
           },
           {
             "function": "OnUpdate__27MiniGameJumpBallDuringPlayCf",
@@ -20094,25 +20084,50 @@
     },
     {
       "source": "src/game/Handoff.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x800EC76C-0x800EF224, the whole native .rodata data row 0x8029DE70-0x8029DF40, and the .sdata data rows 0x803EADF4-0x803EAE00 for src/game/Handoff.cpp. Two linked text runs surround the 372-byte TurnToPlayPickDirection holdout. The earlier .sdata at 0x803EADE4-0x803EADF4 retains original storage.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x800EC76C-0x800EF224, the whole native .rodata data row 0x8029DE70-0x8029DF40, and the .sdata data rows 0x803EADF4-0x803EAE00 for src/game/Handoff.cpp. All functions exact and linked (TurnToPlayPickDirection, the last holdout, made exact in wave r8 lane r8c, 2026-12-03: evidence.tsv source-form row 0x800EC870-0x800EC9E4). The earlier .sdata at 0x803EADE4-0x803EADF4 retains original storage.",
       "link_roots": {
+        "symbols": [
+          "HandoffEnter",
+          "HandoffExit",
+          "HandoffGiveBall",
+          "HandoffIsMirrored",
+          "HandoffIsStarting",
+          "HandoffMirrorMessage",
+          "HandoffPickSide",
+          "HandoffStartAnim",
+          "HandoffSteer",
+          "HandoffTryPairAnim",
+          "HandoffUpdate",
+          "HuddleArrive",
+          "HuddleGetSpot",
+          "HuddleHoldExit",
+          "HuddleHoldUpdate",
+          "HuddleMoveAltEnter",
+          "HuddleMoveAltUpdate",
+          "HuddleMoveEnter",
+          "HuddleMoveUpdate",
+          "HuddleSetSpot",
+          "TurnToPlayEnter",
+          "TurnToPlayExit",
+          "TurnToPlayInput",
+          "TurnToPlayNotify",
+          "TurnToPlayPickAnim",
+          "TurnToPlayPickDirection",
+          "TurnToPlayPickVariant",
+          "TurnToPlayStartAnim",
+          "TurnToPlayUpdate"
+        ],
         "discarded": [
           "_HandoffSteerClear__FP10PlyrInfo_tT0P14HandoffBlock_t"
         ],
-        "evidence": "evidence.tsv linker row 0x8029DED0-0x8029DEE4: _HandoffSteerClear has native local linkage and no references. Its code has no target extent and its literal pool is retained."
+        "evidence": "evidence.tsv linker row 0x8029DED0-0x8029DEE4: _HandoffSteerClear has native local linkage and no references. Its code has no target extent and its literal pool is retained. The roots are the file's 29 global functions, every one with target code in 0x800EC76C-0x800EF224."
       },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800EC76C",
-          "end": "0x800EC870"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800EC9E4",
           "end": "0x800EF224"
         },
         {
@@ -20127,16 +20142,7 @@
           "start": "0x803EADF4",
           "end": "0x803EAE00"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "TurnToPlayPickDirection",
-            "evidence": "evidence.tsv source-form 0x800EC870-0x800EC9E4"
-          }
-        ],
-        "evidence": "evidence.tsv source-form row 0x800EC870-0x800EC9E4 records the remaining call argument schedule and shared subtraction tail."
-      }
+      ]
     },
     {
       "source": "src/game/PlayerLocoAnim.cpp",

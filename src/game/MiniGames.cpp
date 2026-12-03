@@ -4111,7 +4111,8 @@ extern "C" {
 int MiniGameCrushCarrierGetUserRank(MiniGameCrushCarrierC *p)
 {
     int result = 0;
-    for (unsigned int i = 0; i <= 5; i++) {
+    unsigned int i = 0;
+    for (i = 0; i <= 5; i++) {
         if (MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown8 != 255) {
             result = MiniGameCrushCarrierFindScore(p, PlyrFindById(MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown0));
             break;
