@@ -28,7 +28,7 @@ extern char _CamMainTypeDefs[];
 extern char File_TemplateStr[];
 extern char File_StreamedDbStr[];
 extern char File_DbTeamsStr[];
-extern PerDriver_t lbl_802F94D0;
+extern PerDriver_t PerDriver_JoyDriver;
 
 void MemCardFilesInit(void);
 void MemCardFilesShutdown(void);
@@ -362,7 +362,7 @@ int MemCard::Shutdown()
 }
 
 /* Null-terminated list read by _PerCreateDriverList through PerInitParms_t::mppDrivers. */
-static PerDriver_t *sPeriphEntries[] = { &lbl_802F94D0, 0 };
+static PerDriver_t *sPeriphEntries[] = { &PerDriver_JoyDriver, 0 };
 static int sPeriphCounter = 0;
 
 extern "C" {
