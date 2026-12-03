@@ -348,8 +348,8 @@ void PlyrStarReadReplayAll(BitStream_t *a, BitStream_t *b, BitStream_t *c, BitSt
     PlyrStarReadReplay(_PlyrStar_pBallMarker, a, b, c, d, blend);
 }
 PlyrStar_t *PlyrStarFindFreePulse(void) {
+    PlyrStar_t *item = 0;
     unsigned int i = 0;
-    PlyrStar_t *item;
     while ((item = _PlyrStar_apPulse[i])->mUnknown100) {
         if (++i >= 5)
             return 0;
