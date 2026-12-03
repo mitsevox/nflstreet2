@@ -23636,19 +23636,13 @@
     },
     {
       "source": "src/engine/sst.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): 19 of 20 functions exact, the holdout SNDSTRMI_parsedata keeps the original bytes and stays a registered partial; the whole .rodata, .data and .bss (sndss 0x803A7648-0x803A76C8, data row) are linked.",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494; all 20 functions exact and linked (the last holdout SNDSTRMI_parsedata exact in wave h7, 2026-12-03, with its FAKEMATCH source-form rows); the whole .rodata, .data and .bss (sndss 0x803A7648-0x803A76C8, data row) are linked.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8026D200",
-          "end": "0x8026D9CC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8026DAE4",
           "end": "0x8026E4C0"
         },
         {
@@ -23669,16 +23663,7 @@
           "start": "0x803A7648",
           "end": "0x803A76C8"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SNDSTRMI_parsedata__FP18SndStreamChannel_tP16SndStreamChunk_t",
-            "evidence": "evidence.tsv source-form 0x8026D9CC-0x8026DAE4"
-          }
-        ],
-        "evidence": "src/engine/sst.c holds out SNDSTRMI_parsedata (round 6 lane 5 link; SNDSTRMI_calcdatarate exact in the same PR, SNDSTRMI_create exact since wave m1 lane m1c); its HOLDOUT: source-form row in evidence.tsv lists the forms tried and the RTL-dump findings."
-      }
+      ]
     },
     {
       "source": "src/engine/sstautov.c",
@@ -26089,19 +26074,13 @@
     },
     {
       "source": "src/engine/T3DB_Compiler.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/T3DB_Compiler.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/T3DB_Compiler.c and its function, name, compiler and source-form rows; all functions exact and linked (the last holdout _T3DBFillPartialTableColRefs exact in wave h7, 2026-12-03, natural form, source-form row); every data section the file compiles is linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801FC9D4",
-          "end": "0x801FFEE4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801FFFC4",
           "end": "0x802009B0"
         },
         {
@@ -26110,16 +26089,7 @@
           "start": "0x8039B43C",
           "end": "0x8039B48C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_T3DBFillPartialTableColRefs",
-            "evidence": "evidence.tsv source-form 0x801FFEE4-0x801FFFC4"
-          }
-        ],
-        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/T3DB_Compiler.c holds out _T3DBFillPartialTableColRefs (TDbSQLDestroyCursor and _T3DBParse_OrderBy are exact and linked; _T3DBParse_SubEquivalent is exact since wave m1 lane m1d, 2026-11-28)."
-      }
+      ]
     },
     {
       "source": "src/engine/t3db.c",
@@ -28092,19 +28062,13 @@
     },
     {
       "source": "src/engine/uigarc.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x80223FF4-0x80225CBC (src/engine/uigarc.c), its compiler, function, name and data rows (.rodata 0x802B2008-0x802B2050, .data 0x802F9FE0-0x802FA020, .sdata 0x803EBF70-0x803EBF78); linked with holdouts (owner ruling of 2026-11-20): 11 of 12 functions exact (_UIGArcBuildFan exact in the m2 wave), the strip builder _UIGArcBuildStrip keeps the original bytes. Its two COMMON vertex tables UIGArcVertexCoords 0x803A0400-0x803A1400 and UIGArcVertexColors 0x803A1400-0x803A1C00 are placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv provisional unit row 0x80223FF4-0x80225CBC (src/engine/uigarc.c), its compiler, function, name and data rows (.rodata 0x802B2008-0x802B2050, .data 0x802F9FE0-0x802FA020, .sdata 0x803EBF70-0x803EBF78); all 12 functions exact and linked (_UIGArcBuildFan exact in the m2 wave; the strip builder _UIGArcBuildStrip, the last holdout, exact in wave h7, 2026-12-03, with its FAKEMATCH source-form row). Its two COMMON vertex tables UIGArcVertexCoords 0x803A0400-0x803A1400 and UIGArcVertexColors 0x803A1400-0x803A1C00 are placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80223FF4",
-          "end": "0x8022482C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x802254F8",
           "end": "0x80225CBC"
         },
         {
@@ -28126,15 +28090,6 @@
           "end": "0x803EBF78"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_UIGArcBuildStrip",
-            "evidence": "evidence.tsv source-form 0x8022482C-0x802254F8"
-          }
-        ],
-        "evidence": "e2e merge notes (swarm e2 tracking, PR #1471): src/engine/uigarc.c holds out fn_80223FF4 and fn_8022482C; m2 wave (lane m2c): _UIGArcBuildFan (0x80223FF4) exact and linked, _UIGArcBuildStrip (0x8022482C) still held out."
-      },
       "storage": [
         {
           "symbol": "UIGArcVertexCoords",
@@ -28463,6 +28418,13 @@
           "placement": ".data3",
           "start": "0x802AEE68",
           "end": "0x802AEEA8"
+        }
+      ],
+      "storage": [
+        {
+          "symbol": "AnimTran_TransListArray",
+          "start": "0x803D4F50",
+          "end": "0x803D4F98"
         }
       ],
       "holdouts": {

@@ -7,10 +7,13 @@ AnimTranInfo_t *_AnimTranGetBestTransition(AnimStateTransList_t *pTable, AnimHea
                                  unsigned short fromAnim, unsigned short fromFileNum, unsigned short fromReadPos,
                                  unsigned short state, unsigned short toAnim, unsigned short toFileNum);
 
+/* The transition list _AnimTranGetStateTransitions fills (COMMON; the units.json storage map places it). */
+AnimStateTransList_t AnimTran_TransListArray;
+
 int _AnimTranGetStateTransitions(unsigned short type, unsigned short key)
 {
-    AnimFileGetTransList(type, key, &lbl_803D4F50);
-    return lbl_803D4F50.mCount;
+    AnimFileGetTransList(type, key, &AnimTran_TransListArray);
+    return AnimTran_TransListArray.mCount;
 }
 
 unsigned int _AnimTranFindBestChannel(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, unsigned short key)
@@ -75,7 +78,7 @@ static inline int _AnimTranPlayTransitionAnim(AnimStInfo_t *p, int i, AnimHeader
 void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, unsigned short key,
                  unsigned short previous, int state, void *pOwner)
 {
-    AnimStateTransList_t *pTable = &lbl_803D4F50;
+    AnimStateTransList_t *pTable = &AnimTran_TransListArray;
     int fallback = 1;
     int i;
 

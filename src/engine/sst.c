@@ -344,22 +344,17 @@ void SNDSTRMI_parsedata(SndStreamChannel_t *channel, SndStreamChunk_t *chunk)
             value = offsets[i];
             packet.mChannelData[i] = samples + value;
         } else {
-            unsigned int v2;
-
-            // FAKEMATCH: (holdout draft) two empty do-while(0) loops only raise the loop-weighted refs of offsets above those of i
-            do {
-                do {
-                    v2 = offsets[i];
-                } while (0);
-            } while (0);
-            packet.mChannelData[i] = samples + v2;
+            packet.mChannelData[i] = samples + offsets[i];
         }
     }
     if (packet.mFrames == 0) {
         STREAM_release(channel->mpTap, chunk);
         return;
     }
-    ((SndStreamChunk_t **)packet.mChannelData[0])[-1] = chunk;
+    // FAKEMATCH: the chunk header pointer goes through the reused offsets variable (a second set of that pseudo), which
+    // gives the target's registers in this block and the loop; the same word is stored.
+    offsets = (unsigned int *)packet.mChannelData[0];
+    ((SndStreamChunk_t **)offsets)[-1] = chunk;
     chunk->mId = request->mId;
     request->unk_0x1C += packet.mFrames;
     packet.mLast = request->mActive;

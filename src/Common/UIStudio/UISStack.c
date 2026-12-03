@@ -160,7 +160,10 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
 
             pControlInfo = (UISControlInfoT *)*--*ppTop;
             MSRate = *--*ppTop;
-            pFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, *--*ppTop);
+            {
+                Int32 Offset = *--*ppTop;
+                pFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
+            }
             UISLoadRateFnc(pInfo, pScreen, pControlInfo, *--*ppTop, pFnc, MSRate);
             break;
         }
@@ -769,8 +772,8 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 pState->pStackCurrent = pRef->StackState.pTop;
                 pRef->GroupID = Action.s.GroupID;
                 pRef->ScreenID = Action.s.ScreenID;
-                pRef->pControlState = pControlState;
                 pRef->pScreen = pScreen;
+                pRef->pControlState = pControlState;
                 pInfo->NumScreenRefs++;
                 return 3;
             }
@@ -934,17 +937,18 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 (*ppCode)++;
                 c = **ppCode;
                 (*ppCode)++;
-                Value = (a << 24) | (b << 16) | (c << 8);
+                // FAKEMATCH: (holdout draft) the 32-bit base is built in the byte variable a, so the loop's Value stays its own quantity
+                a = (a << 24) | (b << 16) | (c << 8);
                 d = **ppCode;
                 (*ppCode)++;
-                Value |= d;
+                a |= d;
                 c = **ppCode;
                 (*ppCode)++;
                 Offset = c << 8;
                 d = **ppCode;
                 (*ppCode)++;
                 Offset |= d;
-                pArray = (Int32 *)(Value + (*ppTop)[(Int16)Offset]);
+                pArray = (Int32 *)((Int32)a + (*ppTop)[(Int16)Offset]);
                 break;
             }
             NumDims = pArray[0];
@@ -958,7 +962,8 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 Stride *= Size;
             }
             if (Op >= 108 && Op <= 110) {
-                pTop[-(NumDims + bOnStack)] = (Int32)&pArray[Element + 1 + NumDims];
+                Int32 Index = Element + 1;
+                pTop[-(NumDims + bOnStack)] = (Int32)&pArray[NumDims + Index];
             } else {
                 pTop[-(NumDims + bOnStack)] = pArray[Element + NumDims + 1];
             }
@@ -1009,17 +1014,18 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 (*ppCode)++;
                 c = **ppCode;
                 (*ppCode)++;
-                Value = (a << 24) | (b << 16) | (c << 8);
+                // FAKEMATCH: (holdout draft) the 32-bit base is built in the byte variable a, so the loop's Value stays its own quantity
+                a = (a << 24) | (b << 16) | (c << 8);
                 d = **ppCode;
                 (*ppCode)++;
-                Value |= d;
+                a |= d;
                 c = **ppCode;
                 (*ppCode)++;
                 Offset = c << 8;
                 d = **ppCode;
                 (*ppCode)++;
                 Offset |= d;
-                pArray = (Int32 *)(Value + (*ppTop)[(Int16)Offset]);
+                pArray = (Int32 *)((Int32)a + (*ppTop)[(Int16)Offset]);
                 break;
             }
             NumDims = pArray[0];
