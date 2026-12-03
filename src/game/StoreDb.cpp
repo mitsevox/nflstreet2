@@ -78,7 +78,7 @@ static const signed char _StoreDb_aCategoryIndex[22] = {
 };
 static unsigned char _StoreDb_bOpen = 0;
 
-static inline unsigned long long MakeColumnKey(unsigned int table, unsigned int column)
+static inline unsigned long long _StoreMakeColumnKey(unsigned int table, unsigned int column)
 {
     return ((unsigned long long)table << 32) | column;
 }
@@ -148,7 +148,7 @@ int StoreGetItem(int index, int id, int byRow, int *pId, int *pPrice,
     }
     columns[column].SetEnd();
     if (byRow) {
-        priceFilter.SetUnknown32(6, MakeColumnKey(pDescriptor->mTable, pDescriptor->mPriceColumn), 2, 0x10004);
+        priceFilter.SetUnknown32(6, _StoreMakeColumnKey(pDescriptor->mTable, pDescriptor->mPriceColumn), 2, 0x10004);
         priceFilter.mUnknown16.mValue.mInt = 0;
         if (pDescriptor->mTable == 0x52414547) {
             pFilter = &both;
