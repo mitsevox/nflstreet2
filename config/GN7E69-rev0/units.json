@@ -3652,7 +3652,7 @@
     {
       "source": "src/game/PlyrAnimTurn.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800D760C-0x800D8140 (src/game/PlyrAnimTurn.cpp), its function, name and data rows and the linker rows of its four discarded file-static functions; the whole file linked (its last holdout PlyrAnimTurnPhase (0x800D7E9C) exact since the close lanes of 2026-12-02). Its .bss gPlyrAnimReplayStates/gPlyrAnimReplayAnims 0x803192BC-0x803192F4 is linked from the compiled object (data row).",
+      "evidence": "evidence.tsv unit row 0x800D760C-0x800D8140 (src/game/PlyrAnimTurn.cpp), its function, name and data rows and the linker rows of its four discarded file-static functions; the whole file linked (its last holdout PlyrAnimTurnPhase (0x800D7E9C) exact since the close lanes of 2026-12-02). Its .bss gPlyrAnimReplayStates/gPlyrAnimReplayAnims 0x803192BC-0x803192F4 is linked from the compiled object (data row), as are its .data level-cap table 0x802DA87C-0x802DA888 and its .sdata floats 0x803EAD00-0x803EAD14 (data rows of the close lane 3 PR).",
       "sections": [
         {
           "section": ".text",
@@ -3665,6 +3665,18 @@
           "placement": ".data3",
           "start": "0x8029D678",
           "end": "0x8029D7B8"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802DA87C",
+          "end": "0x802DA888"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EAD00",
+          "end": "0x803EAD14"
         },
         {
           "section": ".bss",

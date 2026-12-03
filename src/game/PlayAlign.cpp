@@ -215,12 +215,6 @@ const char *PlayAlignGetSetName(int index)
 extern "C" {
 void Vec2Normalize(void *, void *);
 
-extern int lbl_802E9964[];
-extern PlayArtVertex_t lbl_802E98FC[];
-extern unsigned char lbl_802E98E0[][4], lbl_802E98F0[][3];
-extern unsigned char lbl_803EB3BB,lbl_803EB3BF,lbl_803EB3C3,lbl_803EB3C7,lbl_803EB3CB,lbl_803EB3CF;
-extern unsigned char lbl_803EB3D3,lbl_803EB3D7,lbl_803EB3DB,lbl_803EB3DF,lbl_803EB3E3,lbl_803EB3E7;
-extern unsigned char lbl_803EB3EB,lbl_803EB3EF,lbl_803EB3F3,lbl_803EB3F7,lbl_803EB3FB,lbl_803EB3FF,lbl_803EB403,lbl_803EB407,lbl_803EB40B;
 int ScrmGetDown(void);
 int PauseIsOpen(void);
 void Vec2Add(void *, void *, void *);

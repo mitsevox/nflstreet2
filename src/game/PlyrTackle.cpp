@@ -39,7 +39,7 @@
 #include "engine/vec.h"
 #include "game/PreSnapPhase.h"
 #include "game/State_803EB098.h"
-#include "game/State_800D7A4C.h"
+#include "game/PlyrPursuitState.h"
 #include "game/ScrmGetBallSpot.h"
 
 /* Player block at +336 as used by the functions of the state entry at
@@ -621,7 +621,7 @@ extern "C" int PlyrTackleCanReach(PlyrInfo_t *p);
 extern "C" void PlyrTackleStartMove(PlyrInfo_t *p, Block_800E7588 *pBlock);
 extern "C" int PlyrTackleCanStart(PlyrInfo_t *p);
 extern "C" int PlayerIsFreeOfBall(PlyrInfo_t *p);
-extern "C" void PlyrTackleAimAtCarrier(PlyrInfo_t *p, State_800D7A4C *state);
+extern "C" void PlyrTackleAimAtCarrier(PlyrInfo_t *p, PlyrPursuitState_t *state);
 extern "C" int PlyrTackleStart(PlyrInfo_t *p, int unused, int mode);
 extern "C" int PlyrTackleContest(PlyrInfo_t *p, PlyrInfo_t **ppLast);
 extern "C" int PlyrContactCanReact(PlyrInfo_t *p);
@@ -2198,7 +2198,7 @@ extern "C" int PlayerIsFreeOfBall(PlyrInfo_t *p) {
 }
 
 extern "C" {
-void PlyrTackleAimAtCarrier(PlyrInfo_t *p, State_800D7A4C *state)
+void PlyrTackleAimAtCarrier(PlyrInfo_t *p, PlyrPursuitState_t *state)
 {
     if (state->mUnknown5 != 3) return;
     Vec3_t point;
@@ -2343,7 +2343,7 @@ extern "C" int PlyrTackleEnter(PlyrInfo_t *p)
         pState->mUnknown18 = 1;
     }
     PlyrCtrlReadInput(p, &input);
-    PlyrTackleAimAtCarrier(p, (State_800D7A4C *)pState);
+    PlyrTackleAimAtCarrier(p, (PlyrPursuitState_t *)pState);
     pState->mUnknown4 = 0;
     if (mode == 4) {
         PlyrTackleStartMove(p, (Block_800E7588 *)pState);
