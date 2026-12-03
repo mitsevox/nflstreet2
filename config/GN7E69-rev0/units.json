@@ -585,14 +585,6 @@
       "address": "0x803EE4C0",
       "evidence": "doldecomp/dolsdk2004 revision2328b4164b1a98422a2255d83ce9a5a7548990cc src/os/OSThread.c related declaration and repeated actual retained operands; exactly the end of .sdata2, so the linked source build resolves it as the end of the last original piece there; no object storage claimed."
     },
-    "__CARDPermMask": {
-      "address": "0x803EC2C2",
-      "evidence": "CARDOpen actual original complete retained native relocation operand proof and current canonical API signature; related SDK identity."
-    },
-    "__CARDVendorID": {
-      "address": "0x803EC2C0",
-      "evidence": "Complete BFBB CARDMount native retained operand resolved against original target; source name corroborated by pinned donor declaration and actual call/access context."
-    },
     "__ArenaLo": {
       "address": "0x803FE4E0",
       "evidence": "Original OSInit lis/addi pair at 0x80238C20/0x80238C24: lis r3,0x8040 plus signed low displacement forms 0x803FE4E0; no storage definition claimed. Corrects the former +0x10000 address error."
@@ -29314,6 +29306,19 @@
           "placement": ".data3",
           "start": "0x802AB254",
           "end": "0x802AB364"
+        }
+      ]
+    },
+    {
+      "source": "src/dolphin/card/CARDNet.c",
+      "profile": "dolphin_release",
+      "evidence": "evidence.tsv CARDNet.c retained SDK state unit/data rows at 0x803EC2C0-0x803EC2C3; pinned public SDK CARDNet.c declarations and target CARDMount/CARDOpen loads.",
+      "sections": [
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EC2C0",
+          "end": "0x803EC2C3"
         }
       ]
     }
