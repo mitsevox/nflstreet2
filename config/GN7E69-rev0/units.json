@@ -14343,12 +14343,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FA0DC",
-          "end": "0x800FA300"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FAD10",
           "end": "0x800FAECC"
         },
         {
@@ -14379,18 +14373,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FEDBC",
-          "end": "0x80101CB4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801021C0",
-          "end": "0x80103F80"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80104328",
           "end": "0x80104D98"
         },
         {
@@ -14507,10 +14489,6 @@
             "evidence": "evidence.tsv source-form 0x800FA098-0x800FA0DC"
           },
           {
-            "function": "AssignBlockUpdate",
-            "evidence": "evidence.tsv source-form 0x800FA300-0x800FAD10"
-          },
-          {
             "function": "AssignCoverAssignSlots",
             "evidence": "evidence.tsv source-form 0x800FAECC-0x800FB314"
           },
@@ -14529,14 +14507,6 @@
           {
             "function": "AssignAvoidSteer",
             "evidence": "evidence.tsv source-form 0x800FEB60-0x800FEDBC"
-          },
-          {
-            "function": "PlyrBallReleaseEnter",
-            "evidence": "evidence.tsv source-form 0x80101CB4-0x801021C0"
-          },
-          {
-            "function": "AssignPassGetCatchPoint",
-            "evidence": "evidence.tsv source-form 0x80103F80-0x80104328"
           },
           {
             "function": "PitchStartAnim",
