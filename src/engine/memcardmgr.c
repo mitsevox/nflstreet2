@@ -846,7 +846,10 @@ void MemCardMgrUpdate(void)
                     MemCardMgrSetState(0x1006);
                     break;
                 }
-                _MemCardMgr_pTypeSlots[_MemCardMgr_Op.mUnknown4].mSlots[_MemCardMgr_Op.mUnknownC].mFlag = poll;
+                {
+                    MemCardSlot_t *pSlot = &_MemCardMgr_pTypeSlots[_MemCardMgr_Op.mUnknown4].mSlots[_MemCardMgr_Op.mUnknownC];
+                    pSlot->mFlag = poll;
+                }
                 MemCardMgrFlushFile();
                 MemCardMgrSetState(0x100A);
             } else {
@@ -890,29 +893,23 @@ void MemCardMgrUpdate(void)
         break;
     case 0x100B:
         if (MemCAsyncPoll(&result) == 1) {
-            if (result >= 0) {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                    break;
-                }
+            if (result >= 0 && _MemCardMgr_iResult == 0) {
                 if (_MemCardMgr_Op.mUnknown28 != 0) {
                     MemCardMgrFailOperation(_MemCardMgr_Op.mUnknown28);
                     break;
                 }
                 if (MemCardMgrIsSlotCorrupt(_MemCardMgr_Op.mUnknownC, _MemCardMgr_Op.mUnknown4) == 0) {
-                    _MemCardMgr_iResult = error;
+                    _MemCardMgr_iResult = 0;
                 } else {
                     _MemCardMgr_iResult = -100;
                 }
                 _MemCardMgr_bResultReady = 1;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
+            } else if (_MemCardMgr_iResult != 0) {
+                MemCardMgrFailOperation(_MemCardMgr_iResult);
             } else {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                } else {
-                    MemCardMgrFailOperation(result);
-                }
+                MemCardMgrFailOperation(result);
             }
         }
         break;
@@ -1020,11 +1017,7 @@ void MemCardMgrUpdate(void)
     case 0x1016:
         poll = MemCAsyncPoll(&result);
         if (poll == 1) {
-            if (result >= 0) {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                    break;
-                }
+            if (result >= 0 && _MemCardMgr_iResult == 0) {
                 if (_MemCardMgr_Op.mUnknown28 != 0) {
                     MemCardMgrFailOperation(_MemCardMgr_Op.mUnknown28);
                     break;
@@ -1034,12 +1027,10 @@ void MemCardMgrUpdate(void)
                 _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
+            } else if (_MemCardMgr_iResult != 0) {
+                MemCardMgrFailOperation(_MemCardMgr_iResult);
             } else {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                } else {
-                    MemCardMgrFailOperation(result);
-                }
+                MemCardMgrFailOperation(result);
             }
         }
         break;
@@ -1182,22 +1173,16 @@ void MemCardMgrUpdate(void)
     case 0x1021:
         poll = MemCAsyncPoll(&result);
         if (poll == 1) {
-            if (result >= 0) {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                    break;
-                }
+            if (result >= 0 && _MemCardMgr_iResult == 0) {
                 SysEnableReset(1);
                 _MemCardMgr_iResult = poll;
                 _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
+            } else if (_MemCardMgr_iResult != 0) {
+                MemCardMgrFailOperation(_MemCardMgr_iResult);
             } else {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                } else {
-                    MemCardMgrFailOperation(result);
-                }
+                MemCardMgrFailOperation(result);
             }
         }
         break;
