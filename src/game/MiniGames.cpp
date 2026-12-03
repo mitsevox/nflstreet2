@@ -4095,7 +4095,10 @@ int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, PlyrI
         }
     }
     if ((mode == 0 && result > threshold) || (mode == 1 && result < threshold)) {
-        answer = original == result;
+        // FAKEMATCH (holdout draft): do-while(0) raises answer's loop-depth weight so it takes the target r23
+        do {
+            answer = original == result;
+        } while (0);
     }
     return answer;
 }
