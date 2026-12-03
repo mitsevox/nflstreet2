@@ -649,6 +649,9 @@ int PreSnapPhase::CanSnap()
 extern "C" void PreSnapEnterLookMode(int a, int index)
 {
     int state = _PreSnap_pState->mSlots[index].mUnknown0;
+    // FAKEMATCH: a flag that is always 1 (as a stripped debug switch would be); set before the calls, it is
+    // rematerialised as li r0,1 for the target's compare before the second team's prompt
+    int hide = 1;
 
     if (state == 4) {
         return;
@@ -662,7 +665,7 @@ extern "C" void PreSnapEnterLookMode(int a, int index)
     if (GamebreakerIsEarned(0) && !GamebreakerIsActive(0)) {
         HudHidePressPrompt(0);
     }
-    if (GamebreakerIsEarned(1) && !GamebreakerIsActive(1)) {
+    if (GamebreakerIsEarned(1) && !GamebreakerIsActive(1) && hide == 1) {
         HudHidePressPrompt(1);
     }
     PreSnapBeginStickView(index, 0);

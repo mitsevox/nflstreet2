@@ -13128,12 +13128,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8009D1AC",
-          "end": "0x800A0134"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800A0230",
           "end": "0x800A46D8"
         },
         {
@@ -13152,24 +13146,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800B4D7C",
-          "end": "0x800BE808"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800BE8E4",
-          "end": "0x800C0910"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C1180",
-          "end": "0x800C9FC0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800CA14C",
           "end": "0x800CF84C"
         },
         {
@@ -13262,10 +13238,6 @@
             "evidence": "evidence.tsv source-form 0x8009D0AC-0x8009D1AC"
           },
           {
-            "function": "DefPredGetRatingScale",
-            "evidence": "evidence.tsv source-form 0x800A0134-0x800A0230"
-          },
-          {
             "function": "DefReactGetInterceptAngle",
             "evidence": "evidence.tsv source-form 0x800A46D8-0x800A4790"
           },
@@ -13276,21 +13248,9 @@
           {
             "function": "PlyrAnimInstallGameHandlers",
             "evidence": "evidence.tsv source-form 0x800B4A88-0x800B4D7C"
-          },
-          {
-            "function": "PreSnapEnterLookMode",
-            "evidence": "evidence.tsv source-form 0x800BE808-0x800BE8E4"
-          },
-          {
-            "function": "PassLaneRateReceiver",
-            "evidence": "evidence.tsv source-form 0x800C0910-0x800C1180"
-          },
-          {
-            "function": "TurboResetForPlay",
-            "evidence": "evidence.tsv source-form 0x800C9FC0-0x800CA14C"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 21 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 14 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
