@@ -29230,6 +29230,19 @@
           "end": "0x802B1D10"
         }
       ]
+    },
+    {
+      "source": "src/game/VideoColorBars.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional whole data-only color-bar slot under issue #1528 item 1: linked ScreenTransition.cpp native .data ends at 0x802EDD14 and ParticleRender.cpp begins at 0x802EDD74. The complete 96-byte initialized slot contains eight coherent YCbCr color-bar triples. This entry supersedes the earlier unassigned-gap classification for precisely this slot without extending either neighbor. Filename, nominal types, signedness, grouping, linkage and historical ownership are not recovered; a neighbor tail/prefix or discarded palette helper remains an alternative. No code or BSS assigned.",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802EDD14",
+          "end": "0x802EDD74"
+        }
+      ]
     }
   ]
 }
