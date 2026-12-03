@@ -23963,7 +23963,7 @@
     {
       "source": "src/engine/srender.c",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv provisional unit row 0x802796DC-0x80279798 (src/engine/srender.c), the sound_cxx compiler rows and the function, name and source-form rows of SNDI_validrendermode. The separate comparisons now emit, at 89.21% objdiff and 192 bytes versus the target's 188. Their predicates and loop register allocation remain different. The original code stays linked.",
+      "evidence": "evidence.tsv provisional unit row 0x802796DC-0x80279798 (src/engine/srender.c), the sound_cxx compiler rows and the function, name and source-form rows of SNDI_validrendermode. The comparison now emits 97.45% objdiff at the target's 188 bytes (89.21% and 192 bytes before 2026-12-03); only the condition register of the first request-mask test differs (cr7 against the target's cr0 at 0x8027971C-0x80279720). The original code stays linked.",
       "sections": [
         {
           "section": ".text",
@@ -24323,38 +24323,6 @@
           "symbol": "_TDbQryColStats",
           "start": "0x8020B094",
           "end": "0x8020B564"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/stagpat.c",
-      "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x80270494-0x80270D6C (src/engine/stagpat.c), its function, name and data rows and the sound_cxx compiler row. SNDBANKI_playtimbre 0x80270518-0x80270B10 is the file's holdout (units.json holdouts, HOLDOUT: row); SNDBANKI_findfreekey and SNDBANKI_playpatch are exact and linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80270494",
-          "end": "0x80270D6C"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B7A78",
-          "end": "0x802B7A88"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x80300038",
-          "end": "0x8030003C"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SNDBANKI_playtimbre",
-          "start": "0x80270518",
-          "end": "0x80270B10"
         }
       ]
     },
