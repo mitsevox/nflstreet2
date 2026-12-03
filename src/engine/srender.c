@@ -12,7 +12,7 @@ int SNDI_validrendermode(int *modeCursor, const SNDIPATCHHEADER *header)
     // against its lowest bit so the mask and comparison stay separate.
     int index = *modeCursor;
 
-    while (index < lbl_803A6C24.m1C.m28) {
+    while (index < sndgs.m1C.m28) {
         int patchFlags;
         int caps;
         int request;
@@ -20,7 +20,7 @@ int SNDI_validrendermode(int *modeCursor, const SNDIPATCHHEADER *header)
         index = header->m18;
         patchFlags = index;
         index &= 0x70C;
-        result = lbl_803A6C24.m1C.m2A[candidate] & 0x70C;
+        result = sndgs.m1C.m2A[candidate] & 0x70C;
         if (index >= 0x4 && (result &= patchFlags) == 0) {
             index = *(volatile int *)modeCursor;
             goto advance;
@@ -28,7 +28,7 @@ int SNDI_validrendermode(int *modeCursor, const SNDIPATCHHEADER *header)
 
         index = *(volatile int *)modeCursor;
         request = patchFlags & 0x60;
-        caps = lbl_803A6C24.m1C.m2A[index];
+        caps = sndgs.m1C.m2A[index];
         caps &= 0x60;
         if (request >= 0x20) {
             caps &= patchFlags;

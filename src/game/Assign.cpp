@@ -3381,7 +3381,7 @@ extern "C" int ScrmGetActivePlayerCount(int team);
 extern "C" void PlayerCutGetEndPoint(PlyrInfo_t *p, FieldPoint_t *pOut);
 extern "C" PlyrInfo_t *PlyrFindNearest(Vec3_t *pPos, float *pOut, int team);
 extern "C" int GamebreakerGetPassFlag(int team);
-extern "C" const float lbl_803ED6CC;
+extern "C" const float gPlyrMoveMinSpeedFrac;
 extern "C" int DefCoverIsBallInView(PlyrInfo_t *p, int angle);
 extern "C" int PlyrTurnAnimBegin(PlyrInfo_t *p, int index, FieldPoint_t target, int angle, int beyond);
 extern "C" int BallStateGet(Ball_t *p, int *pArg);
@@ -5460,9 +5460,9 @@ extern "C" void JumpBallChaseDecidePlayBall(PlyrInfo_t *p, PlyrInfo_t *pOther, J
         ballTime = Vec2Magnitude(&delta) / Vec2Magnitude(&velocity);
         Vec2Sub(&delta, &start, &pOther->mMotion.mPos);
         otherTime = Vec2Magnitude(&delta)
-            / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (pOther->mRatings[4] / 255.0f) + lbl_803ED6CC));
+            / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (pOther->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
         Vec2Sub(&delta, &start, &p->mMotion.mPos);
-        time = Vec2Magnitude(&delta) / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+        time = Vec2Magnitude(&delta) / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
         Vec2Sub(&delta, &pOther->mMotion.mPos, &p->mMotion.mPos);
         distance = Vec2Magnitude(&delta);
         Vec2Sub(&apart, &p->mMotion.mPos, &pOther->mMotion.mPos);
@@ -5476,7 +5476,7 @@ extern "C" void JumpBallChaseDecidePlayBall(PlyrInfo_t *p, PlyrInfo_t *pOther, J
                 ballTime = Vec2Magnitude(&delta) / Vec2Magnitude(&velocity);
                 Vec2Sub(&delta, &pPass->mUnknown4, &p->mMotion.mPos);
                 time = Vec2Magnitude(&delta)
-                    / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+                    / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
             }
         }
         switch (pBlock->mUnknown20) {
@@ -5771,12 +5771,12 @@ extern "C" void JumpBallChaseComputeSteer(PlyrInfo_t *p, PlyrInfo_t *pOther, Fie
     Vec2Sub(&toBall, pTarget, &pPoints->mUnknown16);
     ballTime = Vec2Magnitude(&toBall) / Vec2Magnitude(&pPoints->mUnknown28);
     time = Vec2Magnitude(&toAim)
-         / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+         / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
     if (pOther != 0) {
         Vec2Sub(&toOther, pTarget, &pOther->mMotion.mPos);
         Vec2Sub(&apart, &pOther->mMotion.mPos, &p->mMotion.mPos);
         otherTime = Vec2Magnitude(&toOther)
-                  / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (pOther->mRatings[4] / 255.0f) + lbl_803ED6CC));
+                  / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (pOther->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
     } else {
         toOther.mY = 0.0f;
         toOther.mX = 0.0f;
@@ -5789,7 +5789,7 @@ extern "C" void JumpBallChaseComputeSteer(PlyrInfo_t *p, PlyrInfo_t *pOther, Fie
         ballTime = pPass->mUnknown16 - pPass->mUnknown0;
         Vec2Sub(&passDelta, &pPass->mUnknown4, &p->mMotion.mPos);
         time = Vec2Magnitude(&passDelta)
-             / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+             / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
     }
     if (pBlock->mUnknown49 == 1) {
         if (time < otherTime && Vec2Magnitude(&apart) < 2.0f && Vec2Magnitude(&toAim) < Vec2Magnitude(&toOther)) {
@@ -6946,7 +6946,7 @@ extern "C" void AssignSteerNonLateralTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, V
             pBlock->mUnknown8 = direction;
             pBlock->mUnknown4 = direction;
             speed = pOther->mMotion.mUnknown28
-                / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+                / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
             // FAKEMATCH: dead store; flat takes both toSpot fields before mX is zeroed, so sched1 interleaves the copy with the speed math as the target does (see evidence.tsv).
             flat.mX = toSpot.mX;
             flat.mY = toSpot.mY;
@@ -7044,7 +7044,7 @@ extern "C" void AssignSteerFollowLateralTarget(PlyrInfo_t *p, PlyrInfo_t *pOther
             pBlock->mUnknown8 = direction;
             pBlock->mUnknown4 = direction;
             speed = pOther->mMotion.mUnknown28
-                / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+                / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
             // FAKEMATCH: flat.mY = toSpot.mY compiles away (the target has no trace of it); it stays only because it changes sched1's order of the copy and the speed math (see evidence.tsv).
             flat.mX = toSpot.mX;
             flat.mY = toSpot.mY;
@@ -12551,7 +12551,7 @@ extern "C" void AssignGetLeadVelocity(PlyrInfo_t *p, Vec3_t *pOut) {
     case 90:
         speed = pState->mUnknown3[0] / 255.0f;
         speed *= gPlyrMoveFwdSpeed;
-        speed *= (1.0f - lbl_803ED6CC) * 0.75000006f + lbl_803ED6CC;
+        speed *= (1.0f - gPlyrMoveMinSpeedFrac) * 0.75000006f + gPlyrMoveMinSpeedFrac;
         Vec2FromAngle((FieldPoint_t *)pOut, (pState->mUnknown2 << 17) & 0xFFFFFF, speed);
         Vec3Add(pOut, pOut, &p->mMotion.mUnknown40);
         Vec3Scale(pOut, pOut, 0.5f);
@@ -13385,9 +13385,9 @@ extern "C" void AssignBlockUpdatePassCoverage(PlyrInfo_t *p, PlyrPlayBallPassCov
     if (pOther != 0) {
         Vec2Sub(&delta, &start, &pOther->mMotion.mPos);
         otherTime = Vec2Magnitude(&delta)
-            / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (pOther->mRatings[4] / 255.0f) + lbl_803ED6CC));
+            / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (pOther->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
         Vec2Sub(&delta, &start, &p->mMotion.mPos);
-        time = Vec2Magnitude(&delta) / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+        time = Vec2Magnitude(&delta) / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
         Vec2Sub(&delta, &pOther->mMotion.mPos, &p->mMotion.mPos);
         distance = Vec2Magnitude(&delta);
         Vec2Sub(&apart, &p->mMotion.mPos, &pOther->mMotion.mPos);
@@ -13401,7 +13401,7 @@ extern "C" void AssignBlockUpdatePassCoverage(PlyrInfo_t *p, PlyrPlayBallPassCov
                 ballTime = Vec2Magnitude(&delta) / Vec2Magnitude(&velocity);
                 Vec2Sub(&delta, &pPass->mUnknown4, &p->mMotion.mPos);
                 time = Vec2Magnitude(&delta)
-                    / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+                    / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
             }
         }
         switch (pBlock->mUnknown20) {
@@ -13845,7 +13845,7 @@ extern "C" void PlyrPlayBallGetCatchSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, Fiel
             pBlock->mUnknown61 = 1;
         } else if (pResult->mUnknown32 < 10.0f && pOther->mpState->mId != 28 && pResult->mUnknown36 < 5.0f) {
             float time = DefCoverGetInterceptTime(&pOther->mMotion.mPos, &pOther->mMotion.mUnknown40, &p->mMotion.mPos,
-                                     gPlyrMoveFwdSpeed * (lbl_803ED6CC + (1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f))) -
+                                     gPlyrMoveFwdSpeed * (gPlyrMoveMinSpeedFrac + (1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f))) -
                          0.25f;
 
             if (time < 0.1f) {
@@ -13898,12 +13898,12 @@ extern "C" void PlyrPlayBallSteerToSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, Field
     Vec2Sub(&ballToSpot, pA, &pInfo->mUnknown16);
     ballTime = Vec2Magnitude(&ballToSpot) / Vec2Magnitude(&pInfo->mUnknown28);
     myTime = Vec2Magnitude(&toTarget) /
-             (gPlyrMoveFwdSpeed * (lbl_803ED6CC + (1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f)));
+             (gPlyrMoveFwdSpeed * (gPlyrMoveMinSpeedFrac + (1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f)));
     if (pOther != 0) {
         Vec2Sub(&otherToSpot, pA, &pOther->mMotion.mPos);
         Vec2Sub(&meToOther, &pOther->mMotion.mPos, &p->mMotion.mPos);
         otherTime = Vec2Magnitude(&otherToSpot) /
-                    (gPlyrMoveFwdSpeed * (lbl_803ED6CC + (1.0f - lbl_803ED6CC) * (pOther->mRatings[4] / 255.0f)));
+                    (gPlyrMoveFwdSpeed * (gPlyrMoveMinSpeedFrac + (1.0f - gPlyrMoveMinSpeedFrac) * (pOther->mRatings[4] / 255.0f)));
     } else {
         otherToSpot.mX = otherToSpot.mY = 0.0f;
         meToOther.mX = meToOther.mY = 0.0f;
@@ -13915,7 +13915,7 @@ extern "C" void PlyrPlayBallSteerToSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, Field
         ballTime = (float)(pPass->mUnknown16 - pPass->mUnknown0);
         Vec2Sub(&toPass, &pPass->mUnknown4, &p->mMotion.mPos);
         myTime = Vec2Magnitude(&toPass) /
-                 (gPlyrMoveFwdSpeed * (lbl_803ED6CC + (1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f)));
+                 (gPlyrMoveFwdSpeed * (gPlyrMoveMinSpeedFrac + (1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f)));
     }
     switch (pBlock->mUnknown49) {
     case 1:
@@ -18229,7 +18229,7 @@ extern "C" int PlyrChaseBallUpdate(PlyrInfo_t *p)
             float ratio;
             float distance;
 
-            speed = gPlyrMoveFwdSpeed * (lbl_803ED6CC + (1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f));
+            speed = gPlyrMoveFwdSpeed * (gPlyrMoveMinSpeedFrac + (1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f));
             Vec3Sub(&ball, &ball, &from);
             if (Vec2Magnitude(&velocity) != 0.0f) {
                 ratio = Vec2Magnitude(&ball) / Vec2Magnitude(&velocity);

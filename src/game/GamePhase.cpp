@@ -3896,7 +3896,7 @@ extern "C" {
 float PlayerCutGetRunSpeed(PlyrInfo_t *p, float scale);
 }
 
-extern float lbl_803ED6CC;
+extern float gPlyrMoveMinSpeedFrac;
 
 extern float gPlyrMoveFwdSpeed;
 

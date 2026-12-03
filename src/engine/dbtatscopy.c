@@ -99,11 +99,11 @@ extern char lbl_802B51BC[];
 extern int lbl_802FA600[];
 
 /* Ends a column list for TDbInsertRow. */
-static inline void fn_801F9718_SetEnd(TDbCol_801F9718 *pCol)
+static inline void fn_801F9718_SetEnd(TDbColLiteral_t *pCol)
 {
-    pCol->mCol = -1;
-    pCol->mUnk4 = -1;
-    pCol->mUnk0 = 0;
+    pCol->mId = -1;
+    pCol->mTableId = -1;
+    pCol->mUnknown0 = 0;
 }
 
 
@@ -122,9 +122,9 @@ extern int (*_DbNiom_pModeFn16)(void);
 extern int lbl_803EC020[2];
 extern int *lbl_803EC010[1];
 extern unsigned char lbl_803EC014[1];
-extern TDbCol_801F9718 **lbl_803EC018[1];
+extern TDbColLiteral_t **lbl_803EC018[1];
 extern unsigned char *lbl_803EC01C[1];
-extern TDbCol_801F9718 *lbl_803EC024[1];
+extern TDbColLiteral_t *lbl_803EC024[1];
 extern unsigned char lbl_803ED01C[1];
 extern int (*lbl_803EC028)(int a, int b, int c, int d);
 extern int (*lbl_803EC02C)(int a);

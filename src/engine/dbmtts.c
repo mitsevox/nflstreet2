@@ -38,7 +38,7 @@ extern int _DbUser_iCurrent;
 extern unsigned char _DbUser_iCount;
 extern DbUserEntry_t _DbUser_aEntries[];
 extern int TDbSave(int handle, int a, int b);
-extern int TDbInsertRow(int db, int tbl, TDbCol_801F9718 *pCols, void *pRes, int a);
+extern int TDbInsertRow(int db, int tbl, TDbColLiteral_t *pCols, void *pRes, int a);
 extern int TDbLoadFromFile(int db, int file, char *pName, int mode, TDbIODevice_t *pDevice);
 extern TDbIODevice_t tdbiofioCallback;
 extern int TDbTblDestroy(int db, int tbl);
@@ -153,11 +153,11 @@ typedef struct DbSrptRow_t {
 } DbSrptRow_t;
 
 /* Ends a column list for TDbInsertRow. */
-static inline void _DbMttsEndColumnList(TDbCol_801F9718 *pCol)
+static inline void _DbMttsEndColumnList(TDbColLiteral_t *pCol)
 {
-    pCol->mCol = -1;
-    pCol->mUnk4 = -1;
-    pCol->mUnk0 = 0;
+    pCol->mId = -1;
+    pCol->mTableId = -1;
+    pCol->mUnknown0 = 0;
 }
 
 typedef struct DbMttsCallbacks_t {
@@ -184,19 +184,19 @@ extern int (*_DbNiom_pModeReset)(int a, int b);
 extern int (*_DbNiom_pModeResume)(void);
 extern int (*_DbNiom_pModeFn16)(void);
 extern int lbl_803EC020[1];
-extern int TDbQryGetSingleRow(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExpr_t *pWhere,
-                       TDbCol_801F9718 *pCols);
-extern int TDbQrySetFirstRow(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExpr_t *pWhere,
-                       TDbCol_801F9718 *pCols, void *pResult, int callback);
-extern int TDbQryUpdateExpr(int db, TDbSQLTableRef_801FDC18 *pTables, TDbExpr_t *pWhere,
+extern int TDbQryGetSingleRow(int db, TDbSQLTableRef_t *pTableRefs, TDbExpr_t *pWhere,
+                       TDbColLiteral_t *pCols);
+extern int TDbQrySetFirstRow(int db, TDbSQLTableRef_t *pTableRefs, TDbExpr_t *pWhere,
+                       TDbColLiteral_t *pCols, void *pResult, int callback);
+extern int TDbQryUpdateExpr(int db, TDbSQLTableRef_t *pTables, TDbExpr_t *pWhere,
                             unsigned long long *pKeys, TDbExpr_t *pTerms, void *pRes, int cb);
 /* Set index per column letter ('A'/'a' first); neutral label. */
 extern unsigned char lbl_802FA614[];
 extern int *lbl_803EC010[1];
 extern unsigned char lbl_803EC014[1];
-extern TDbCol_801F9718 **lbl_803EC018[1];
+extern TDbColLiteral_t **lbl_803EC018[1];
 extern unsigned char *lbl_803EC01C[1];
-extern TDbCol_801F9718 *lbl_803EC024[1];
+extern TDbColLiteral_t *lbl_803EC024[1];
 extern unsigned char lbl_803ED01C[1];
 extern int DbOccpModuleInit(int a);
 extern int (*lbl_803EC028)(int a, int b, int c, int d);
@@ -421,7 +421,7 @@ int DbMttsResetSlots(unsigned int count);
 int DbMttsSetSlotTeam(int a, int b, int c, int d, int e);
 int DbMttsSetSlotDetails(int a, int b, int c, int d);
 int DbMttsInsertTeamRow(int key, int unused, int col, int value, int index);
-int DbMttsBuildColumnList(int db, TDbCol_801F9718 **ppCols, unsigned char *pCount);
+int DbMttsBuildColumnList(int db, TDbColLiteral_t **ppCols, unsigned char *pCount);
 int DbMttsGetColumnUpdateKind(unsigned int value);
 int DbMttsHandleTableFull(int a, int b);
 int DbMttsInsertPlayerRow(int key, int unused, int col, int value, int set, int index);
@@ -813,21 +813,21 @@ int DbMttsCloseCursor(DbMttsCursor_t *p)
 /* Adds a team row: 'DIGT' set to key and column col set to value. */
 int DbMttsInsertTeamRow(int key, int unused, int col, int value, int index)
 {
-    TDbCol_801F9718 aCols[4];
+    TDbColLiteral_t aCols[4];
     int table;
 
     table = lbl_803EC020[index];
-    aCols[0].mUnk0 = key;
-    aCols[0].mUnk4 = table;
-    aCols[0].mCol = 0x44494754;
-    aCols[1].mCol = col;
-    aCols[1].mUnk4 = table;
-    aCols[1].mUnk0 = value;
+    aCols[0].mUnknown0 = key;
+    aCols[0].mTableId = table;
+    aCols[0].mId = 0x44494754;
+    aCols[1].mId = col;
+    aCols[1].mTableId = table;
+    aCols[1].mUnknown0 = value;
     _DbMttsEndColumnList(&aCols[2]);
     return TDbInsertRow(0, table, aCols, 0, 0);
 }
 
-int DbMttsBuildColumnList(int db, TDbCol_801F9718 **ppCols, unsigned char *pCount)
+int DbMttsBuildColumnList(int db, TDbColLiteral_t **ppCols, unsigned char *pCount)
 {
     TDbColInfo_801F9AB8 aInfo[254];
     unsigned int count;
@@ -847,14 +847,14 @@ int DbMttsBuildColumnList(int db, TDbCol_801F9718 **ppCols, unsigned char *pCoun
     }
     if (status == 0) {
         *ppCols = DbUtilAlloc((count + 1) * 16, 1);
-        (*ppCols)[0].mCol = -1;
+        (*ppCols)[0].mId = -1;
         for (i = 0; i < count; i++) {
             if (aInfo[i].mCol == 0x44494750 || aInfo[i].mCol == 0x44494754) {
-                (*ppCols)[0].mUnk4 = db;
-                (*ppCols)[0].mCol = aInfo[i].mCol;
+                (*ppCols)[0].mTableId = db;
+                (*ppCols)[0].mId = aInfo[i].mCol;
             } else {
-                (*ppCols)[n].mUnk4 = db;
-                (*ppCols)[n].mCol = aInfo[i].mCol;
+                (*ppCols)[n].mTableId = db;
+                (*ppCols)[n].mId = aInfo[i].mCol;
                 n++;
             }
         }
@@ -892,17 +892,17 @@ int DbMttsHandleTableFull(int a, int b)
 /* Adds a player row: 'DIGP' set to key and column col set to value; retries once on status 19. */
 int DbMttsInsertPlayerRow(int key, int unused, int col, int value, int set, int index)
 {
-    TDbCol_801F9718 aCols[4];
+    TDbColLiteral_t aCols[4];
     int table;
     int err = 0;
 
     table = lbl_803EC010[set][index];
-    aCols[0].mUnk0 = key;
-    aCols[0].mUnk4 = table;
-    aCols[0].mCol = 0x44494750;
-    aCols[1].mCol = col;
-    aCols[1].mUnk4 = table;
-    aCols[1].mUnk0 = value;
+    aCols[0].mUnknown0 = key;
+    aCols[0].mTableId = table;
+    aCols[0].mId = 0x44494750;
+    aCols[1].mId = col;
+    aCols[1].mTableId = table;
+    aCols[1].mUnknown0 = value;
     _DbMttsEndColumnList(&aCols[2]);
     err = TDbInsertRow(0, table, aCols, 0, 0);
     if (err == 19) {
@@ -921,7 +921,7 @@ int DbMttsModuleInit(DbMttsCallbacks_t *pCallbacks)
     unsigned char i;
     unsigned char j;
     unsigned char count;
-    TDbCol_801F9718 **ppCols;
+    TDbColLiteral_t **ppCols;
     unsigned char *pCount;
 
     for (i = 0; i < 1; i++) {
@@ -1010,7 +1010,7 @@ static inline unsigned long long _DbColKey(unsigned int table, unsigned int col)
 }
 
 /* One table reference of a query's table list (as dboccp.c's _DbOccpSetTable). */
-static inline void _DbMttsSetTable(TDbSQLTableRef_801FDC18 *pRef, unsigned int id, unsigned int join,
+static inline void _DbMttsSetTable(TDbSQLTableRef_t *pRef, unsigned int id, unsigned int join,
                                    TDbExpr_t *pExpr)
 {
     pRef->mExpr = pExpr;
@@ -1019,11 +1019,11 @@ static inline void _DbMttsSetTable(TDbSQLTableRef_801FDC18 *pRef, unsigned int i
 }
 
 /* One column of a column list: its value, table and column code. */
-static inline void _DbMttsSetCol(TDbCol_801F9718 *pCol, int value, int table, int col)
+static inline void _DbMttsSetCol(TDbColLiteral_t *pCol, int value, int table, int col)
 {
-    pCol->mUnk4 = table;
-    pCol->mCol = col;
-    pCol->mUnk0 = value;
+    pCol->mTableId = table;
+    pCol->mId = col;
+    pCol->mUnknown0 = value;
 }
 
 /* column op unsigned value */
@@ -1065,8 +1065,8 @@ static inline void _DbMttsSetSubSub(TDbExpr_t *pExpr, int op, TDbExpr_t *pLeft, 
    for a column letter without a set. */
 int DbMttsSetPlayerColumn(int key, unsigned int col, int value)
 {
-    TDbSQLTableRef_801FDC18 aTables[2];
-    TDbCol_801F9718 aCols[2];
+    TDbSQLTableRef_t aTables[2];
+    TDbColLiteral_t aCols[2];
     TDbExpr_t expr;
     unsigned int c;
     int index;
@@ -1100,8 +1100,8 @@ int DbMttsSetPlayerColumn(int key, unsigned int col, int value)
    into *pOut; returns 131 for a letter without a set, 132 when no row matched. */
 int DbMttsGetPlayerColumn(int key, unsigned int col, int *pOut)
 {
-    TDbSQLTableRef_801FDC18 aTables[2];
-    TDbCol_801F9718 aCols[2];
+    TDbSQLTableRef_t aTables[2];
+    TDbColLiteral_t aCols[2];
     TDbExpr_t expr;
     unsigned int c;
     int index;
@@ -1119,9 +1119,9 @@ int DbMttsGetPlayerColumn(int key, unsigned int col, int *pOut)
     }
     if (index >= 0) {
         table = lbl_803EC010[0][index];
-        aCols[0].mUnk0 = 0;
-        aCols[0].mUnk4 = table;
-        aCols[0].mCol = col;
+        aCols[0].mUnknown0 = 0;
+        aCols[0].mTableId = table;
+        aCols[0].mId = col;
         _DbMttsEndColumnList(&aCols[1]);
         _DbMttsSetColUInt(&expr, 0x10003, table, 0x44494750, key);
         _DbMttsSetTable(&aTables[0], table, 2, &expr);
@@ -1133,7 +1133,7 @@ int DbMttsGetPlayerColumn(int key, unsigned int col, int *pOut)
         }
         if (ok == 1) {
             if (err == 0) {
-                *pOut = aCols[0].mUnk0;
+                *pOut = aCols[0].mUnknown0;
             } else {
                 err = 132;
             }
@@ -1150,9 +1150,9 @@ int DbMttsGetPlayerColumn(int key, unsigned int col, int *pOut)
    DbMttsInsertPlayerRow. Returns 130 for another kind, 131 for a letter without a set. */
 int DbMttsUpdatePlayerColumn(int key, unsigned int col, int value)
 {
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     unsigned long long aKeys[2];
-    TDbCol_801F9718 aCols[2];
+    TDbColLiteral_t aCols[2];
     TDbExpr_t expr;
     TDbExpr_t term;
     unsigned int c;
@@ -1206,8 +1206,8 @@ int DbMttsUpdatePlayerColumn(int key, unsigned int col, int value)
    0 with the value in *pOut, 132 when the query ended without a row, or the query error. */
 int DbMttsGetTeamColumn(int value, int col, int *pOut)
 {
-    TDbSQLTableRef_801FDC18 aTables[2];
-    TDbCol_801F9718 aCols[2];
+    TDbSQLTableRef_t aTables[2];
+    TDbColLiteral_t aCols[2];
     TDbExpr_t expr;
     int table;
     int err;
@@ -1216,9 +1216,9 @@ int DbMttsGetTeamColumn(int value, int col, int *pOut)
     err = 0;
     *pOut = err;
     table = lbl_803EC020[0];
-    aCols[0].mUnk0 = err;
-    aCols[0].mUnk4 = table;
-    aCols[0].mCol = col;
+    aCols[0].mUnknown0 = err;
+    aCols[0].mTableId = table;
+    aCols[0].mId = col;
     _DbMttsEndColumnList(&aCols[1]);
     _DbMttsSetColUInt(&expr, 0x10003, table, 0x44494754, value);
     _DbMttsSetTable(&aTables[0], table, 2, &expr);
@@ -1230,7 +1230,7 @@ int DbMttsGetTeamColumn(int value, int col, int *pOut)
     }
     if (ok == 1) {
         if (err == 0) {
-            *pOut = aCols[0].mUnk0;
+            *pOut = aCols[0].mUnknown0;
         } else {
             err = 132;
         }
@@ -1243,9 +1243,9 @@ int DbMttsGetTeamColumn(int value, int col, int *pOut)
    DbMttsInsertTeamRow. Returns 130 for a kind without an update. */
 int DbMttsUpdateTeamColumn(int key, unsigned int col, int value)
 {
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     unsigned long long aKeys[2];
-    TDbCol_801F9718 aCols[2];
+    TDbColLiteral_t aCols[2];
     TDbExpr_t expr;
     TDbExpr_t term;
     int table;
@@ -1294,13 +1294,13 @@ static inline int _DbMarginClass(int margin)
    these values. */
 int DbMttsAddTeamPassStat(int key, int a, int margin, int b)
 {
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     TDbExpr_t expr;
     TDbExpr_t keyExpr;
     TDbExpr_t classExpr;
     TDbExpr_t aTerms[3];
     unsigned long long aKeys[4];
-    TDbCol_801F9718 aCols[6];
+    TDbColLiteral_t aCols[6];
     int cls;
     int err;
 
@@ -1319,21 +1319,21 @@ int DbMttsAddTeamPassStat(int key, int a, int margin, int b)
     _DbMttsSetColInt(&aTerms[2], 0x4000D, _DbColKey(0x52505354, 0x706F7374), b);
     err = TDbQryUpdateExpr(0, aTables, 0, aKeys, aTerms, 0, 0);
     if (err == 23) {
-        aCols[0].mCol = 0x44494754;
-        aCols[0].mUnk0 = key;
-        aCols[0].mUnk4 = 0x52505354;
-        aCols[1].mCol = 0x63647374;
-        aCols[1].mUnk0 = cls;
-        aCols[1].mUnk4 = 0x52505354;
-        aCols[2].mCol = 0x61707374;
-        aCols[2].mUnk0 = 1;
-        aCols[2].mUnk4 = 0x52505354;
-        aCols[3].mCol = 0x63707374;
-        aCols[3].mUnk0 = a;
-        aCols[3].mUnk4 = 0x52505354;
-        aCols[4].mUnk4 = 0x52505354;
-        aCols[4].mCol = 0x706F7374;
-        aCols[4].mUnk0 = b;
+        aCols[0].mId = 0x44494754;
+        aCols[0].mUnknown0 = key;
+        aCols[0].mTableId = 0x52505354;
+        aCols[1].mId = 0x63647374;
+        aCols[1].mUnknown0 = cls;
+        aCols[1].mTableId = 0x52505354;
+        aCols[2].mId = 0x61707374;
+        aCols[2].mUnknown0 = 1;
+        aCols[2].mTableId = 0x52505354;
+        aCols[3].mId = 0x63707374;
+        aCols[3].mUnknown0 = a;
+        aCols[3].mTableId = 0x52505354;
+        aCols[4].mTableId = 0x52505354;
+        aCols[4].mId = 0x706F7374;
+        aCols[4].mUnknown0 = b;
         _DbMttsEndColumnList(&aCols[5]);
         err = TDbInsertRow(0, 0x52505354, aCols, 0, 0);
     }
@@ -1344,13 +1344,13 @@ int DbMttsAddTeamPassStat(int key, int a, int margin, int b)
    the plays and 'rost' adds a; when no row matched (23) the row is inserted with these values. */
 int DbMttsAddTeamRushStat(int key, int margin, int a)
 {
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     TDbExpr_t aTerms[2];
     TDbExpr_t expr;
     TDbExpr_t keyExpr;
     TDbExpr_t classExpr;
     unsigned long long aKeys[3];
-    TDbCol_801F9718 aCols[5];
+    TDbColLiteral_t aCols[5];
     int cls;
     int err;
 
@@ -1367,18 +1367,18 @@ int DbMttsAddTeamRushStat(int key, int margin, int a)
     _DbMttsSetColInt(&aTerms[1], 0x4000D, _DbColKey(0x44525354, 0x726F7374), a);
     err = TDbQryUpdateExpr(0, aTables, 0, aKeys, aTerms, 0, 0);
     if (err == 23) {
-        aCols[0].mCol = 0x44494754;
-        aCols[0].mUnk0 = key;
-        aCols[0].mUnk4 = 0x44525354;
-        aCols[1].mCol = 0x63647374;
-        aCols[1].mUnk0 = cls;
-        aCols[1].mUnk4 = 0x44525354;
-        aCols[2].mCol = 0x61727374;
-        aCols[2].mUnk0 = 1;
-        aCols[2].mUnk4 = 0x44525354;
-        aCols[3].mUnk4 = 0x44525354;
-        aCols[3].mCol = 0x726F7374;
-        aCols[3].mUnk0 = a;
+        aCols[0].mId = 0x44494754;
+        aCols[0].mUnknown0 = key;
+        aCols[0].mTableId = 0x44525354;
+        aCols[1].mId = 0x63647374;
+        aCols[1].mUnknown0 = cls;
+        aCols[1].mTableId = 0x44525354;
+        aCols[2].mId = 0x61727374;
+        aCols[2].mUnknown0 = 1;
+        aCols[2].mTableId = 0x44525354;
+        aCols[3].mTableId = 0x44525354;
+        aCols[3].mId = 0x726F7374;
+        aCols[3].mUnknown0 = a;
         _DbMttsEndColumnList(&aCols[4]);
         err = TDbInsertRow(0, 0x44525354, aCols, 0, 0);
     }

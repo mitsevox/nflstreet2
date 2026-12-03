@@ -33,10 +33,10 @@ typedef struct TDbParseInfo_801FC9D4 {
     int mUnknown18;
     unsigned int mUnknown1C;
     unsigned int mColRefCount;
-    TDbLitRef_t *mColRefs;
+    TDbColLiteral_t *mColRefs;
     TDbSQLVar_801FD47C *mVars;
     unsigned int mTableRefCount;
-    TDbSQLTableRef_801FDC18 *mTableRefs;
+    TDbSQLTableRef_t *mTableRefs;
     TDbExpr_t *mWhere;
     unsigned int mExprCount;
     TDbExpr_t *mExprs;
@@ -45,31 +45,31 @@ typedef struct TDbParseInfo_801FC9D4 {
 
 static TDbSQLPool_801FC9D4 __T3DB_Compiler_SQLStack[5];
 
-extern int TDbInsertRow(int db, unsigned int tableId, TDbLitRef_t *pColRefs, struct QueryResult *pResult,
+extern int TDbInsertRow(int db, unsigned int tableId, TDbColLiteral_t *pColRefs, struct QueryResult *pResult,
                        int a);
 extern int TDbTblRowCopyTrig(int db, unsigned int tableId, int srcDb, int srcTable, struct QueryResult *pResult,
                        int a);
-extern int TDbQryRowCopyTrig(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExpr_t *pWhere,
-                       TDbLitRef_t *pColRefs, int srcDb, int srcTable, struct QueryResult *pResult,
+extern int TDbQryRowCopyTrig(int db, TDbSQLTableRef_t *pTableRefs, TDbExpr_t *pWhere,
+                       TDbColLiteral_t *pColRefs, int srcDb, int srcTable, struct QueryResult *pResult,
                        int a);
-extern int TDbQryDeleteRow(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExpr_t *pWhere,
+extern int TDbQryDeleteRow(int db, TDbSQLTableRef_t *pTableRefs, TDbExpr_t *pWhere,
                        struct QueryResult *pResult, int a);
 extern int TDbTblColEnum(int db, unsigned int tableId, TDbColumn_t *pColumns, unsigned int *pCount);
 extern int TDbTblGetCount(int handle, int table, TDbExpr_t *pFilter, unsigned short *pCount);
 extern int TDbIdxCreate(int db, unsigned int tableId, unsigned int index, TDbIdxColumnDef_t *pOrder,
                        TDbExpr_t *pWhere, unsigned char unique);
-extern int _TDbQrySelect(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExpr_t *pWhere, void *pOrder,
+extern int _TDbQrySelect(int db, TDbSQLTableRef_t *pTableRefs, TDbExpr_t *pWhere, void *pOrder,
                        int *pCursor, struct QueryResult *pResult);
 extern int TDbQryDestroy(int cursor);
 extern int TDbQryRetrieve(int handle, int a, int b, void *pRecord);
-extern int TDbQryGetSingleRow(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExpr_t *pWhere,
-                       TDbLitRef_t *pColRefs);
-extern int TDbQrySetRow(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExpr_t *pWhere,
-                       TDbLitRef_t *pColRefs, struct QueryResult *pResult, int a);
+extern int TDbQryGetSingleRow(int db, TDbSQLTableRef_t *pTableRefs, TDbExpr_t *pWhere,
+                       TDbColLiteral_t *pColRefs);
+extern int TDbQrySetRow(int db, TDbSQLTableRef_t *pTableRefs, TDbExpr_t *pWhere,
+                       TDbColLiteral_t *pColRefs, struct QueryResult *pResult, int a);
 extern int TDbQryCreateTbl(int db, int b, int cursor, void *pRow, struct QueryResult *pResult);
-extern int TDbQryColStats(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExpr_t *pWhere,
+extern int TDbQryColStats(int db, TDbSQLTableRef_t *pTableRefs, TDbExpr_t *pWhere,
                        unsigned long long column, TDbSQLAggregate_8020071C *pAgg, struct QueryResult *pResult);
-extern void TDbUtilFillTableColRefsForTableColLits(TDbLitRef_t *pLits, unsigned long long *pOut);
+extern void TDbUtilFillTableColRefsForTableColLits(TDbColLiteral_t *pLits, unsigned long long *pOut);
 
 void TDBInitParseInfo(TDbParseInfo_801FC9D4 *pInfo);
 int _T3DBParse_Equivalent(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbExpr_t **ppExpr);
@@ -150,7 +150,7 @@ int TDbSQLInit(int parseCount, int colRefCount, int countC, int tableRefCount, i
 
     err = TDbSQLPoolInit_801FC9D4(&__T3DB_Compiler_SQLStack[2], 0xC, countC);
     if (err == 0) {
-        err = TDbSQLPoolInit_801FC9D4(&__T3DB_Compiler_SQLStack[1], sizeof(TDbLitRef_t), colRefCount);
+        err = TDbSQLPoolInit_801FC9D4(&__T3DB_Compiler_SQLStack[1], sizeof(TDbColLiteral_t), colRefCount);
         if (err == 0) {
             err = TDbSQLPoolInit_801FC9D4(&__T3DB_Compiler_SQLStack[4], 0x28, countE);
             if (err == 0) {
@@ -246,7 +246,7 @@ void _T3DBEnumColumnLiterals(int db, TDbParseInfo_801FC9D4 *pInfo, unsigned char
     TDbColumn_t columns[0xFE];
     unsigned int count;
     TDbColumn_t *pColumn;
-    TDbLitRef_t *pRef;
+    TDbColLiteral_t *pRef;
 
     count = 0xFE;
     memset(pData, 0, size);
@@ -387,7 +387,7 @@ int _T3DBParse_Into(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result
     return result;
 }
 
-int _T3DBParse_TableColumnName(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbLitRef_t *pRef,
+int _T3DBParse_TableColumnName(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbColLiteral_t *pRef,
                 TDbSQLVar_801FD47C *pVar, int mode)
 {
     unsigned int table;
@@ -440,7 +440,7 @@ int _T3DBParse_TableColumnNames(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer
 
 int _T3DBParse_Join(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
 {
-    TDbSQLTableRef_801FDC18 *pRef;
+    TDbSQLTableRef_t *pRef;
     TDbExpr_t *pExpr;
     unsigned int n;
 
@@ -671,7 +671,7 @@ int _T3DBParse_Where(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resul
 
 int _T3DBParse_From(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
 {
-    TDbSQLTableRef_801FDC18 *pRef;
+    TDbSQLTableRef_t *pRef;
     unsigned int joinType;
     unsigned int n;
 
@@ -694,7 +694,7 @@ int _T3DBParse_From(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result
     return result;
 }
 
-int _T3DBParse_VariableName(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbLitRef_t *pRef,
+int _T3DBParse_VariableName(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbColLiteral_t *pRef,
                 TDbSQLVar_801FD47C *pVar)
 {
     unsigned int table;
@@ -811,7 +811,7 @@ int _T3DBParse_Set(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
 
 int _T3DBParse_Aggregate(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
 {
-    TDbLitRef_t *pRef;
+    TDbColLiteral_t *pRef;
     unsigned int n;
     unsigned int op;
 
@@ -891,7 +891,7 @@ int _T3DBParse_Select(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resu
 
 int _T3DBParse_Declare(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, unsigned char *pFlag)
 {
-    TDbSQLTableRef_801FDC18 *pRef;
+    TDbSQLTableRef_t *pRef;
     struct QueryCursor *pCursor;
     unsigned int n;
 
@@ -977,7 +977,7 @@ int _T3DBParse_Fetch(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resul
 
 int _T3DBParse_Update(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
 {
-    TDbSQLTableRef_801FDC18 *pRef;
+    TDbSQLTableRef_t *pRef;
 
     TDbLexNext_801FD3C0(pLexer);
     pInfo->mTableRefs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[3]);
@@ -998,7 +998,7 @@ int _T3DBParse_Update(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resu
 
 int _T3DBParse_Insert(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
 {
-    TDbSQLTableRef_801FDC18 *pRef;
+    TDbSQLTableRef_t *pRef;
     unsigned int id;
 
     TDbLexNext_801FD3C0(pLexer);
@@ -1039,7 +1039,7 @@ int _T3DBParse_Insert(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resu
 
 void _T3DBFillFetchedValues(TDbParseInfo_801FC9D4 *pInfo)
 {
-    TDbLitRef_t *pRef = pInfo->mColRefs;
+    TDbColLiteral_t *pRef = pInfo->mColRefs;
     TDbSQLVar_801FD47C *pVar = pInfo->mVars;
     void *pDst;
 
@@ -1086,7 +1086,7 @@ void _T3DBParse_PatchTableRef(TDbParseInfo_801FC9D4 *pInfo)
 {
     unsigned int id = pInfo->mTableRefs->mId;
     unsigned int i = pInfo->mColRefCount;
-    TDbLitRef_t *pRef;
+    TDbColLiteral_t *pRef;
 
     if (i != 0) {
         i--;
@@ -1294,9 +1294,9 @@ void _T3DBExec_Aggregate(int db, TDbParseInfo_801FC9D4 *pInfo, struct QueryResul
 {
     TDbSQLAggregate_8020071C agg;
     int map[4];
-    TDbLitRef_t *pRef = pInfo->mColRefs;
-    TDbLitRef_t *pNextRef;
-    TDbLitRef_t *pCur;
+    TDbColLiteral_t *pRef = pInfo->mColRefs;
+    TDbColLiteral_t *pNextRef;
+    TDbColLiteral_t *pCur;
     unsigned char i = 0;
     unsigned char j;
     int done = 1;

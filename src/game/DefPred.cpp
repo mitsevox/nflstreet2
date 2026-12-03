@@ -891,7 +891,7 @@ extern "C" int DefCoverFindSwitchReceiver(PlyrInfo_t *p, PlyrInfo_t **ppOut)
    PlayerCutGetRunHeading and the move kind picks the scale; without it distance is
    forced to 30 and the move kind picks a fixed angle (or p's motion
    +32 heading). In other states the step follows that heading with a
-   length from rating 4, lbl_803ED6CC and gPlyrMoveFwdSpeed, times distance. */
+   length from rating 4, gPlyrMoveMinSpeedFrac and gPlyrMoveFwdSpeed, times distance. */
 extern "C" void DefCoverPredictSpot(PlyrInfo_t *p, FieldPoint_t *pOut, unsigned int distance, int predict)
 {
     if (p != 0) {
@@ -960,7 +960,7 @@ extern "C" void DefCoverPredictSpot(PlyrInfo_t *p, FieldPoint_t *pOut, unsigned 
                 }
                 length = PlayerCutGetRunSpeed(p, scale) * (float)distance;
             } else {
-                float base = lbl_803ED6CC;
+                float base = gPlyrMoveMinSpeedFrac;
 
                 angle = p->mMotion.mUnknown32;
                 length = gPlyrMoveFwdSpeed * ((1.0f - base) * (p->mRatings[4] / 255.0f) + base) * (float)distance;
