@@ -228,6 +228,17 @@ class Placement(Fixture):
         pieces, _, _ = sb.plan(self.sections, units, objects, externals)
         self.assertEqual([(hex(p["start"]), p.get("unit")) for p in pieces[".bss"]],
                          [("0x80005000", "src/a.c"), ("0x80005008", "src/b.c"), ("0x80005010", None)])
+        # A storage extent before the gap keeps its original-bytes piece, which ends at the gap.
+        stored = copy.deepcopy(manifest)
+        stored["units"][1]["sections"][0]["end"] = "0x80005004"
+        stored["units"][1]["storage"] = [{"symbol": "gFlag", "start": "0x80005004", "end": "0x80005006"}]
+        # The link object common_object derives no longer holds the COMMON symbol.
+        storage_objects = dict(objects, **{"src/a.c": compiled([bss(4)], [])})
+        units, externals, _ = self.load(stored)
+        pieces, _, _ = sb.plan(self.sections, units, storage_objects, externals)
+        self.assertEqual([(hex(p["start"]), hex(p["end"]), p.get("unit")) for p in pieces[".bss"]],
+                         [("0x80005000", "0x80005004", "src/a.c"), ("0x80005004", "0x80005006", None),
+                          ("0x80005008", "0x80005010", "src/b.c"), ("0x80005010", "0x80005040", None)])
         units, externals, _ = self.load(manifest)
         pieces, _, _ = sb.plan(self.sections, units, objects, externals, [(0x80005006, 0x80005008)])
         self.assertEqual([(hex(p["start"]), p.get("unit")) for p in pieces[".bss"]],

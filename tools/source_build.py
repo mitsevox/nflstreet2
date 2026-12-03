@@ -1545,9 +1545,11 @@ def plan(sections, units, objects, externals, known=()):
         for start, end, source, entry in ranges:
             if entry["placement"] != section["name"]:
                 continue
-            # Padding before data that follows its unit's code comes from that data's alignment.
-            if start > cursor and entry.get("follows") is None and (source, start) not in padding:
-                pieces[section["name"]].append({"start": cursor, "end": start, "symbols": []})
+            # Padding before data that follows its unit's code comes from that data's alignment, and
+            # the original bytes before a credited padding gap end where the gap starts.
+            stop = padding[(source, start)][0] if (source, start) in padding else start
+            if stop > cursor and entry.get("follows") is None:
+                pieces[section["name"]].append({"start": cursor, "end": stop, "symbols": []})
             pieces[section["name"]].append({"start": start, "end": end, "unit": source, "entry": entry})
             cursor = end
         if cursor < section["end"]:
