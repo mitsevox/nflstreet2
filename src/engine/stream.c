@@ -809,30 +809,38 @@ void STREAM_kill(StreamTap_t *h)
         STREAM_cancelrequest(h, req->mID);
         req = s->pLast;
     }
-    while (s->pFirst != s->pCurrent) {
-        freerequest(s, s->pFirst);
+    {
+        Stream_t *ps;
+        while ((ps = s)->pFirst != ps->pCurrent) {
+            freerequest(ps, ps->pFirst);
+        }
     }
     s->pCurrent->mState = 4;
     for (i = 0; i < s->mNumTaps; i++) {
         s->pTaps[i].mBytes = 0;
     }
     decbufferusage(s, s->mUsed);
-    for (c = (StreamChunk_t *)s->pTail; (char *)c != s->pHead;) {
-        if (getint(c->mID) == CHUNK_WRAP) {
-            c = (StreamChunk_t *)s->pWrap;
-        } else {
-            size = getint(c->mSize) & 0xFFFFFF;
-            c->mID = getint(CHUNK_SKIP);
-            c->mSize = getint(size);
-            c = (StreamChunk_t *)((char *)c + size);
-        }
+    {
+        char *head = s->pHead;
+        c = (StreamChunk_t *)s->pTail;
+        if ((char *)c != head) do {
+            if (getint(c->mID) == CHUNK_WRAP) {
+                c = (StreamChunk_t *)s->pWrap;
+            } else {
+                size = getint(c->mSize) & 0xFFFFFF;
+                c->mID = getint(CHUNK_SKIP);
+                c->mSize = getint(size);
+                c = (StreamChunk_t *)((char *)c + size);
+            }
+        } while ((char *)c != s->pHead);
     }
     if (s->mState == 2) {
+        // FAKEMATCH: the buffer head is stored and re-read through a volatile view (two accesses), so the
+        // compiler re-reads it from memory where the target does (0x801F736C, 0x801F7378); values unchanged.
         if ((char *)c == s->pWrap) {
-            s->pHead = s->pBuffer;
-            s->pWrap = s->pHead;
+            s->pWrap = *(char *volatile *)&s->pHead = s->pBuffer;
         } else {
-            pad = 32 - ((int)s->pHead & 31);
+            pad = 32 - ((int)*(char *volatile *)&s->pHead & 31);
             if (pad == 32) {
                 pad = 0;
             }

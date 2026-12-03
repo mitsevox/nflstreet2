@@ -665,10 +665,6 @@
       "address": "0x802796DC",
       "evidence": "evidence.tsv function and name rows for 0x802796DC (SNDI_validrendermode, srender.c, registered in comparisons.json, original bytes linked); called by SNDPKTPLAY_start (spktplay.c, linked)."
     },
-    "STREAM_kill": {
-      "address": "0x801F7208",
-      "evidence": "evidence.tsv function and name rows for 0x801F7208 (STREAM_kill, a registered holdout of src/engine/stream.c, original bytes linked); called by name from src/engine/sst.c (n1e naming wave)."
-    },
     "DbTatsCopyAllTables": {
       "address": "0x8022ED50",
       "evidence": "evidence.tsv function and name rows for 0x8022ED50 (DbTatsCopyAllTables, a registered holdout of src/engine/dbtatscopy.c, original bytes linked); called by name from src/engine/cu_802297D8.c, src/engine/cu_8022C9A8.c, src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbevas.c, src/engine/dbmanager.c, src/engine/dbniom.c, src/engine/dbocmt.c, src/engine/dboptions.c, src/engine/dbuser.c (n1e naming wave)."
@@ -26206,19 +26202,13 @@
     },
     {
       "source": "src/engine/stream.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/stream.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole (da1a: the .bss 0x8039B3D8-0x8039B3F8, _Stream_SeekReadCS, and the .sbss 0x803ECFA0-0x803ECFA4, requestidcounter; their data rows).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/stream.c and its function, name, compiler and source-form rows; every function exact and linked (wave h7 lane h7e closed the last holdouts, readcallback and STREAM_kill, 2026-12-03); every data section the file compiles is linked whole (da1a: the .bss 0x8039B3D8-0x8039B3F8, _Stream_SeekReadCS, and the .sbss 0x803ECFA0-0x803ECFA4, requestidcounter; their data rows).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801F5D84",
-          "end": "0x801F7208"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F73D4",
           "end": "0x801F7738"
         },
         {
@@ -26233,16 +26223,7 @@
           "start": "0x803ECFA0",
           "end": "0x803ECFA4"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "STREAM_kill",
-            "evidence": "evidence.tsv source-form 0x801F7208-0x801F73D4"
-          }
-        ],
-        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/stream.c holds out fn_801F62F0, fn_801F7208."
-      }
+      ]
     },
     {
       "source": "src/game/camplay.cpp",
