@@ -2739,16 +2739,16 @@ void PhysAddBall(void)
 
 void PhysInit(void)
 {
+    ShapeCollection *pShapes = 0;
     RigidBody *pBody = 0;
-    _Phys_iConstraintCount = 0;
     _Phys_iObjectCount = 0;
     _Phys_iBodyCount = 0;
     _Phys_iShapeCount = 0;
+    _Phys_iConstraintCount = 0;
     memset(_Phys_aBodyOwners, 0, sizeof(PhysBodyOwner_t) * 142);
     _Phys_sTime.SetSeconds(0.0f);
     _Phys_pBodyGroup = new (0) PhysBodyGroup;
     Vec3_t center;
-    center.mX = center.mY = center.mZ = 0.0f;
     Vec3_t position;
     Vec3_t inertia;
     Quat_t rotation;
@@ -2759,8 +2759,9 @@ void PhysInit(void)
     inertia.mX = (sizeY * sizeY + sizeZ * sizeZ) * mass * (1.0f / 12.0f);
     inertia.mY = (sizeX * sizeX + sizeZ * sizeZ) * mass * (1.0f / 12.0f);
     inertia.mZ = (sizeX * sizeX + sizeY * sizeY) * mass * (1.0f / 12.0f);
+    center.mX = center.mY = center.mZ = 0.0f;
     _Phys_pGroundShape = new (0) BoxShape(0.85f, 0.4f, (Vector3_t *)&center, 300.0f, 300.0f, 1.0f);
-    ShapeCollection *pShapes = new (0) ShapeCollection(1, 3);
+    pShapes = new (0) ShapeCollection(1, 3);
     pShapes->AddShape(_Phys_pGroundShape);
     _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = 0;
     _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 0;
