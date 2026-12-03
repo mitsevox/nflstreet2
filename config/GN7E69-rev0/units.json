@@ -1293,13 +1293,25 @@
     {
       "source": "src/engine/Memory.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801D134C-0x801D34C4 (src/engine/Memory.c), its compiler, type, source-form and function rows; all 39 functions exact and linked (_ShortenBlock, the last holdout, exact in the single-holdout round of 2026-12-03 with its FAKEMATCH source-form row). It links its 52-byte .sdata run 0x803EBCC4-0x803EBCF8 (the fifteen _Mem_* state objects, NASCAR 2005 names, their data rows); the strings stay external at their original addresses. Its .bss _Mem_pAddrToHeap 0x80384BC0-0x80384CC0 is linked from the compiled object and its COMMON lock _Mem_Crit 0x803E92AC-0x803E92CC is placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
+      "evidence": "evidence.tsv unit row 0x801D134C-0x801D34C4 (src/engine/Memory.c), its compiler, type, source-form and function rows; all 39 functions exact and linked (_ShortenBlock, the last holdout, exact in the single-holdout round of 2026-12-03 with its FAKEMATCH source-form row). It links its 52-byte .sdata run 0x803EBCC4-0x803EBCF8 (the fifteen _Mem_* state objects, NASCAR 2005 names, their data rows), its .rodata strings 0x802AF628-0x802AFCA0 and its .data kind-name table pKind 0x802F7B30-0x802F7B40 (their data rows; the strings and the table of the heap printers and checkers that SN's linker strips, listed in link_roots.discarded, linker row Memory.c stripped heap printers and checkers). Its .bss _Mem_pAddrToHeap 0x80384BC0-0x80384CC0 is linked from the compiled object and its COMMON lock _Mem_Crit 0x803E92AC-0x803E92CC is placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801D134C",
           "end": "0x801D34C4"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AF628",
+          "end": "0x802AFCA0"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F7B30",
+          "end": "0x802F7B40"
         },
         {
           "section": ".sdata",
@@ -1314,6 +1326,11 @@
           "end": "0x80384CC0"
         }
       ],
+      "link_roots": {
+        "symbols": ["MemInit", "MemShutdown", "MemInitHeap", "MemCustomHeap", "MemShutdownHeap", "MemCheckSentinelAll", "MemHeapBreakdown", "MemHeapActive", "MemFindUnusedHeap", "MemSetDefaultHeap", "MemGetDefaultHeap", "MemGetHeapStart", "MemGetLargestFree", "MemCheckSentinel", "MemAllocMem", "MemHAllocMem", "MemFree", "MemHReallocMem", "MemReallocMem", "MemGetSizeByAddr", "MemCopy", "MemSetGroupLabel", "MemPushGroupLabel", "MemPopGroupLabel", "MemGetGroupLabelByAddr"],
+        "discarded": ["_PrintInfo", "_PrintBlock", "_PrintFree2", "_PrintFree", "_MemCheckSentinelAll", "_MemCheckSentinel", "_MemHeapBreakdown", "MemDebugSetup", "MemPrintStatistics"],
+        "evidence": "evidence.tsv linker row Memory.c stripped heap printers and checkers"
+      },
       "storage": [
         {
           "symbol": "_Mem_Crit",
