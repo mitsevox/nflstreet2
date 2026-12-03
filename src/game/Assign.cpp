@@ -19757,6 +19757,15 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
     if (count == 0) {
         unsigned char i;
         for (i = 0; i < 3; i++) {
+            // HOLDOUT draft (h7a, 98.50%): FAKEMATCH never-read clamp; its loop-weighted pState
+            // reference gives the target's pState r27 / p r28.
+            {
+                float t = pState->mUnknown12;
+
+                if (t > low) {
+                    t = low;
+                }
+            }
             int index = PlayBookGetReceiver(ScrmGetOffenseTeam(), i, 0);
             if (index != 0xFF) {
                 numPlayers++;
@@ -19786,16 +19795,14 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
             float x;
             if (DefCoverGetZoneSideline(side) != 0) {
                 if (zone.mX < ScrmGetBallSpot().mX) {
-                    if (minX < zone.mX) {
+                    x = minX;
+                    if (x < zone.mX) {
                         x = zone.mX;
-                    } else {
-                        x = minX;
                     }
                 } else {
-                    if (maxX > zone.mX) {
+                    x = maxX;
+                    if (x > zone.mX) {
                         x = zone.mX;
-                    } else {
-                        x = maxX;
                     }
                 }
             } else {
