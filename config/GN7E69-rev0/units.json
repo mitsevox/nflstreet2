@@ -13158,18 +13158,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800B4D7C",
-          "end": "0x800B6868"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B6988",
-          "end": "0x800BB5DC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800BB694",
           "end": "0x800BE808"
         },
         {
@@ -13298,14 +13286,6 @@
           {
             "function": "PlyrAnimInstallGameHandlers",
             "evidence": "evidence.tsv source-form 0x800B4A88-0x800B4D7C"
-          },
-          {
-            "function": "PlyrCtrlCycle",
-            "evidence": "evidence.tsv source-form 0x800B6868-0x800B6988"
-          },
-          {
-            "function": "PreGameIntroShowPlayers",
-            "evidence": "evidence.tsv source-form 0x800BB5DC-0x800BB694"
           },
           {
             "function": "PreSnapEnterLookMode",
