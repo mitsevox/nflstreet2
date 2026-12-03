@@ -300,7 +300,7 @@ void PlaDynClutScaleRange(ColorEntry *pEntry, PlaDynClutTable_t *pState, PlaDynC
     GetPaletteColor(pPalettes, pEntry, &scale);
     UnpackColor(pData, pEntry->mColor, &color, format);
     // FAKEMATCH: (holdout draft) two never-read clamps (no code left); they move &color, i and the 0x80808081 constant
-    // into the target registers (99.37% vs 98.64%)
+    // into the target registers
     { int t = format; if (t < 0) t = 0; if (t > 1) t = 1; }
     { int t = color.r; if (t < 0) t = 0; if (t > 1) t = 1; }
     for (int i = pEntry->mFrom; i <= pEntry->mTo; i++) {

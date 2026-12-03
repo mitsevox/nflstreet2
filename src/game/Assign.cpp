@@ -19757,7 +19757,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
     if (count == 0) {
         unsigned char i;
         for (i = 0; i < 3; i++) {
-            // HOLDOUT draft (h7a, 98.50%): FAKEMATCH never-read clamp; its loop-weighted pState
+            // FAKEMATCH: (holdout draft) never-read clamp; its loop-weighted pState
             // reference gives the target's pState r27 / p r28.
             {
                 float t = pState->mUnknown12;
@@ -20189,7 +20189,7 @@ extern "C" int AssignZoneIsTargetCovered(void *pTarget, PlyrInfo_t *p)
                 if (id == 40 || id == 92) {
                     DefCoverFindZoneReceivers(pOther, (unsigned char)PlyrGetZoneIndex(pOther));
                     if (DefCoverIsZoneReceiver(pTarget) != 0) {
-                        // HOLDOUT draft (h7a, 98.72%): FAKEMATCH loop-depth weight on found gives
+                        // FAKEMATCH: (holdout draft) loop-depth weight on found gives
                         // the target's found r28 / count r27; left: the target's i = found copy
                         // (mr r30,r28), see the evidence row.
                         do {
