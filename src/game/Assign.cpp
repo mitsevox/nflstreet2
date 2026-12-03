@@ -8570,8 +8570,8 @@ extern "C" void AssignCoverAssignSlots(void) {
     unsigned char i;
     int next;
 
-    // HOLDOUT draft (h6a): the loop is written with a label and a bottom goto so loop.c does not hoist the
-    // allowSingle compare out of it (target keeps cmpwi r14,0 at 0x800FB268, no CR save, 1096 B); 97.34%.
+    // FAKEMATCH: (holdout draft) the loop is written with a label and a bottom goto so the allowSingle
+    // compare stays inside it (see the AssignCoverAssignSlots holdout row).
     i = 0;
     if (i < count) {
         unsigned char k;

@@ -144,7 +144,7 @@ extern "C" void CamInterpUpdateEaseInOut(CamInterp_t *pInterp, int steps)
         if (pInterp->mValue != pInterp->mTarget) {
             pInterp->mTime += pInterp->mRate;
             if (pInterp->mTime < one) {
-                // FAKEMATCH (holdout draft): compiled-out assert barrier so cse does not fold the 2.0 multiplies.
+                // FAKEMATCH: (holdout draft) compiled-out assert barrier so cse does not fold the 2.0 multiplies.
                 do {
                 } while (0);
                 float speed = peak;

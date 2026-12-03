@@ -4095,7 +4095,7 @@ int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, PlyrI
         }
     }
     if ((mode == 0 && result > threshold) || (mode == 1 && result < threshold)) {
-        // FAKEMATCH (holdout draft): do-while(0) raises answer's loop-depth weight so it takes the target r23
+        // FAKEMATCH: (holdout draft) do-while(0) raises answer's loop-depth weight so it takes the target r23
         do {
             answer = original == result;
         } while (0);
@@ -4470,7 +4470,7 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
                 *pTarget = pos;
             }
         }
-        // FAKEMATCH (holdout draft): four do-while(0) levels raise the loop-depth weight of b's increment so
+        // FAKEMATCH: (holdout draft) four do-while(0) levels raise the loop-depth weight of b's increment so
         // global-alloc ranks b above pTarget (target: pTarget r28); pBall and b still swap r30/r31
         do {
             do {
@@ -5104,12 +5104,12 @@ void MiniGameJumpBallC::UpdateRecords()
         cursor.mUnknown4 = 0;
         TDbCompilePerformOp(0, "fetch from \212\n", &cursor);
         if (cursor.mUnknown0) {
-            // FAKEMATCH (holdout draft): compiled-out assert; with the one below it ends the cse path into this
+            // FAKEMATCH: (holdout draft) compiled-out assert; with the one below it ends the cse path into this
             // block, so the zero, &cursor and &info are set once ahead of the tests and loop.c hoists them
             do { } while (0);
             TDbSQLDestroyCursor(&cursor);
         }
-        // FAKEMATCH (holdout draft): compiled-out assert (see above)
+        // FAKEMATCH: (holdout draft) compiled-out assert (see above)
         do { } while (0);
         MiniGameSlotInfo_t info;
         MiniGameJumpBallGetEntryInfo(this, i, &info);

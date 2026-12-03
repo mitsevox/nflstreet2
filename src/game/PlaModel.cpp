@@ -595,6 +595,7 @@ void PlaModelQueuePart(int type, int index, ModelLod_t *pLods, void **ppData)
         next:
             j--;
         test:
+            // FAKEMATCH: (holdout draft) empty do-while(0) around the shift test raises its loop-depth weight (see the holdout row)
             do {
                 if (j >= 0 && pQueue[j].mId > entry.mId) {
                     CopyEntry(&pQueue[j + 1], &pQueue[j]);
