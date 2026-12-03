@@ -19847,9 +19847,9 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
         }
     } else {
         if (count == 1) {
-            pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
             int covered = 0;
             int handled = 0;
+            pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
 
             if (pOther->mpState->mId != 20) {
                 pState->mUnknown17 = 0;
@@ -19895,7 +19895,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
                 dx *= 0.75f;
                 int ahead = AssignZoneIsOutpaced(p, pOther, &bonus);
                 dx += bonus;
-                target.mY = pOther->mMotion.mUnknown44 * 60.0f * _Assign_fZoneLeadTime + spot.mY + kMargin + dx;
+                target.mY = _Assign_fZoneLeadTime * pOther->mMotion.mUnknown44 * 60.0f + spot.mY + kMargin + dx;
                 if (target.mY < p->mMotion.mPos.mY
                     && MathAngleDiff(pOther->mMotion.mUnknown32, 0x400000) <= 0x155554
                     && spot.mY > p->mMotion.mPos.mY - _Assign_fZoneCushionDepth) {
