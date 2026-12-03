@@ -262,8 +262,9 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
             raise ValueError(f"Unit {unit['source']} uses unknown profile {unit['profile']}")
         roots = unit.get("link_roots")
         # A unit that configures no code range keeps none of its functions: the linker discarded
-        # every one (owner ruling of 2026-12-03), so its link_roots list no symbols and name each
-        # discarded function, and only its data is linked.
+        # every one (owner ruling of 2026-12-03), so its link_roots list no symbols and only its data
+        # is linked. A game unit names each discarded function; an SDK (mwcc) unit lists none, as
+        # for any SDK unit, since the SDK libraries discard unknown library code.
         codeless = all((by_name.get(entry.get("placement")) or {}).get("kind") != "code"
                        for entry in unit["sections"] if isinstance(entry, dict))
         # A holdouts unit's link_roots list only its discarded functions; holdout_functions checks them.
@@ -277,8 +278,9 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
             names = link_root_names
             if not isinstance(roots, dict) or set(roots) != keys \
                     or not isinstance(roots["evidence"], str) or not roots["evidence"].strip() \
-                    or not names(roots["symbols"], empty=codeless and "discarded" in keys) \
-                    or (not roots["symbols"] and (not roots.get("discarded") or "folded" in unit)) \
+                    or not names(roots["symbols"], empty=codeless) \
+                    or (not roots["symbols"] and (("discarded" in keys and not roots.get("discarded"))
+                                                  or "folded" in unit)) \
                     or ("discarded" in keys and (not names(roots["discarded"], empty="folded" in unit)
                                                  or set(roots["discarded"]) & set(roots["symbols"]))):
                 raise ValueError("link_roots need distinct symbol names and retention evidence"

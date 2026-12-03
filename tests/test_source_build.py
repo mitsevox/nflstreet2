@@ -2521,6 +2521,24 @@ class CodelessUnits(Fixture):
         with self.assertRaisesRegex(ValueError, "link_roots need"):
             self.load(manifest)
 
+    def test_manifest_codeless_sdk_unit(self):
+        """An SDK (mwcc) unit with no code range keeps no function and lists no discarded ones."""
+        manifest = self.codeless_manifest({"symbols": [], "evidence": "x"})
+        manifest["profiles"]["sdk"] = {"flags": ["-O4,p"], "compiler": "mwcc",
+                                       "evidence": "SDK profile locator"}
+        manifest["units"][0]["profile"] = "sdk"
+        units, _, _ = self.load(manifest)
+        self.assertEqual(sb.retention_roots(units[0]), [])
+        # An SDK unit lists no discarded functions, and one with a code range keeps a function.
+        bad = copy.deepcopy(manifest)
+        bad["units"][0]["link_roots"]["discarded"] = ["a"]
+        with self.assertRaisesRegex(ValueError, "link_roots need"):
+            self.load(bad)
+        bad = copy.deepcopy(manifest)
+        bad["units"][0]["sections"] = self.manifest["units"][0]["sections"]
+        with self.assertRaisesRegex(ValueError, "link_roots need"):
+            self.load(bad)
+
     def test_the_retention_link_keeps_only_the_static_sections(self):
         compilers = toolchain.recorded("compilers")
         compiler = compilers / "ProDG/3.9.3" if compilers else sb.ROOT / "build/toolchain/ProDG/3.9.3"
