@@ -245,7 +245,8 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
             Color1 = pPalette->mColors[Color1.rgb[0]];
         }
     }
-    Step = (End - Start) / (Uint32)pNode->u.t.unk_10;
+    Step = End - Start;
+    Step /= (Uint32)pNode->u.t.unk_10;
     for (i = 0; i < pNode->u.t.unk_10;) {
         if (i == 0) {
             if (Flags & 0x20) {
