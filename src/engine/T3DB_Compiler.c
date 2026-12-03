@@ -1094,7 +1094,12 @@ void _T3DBParse_PatchTableRef(TDbParseInfo_t *pInfo)
 
 static inline unsigned long long _T3DBMakeColumnKey(unsigned int table, unsigned int column)
 {
-    return ((unsigned long long)table << 32) | column;
+    unsigned long long tab;
+    // FAKEMATCH: the do-while(0) only raises the zero-extended id's local-alloc priority (r9:r10 like the target); logic unchanged.
+    do {
+        tab = table;
+    } while (0);
+    return (tab << 32) | column;
 }
 
 void _T3DBFillPartialTableColRefs(TDbParseInfo_t *pInfo)

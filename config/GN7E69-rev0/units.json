@@ -25562,19 +25562,13 @@
     },
     {
       "source": "src/engine/xmlread.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x8021625C-0x802176E8 (src/engine/xmlread.c), its compiler rows and the data rows of its data sections; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): the non-exact function _XmlSkipElement keeps the original bytes and stays a registered partial in comparisons.json.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x8021625C-0x802176E8 (src/engine/xmlread.c), its compiler rows and the data rows of its data sections; all twelve functions exact and linked (_XmlSkipElement exact in the single-holdout round of 2026-12-03, its source-form FAKEMATCH row at 0x802166F0).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8021625C",
-          "end": "0x802166F0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80216860",
           "end": "0x802176E8"
         },
         {
@@ -25589,16 +25583,7 @@
           "start": "0x802F9E98",
           "end": "0x802F9F98"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_XmlSkipElement",
-            "evidence": "evidence.tsv source-form 0x802166F0-0x80216860"
-          }
-        ],
-        "evidence": "merge notes of the x1 wave (lane x1d) holdouts table; each HOLDOUT: row lists the forms tried and the RTL-dump finding."
-      }
+      ]
     },
     {
       "source": "src/engine/snddrv.c",
