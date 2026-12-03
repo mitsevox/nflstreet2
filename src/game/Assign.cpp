@@ -9770,6 +9770,17 @@ extern "C" int PlyrLineUpUpdate(PlyrInfo_t *p)
         } else {
             flag = 0;
         }
+        {
+            // FAKEMATCH: dead clamp, never read (jump2 deletes the test). Its pBase->mY + 2.0f
+            // reference raises pBase over state in greg (target pBase r27, state r26) without a
+            // do { } while (0) sched barrier, and its share of the 2.0f/sum pseudos gives the
+            // defense test the target's f12/f13 pair.
+            float limit = pBase->mY + 2.0f;
+
+            if (limit > distance) {
+                limit = distance;
+            }
+        }
         if (distance < 3.5f && PlyrTurnAnimFindArrive(p, &result, target, angle, flag)) {
             pState->mUnknown48 = 4;
             PlyrTurnAnimBegin(p, result, target, angle, flag);
@@ -22263,6 +22274,18 @@ float AssignEngageWeighPassBlockTarget(AssignEngageTargetEntry_t *pEntry, Assign
                 if (close) {
                     if (pOtherMotion->mUnknown28 > gPlyrMoveFwdSpeed * 0.5f) {
                         if (MathAngleDiff(pTarget->mUnknown64, pOtherMotion->mUnknown32) < 0x2AAAAA) {
+                            {
+                                // FAKEMATCH: dead clamp, never read (jump2 deletes the test). Its
+                                // ball.mX read is one more reload of the stack-resident by-value
+                                // ball, which moves reload's round-robin spill register choice so
+                                // the later ball.mX / from.mUnknown0 reloads take the target's
+                                // f12/f11 (0x8011C168-0x8011C220).
+                                float limit = ball.mX;
+
+                                if (limit > across) {
+                                    limit = across;
+                                }
+                            }
                             weight *= 1.5f;
                         }
                     } else {
