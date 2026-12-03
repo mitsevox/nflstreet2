@@ -1,5 +1,5 @@
-#ifndef ENGINE_TMGEOM_H
-#define ENGINE_TMGEOM_H
+#ifndef ENGINE_TMGEOMETRY_H
+#define ENGINE_TMGEOMETRY_H
 
 /* Model geometry of the TM model library: the vertex attribute arrays, the display-list nodes and
    the geometry header (TMModel_t +8) whose flag word modelobj.c also tests. */

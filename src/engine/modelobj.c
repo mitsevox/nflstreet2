@@ -15,7 +15,7 @@
 #include "engine/MemAlloc.h"
 #include "game/SyncStateRegister.h"
 #include "engine/modelobj.h"
-#include "engine/tmgeom.h"
+#include "engine/tmgeometry.h"
 #include "engine/list.h"
 #include "engine/llmemory.h"
 #include "engine/dslist.h"

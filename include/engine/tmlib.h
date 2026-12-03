@@ -164,7 +164,7 @@ typedef struct TMClipExtent_t {
     float mMax[3];
 } TMClipExtent_t;
 
-#include "engine/tmgeom.h"
+#include "engine/tmgeometry.h"
 
 typedef struct TMMaterialDef_t {
     const char *mpName;

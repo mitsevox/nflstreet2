@@ -2,8 +2,9 @@
 #define GAME_ANIMFILESTATEDATA_H
 
 struct AnimFileStateSample_t {
+    float mUnknown0;
     float mValue;
-    unsigned char mUnknown4[8];
+    unsigned char mUnknown8[4];
 };
 
 /* Object whose address AnimFileGetStateData returns. Only the accessed fields are
@@ -15,7 +16,6 @@ struct AnimFileStateData_t {
     float mUnknown12;
     float mUnknown16;
     int mUnknown20;
-    unsigned char mUnknown24[4];
     AnimFileStateSample_t mValues[1];
 };
 

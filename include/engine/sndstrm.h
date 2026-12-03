@@ -89,12 +89,12 @@ typedef struct SndStreamStatus_t {
     int mBuffered;
 } SndStreamStatus_t;
 
+#ifdef __cplusplus
 namespace Snd {
 extern int gMaxFxBuses;
 extern float gMasterVol;
 }
 
-#ifdef __cplusplus
 extern "C" {
 #endif
 
