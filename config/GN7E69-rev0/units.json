@@ -13361,12 +13361,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800994E0",
-          "end": "0x80099C80"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80099F04",
           "end": "0x8009A5DC"
         },
         {
@@ -13481,10 +13475,6 @@
             "evidence": "evidence.tsv source-form 0x80098EAC-0x800994E0"
           },
           {
-            "function": "CatchFindLeadInReachAnim",
-            "evidence": "evidence.tsv source-form 0x80099C80-0x80099F04"
-          },
-          {
             "function": "CatchAnimUnpackHandle",
             "evidence": "evidence.tsv source-form 0x8009A5DC-0x8009A63C"
           },
@@ -13513,7 +13503,7 @@
             "evidence": "evidence.tsv source-form 0x800B4A88-0x800B4D7C"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 14 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 13 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [

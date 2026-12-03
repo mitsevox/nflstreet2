@@ -1175,18 +1175,18 @@ extern "C" void CatchFindReachAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode
 extern "C" int CatchFindLeadInReachAnim(PlyrInfo_t *p, Ball_t *pBall, unsigned char b, int *pOutA, int *pOutB)
 {
     PlyrContactCommand_t command;
+    int value = -1;
     unsigned char order[3] = { 1, 2, 3 };
     Vec3_t end;
     unsigned char key;
     int extra = 0;
     int index;
     int angle;
-    int value = -1;
     int result = 0x1FFFFFFF;
     unsigned char i;
     unsigned char j;
 
-    *pOutA = value;
+    *pOutA = -1;
     if (__builtin_fabsf(p->mMotion.mPos.mY) < ScrmGetGoalLineY() - 5.0f) {
         order[0] = 2;
         order[1] = 1;
