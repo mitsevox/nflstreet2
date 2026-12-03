@@ -6876,7 +6876,12 @@
     {
       "source": "src/game/LockedBuffer.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80054EDC-0x80054FC0 (src/game/LockedBuffer.cpp) and its vtable row.",
+      "evidence": "evidence.tsv unit row 0x80054EDC-0x80054FC0 (src/game/LockedBuffer.cpp), its vtable row and the data and linker rows 0x8028DEF0-0x8028DF30.",
+      "link_roots": {
+        "symbols": ["FreeBuffer__12LockedBuffer"],
+        "discarded": ["_LockedBufferOpenFile__FPCc", "_LockedBufferWriteLines__FiPci", "Alloc__12LockedBufferi", "Append__12LockedBufferPCc", "Print__12LockedBufferPCce", "WriteFile__12LockedBufferPCc"],
+        "evidence": "evidence.tsv linker row 0x8028DEF0-0x8028DF30: the log functions of the class have no GameCube code and no caller; their literals remain at the start of this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -6887,7 +6892,7 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x8028DF30",
+          "start": "0x8028DEF0",
           "end": "0x8028DF48"
         }
       ]
@@ -21446,12 +21451,23 @@
       "source": "src/engine/libgcc2_cmpdi2.c",
       "profile": "engine_cpp_nosda",
       "evidence": "evidence.tsv unit row 0x8025FABC-0x8025FBD4 (src/engine/libgcc2_cmpdi2.c), its compiler, function, name and data rows; every function exact, split from the former cu_8025E148.c and linked with its .data handler pointers 0x802FF4A8-0x802FF4B0 and the exception-context .bss 0x803A6A0C-0x803A6A28.",
+      "link_roots": {
+        "symbols": ["__cmpdi2", "__default_terminate", "__terminate"],
+        "discarded": ["__eh_alloc"],
+        "evidence": "evidence.tsv linker row 0x802B72B0-0x802B733C: __eh_alloc has no code in the executable and no caller; its panic message remains as this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8025FABC",
           "end": "0x8025FBD4"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B72B0",
+          "end": "0x802B733C"
         },
         {
           "section": ".data",
