@@ -152,6 +152,20 @@ typedef struct TDbSQLTableRef_t {
     TDbExpr_t *mExpr;
 } TDbSQLTableRef_t;
 
+typedef union TDbStatValue_t {
+    int i;
+    unsigned int u;
+    float f;
+    char *s;
+} TDbStatValue_t;
+
+typedef struct TDbColStats_t {
+    unsigned int mCount;
+    TDbStatValue_t mMax;
+    TDbStatValue_t mMin;
+    TDbStatValue_t mSum;
+} TDbColStats_t;
+
 typedef struct TDbQIdx_t {
     TDbQData_t *mStmt;
     unsigned int mCount;
@@ -342,7 +356,7 @@ static inline unsigned char _TDbRowIsDeleted(TDbTable_t *pTable, unsigned int ro
     return 1;
 }
 
-static inline unsigned int TDbStmtTableSlot_80205C44(TDbQData_t *pStmt, TDbTable_t *pTable)
+static inline unsigned int _TDbStmtFindTable(TDbQData_t *pStmt, TDbTable_t *pTable)
 {
     unsigned int i;
 

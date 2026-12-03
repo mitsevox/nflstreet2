@@ -157,7 +157,7 @@ void _TDbQryQIdxRowDelete(TDbTable_t *pTable, int row)
     for (pQuery = _tDbQueries; pQuery != 0; pQuery = pQuery->mNext) {
         found = 0;
         if (pQuery->mState == 3) {
-            found = TDbStmtTableSlot_80205C44(pQuery->mSource.mQIdx->mStmt, pTable);
+            found = _TDbStmtFindTable(pQuery->mSource.mQIdx->mStmt, pTable);
         }
         if (found != 0) {
             pQuery->mSource.mQIdx->mDirty = 1;
@@ -420,7 +420,7 @@ void _TDbQryQueryDeleteFix(TDbTable_t *pTable, int row)
                 pQuery->mCur = pNode;
             }
         } else {
-            found = TDbStmtTableSlot_80205C44(pQuery->mSource.mQIdx->mStmt, pTable);
+            found = _TDbStmtFindTable(pQuery->mSource.mQIdx->mStmt, pTable);
             if (found != 0) {
                 found--;
                 while (pQuery->mCur != 0 && row == ((unsigned short *)pQuery->mCur->mRow)[found]) {
@@ -745,7 +745,7 @@ int _TDbQryCompareIndexCol(TDbExpr_t *pExpr, unsigned int column, TDbExpr_t **pp
     return 0;
 }
 
-static inline int TDbColEq_802072E8(unsigned long long a, unsigned long long b)
+static inline int _TDbQryColumnIdEqual(unsigned long long a, unsigned long long b)
 {
     return (a & 0xFFFFFFFF) == (b & 0xFFFFFFFF);
 }
@@ -765,7 +765,7 @@ int _TDbQryCompareIndexExpr(TDbExpr_t *pA, TDbExpr_t *pB)
         }
     } else if (sameOp && pA->mLeft.mType == pB->mLeft.mType) {
         if (pA->mLeft.mType == TDB_TYPE_COLUMN) {
-            same = TDbColEq_802072E8(pA->mLeft.mValue.l, pB->mLeft.mValue.l);
+            same = _TDbQryColumnIdEqual(pA->mLeft.mValue.l, pB->mLeft.mValue.l);
         } else {
             same = pA->mLeft.mValue.p == pB->mLeft.mValue.p;
         }
@@ -1408,7 +1408,7 @@ int _TDbQryGetCount(TDbQuery_t *pQuery, unsigned short *pCount)
     return 0;
 }
 
-static inline int TDbRowNext_802088FC(TDbTable_t *pTable, unsigned short *pRow)
+static inline int _TDbQryNextRow(TDbTable_t *pTable, unsigned short *pRow)
 {
     unsigned short n = pTable->mRowCount;
 
@@ -1421,7 +1421,7 @@ static inline int TDbRowNext_802088FC(TDbTable_t *pTable, unsigned short *pRow)
     return 0x15;
 }
 
-static inline int TDbRowPrev_802088FC(TDbTable_t *pTable, unsigned short *pRow)
+static inline int _TDbQryPrevRow(TDbTable_t *pTable, unsigned short *pRow)
 {
     if (*pRow > pTable->mRowCount) {
         *pRow = pTable->mRowCount;
@@ -1467,23 +1467,23 @@ int _TDbQryRetrieve(TDbQuery_t *pQuery, unsigned int mode, int count, TDbColLite
             case 1:
                 row = 0;
                 if (_TDbRowIsDeleted(pTable, row)) {
-                    err = TDbRowNext_802088FC(pTable, &row);
+                    err = _TDbQryNextRow(pTable, &row);
                 }
                 break;
             case 2:
                 row = pTable->mRowCount - 1;
                 if (_TDbRowIsDeleted(pTable, row)) {
-                    err = TDbRowPrev_802088FC(pTable, &row);
+                    err = _TDbQryPrevRow(pTable, &row);
                 }
                 break;
             }
             if (count > 0) {
                 while (count-- > 0U && err == 0) { // FAKEMATCH: unsigned 0U bound (count > 0 here, so the same test) gives the target loop compare
-                    err = TDbRowNext_802088FC(pTable, &row);
+                    err = _TDbQryNextRow(pTable, &row);
                 }
             } else if (count < 0) {
                 while (count++ < 0 && err == 0) {
-                    err = TDbRowPrev_802088FC(pTable, &row);
+                    err = _TDbQryPrevRow(pTable, &row);
                 }
             } else if (pTable->mRowCount == 0) {
                 row = 0xFFFF;
@@ -1628,7 +1628,7 @@ int _TDbQryRetrieve(TDbQuery_t *pQuery, unsigned int mode, int count, TDbColLite
                                     *(unsigned char *)pLit->mUnknown0 = 0;
                                 }
                             } else {
-                                TDbReadColumn_8020A3A0(pTable, &pTable->mColumns[pLit->mColumn],
+                                _TDbTblReadColumn(pTable, &pTable->mColumns[pLit->mColumn],
                                                        pTable->mRows + row * pTable->mRowSize, pLit);
                                 if (pTable->mColumns[pLit->mColumn].mType == 0) {
                                     ((unsigned char *)pLit->mUnknown0)[pTable->mColumns[pLit->mColumn].mBitCount >> 3] = 0;
@@ -1661,7 +1661,7 @@ int _TDbQryRetrieve(TDbQuery_t *pQuery, unsigned int mode, int count, TDbColLite
                     err = 9;
                     break;
                 }
-                TDbReadColumn_8020A3A0(pTable, &pTable->mColumns[column], pTable->mRows + row * pTable->mRowSize, pLit);
+                _TDbTblReadColumn(pTable, &pTable->mColumns[column], pTable->mRows + row * pTable->mRowSize, pLit);
                 if (pTable->mColumns[column].mType == 0) {
                     ((unsigned char *)pLit->mUnknown0)[pTable->mColumns[column].mBitCount >> 3] = 0;
                 }
@@ -1675,7 +1675,7 @@ int _TDbQryGetCount(TDbQuery_t *pQuery, unsigned short *pCount);
 TDbTable_t *_TDbTblFindTable(TDbDatabase_t *pDb, int id);
 int _TDbTblCreate(TDbDatabase_t *pOwner, int tableId, TDbColumn_t *pDefs, int capacity, int flags);
 
-static inline void TDbGetField_8020925C(TDbTable_t *pTable, TDbColumn_t *pColumn, unsigned char *pRow,
+static inline void _TDbQryGetField(TDbTable_t *pTable, TDbColumn_t *pColumn, unsigned char *pRow,
                                         unsigned int *pValue)
 {
     int type = pColumn->mType;
@@ -1689,7 +1689,7 @@ static inline void TDbGetField_8020925C(TDbTable_t *pTable, TDbColumn_t *pColumn
     }
 }
 
-static inline void TDbSetField_8020925C(TDbColumn_t *pColumn, unsigned char *pRow, unsigned int *pValue)
+static inline void _TDbQrySetField(TDbColumn_t *pColumn, unsigned char *pRow, unsigned int *pValue)
 {
     int type = pColumn->mType;
 
@@ -1841,8 +1841,8 @@ int _TDbQryCreateTbl(TDbDatabase_t *pDb, int tableId, TDbQuery_t *pQuery, unsign
                                          i++, pMap++, pDef++) {
                                         if (pDef->mType > 1) {
                                             value = 0;
-                                            TDbGetField_8020925C(pTable, &pTable->mColumns[(unsigned char)pMap->mUnknown8], pSrcRow, &value);
-                                            TDbSetField_8020925C(&pNew->mColumns[i], pDstRow, &value);
+                                            _TDbQryGetField(pTable, &pTable->mColumns[(unsigned char)pMap->mUnknown8], pSrcRow, &value);
+                                            _TDbQrySetField(&pNew->mColumns[i], pDstRow, &value);
                                         } else {
                                             memcpy(pDstRow + (pDef->mBitOffset >> 3),
                                                    pSrcRow + (pTable->mColumns[(unsigned char)pMap->mUnknown8].mBitOffset >> 3),
@@ -1870,8 +1870,8 @@ int _TDbQryCreateTbl(TDbDatabase_t *pDb, int tableId, TDbQuery_t *pQuery, unsign
                                      i++, pMap++, pDef++) {
                                     if (pDef->mType > 1) {
                                         value = 0;
-                                        TDbGetField_8020925C(pTable, &pTable->mColumns[(unsigned char)pMap->mUnknown8], pSrcRow, &value);
-                                        TDbSetField_8020925C(&pNew->mColumns[i], pDstRow, &value);
+                                        _TDbQryGetField(pTable, &pTable->mColumns[(unsigned char)pMap->mUnknown8], pSrcRow, &value);
+                                        _TDbQrySetField(&pNew->mColumns[i], pDstRow, &value);
                                     } else {
                                         memcpy(pDstRow + (pDef->mBitOffset >> 3),
                                                pSrcRow + (pTable->mColumns[(unsigned char)pMap->mUnknown8].mBitOffset >> 3),
@@ -1914,13 +1914,13 @@ int _TDbQryCreateTbl(TDbDatabase_t *pDb, int tableId, TDbQuery_t *pQuery, unsign
                                     srcRow = ((unsigned short *)pNode->mRow)[k];
                                     if (srcRow == 0xFFFF) {
                                         value = 0;
-                                        TDbSetField_8020925C(&pNew->mColumns[i], pDstRow, &value);
+                                        _TDbQrySetField(&pNew->mColumns[i], pDstRow, &value);
                                     } else {
                                         pSrcRow = pTable->mRows + pTable->mRowSize * srcRow;
                                         if (pDef->mType > 1) {
                                             value = 0;
-                                            TDbGetField_8020925C(pTable, &pTable->mColumns[(unsigned char)pMap->mUnknown8], pSrcRow, &value);
-                                            TDbSetField_8020925C(&pNew->mColumns[i], pDstRow, &value);
+                                            _TDbQryGetField(pTable, &pTable->mColumns[(unsigned char)pMap->mUnknown8], pSrcRow, &value);
+                                            _TDbQrySetField(&pNew->mColumns[i], pDstRow, &value);
                                         } else {
                                             memcpy(pDstRow + (pDef->mBitOffset >> 3),
                                                    pSrcRow + (pTable->mColumns[(unsigned char)pMap->mUnknown8].mBitOffset >> 3),
@@ -2008,7 +2008,7 @@ int _TDbQryFillFromColLits(TDbQData_t *pStmt, TDbColLiteral_t *pLits, unsigned i
                     unsigned char *pRow = pTable->mRows + pStmt->mRows[t] * pTable->mRowSize;
 
                     if (pTable->mColumns[pLit->mColumn].mType > 1) {
-                        TDbReadColumn_8020A3A0(pTable, &pTable->mColumns[pLit->mColumn], pRow,
+                        _TDbTblReadColumn(pTable, &pTable->mColumns[pLit->mColumn], pRow,
                                                (TDbColLiteral_t *)&value);
                         if (value == pLit->mUnknown0) {
                             continue;
@@ -2023,7 +2023,7 @@ int _TDbQryFillFromColLits(TDbQData_t *pStmt, TDbColLiteral_t *pLits, unsigned i
                             nodes[n] = _TDbIndexRowFindNode(pIndex, pStmt->mRows[t]);
                         }
                     }
-                    TDbWriteColumn_8020BFA4(&pStmt->mTables[t]->mColumns[pLit->mColumn], pRow, pLit);
+                    _TDbTblWriteColumn(&pStmt->mTables[t]->mColumns[pLit->mColumn], pRow, pLit);
                     pMask[i >> 5] |= 1 << (i & 31);
                     changed++;
                 }
@@ -2072,7 +2072,7 @@ void _TDbQryFillToColLits(TDbQData_t *pStmt, TDbColLiteral_t *pLit)
         if (row != 0xFFFF) {
             TDbTable_t *pTable = pStmt->mTables[j];
 
-            TDbReadColumn_8020A3A0(pTable, &pTable->mColumns[pLit->mColumn], pTable->mRows + row * pTable->mRowSize, pLit);
+            _TDbTblReadColumn(pTable, &pTable->mColumns[pLit->mColumn], pTable->mRows + row * pTable->mRowSize, pLit);
             if (pStmt->mTables[j]->mColumns[pLit->mColumn].mType == 0) {
                 ((unsigned char *)pLit->mUnknown0)[pStmt->mTables[j]->mColumns[pLit->mColumn].mBitCount >> 3] = 0;
             }
@@ -2262,7 +2262,7 @@ int _TDbQryRowCopyTrig(int unused, TDbQData_t *pStmt, TDbColLiteral_t *pLits, TD
                         memset(pTable->mRows + pTable->mRowSize * record, 0, pTable->mRowSize);
                         for (i = 0; pLits[i].mId != -1; i++) {
                             if (map[i] != 0xFF) {
-                                TDbWriteColumn_8020BFA4(&pTable->mColumns[map[i]],
+                                _TDbTblWriteColumn(&pTable->mColumns[map[i]],
                                                         pTable->mRows + pTable->mRowSize * record, &pLits[i]);
                             }
                         }
@@ -2405,27 +2405,13 @@ int _TDbQryUpdateExpr(int unused, TDbQData_t *pStmt, unsigned long long *pKeys, 
     return err;
 }
 
-typedef union TDbStatValue_8020B094 {
-    int i;
-    unsigned int u;
-    float f;
-    char *s;
-} TDbStatValue_8020B094;
-
-typedef struct TDbColStats_8020B094 {
-    unsigned int mCount;
-    TDbStatValue_8020B094 mMax;
-    TDbStatValue_8020B094 mMin;
-    TDbStatValue_8020B094 mSum;
-} TDbColStats_8020B094;
-
 
 int _TDbQryColStats(void *pDb, TDbSQLTableRef_t *pRefs, TDbExpr_t *pWhere, int unused,
-                unsigned long long column, TDbColStats_8020B094 *pStats, TDbResult_t *pResult)
+                unsigned long long column, TDbColStats_t *pStats, TDbResult_t *pResult)
 {
     TDbValue_t result;
     TDbQData_t stmt;
-    TDbStatValue_8020B094 value;
+    TDbStatValue_t value;
     TDbColumn_t *pColumn = 0;
     unsigned int t = 0;
     unsigned char col;

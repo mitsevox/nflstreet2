@@ -30,7 +30,7 @@ void _TDbDataGetPtrData(unsigned char *pRow, unsigned int bitOffset, unsigned in
 int TDbExtMemAllocTemp(void *pHeap, int size, void *ppMem);
 int TDbExtMemRealloc(void *pHeap, void *pOld, int oldSize, int newSize, void *ppMem);
 
-static inline void TDbReadColumn_8020A3A0(TDbTable_t *pTable, TDbColumn_t *pColumn, unsigned char *pRow,
+static inline void _TDbTblReadColumn(TDbTable_t *pTable, TDbColumn_t *pColumn, unsigned char *pRow,
                                           TDbColLiteral_t *pValue)
 {
     int type = pColumn->mType;
@@ -45,7 +45,7 @@ static inline void TDbReadColumn_8020A3A0(TDbTable_t *pTable, TDbColumn_t *pColu
     }
 }
 
-static inline void TDbWriteColumn_8020BFA4(TDbColumn_t *pColumn, unsigned char *pRow, TDbColLiteral_t *pValue)
+static inline void _TDbTblWriteColumn(TDbColumn_t *pColumn, unsigned char *pRow, TDbColLiteral_t *pValue)
 {
     int type = pColumn->mType;
 
