@@ -10242,11 +10242,30 @@ void AssignAvoidSteer(PlyrInfo_t *p, FieldPoint_t *point, float *speed)
     turn = MathAngleDiff(target, heading);
     MathAngleDiff(p->mMotion.mUnknown32, heading);
     scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
+    // FAKEMATCH: the turn test is written in both arms of the +40 test, three arms as if/else clamps and the last
+    // as a conditional expression; every arm computes the same clamp, so jump2 cross-jumps all four into one block
+    // and leaves the target's orphan fcmpu/cmpwi with no branch.
     if (s->mUnknown40 != 0.0f) {
-        scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
+        if (turn != 0) {
+            if (!(Vec2Magnitude(&direction) < 1.0f)) {
+                scale = 1.0f;
+            } else {
+                scale = Vec2Magnitude(&direction);
+            }
+        } else {
+            if (!(Vec2Magnitude(&direction) < 1.0f)) {
+                scale = 1.0f;
+            } else {
+                scale = Vec2Magnitude(&direction);
+            }
+        }
     } else {
         if (turn != 0) {
-            scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
+            if (!(Vec2Magnitude(&direction) < 1.0f)) {
+                scale = 1.0f;
+            } else {
+                scale = Vec2Magnitude(&direction);
+            }
         } else {
             scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
         }
@@ -19828,9 +19847,9 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
         }
     } else {
         if (count == 1) {
-            pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
             int covered = 0;
             int handled = 0;
+            pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
 
             if (pOther->mpState->mId != 20) {
                 pState->mUnknown17 = 0;
@@ -19876,7 +19895,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
                 dx *= 0.75f;
                 int ahead = AssignZoneIsOutpaced(p, pOther, &bonus);
                 dx += bonus;
-                target.mY = pOther->mMotion.mUnknown44 * 60.0f * _Assign_fZoneLeadTime + spot.mY + kMargin + dx;
+                target.mY = _Assign_fZoneLeadTime * pOther->mMotion.mUnknown44 * 60.0f + spot.mY + kMargin + dx;
                 if (target.mY < p->mMotion.mPos.mY
                     && MathAngleDiff(pOther->mMotion.mUnknown32, 0x400000) <= 0x155554
                     && spot.mY > p->mMotion.mPos.mY - _Assign_fZoneCushionDepth) {
