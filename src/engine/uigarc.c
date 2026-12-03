@@ -1,3 +1,8 @@
+/* UI graphics arc node: the menu shape that draws a filled or ring-shaped
+   ellipse arc (start and end angle, radii, centre, segment count, two
+   colours blended along the arc) as a GX triangle fan or strip, with its
+   load, unload, draw and action handlers. */
+
 #include <dolphin/gx/GXBump.h>
 #include <dolphin/gx/GXCull.h>
 #include <dolphin/gx/GXDispList.h>
@@ -18,11 +23,6 @@
 #include "engine/texture.h"
 #include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
-
-/* UI graphics arc node: the menu shape that draws a filled or ring-shaped
-   ellipse arc (start and end angle, radii, centre, segment count, two
-   colours blended along the arc) as a GX triangle fan or strip, with its
-   load, unload, draw and action handlers. */
 
 typedef void UIGArcVertexFunc_t(UIGNode_t *pNode, Int32 Index, Float32 *pCoord);
 
