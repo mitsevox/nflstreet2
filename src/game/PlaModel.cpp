@@ -595,10 +595,12 @@ void PlaModelQueuePart(int type, int index, ModelLod_t *pLods, void **ppData)
         next:
             j--;
         test:
-            if (j >= 0 && pQueue[j].mId > entry.mId) {
-                CopyEntry(&pQueue[j + 1], &pQueue[j]);
-                goto next;
-            }
+            do {
+                if (j >= 0 && pQueue[j].mId > entry.mId) {
+                    CopyEntry(&pQueue[j + 1], &pQueue[j]);
+                    goto next;
+                }
+            } while (0);
             PlaModelQueueEntry_t *pEntry = &entry;
             unsigned int id = pEntry->mId;
             void *pData = pEntry->mpData;
