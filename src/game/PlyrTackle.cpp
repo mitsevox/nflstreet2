@@ -2597,16 +2597,14 @@ extern "C" int PlyrTurnEnter(PlyrInfo_t *p) {
             p->mUnknown512.mUnknown8 = state->mUnknown0;
         } while (0);
         p->mUnknown512.mUnknown0 = state->mUnknown4;
-        // FAKEMATCH: the empty do/while (a compiled-out macro in form) keeps the three move-command copies ahead of the flag clear and the animation call arguments, as the target schedules them; it does nothing.
-        do {
-        } while (0);
+        // FAKEMATCH: a never-read clamp of a copy of the move rate; it keeps state->mUnknown4 live past the
+        // move-command copies so local-alloc and sched1 order them as in the target, and emits no code.
+        float dead = state->mUnknown4;
+        if (dead > 0)
+            dead = 0;
         unsigned int flags = p->mFlags;
         float rate;
-        // FAKEMATCH: the rate set in a do/while (0) (runs once) raises its loop-depth weight, so sched1 issues the 1.0f
-        // load after the flags read as in the target; the function stays a holdout.
-        do {
-            rate = 1.0f;
-        } while (0);
+        rate = 1.0f;
         p->mFlags = flags & ~4;
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, rate, p);
         state->mUnknown8 = 1;
