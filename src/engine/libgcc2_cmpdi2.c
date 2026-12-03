@@ -104,3 +104,18 @@ eh_context_static (void)
     }
   return &eh;
 }
+
+/* SN's exception-allocation entry of L_eh: without a malloc hooked in through _register_malloc it
+   stops with this library-error panic. Nothing in the game throws, so SN's linker discarded it
+   (link_roots.discarded); only the message remains, in the .rodata after __fixunssfdi's. The body is
+   a reconstruction in the form of src/engine/sn_malloc.c's stubs. */
+void OSPanic(const char *pFile, int line, const char *pMessage, ...);
+
+void *
+__eh_alloc (unsigned int size)
+{
+  OSPanic (0, 0, "\n*** Library error ***\nException handling requires access to heap memory\n"
+                 "Hook _register_malloc to your malloc rountine - see ProDG manual.\n");
+  return 0;
+}
+

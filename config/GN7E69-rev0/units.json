@@ -1370,7 +1370,12 @@
     {
       "source": "src/game/TeamTables.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8018C344-0x8018C688 (src/game/TeamTables.cpp), its function rows and the query-pool row 0x802AA1FC-0x802AA334; the whole file linked (its last holdout TeamTablesPurgeCreated exact in round 6 lane 3, 2026-11-27; linked with holdouts from round 2 lane 5).",
+      "evidence": "evidence.tsv unit row 0x8018C344-0x8018C688 (src/game/TeamTables.cpp), its function rows, the query-pool rows 0x802AA0D0-0x802AA1FC and 0x802AA1FC-0x802AA334 and the linker row 0x802AA0D0-0x802AA1FC; the whole file linked (its last holdout TeamTablesPurgeCreated exact in round 6 lane 3, 2026-11-27; linked with holdouts from round 2 lane 5).",
+      "link_roots": {
+        "symbols": ["TeamTablesCopy", "TeamTablesDestroy", "TeamTablesDeleteTeamPlayers", "TeamTablesPurgeCreated"],
+        "discarded": ["TeamTablesAssignPortraits"],
+        "evidence": "evidence.tsv linker row 0x802AA0D0-0x802AA1FC: TeamTablesAssignPortraits has no GameCube code and no caller; its six query strings remain at the start of this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -1381,7 +1386,7 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802AA1FC",
+          "start": "0x802AA0D0",
           "end": "0x802AA334"
         }
       ]
@@ -5889,6 +5894,26 @@
       ]
     },
     {
+      "source": "src/engine/smemmap.cpp",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C2258-0x802C22D4 (src/engine/smemmap.cpp), its data and linker rows: a code-less sound-library file whose only function, the main-RAM heap dump, SN's linker discarded (#1528 ruling 1 slot, codeless unit of #1604).",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2258",
+          "end": "0x802C22D4"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "SNDMEM_printmap"
+        ],
+        "evidence": "evidence.tsv linker row 0x802C2258-0x802C22D4: SNDMEM_printmap has no code in the executable and no caller; its five format strings remain."
+      }
+    },
+    {
       "source": "src/dolphin/os/OSFont.c",
       "profile": "dolphin_release",
       "evidence": "sdk.json unit src/dolphin/os/OSFont.c and its evidence.tsv function/data rows; every function exact, promoted from comparison-only.",
@@ -6847,7 +6872,12 @@
     {
       "source": "src/game/LockedBuffer.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80054EDC-0x80054FC0 (src/game/LockedBuffer.cpp) and its vtable row.",
+      "evidence": "evidence.tsv unit row 0x80054EDC-0x80054FC0 (src/game/LockedBuffer.cpp), its vtable row and the data and linker rows 0x8028DEF0-0x8028DF30.",
+      "link_roots": {
+        "symbols": ["FreeBuffer__12LockedBuffer"],
+        "discarded": ["_LockedBufferOpenFile__FPCc", "_LockedBufferWriteLines__FiPci", "Alloc__12LockedBufferi", "Append__12LockedBufferPCc", "Print__12LockedBufferPCce", "WriteFile__12LockedBufferPCc"],
+        "evidence": "evidence.tsv linker row 0x8028DEF0-0x8028DF30: the log functions of the class have no GameCube code and no caller; their literals remain at the start of this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -6858,7 +6888,7 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x8028DF30",
+          "start": "0x8028DEF0",
           "end": "0x8028DF48"
         }
       ]
@@ -9751,13 +9781,24 @@
     {
       "source": "src/game/ScoringLog.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80176C58-0x80176F18 (src/game/ScoringLog.cpp) and its data, type, compiler and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x80176C58-0x80176F18 (src/game/ScoringLog.cpp) and its data, linker, type, compiler and source-form rows.",
+      "link_roots": {
+        "symbols": ["ScoringLogInit", "ScoringLogReset", "ScoringLogAddScore", "ScoringLogSetConversion"],
+        "discarded": ["ScoringLogGetText__FiPcUi"],
+        "evidence": "evidence.tsv linker row 0x802A5500-0x802A5578: the scoring-play text writer has no GameCube code and no caller; its literals remain in this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80176C58",
           "end": "0x80176F18"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802A54DC",
+          "end": "0x802A5578"
         },
         {
           "section": ".bss",
@@ -10031,7 +10072,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802A57D4",
-          "end": "0x802A57D8"
+          "end": "0x802A5820"
         },
         {
           "section": ".data",
@@ -13184,6 +13225,32 @@
       ]
     },
     {
+      "source": "src/dolphin/gba/GBAJoyBoot.c",
+      "profile": "dolphin_release",
+      "evidence": "evidence.tsv unit row 0x803060D0-0x803060FD (src/dolphin/gba/GBAJoyBoot.c) and its data and name rows: the code-less file of the SDK gba library's JoyBoot, whose functions are not in the executable; its one static D54 remains (#1528 rulings 1 and 3; NASCAR 2005's symbols list GBAJoyBoot.c with D54 alone).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x803060D0",
+          "end": "0x803060FD"
+        }
+      ]
+    },
+    {
+      "source": "src/dolphin/gba/GBAKey.c",
+      "profile": "dolphin_release",
+      "evidence": "evidence.tsv unit row 0x80306100-0x80306480 (src/dolphin/gba/GBAKey.c) and its data and name rows: the code-less file of the SDK gba library's JoyBoot key exchange, whose functions are not in the executable; its static D35 (the DSP microcode) remains (#1528 rulings 1 and 3; NASCAR 2005's symbols list GBAKey.c with D35 and the two literals of its discarded panic call, which stay original bytes).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x80306100",
+          "end": "0x80306480"
+        }
+      ]
+    },
+    {
       "source": "src/dolphin/ax/AXComp.c",
       "profile": "dolphin_release",
       "evidence": "Genuine pinned complete donor initializer source, authenticated Git blob and native compiled data equality. Actual AXCL/AXOut target references support extent; data-only source-file attribution remains provisional. No CPUinstruction/function credit. https://github.com/doldecomp/dolsdk2004 revision 2328b4164b1a98422a2255d83ce9a5a7548990cc path src/ax/AXComp.c blob bc0eb97c877c88f4aa1b998362ef2eb661e8423e.",
@@ -14374,7 +14441,12 @@
     {
       "source": "src/game/MemCardUtil.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80191804-0x80191948 (src/game/MemCardUtil.cpp) and its data and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x80191804-0x80191948 (src/game/MemCardUtil.cpp) and its data, linker and source-form rows.",
+      "link_roots": {
+        "symbols": ["MemCardUtilHandleEvent", "MemCardUtilInit", "MemCardUtilShutdown", "MemCardUtilGetSaveType", "MemCardUtilFormatBlocks"],
+        "discarded": ["_MemCardUtilFormatDevice__FiPCcPc", "_MemCardUtilDeleteText__FiiPCcPcN43", "_MemCardUtilFormatText__FiiPcN22", "_MemCardUtilLoadText__FiiPcT2", "_MemCardUtilRenameText__FiiPcT2", "_MemCardUtilSaveText__FiiPcT2", "_MemCardUtilStatusText__FiiPcT2"],
+        "evidence": "evidence.tsv linker row 0x802AB8E4-0x802ABD6C: the plain-text memory card message builders no GameCube code calls; SN's linker discarded them and only their literals remain at the start of this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -14385,7 +14457,7 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802ABD6C",
+          "start": "0x802AB8E4",
           "end": "0x802ABD94"
         }
       ]
@@ -15471,12 +15543,29 @@
       "source": "src/engine/t3dbUtil.c",
       "profile": "engine_c_fastmath",
       "evidence": "evidence.tsv unit row 0x8020CCBC-0x8020CD2C (src/engine/t3dbUtil.c) and its data rows; every function exact, promoted from comparison-only.",
+      "link_roots": {
+        "symbols": ["TDbUtilFillTableColRefsForTableColLits"],
+        "discarded": ["TDbUtilGetBuildDate", "TDbUtilGetVersion"],
+        "evidence": "evidence.tsv linker row 0x802B1BB0-0x802B1BC4: the build-date and version functions have no GameCube code and no caller; their literals and the _tDbVersion buffer remain."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8020CCBC",
           "end": "0x8020CD2C"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B1BB0",
+          "end": "0x802B1BC4"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x8039B48C",
+          "end": "0x8039B498"
         }
       ]
     },
@@ -18007,7 +18096,7 @@
     {
       "source": "src/engine/math_support.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv whole-file provisional unit row0x80265D2C-0x80266640, individual function/name/compiler/source-form/type/field rows and exact read-only constant extent0x802B76C8-0x802B77A8. All four functions and all224 constant bytes verified together.",
+      "evidence": "evidence.tsv whole-file provisional unit row0x80265D2C-0x80266640, individual function/name/compiler/source-form/type/field rows, exact read-only constant extent0x802B76C8-0x802B77A8 and the .sdata2 data row 0x803EE3D8-0x803EE458. All four functions and all224 constant bytes verified together.",
       "sections": [
         {
           "section": ".text",
@@ -18020,6 +18109,12 @@
           "placement": ".data3",
           "start": "0x802B76C8",
           "end": "0x802B77A8"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803EE3D8",
+          "end": "0x803EE458"
         }
       ]
     },
@@ -21272,12 +21367,23 @@
       "source": "src/engine/libgcc2_cmpdi2.c",
       "profile": "engine_cpp_nosda",
       "evidence": "evidence.tsv unit row 0x8025FABC-0x8025FBD4 (src/engine/libgcc2_cmpdi2.c), its compiler, function, name and data rows; every function exact, split from the former cu_8025E148.c and linked with its .data handler pointers 0x802FF4A8-0x802FF4B0 and the exception-context .bss 0x803A6A0C-0x803A6A28.",
+      "link_roots": {
+        "symbols": ["__cmpdi2", "__default_terminate", "__terminate"],
+        "discarded": ["__eh_alloc"],
+        "evidence": "evidence.tsv linker row 0x802B72B0-0x802B733C: __eh_alloc has no code in the executable and no caller; its panic message remains as this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8025FABC",
           "end": "0x8025FBD4"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B72B0",
+          "end": "0x802B733C"
         },
         {
           "section": ".data",
@@ -25333,13 +25439,24 @@
     {
       "source": "src/engine/ssys.cpp",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x8026F5F8-0x8026FD28 (src/engine/ssys.cpp, NASCAR 2005 ssys.cpp), its function and name rows, the data rows of its .data 0x80300020-0x80300028 (Snd::pheap, Snd::outputmode) and .bss 0x803A76C8-0x803A7714 (Snd::gVoicesNext, Snd::gOutputSampleRateNext, Snd::gOutputModeNext, Snd::heapsize), and the sound_cxx compiler row 0x8026E4C0-0x80270494; all 11 functions exact (w1c), promoted from comparison-only in w1j once the linked callers (src/engine/sound.cpp, src/engine/ssysinit.c) call the class methods through include/engine/ssys.h. The output-mode strings 0x802B79C8-0x802B7A38 keep their original bytes (rule 8, data row 0x802B79C8).",
+      "evidence": "evidence.tsv unit row 0x8026F5F8-0x8026FD28 (src/engine/ssys.cpp, NASCAR 2005 ssys.cpp), its function and name rows, the data rows of its .data 0x80300020-0x80300028 (Snd::pheap, Snd::outputmode) and .bss 0x803A76C8-0x803A7714 (Snd::gVoicesNext, Snd::gOutputSampleRateNext, Snd::gOutputModeNext, Snd::heapsize), and the sound_cxx compiler row 0x8026E4C0-0x80270494; all 11 functions exact (w1c), promoted from comparison-only in w1j once the linked callers (src/engine/sound.cpp, src/engine/ssysinit.c) call the class methods through include/engine/ssys.h. The output-mode names 0x802B79D8-0x802B7A38 are the .rodata of the discarded SndSystemGetOutputModeName (linker row 0x802B79D8-0x802B7A38, after the Xbox prototype 0x28F290); the four words 0x802B79C8-0x802B79D8 keep their original bytes (data row 0x802B79C8).",
+      "link_roots": {
+        "symbols": ["SetMaxBanks__Q23Snd6Systemi", "CapOutputMode__Q23Snd6SystemQ23Snd10OutputModePb", "SetOutputMode__Q23Snd6SystemQ23Snd10OutputMode", "SetVoices__Q23Snd6SystemQ23Snd6Devicei", "SetSndInitsAram__Q23Snd6Systemb", "SetAbortHandler__Q23Snd6SystemPFPCc_v", "Init__Q23Snd6Systemi", "IsInited__Q23Snd6System", "Restore__Q23Snd6System", "SetHeap__Q23Snd6MemoryQ23Snd6DevicePvi", "SetFunctionProfiler__Q23Snd7ProfilePFPCc_vT1"],
+        "discarded": ["SndSystemGetOutputModeName__FiPPCc"],
+        "evidence": "evidence.tsv linker row 0x802B79D8-0x802B7A38: the output-mode name function has no GameCube code and no caller; its nine names remain in this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8026F5F8",
           "end": "0x8026FD28"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B79D8",
+          "end": "0x802B7A38"
         },
         {
           "section": ".data",

@@ -2,7 +2,8 @@
    profile's two tables into fresh 'TATS' tables and destroys them again, and
    deletes the created teams (team types 5 and 6) with their players and the
    players of the tournament's teams when that database is loaded (TDbExists
-   returns 0). */
+   returns 0). Its first function, which renumbers the portrait ids of a table's players, has no
+   GameCube caller and was discarded by the linker. */
 #include "game/TDbCompilePerformOp.h"
 #include "game/QueryStatus.h"
 
@@ -13,6 +14,52 @@ int TDbTblDestroy(int handle, int table);
 int TDbExists(int handle);
 void PortraitFreeAllSlots(void);
 int TournamentGetTeamList(int *pList);
+
+/* Gives each player of a table whose 'YTRP' is 1 the 'PXSP' id of the first free one of sixteen
+   portrait slots (0x277 + slot) and, for the profile's own table, moves the 'PPRC' rows of the old
+   id along. The NFL Street 2 Xbox prototype runs the same queries in this order at 0x1B1BD3-0x1B1CB6,
+   in the function that then copies the tables as TeamTablesCopy does. No GameCube code calls it, so
+   SN's linker discarded it (link_roots.discarded); only its query strings remain at the start of
+   this file's .rodata. The queries and their order are the target's; the arguments are a
+   reconstruction from the Xbox code. */
+void TeamTablesAssignPortraits(int handle, int table, int ownTable, unsigned char *pSlots,
+                               unsigned char owner)
+{
+    QueryResult result;
+    QueryCursor cursor;
+    unsigned short player;
+    int kind;
+    int oldId;
+    int newId;
+    int count;
+    int i;
+
+    if (TDbCompilePerformOp(&result, "use \x8c declare \x8a fastcursor for select 'DIGP' into \x82 from \x8c order by 'DIGP'\n",
+                            handle, &cursor, &player, table) == 0x17) {
+        return;
+    }
+    for (count = result.mUnknown0; count != 0; count--) {
+        TDbCompilePerformOp(0, "fetch from \x8a\n", &cursor);
+        TDbCompilePerformOp(0, "use \x8c select 'YTRP' into \x85 from \x8c where 'DIGP' = \x82\n", handle, &kind, table, player);
+        if (kind != 1) {
+            continue;
+        }
+        newId = 0xFFFF;
+        for (i = 0; i < 16; i++) {
+            if (pSlots[i * 2] == 0) {
+                pSlots[i * 2] = 1;
+                pSlots[i * 2 + 1] = owner;
+                newId = i + 0x277;
+                break;
+            }
+        }
+        TDbCompilePerformOp(0, "use \x8c select 'PXSP' into \x85 from \x8c where 'DIGP' = \x82\n", handle, &oldId, table, player);
+        TDbCompilePerformOp(0, "use \x8c update \x8c set 'PXSP' = \x85 where 'DIGP' = \x82\n", handle, table, newId, player);
+        if (table == ownTable) {
+            TDbCompilePerformOp(0, "use \x8c update 'PPRC' set 'PXSP' = \x85 where 'PXSP' = \x85\n", handle, newId, oldId);
+        }
+    }
+}
 
 void TeamTablesCopy(int database, int firstTable, int secondTable,
                 int *pFirstCopy, int *pSecondCopy)
