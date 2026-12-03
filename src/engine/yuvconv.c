@@ -946,7 +946,10 @@ void yuvtoA32_C(u8 *y, u8 *u, u8 *v, u8 *dst, u8 *end)
     while (dst < end) {
         cu = lutcb[*u++];
         cv = lutcr[*v++];
-        _YuvLutAddR(&cu, &cv);
+        // FAKEMATCH: (holdout draft) do-while(0) only raises the loop-weighted refs of the inlined chroma add; same values
+        do {
+            _YuvLutAddR(&cu, &cv);
+        } while (0);
         p0 = luty[y[0]];
         p1 = luty[y[1]];
         y += 2;
