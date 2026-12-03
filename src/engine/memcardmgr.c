@@ -716,7 +716,6 @@ void MemCardMgrEndStream(void)
 void MemCardMgrUpdate(void)
 {
     int error;
-    MemCardSlot_t *pSlot;
     char name[65];
     int poll = -1;
     int result = -1;
@@ -1304,7 +1303,7 @@ void MemCardMgrUpdate(void)
         break;
     case 0x1029:
         if (_MemCardMgr_iScanIndex < _MemCardMgr_iResult) {
-            pSlot = _MemCardMgr_ppEntrySlots[_MemCardMgr_iScanIndex];
+            MemCardSlot_t *pSlot = _MemCardMgr_ppEntrySlots[_MemCardMgr_iScanIndex];
             if (pSlot != 0) {
                 pSlot->mFlag = 1;
                 MemCardMgrGetFileSuffix(_MemCardMgr_pDirEntries[_MemCardMgr_iScanIndex].mName, pSlot->mName);
@@ -1340,6 +1339,8 @@ void MemCardMgrUpdate(void)
     case 0x102B:
         if (MemCAsyncPoll(&result) == 1) {
             if (result >= 0) {
+                MemCardSlot_t *pSlot;
+
                 type = 0;
                 pSlot = _MemCardMgr_ppEntrySlots[_MemCardMgr_iScanIndex];
                 MemCardMgrFindFileType(pSlot->mEntry->mName, &type);
