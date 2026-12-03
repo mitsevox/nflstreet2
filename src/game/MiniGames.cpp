@@ -51,12 +51,12 @@ struct PlaybookTeamView {
     int mUnknown40;
 };
 
-struct Stats_8005C844 {
+struct MiniGame2MinuteTeamStats_t {
     PlyrInfo_t *mpPlayers[3];
     int mValues[4];
 };
 
-struct Stats_8005CAE4 {
+struct MiniGame4On4TeamStats_t {
     PlyrInfo_t *mpPlayers[4];
     int mValues[4];
 };
@@ -112,7 +112,7 @@ struct JumpBallScoreTable_t {
     unsigned char mUnknown126;
 };
 
-struct Score_801531C4 {
+struct MiniGameOpenFieldScore_t {
     int mUnknown0[2];
     int mUnknown8;
     unsigned int mUnknown12;
@@ -710,7 +710,7 @@ struct MiniGameOpenFieldData {
     MiniGameOpenFieldPostPlayC mUnknown40;
     MiniGameOpenFieldRulesC mUnknown44;
     MiniGameOpenFieldGameEndC mUnknown48;
-    Score_801531C4 *mpUnknown52;
+    MiniGameOpenFieldScore_t *mpUnknown52;
 };
 
 class MiniGameQuickStrikePreGameC : public PreGamePhase {
@@ -2264,7 +2264,7 @@ void MiniGame2MinuteC::AutoFillDepthChart(int value, int *pList, int *pIds, unsi
 
 extern "C" {
 
-void MiniGame2MinuteGetTeamStats(MiniGame2MinuteC *p, int team, Stats_8005C844 *pStats)
+void MiniGame2MinuteGetTeamStats(MiniGame2MinuteC *p, int team, MiniGame2MinuteTeamStats_t *pStats)
 {
     int value = 0;
     int handle = GameInfoGetTeamId(team);
@@ -2903,7 +2903,7 @@ void MiniGame4On4C::AutoFillDepthChart(int value, int *list, int *ids, unsigned 
 
 extern "C" {
 
-void MiniGame4On4GetTeamStats(MiniGameC *p, int team, Stats_8005CAE4 *pStats)
+void MiniGame4On4GetTeamStats(MiniGameC *p, int team, MiniGame4On4TeamStats_t *pStats)
 {
     int ids[4];
     PlayerCursor cursor;
@@ -4095,7 +4095,7 @@ int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, PlyrI
         }
     }
     if ((mode == 0 && result > threshold) || (mode == 1 && result < threshold)) {
-        // FAKEMATCH: (holdout draft) do-while(0) raises answer's loop-depth weight so it takes the target r23
+        // FAKEMATCH (holdout draft): do-while(0) raises answer's loop-depth weight so it takes the target r23
         do {
             answer = original == result;
         } while (0);
@@ -4470,7 +4470,7 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
                 *pTarget = pos;
             }
         }
-        // FAKEMATCH: (holdout draft) four do-while(0) levels raise the loop-depth weight of b's increment so
+        // FAKEMATCH (holdout draft): four do-while(0) levels raise the loop-depth weight of b's increment so
         // global-alloc ranks b above pTarget (target: pTarget r28); pBall and b still swap r30/r31
         do {
             do {
@@ -5093,23 +5093,30 @@ void MiniGameJumpBallC::UpdateRecords()
         }
         QueryResult result;
         QueryCursor cursor;
-        cursor.mUnknown0 = 0;
-        cursor.mUnknown4 = 0;
         unsigned int score = 0;
         int key = 0;
+        cursor.mUnknown0 = 0;
+        cursor.mUnknown4 = 0;
         cursor.mUnknown8 = -1;
         cursor.mUnknown12 = 0;
         TDbCompilePerformOp(&result, "use 'EVAS' declare \x8a fastcursor for select 'SJSH' into \x85 and 'KPSH' into \x82 from 'BJSH' order by 'SJSH' asc and 'KPSH' asc\n",
                     &cursor, &score, &key);
         cursor.mUnknown4 = 0;
         TDbCompilePerformOp(0, "fetch from \212\n", &cursor);
+        // FAKEMATCH: never-read clamp of a copy of score after the fetch (no code is left for it); it keeps score read here, so
+        // sched1 issues the cursor -1 store after the declare call argument copies as in the target.
+        {
+            unsigned int t = score;
+            if (t > 9)
+                t = 9;
+        }
         if (cursor.mUnknown0) {
-            // FAKEMATCH: (holdout draft) compiled-out assert; with the one below it ends the cse path into this
+            // FAKEMATCH: compiled-out assert; with the one below it ends the cse path into this
             // block, so the zero, &cursor and &info are set once ahead of the tests and loop.c hoists them
             do { } while (0);
             TDbSQLDestroyCursor(&cursor);
         }
-        // FAKEMATCH: (holdout draft) compiled-out assert (see above)
+        // FAKEMATCH: compiled-out assert (see above)
         do { } while (0);
         MiniGameSlotInfo_t info;
         MiniGameJumpBallGetEntryInfo(this, i, &info);
@@ -5465,7 +5472,7 @@ int MiniGameOpenFieldRulesC::GetWinner()
 
 int MiniGameOpenFieldRulesC::IsNearWin(int team)
 {
-    Score_801531C4 *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
+    MiniGameOpenFieldScore_t *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
     int other = !team;
     unsigned int score = pScore->mUnknown24[team];
     unsigned int otherScore = pScore->mUnknown24[other];
@@ -5479,7 +5486,7 @@ int MiniGameOpenFieldRulesC::IsNearWin(int team)
 
 int MiniGameOpenFieldRulesC::IsOpponentNearWin(int team)
 {
-    Score_801531C4 *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
+    MiniGameOpenFieldScore_t *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
     int other = !team;
     unsigned int score = pScore->mUnknown24[team];
     unsigned int otherScore = pScore->mUnknown24[other];
@@ -5562,7 +5569,7 @@ void MiniGameOpenFieldRulesC::ResetPlaySpot()
         } else {
             pRules->mpUnknown52->mUnknown28[ScrmGetSnapDefense()]++;
         }
-        Score_801531C4 *pScore = pRules->mpUnknown52;
+        MiniGameOpenFieldScore_t *pScore = pRules->mpUnknown52;
         if (pScore->mUnknown20[0] >= pScore->mUnknown16 && pScore->mUnknown20[1] >= pScore->mUnknown16) {
             if (pScore->mUnknown24[0] > pScore->mUnknown24[1]) {
                 pScore->mUnknown32 = 0;
@@ -5875,17 +5882,17 @@ void MiniGameOpenFieldC::Start()
 {
     void *pHandle = 0;
     int allocate = IsTutorial() == 0;
-    Score_801531C4 *pScore;
+    MiniGameOpenFieldScore_t *pScore;
 
     mpUnknown1C = new (0) MiniGameOpenFieldData;
     if (allocate) {
-        pHandle = SyncStateRegister(0, (void **)&mpUnknown1C->mpUnknown52, sizeof(Score_801531C4), 0, 0x4D474F46);
-        pScore = (Score_801531C4 *)SyncStateGetData(pHandle);
+        pHandle = SyncStateRegister(0, (void **)&mpUnknown1C->mpUnknown52, sizeof(MiniGameOpenFieldScore_t), 0, 0x4D474F46);
+        pScore = (MiniGameOpenFieldScore_t *)SyncStateGetData(pHandle);
     } else {
-        mpUnknown1C->mpUnknown52 = (Score_801531C4 *)MemAllocMem(sizeof(Score_801531C4), 0, 0);
+        mpUnknown1C->mpUnknown52 = (MiniGameOpenFieldScore_t *)MemAllocMem(sizeof(MiniGameOpenFieldScore_t), 0, 0);
         pScore = mpUnknown1C->mpUnknown52;
     }
-    memset(pScore, 0, sizeof(Score_801531C4));
+    memset(pScore, 0, sizeof(MiniGameOpenFieldScore_t));
     pScore->mUnknown8 = 3;
     pScore->mUnknown0[0] = 3;
     pScore->mUnknown0[1] = 3;

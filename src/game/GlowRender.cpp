@@ -52,7 +52,7 @@ void TMTextureClutNew(void *, void *, int, int, int);
 void TMTextureTexDelete(void *);
 void TMTextureClutDelete(void *);
 float GlowProject(float *, Vec3_t *);
-extern float lbl_803EB758[2];
+extern float _GlowRender_ScreenCenter[2];
 extern ParticleTrailColor_t gParticleTrail_aPointColors[];
 }
 
@@ -180,11 +180,11 @@ void GlowRender(Glow_t *p)
             GlowElement_t *record;
             if (i == p->mUnknown36) {
                 record = p->mUnknown0;
-                Vec2Lerp(center, screen, lbl_803EB758, 1.0f);
+                Vec2Lerp(center, screen, _GlowRender_ScreenCenter, 1.0f);
             } else {
                 GlowGhost_t *ghost = reinterpret_cast<GlowGhost_t *>((char *)p + ghostOffset);
                 record = ghost->mUnknown0;
-                Vec2Lerp(center, screen, lbl_803EB758, ghost->mUnknown4);
+                Vec2Lerp(center, screen, _GlowRender_ScreenCenter, ghost->mUnknown4);
             }
             GlowTexImage_t *image = &GlowGetTexture(record->mUnknown0)->mUnknown10;
             if (record->mUnknown0 != previous) {

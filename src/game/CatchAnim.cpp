@@ -3,7 +3,7 @@
 
 // FAKEMATCH: invented name and body; only its constant pool (the 0.0f word 0x80296158) is evidenced
 extern "C" {
-static void _ReachClearTarget(PlyrInfo_t *p, Vec3_t *pOut, Data_80096E74 *pData)
+static void _ReachClearTarget(PlyrInfo_t *p, Vec3_t *pOut, PlyrReachWristData_t *pData)
 {
     pOut->mX = pOut->mY = pOut->mZ = 0.0f;
 }
@@ -15,7 +15,7 @@ static void _ReachClearTarget(PlyrInfo_t *p, Vec3_t *pOut, Data_80096E74 *pData)
    passed calls PlyrTrackRelease on that side's +200 (right) or +108 block. The
    clamped progress t is computed but never used. */
 
-extern "C" void PlyrReachTrackWrist(PlyrInfo_t *p, Vec3_t *pOut, Data_80096E74 *pData)
+extern "C" void PlyrReachTrackWrist(PlyrInfo_t *p, Vec3_t *pOut, PlyrReachWristData_t *pData)
 {
     int done = 0;
     char shoulder[10];
@@ -103,7 +103,7 @@ extern "C" int PlyrReachSetWristTargets(PlyrInfo_t *p, float duration)
     int *pSecond = 0;
     unsigned char firstKind;
     unsigned char secondKind = 3;
-    Data_80096E74 *pData = 0;
+    PlyrReachWristData_t *pData = 0;
     unsigned char unknown;
     int handle;
     unsigned int type;
@@ -134,14 +134,14 @@ extern "C" int PlyrReachSetWristTargets(PlyrInfo_t *p, float duration)
             break;
         }
         if (pFirst != 0) {
-            pData = (Data_80096E74 *)PlyrTrackStartHand(p, PlyrReachTrackWrist, firstKind, (unsigned int)duration, 2);
+            pData = (PlyrReachWristData_t *)PlyrTrackStartHand(p, PlyrReachTrackWrist, firstKind, (unsigned int)duration, 2);
             if (pData != 0) {
                 pData->mUnknown4 = firstKind;
                 pData->mUnknown0 = SyncTimeGetGameTime() + (unsigned int)duration + 2;
             }
         }
         if (pSecond != 0) {
-            pData = (Data_80096E74 *)PlyrTrackStartHand(p, PlyrReachTrackWrist, secondKind, (unsigned int)duration, 2);
+            pData = (PlyrReachWristData_t *)PlyrTrackStartHand(p, PlyrReachTrackWrist, secondKind, (unsigned int)duration, 2);
             if (pData != 0) {
                 pData->mUnknown4 = secondKind;
                 pData->mUnknown0 = SyncTimeGetGameTime() + (unsigned int)duration + 2;
@@ -260,14 +260,14 @@ extern "C" void StateAnimListSetState(unsigned short id, int flag, int index)
 
                 if (i != _CatchAnim_aStateLists[index].mUnknownBEC[group]) {
                     AnimFileStateAnimList_t *pTable = (AnimFileStateAnimList_t *)&_CatchAnim_aStateLists[index].mUnknown4;
-                    Slot_80097440 slot;
+                    CatchAnimSlot_t slot;
                     unsigned short start = _CatchAnim_aStateLists[index].mUnknownBEC[group];
 
                     memcpy(&slot, &_CatchAnim_aStateLists[index].mUnknown8[i], sizeof(slot));
 
-                    memmove(&pTable->mEntries[start + 1], &pTable->mEntries[start], (i - start) * sizeof(Entry_80089904));
+                    memmove(&pTable->mEntries[start + 1], &pTable->mEntries[start], (i - start) * sizeof(AnimFileStateAnimEntry_t));
                     // FAKEMATCH: the slot row of list index is formed by byte offset from list 0, then indexed (record term first in the add)
-                    memcpy(&((Slot_80097440 *)((char *)_CatchAnim_aStateLists[0].mUnknown8 + index * sizeof(_CatchAnim_aStateLists[0])))[_CatchAnim_aStateLists[index].mUnknownBEC[group]], &slot, sizeof(slot));
+                    memcpy(&((CatchAnimSlot_t *)((char *)_CatchAnim_aStateLists[0].mUnknown8 + index * sizeof(_CatchAnim_aStateLists[0])))[_CatchAnim_aStateLists[index].mUnknownBEC[group]], &slot, sizeof(slot));
                 }
                 _CatchAnim_aStateLists[index].mUnknownBFA[group]++;
                 for (j = group; ++j <= 6;) {
@@ -512,7 +512,7 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
    terms. pBlock, when given, holds the best record per side (+0/+4 or +8/+16 by kind). Returns
    the record handle, or 0x1FFFFFFF when none qualifies. */
 extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay,
-                           Ball_t *pBall, int first, int last, float range, Block_800997F4 *pBlock, int filter,
+                           Ball_t *pBall, int first, int last, float range, CatchSearchBlock_t *pBlock, int filter,
                            float *pZone, unsigned char loose, int kind, int side)
 {
     Vec3_t velocity;
@@ -968,7 +968,7 @@ extern "C" int CatchAnimSearchReach(PlyrInfo_t *p, Vec3_t *pPos, int facing, uns
 extern "C" int CatchSyncOnRestore(void *p, int value)
 {
     if (value & 1) {
-        CatchLoadAnimsForPlayType(((Block_80099630 *)p)->mUnknown0);
+        CatchLoadAnimsForPlayType(((CatchSysState_t *)p)->mUnknown0);
     }
     return 0;
 }
@@ -1013,7 +1013,7 @@ extern "C" void CatchLoadAnimLists(int kind)
 
 extern "C" void CatchSysInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&_Catch_pState, sizeof(Block_80099630), 0, 0x63746368);
+    void *pHandle = SyncStateRegister(0, (void **)&_Catch_pState, sizeof(CatchSysState_t), 0, 0x63746368);
     unsigned char i;
 
     SyncStateSetCallbacks(pHandle, 0, 0, CatchSyncOnRestore, 0);
@@ -1042,7 +1042,7 @@ extern "C" void CatchLoadAnimsForPlayType(int value)
 }
 
 extern "C" int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, float range,
-                           Block_800997F4 *pBlock, int b, float *c, unsigned char d, unsigned char e)
+                           CatchSearchBlock_t *pBlock, int b, float *c, unsigned char d, unsigned char e)
 {
     int result = 0x1FFFFFFF;
     int flags = 0;
@@ -1056,7 +1056,7 @@ extern "C" int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, floa
     return result;
 }
 
-extern "C" int CatchFindLeadInAnim(PlyrInfo_t *p, Ball_t *pBall, float range, Block_800997F4 *pBlock, int a,
+extern "C" int CatchFindLeadInAnim(PlyrInfo_t *p, Ball_t *pBall, float range, CatchSearchBlock_t *pBlock, int a,
                            float *b, unsigned char c, int *pOutA, int *pOutB)
 {
     PlyrContactCommand_t command;
@@ -1398,7 +1398,7 @@ extern "C" int CatchAnimGetAngle(int handle)
 extern "C" int CatchAnimStateUpdate(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
                            PlyrInfo_t *p, unsigned int phase)
 {
-    Block_8009A344 *pBlock = (Block_8009A344 *)AnimStGetStateData(p->mpUnknown792, key);
+    CatchAnimStateData_t *pBlock = (CatchAnimStateData_t *)AnimStGetStateData(p->mpUnknown792, key);
     unsigned short animation;
     unsigned short value;
 
@@ -1475,9 +1475,9 @@ extern "C" void CatchAnimUnpackHandle(int high, int low, void *pKind, int *pHand
     *pHandle |= ((value >> 11) & 3) << 29;
 }
 
-extern "C" Item_8009A63C *CatchAnimGetRecord(int ref)
+extern "C" CatchAnimEntry_t *CatchAnimGetRecord(int ref)
 {
-    Item_8009A63C *p;
+    CatchAnimEntry_t *p;
     int index = ref & 0x1FFFFFFF;
     unsigned int record = (unsigned int)ref >> 29 & 3;
 
