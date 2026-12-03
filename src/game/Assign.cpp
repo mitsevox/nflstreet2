@@ -24994,6 +24994,7 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
     FieldPoint_t *pPos;
     unsigned char i;
     unsigned char j;
+    AssignGapPoint_t *pCur;
 
     if (pEntry->mpUnknown4->mUnknown40 == pEntry->mpUnknown0->mUnknown40 &&
         pEntry->mpUnknown4->mUnknown44 == pEntry->mpUnknown0->mUnknown44) {
@@ -25010,12 +25011,16 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
     }
     pPos = (FieldPoint_t *)&p->mMotion.mPos;
     if (!AssignGapIsInside(pPos, pEntry->mpUnknown0, pEntry->mpUnknown4)) {
-        AssignGapPoint_t *pNear = pEntry->mUnknown16 > 0x400000 ? pEntry->mpUnknown4 : pEntry->mpUnknown0;
         FieldPoint_t delta;
         int angle;
 
-        delta.mX = pNear->mUnknown8.mX;
-        delta.mY = pNear->mUnknown8.mY;
+        if (pEntry->mUnknown16 > 0x400000) {
+            delta.mX = pEntry->mpUnknown4->mUnknown8.mX;
+            delta.mY = pEntry->mpUnknown4->mUnknown8.mY;
+        } else {
+            delta.mX = pEntry->mpUnknown0->mUnknown8.mX;
+            delta.mY = pEntry->mpUnknown0->mUnknown8.mY;
+        }
         Vec2Sub(&delta, &delta, pPos);
         angle = MathArcTan2(delta.mY, delta.mX) & 0xFFFFFF;
         if (MathAngleDiff(pEntry->mUnknown16, 0x400000) < MathAngleDiff(angle, 0x400000)) {
@@ -25026,7 +25031,7 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
         }
     }
     for (i = 0; i < pPlan->mUnknown1440 - 1; i++) {
-        AssignGapPoint_t *pCur = &pPlan->mUnknown0[i];
+        pCur = &pPlan->mUnknown0[i];
         AssignGapPoint_t *pNext = &pPlan->mUnknown0[i + 1];
 
         if (pCur != pEntry->mpUnknown0 && pNext != pEntry->mpUnknown4 &&
@@ -25038,7 +25043,7 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
         }
     }
     for (i = 1; i < pPlan->mUnknown1440 - 2; i++) {
-        AssignGapPoint_t *pCur = &pPlan->mUnknown0[i];
+        pCur = &pPlan->mUnknown0[i];
 
         for (j = i + 1; j < pPlan->mUnknown1440 - 1; j++) {
             AssignGapPoint_t *pOther = &pPlan->mUnknown0[j];

@@ -14334,12 +14334,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80116880",
-          "end": "0x80121918"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80121BE8",
           "end": "0x80125F3C"
         },
         {
@@ -14420,13 +14414,9 @@
           {
             "function": "AssignZoneIsTargetCovered",
             "evidence": "evidence.tsv source-form 0x801167C4-0x80116880"
-          },
-          {
-            "function": "AssignGapIsReachable",
-            "evidence": "evidence.tsv source-form 0x80121918-0x80121BE8"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/Assign.cpp: the 22 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/Assign.cpp: the functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
