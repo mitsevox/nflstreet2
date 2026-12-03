@@ -29316,6 +29316,19 @@
           "end": "0x802AB364"
         }
       ]
+    },
+    {
+      "source": "src/engine/calendarmonthdays.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv provisional whole data-only calendar slot under issue #1528 item 1: linked tmblendop.c on the left and xmlread.c on the right, complete native .rodata 96 bytes. Two self-consistent month-length sequences (leap then common) support the inferred role. Original filename, grouping, linkage and nominal integer types are not recovered. Neighbor tails/prefixes or a discarded calendar helper remain alternatives. No code or BSS assigned.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B1CB0",
+          "end": "0x802B1D10"
+        }
+      ]
     }
   ]
 }
