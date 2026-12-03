@@ -1772,6 +1772,8 @@ void SNDAEMSI_resolvemodulebank(AemsModuleBank_t *bank, AemsFixupHeader_t *fixup
     }
     for (i = 0; i < fixups->mCount; i++) {
         unsigned short *id = (unsigned short *)((char *)bank + fixups->mOffsets[i]);
+        // FAKEMATCH: the function table is read through a byte pointer and a byte offset (index * 4) for the
+        // target's add operand order; same values as sndaemsfuncs[index]
         int k = ((id[0] << 16) | id[2]) * 4;
         unsigned char *tbl = (unsigned char *)sndaemsfuncs;
 

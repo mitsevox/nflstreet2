@@ -903,6 +903,8 @@ extern "C" int PlayerActionAnimScoreReaction(PlyrInfo_t *p, unsigned char *pInfo
             case 3:
                 if (role == 7 || role == 24 || p->mMotion.mPos.mX < point.mX + 0.25f ||
                     !(p->mMotion.mPos.mY >= point.mY - 3.0f)) {
+                // FAKEMATCH: case 2 jumps into this shared reject block (label inside case 3) for the target's
+                // block order; the result is the same as a separate valid = 0 in case 2
                 reject:
                     valid = 0;
                     goto decide;
