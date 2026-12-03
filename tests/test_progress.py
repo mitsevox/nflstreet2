@@ -255,7 +255,7 @@ class SourceReportTests(ProgressBase):
         pad = {"before": ".bss", "placement": ".bss", "kind": "data", "start": "0x80005004", "end": "0x80005008",
                "align": 8, "linked": 4, "matched": 4, "status": "matched"}
         for change in ({"before": ".sbss"}, {"placement": ".data2"}, {"align": 16}, {"align": 4},
-                       {"align": "8"}, {"start": "0x80005000", "end": "0x80005004"}):
+                       {"align": "8"}, {"start": "0x80005000", "end": "0x80005004"}, {"kind": "code"}):
             with self.subTest(change=change):
                 self.write_source()
                 bad = dict(pad, **change)
