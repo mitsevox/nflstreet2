@@ -125,7 +125,8 @@ static void _PlayBufferSaveSlots(int play, PlayBuffer_t *pBuffer)
     }
 }
 
-/* Writes each route point's position, turn and speed columns into the route's row. */
+/* Writes each route point's columns into the route's row: its spot (ax, ay), its type (at) and
+   its second spot (au, av). */
 static void _PlayBufferUpdateRoutePoints(PlayRouteBuild_t *pRoute, int route)
 {
     char xName[8];
@@ -344,7 +345,7 @@ static void _PlayBufferSwapSpots(void *pA, void *pB)
 
 /* Moves spots that lie closer together than the spot spacing apart, in sort order, and starts
    over after each move: of two close spots the one further out on its own side moves outward,
-   and of two level spots the lower one (higher on the full field). */
+   and of two spots in the same column the lower one (the higher one on the full field). */
 static void _PlayBufferSpreadSpots(Vec2_t *pSpots, unsigned char *pOrder)
 {
     int i;
@@ -564,9 +565,12 @@ static int _PlayBufferSavePosition(int set, int player, int slot, PlayBuffer_t *
     } else {
         pPosition = &pPositions[player];
         PlaySpotFromScreen(&spot, &pPosition->mUnknown10);
-        if ((pPosition->mUnknown0 == 7 || pPosition->mUnknown0 == 24) && spot.mY > -0.9f) {
-            spot.mY = -0.9f;
-            PlaySpotFromScreen(&spot, &spot);
+        if (pPosition->mUnknown0 == 7 || pPosition->mUnknown0 == 24) {
+            spot = pPosition->mUnknown10;
+            if (spot.mY > -0.9f) {
+                spot.mY = -0.9f;
+                PlaySpotFromScreen(&spot, &spot);
+            }
         }
     }
     pPosition = &pPositions[player];
@@ -597,6 +601,7 @@ static void _PlayBufferSavePositions(int set, PlayBuffer_t *pBuffer)
     unsigned int i;
     int player;
 
+    defaultGroup = pSet->mUnknown18;
     for (i = 0; i < pSet->mUnknown18; i++) {
         int group = _PlayBufferNewId('SGF_', 'SGF', 0xFFFF);
 
@@ -771,9 +776,12 @@ static int _PlayBufferUpdatePositions(PlayBookFormation_t *pFormation)
         FieldPoint_t spot;
 
         PlaySpotFromScreen(&spot, &pPosition->mUnknown10);
-        if ((pPosition->mUnknown0 == 7 || pPosition->mUnknown0 == 24) && spot.mY > -0.9f) {
-            spot.mY = -0.9f;
-            PlaySpotFromScreen(&spot, &spot);
+        if (pPosition->mUnknown0 == 7 || pPosition->mUnknown0 == 24) {
+            spot = pPosition->mUnknown10;
+            if (spot.mY > -0.9f) {
+                spot.mY = -0.9f;
+                PlaySpotFromScreen(&spot, &spot);
+            }
         }
         err = TDbCompilePerformOp(0, "use \x8c update 'PTES' set 'soPD' = \x81 and 'soPE' = \x81 and 'xtra' = \x83 and 'ytra' = \x83 where 'PTES' = \x85\n",
                                   _PlayBuffer_iDb, pPosition->mUnknown2, pPosition->mUnknown0,
