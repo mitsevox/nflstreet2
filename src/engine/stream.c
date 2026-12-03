@@ -810,6 +810,8 @@ void STREAM_kill(StreamTap_t *h)
         req = s->pLast;
     }
     {
+        // FAKEMATCH: the stream pointer is copied into ps in every loop test, so the body uses the pointer the
+        // test loaded, as the target does; same requests freed in the same order.
         Stream_t *ps;
         while ((ps = s)->pFirst != ps->pCurrent) {
             freerequest(ps, ps->pFirst);
@@ -821,6 +823,8 @@ void STREAM_kill(StreamTap_t *h)
     }
     decbufferusage(s, s->mUsed);
     {
+        // FAKEMATCH: the entry guard tests a head cached before the tail is read while the loop test re-reads
+        // s->pHead, which only orders the two loads as in the target; the head does not change in between.
         char *head = s->pHead;
         c = (StreamChunk_t *)s->pTail;
         if ((char *)c != head) do {

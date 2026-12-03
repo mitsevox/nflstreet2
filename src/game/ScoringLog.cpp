@@ -1,7 +1,5 @@
-/* Keeps the game's scoring summary: up to 40 scoring plays (type, yards, scorer ids, clock and both scores), each later completed with its conversion result, published under the tag 'MSSG'.
-   Init keeps the never-taken resume branch that would read the summary back (the device of DriveLogInit and ScrmInit). The
-   writer of a scoring play as a line of text has no caller on the GameCube, so SN's linker discarded it
-   (link_roots.discarded); only its literals remain in this file's .rodata. */
+/* Keeps the game's scoring summary: up to 40 scoring plays (type, yards, scorer ids, clock and both scores), each later completed with its conversion result, published under the tag 'MSSG';
+   also writes a scoring play as a line of text. */
 #include <stdio.h>
 #include <string.h>
 #include "game/GameClockGetTimerValue.h"
@@ -38,7 +36,7 @@ int DbFnigWriteBlock(int tag, void *data);
 
 ScoringLog_t gScoringLog;
 
-/* Play-by-play line and scoring suffix of src/game/Possession.cpp (both discarded there too). */
+/* Play-by-play line and scoring suffix (src/game/Possession.cpp). */
 void FormatPlay(int type, short yards, unsigned short player, unsigned short other, char *pOut);
 void FormatPlaySuffix(int type, short yards, unsigned short player, unsigned short other, char *pOut);
 
@@ -46,6 +44,8 @@ extern "C" void ScoringLogInit(void)
 {
     int resume = 0;
 
+    // FAKEMATCH: never-set flag; keeps the MSSG query string in .rodata (the device of PlayTrackInit,
+    // owner-accepted 2026-11-14)
     if (resume) {
         TDbCompilePerformOp(0, "select 'MSSG' into \x89 from 'NIBG'\n", &gScoringLog);
     }
@@ -96,7 +96,7 @@ extern "C" void ScoringLogSetConversion(int a, int b, int c, int d)
     }
 }
 
-/* Writes scoring play index as "<team> <play>[ <conversion>] - m:ss" (the Xbox prototype's 0x12C190). */
+/* Writes scoring play index as "<team> <play>[ <conversion>] - m:ss". */
 void ScoringLogGetText(int index, char *pOut, unsigned int size)
 {
     ScoringPlay_t *pPlay = &gScoringLog.mRecords[index];

@@ -1,9 +1,5 @@
 /* A heap buffer guarded by a lock, freed on destruction: the in-memory log that the debug build
-   fills with formatted lines and writes out as LogMemFile_h<hour>_m<minute>_s<second>_<ms>.log.
-   Only the destructor and FreeBuffer have GameCube callers; SN's linker discarded the log functions
-   (link_roots.discarded) and only their literals remain at the start of this file's .rodata. The NFL
-   Street 2 Xbox prototype keeps the whole class (0x151A0-0x15700); the GameCube bodies follow it with
-   the GameCube file calls, a reconstruction. */
+   fills with formatted lines and writes out as LogMemFile_h<hour>_m<minute>_s<second>_<ms>.log. */
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>

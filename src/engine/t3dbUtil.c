@@ -13,10 +13,7 @@ void TDbUtilFillTableColRefsForTableColLits(TDbColLiteral_t *pLits, unsigned lon
     } while (pLits[i++].mId != -1);
 }
 
-/* The build date and the version of the T3DB library. No GameCube code calls them, so SN's linker
-   discarded both (link_roots.discarded); their literals and the version buffer remain (NASCAR 2005
-   lists the buffer as t3dbUtil.c's _tDbVersion, 10 bytes; the NFL Street 2 Xbox prototype keeps the
-   pair at 0x27F750 and 0x27F760). */
+/* The build date and the version of the T3DB library. */
 const char *TDbUtilGetBuildDate(void)
 {
     /* FAKEMATCH: the library returned __DATE__; its expansion at the original build is written out */

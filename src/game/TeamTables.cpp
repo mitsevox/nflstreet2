@@ -2,8 +2,7 @@
    profile's two tables into fresh 'TATS' tables and destroys them again, and
    deletes the created teams (team types 5 and 6) with their players and the
    players of the tournament's teams when that database is loaded (TDbExists
-   returns 0). Its first function, which renumbers the portrait ids of a table's players, has no
-   GameCube caller and was discarded by the linker. */
+   returns 0). Its first function renumbers the portrait ids of a table's players. */
 #include "game/TDbCompilePerformOp.h"
 #include "game/QueryStatus.h"
 
@@ -17,11 +16,7 @@ int TournamentGetTeamList(int *pList);
 
 /* Gives each player of a table whose 'YTRP' is 1 the 'PXSP' id of the first free one of sixteen
    portrait slots (0x277 + slot) and, for the profile's own table, moves the 'PPRC' rows of the old
-   id along. The NFL Street 2 Xbox prototype runs the same queries in this order at 0x1B1BD3-0x1B1CB6,
-   in the function that then copies the tables as TeamTablesCopy does. No GameCube code calls it, so
-   SN's linker discarded it (link_roots.discarded); only its query strings remain at the start of
-   this file's .rodata. The queries and their order are the target's; the arguments are a
-   reconstruction from the Xbox code. */
+   id along. */
 void TeamTablesAssignPortraits(int handle, int table, int ownTable, unsigned char *pSlots,
                                unsigned char owner)
 {

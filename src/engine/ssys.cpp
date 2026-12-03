@@ -250,9 +250,7 @@ int Profile::SetFunctionProfiler(void (*enter)(const char *name), void (*exit)(c
 
 }
 
-/* Names an output mode (0 mono ... 8 Dolby Pro Logic II) for a menu; -5 for any other mode. The NFL
-   Street 2 Xbox prototype keeps it at 0x28F290 with the same nine names; no GameCube code calls it,
-   so SN's linker discarded it (link_roots.discarded) and only the names remain in .rodata. */
+/* Names an output mode (0 mono ... 8 Dolby Pro Logic II) for a menu; -5 for any other mode. */
 int SndSystemGetOutputModeName(int mode, const char **ppName)
 {
     switch (mode) {

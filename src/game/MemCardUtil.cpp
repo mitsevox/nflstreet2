@@ -1,11 +1,7 @@
 /* Memory card helpers for the front end: maps a request to its save type and writes a size as
-   "N block(s)" for the memory card messages; also an event hook and start/stop hooks that do nothing.
-   The file first held the plain-text message builders for each card action (delete, format, load,
-   rename, save and the card status), the counterparts of the NFL Street 2 Xbox prototype's
-   memory-unit message builders at the same place in its link order. Nothing on the GameCube calls
-   them, so SN's linker discarded them (link_roots.discarded); only their literals remain, at the
-   start of this file's .rodata. Their wording and literal order are the target's; their arguments
-   and the way each line is assembled are a reconstruction, not recovered. */
+   "N block(s)" for the memory card messages; also an event hook and start/stop hooks that do nothing;
+   and the plain-text message builders for each card action (delete, format, load, rename, save and
+   the card status). */
 #include <stdio.h>
 #include <string.h>
 #include "game/MemCardUtil.h"

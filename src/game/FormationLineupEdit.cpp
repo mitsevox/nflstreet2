@@ -61,7 +61,7 @@ int FormationLineupSwapAllUser(int a, int team, int first, int second)
     int success = 1;
     int status = 0;
     for (int index = 0; status == 0; index++) {
-        // FAKEMATCH: never-read clamp of the negated index (holdout draft, 99.92%): it changes the global-allocation
+        // FAKEMATCH: never-read clamp of the negated index (holdout draft): it changes the global-allocation
         // order so team and the fetch-string high take the target's r25/r24 (evidence.tsv HOLDOUT row).
         { int t = -(int)index; if (t > 0) t = 0; }
         cursor.mUnknown4 = index;
