@@ -26213,12 +26213,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801F5D84",
-          "end": "0x801F62F0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F63EC",
           "end": "0x801F7208"
         },
         {
@@ -26242,10 +26236,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "readcallback",
-            "evidence": "evidence.tsv source-form 0x801F62F0-0x801F63EC"
-          },
           {
             "function": "STREAM_kill",
             "evidence": "evidence.tsv source-form 0x801F7208-0x801F73D4"

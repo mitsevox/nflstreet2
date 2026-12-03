@@ -313,15 +313,18 @@ static void readcallback(Stream_801F5DA4 *s)
 {
     StreamRequest_801F5EA4 *req = s->pCurrent;
     int end;
+    int size;
     int found;
 
     if (req->mType == 1) {
-        end = s->mReadSize + s->mFilePos >= req->mUnk2C;
+        size = s->mReadSize;
+        end = s->mFilePos + size >= req->mUnk2C;
     } else {
-        end = (unsigned int)(s->mReadSize + s->mFilePos) >= s->mFileSize;
+        size = s->mReadSize;
+        end = (unsigned int)(s->mFilePos + size) >= s->mFileSize;
     }
-    s->mFilePos += s->mReadSize;
-    s->pWrite += s->mReadSize;
+    s->mFilePos += size;
+    s->pWrite += size;
     found = parsechunks(s);
     if (req->mState == 4) {
         startnextrequest(s, s->mGreedyPriority);
