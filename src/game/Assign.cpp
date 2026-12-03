@@ -919,11 +919,11 @@ int PlyrCtrlRollWeakMove(PlyrInfo_t *p);
 }
 
 extern "C" {
-int AnimChanIsMirrored(Entry_800EAC9C *pEntry);
+int AnimChanIsMirrored(AnimChannel_t *pEntry);
 }
 
 extern "C" {
-void AnimChanSetMirrored(Entry_800EAC9C *pEntry, int flag);
+void AnimChanSetMirrored(AnimChannel_t *pEntry, int flag);
 }
 
 extern "C" {
@@ -4720,8 +4720,8 @@ extern "C" void AssignBlockEngageBegin(PlyrInfo_t *p) {
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 22, 1.0f, p);
     }
     if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 22) != 0 || AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 179) != 0) {
-        Entry_800EAC9C *pEntries = p->mpUnknown800;
-        Entry_800EAC9C *pEntry;
+        AnimChannel_t *pEntries = p->mpUnknown800;
+        AnimChannel_t *pEntry;
         float speed;
 
         if (AnimChanGetNumActiveByState(p->mpUnknown796, pEntries, 179) != 0) {
@@ -4752,7 +4752,7 @@ extern "C" void AssignBlockEngageBegin(PlyrInfo_t *p) {
         }
         pEntry->mUnknown2C = speed;
     } else if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 240) != 0) {
-        Entry_800EAC9C *pEntries = p->mpUnknown800;
+        AnimChannel_t *pEntries = p->mpUnknown800;
 
         index = AnimChanGetStateChannelByIndex(p->mpUnknown796, pEntries, 240, 0);
         if (p->mUnknown776 == 1) {
@@ -4785,8 +4785,8 @@ extern "C" void CarrierJukeBeginMove(PlyrInfo_t *p) {
         }
         PlyrAnimStartStateWithArgs(p, 229, index, value, flag);
         if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 229) != 0) {
-            Entry_800EAC9C *pEntries = p->mpUnknown800;
-            Entry_800EAC9C *pEntry;
+            AnimChannel_t *pEntries = p->mpUnknown800;
+            AnimChannel_t *pEntry;
             int entry = AnimChanGetStateChannelByIndex(p->mpUnknown796, pEntries, 229, 0);
             short *pRatings = p->mRatings;
             float a = 0.4f;
@@ -17552,14 +17552,14 @@ extern "C" int CarrierSpinIsMoveTriggered(PlyrInfo_t *p)
     return ((PlyrHitStrikeContest_t *)&p->mUnknown336)->mUnknown14;
 }
 
-extern "C" int CarrierSpinAnimCallback(CarrierSpinAnimTable_t *pTable, unsigned short key, void *pA, Entry_800EAC9C *pEntries,
+extern "C" int CarrierSpinAnimCallback(CarrierSpinAnimTable_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries,
                            PlyrInfo_t *p, int mode)
 {
     CarrierSpinAnimData_t *pBlock = (CarrierSpinAnimData_t *)AnimStGetStateData(p->mpUnknown792, key);
     int angle;
     unsigned char side;
     unsigned int index;
-    Entry_800EAC9C *pEntry;
+    AnimChannel_t *pEntry;
     CarrierSpinAnimRecord_t *pRecord;
 
     switch (mode) {
