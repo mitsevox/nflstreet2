@@ -57,9 +57,9 @@ unsigned int SNDARAM_constrain(unsigned int *start, int *length)
 }
 
 // Keep the descriptor table ordered while selecting the first usable gap.
-// FAKEMATCH: (holdout draft) the allocation records are read and written through byte offsets from a byte pointer
-// (the target's slwi/lwzx operand shapes), and one record pointer and one offset variable are reused across the
-// loop, the after-loop read and the insert block (register choice only); same fields and values.
+// FAKEMATCH: the allocation records are read through byte offsets from a byte pointer (the target's slwi/lwzx
+// operand shapes), and one record pointer and one offset variable are reused across the loop and the after-loop
+// read (register choice only); same fields and values.
 void *SNDARAM_alloc(int size)
 {
     int index = 0;
@@ -116,11 +116,9 @@ void *SNDARAM_alloc(int size)
         }
     insert:
         {
-            off = index * 8;
-            unsigned char *base = (unsigned char *)_SndAram_sState.mpAllocations;
-            *(unsigned int *)(base + off) = start;
-            base += off;
-            *(int *)(base + 4) = size;
+            SndAramAllocation_t *pAlloc = &_SndAram_sState.mpAllocations[index];
+            pAlloc->mStart = start;
+            pAlloc->mLength = size;
         }
         _SndAram_sState.mCount++;
         return (void *)(start << 5);

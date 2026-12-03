@@ -599,7 +599,8 @@ extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned
                 if (mirror != 0 ? side == 1 : side == 2) {
                     continue;
                 }
-                handle = (mirror << 31) | (kind << 29) | i;
+                handle = (mirror << 31) | (kind << 29);
+                handle |= i;
                 pItem = CatchAnimGetRecord(handle);
                 if (ScrmTestPlayFlag(20) && pItem->mUnknown6[0] == 1) {
                     ok = 0;

@@ -462,9 +462,12 @@ int StoryEventsCreateAwayTeam(int *pTeam, int *pCopy)
     TeamDbLoadSideWithCopies(team, list, 0, 7);
     TeamDbSetPlayersTgti(team);
     if (pCopy && count) {
-        for (unsigned int i = 0; i < count; i++) {
-            pCopy[i] = list[i];
-        }
+        // FAKEMATCH: (holdout draft) do-while(0) around the copy loop raises count's loop-depth weight
+        do {
+            for (unsigned int i = 0; i < count; i++) {
+                pCopy[i] = list[i];
+            }
+        } while (0);
     }
     return team;
 }
