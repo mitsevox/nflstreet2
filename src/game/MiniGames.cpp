@@ -51,12 +51,12 @@ struct PlaybookTeamView {
     int mUnknown40;
 };
 
-struct Stats_8005C844 {
+struct MiniGame2MinuteTeamStats_t {
     PlyrInfo_t *mpPlayers[3];
     int mValues[4];
 };
 
-struct Stats_8005CAE4 {
+struct MiniGame4On4TeamStats_t {
     PlyrInfo_t *mpPlayers[4];
     int mValues[4];
 };
@@ -112,7 +112,7 @@ struct JumpBallScoreTable_t {
     unsigned char mUnknown126;
 };
 
-struct Score_801531C4 {
+struct MiniGameOpenFieldScore_t {
     int mUnknown0[2];
     int mUnknown8;
     unsigned int mUnknown12;
@@ -710,7 +710,7 @@ struct MiniGameOpenFieldData {
     MiniGameOpenFieldPostPlayC mUnknown40;
     MiniGameOpenFieldRulesC mUnknown44;
     MiniGameOpenFieldGameEndC mUnknown48;
-    Score_801531C4 *mpUnknown52;
+    MiniGameOpenFieldScore_t *mpUnknown52;
 };
 
 class MiniGameQuickStrikePreGameC : public PreGamePhase {
@@ -2264,7 +2264,7 @@ void MiniGame2MinuteC::AutoFillDepthChart(int value, int *pList, int *pIds, unsi
 
 extern "C" {
 
-void MiniGame2MinuteGetTeamStats(MiniGame2MinuteC *p, int team, Stats_8005C844 *pStats)
+void MiniGame2MinuteGetTeamStats(MiniGame2MinuteC *p, int team, MiniGame2MinuteTeamStats_t *pStats)
 {
     int value = 0;
     int handle = GameInfoGetTeamId(team);
@@ -2903,7 +2903,7 @@ void MiniGame4On4C::AutoFillDepthChart(int value, int *list, int *ids, unsigned 
 
 extern "C" {
 
-void MiniGame4On4GetTeamStats(MiniGameC *p, int team, Stats_8005CAE4 *pStats)
+void MiniGame4On4GetTeamStats(MiniGameC *p, int team, MiniGame4On4TeamStats_t *pStats)
 {
     int ids[4];
     PlayerCursor cursor;
@@ -5465,7 +5465,7 @@ int MiniGameOpenFieldRulesC::GetWinner()
 
 int MiniGameOpenFieldRulesC::IsNearWin(int team)
 {
-    Score_801531C4 *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
+    MiniGameOpenFieldScore_t *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
     int other = !team;
     unsigned int score = pScore->mUnknown24[team];
     unsigned int otherScore = pScore->mUnknown24[other];
@@ -5479,7 +5479,7 @@ int MiniGameOpenFieldRulesC::IsNearWin(int team)
 
 int MiniGameOpenFieldRulesC::IsOpponentNearWin(int team)
 {
-    Score_801531C4 *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
+    MiniGameOpenFieldScore_t *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
     int other = !team;
     unsigned int score = pScore->mUnknown24[team];
     unsigned int otherScore = pScore->mUnknown24[other];
@@ -5562,7 +5562,7 @@ void MiniGameOpenFieldRulesC::ResetPlaySpot()
         } else {
             pRules->mpUnknown52->mUnknown28[ScrmGetSnapDefense()]++;
         }
-        Score_801531C4 *pScore = pRules->mpUnknown52;
+        MiniGameOpenFieldScore_t *pScore = pRules->mpUnknown52;
         if (pScore->mUnknown20[0] >= pScore->mUnknown16 && pScore->mUnknown20[1] >= pScore->mUnknown16) {
             if (pScore->mUnknown24[0] > pScore->mUnknown24[1]) {
                 pScore->mUnknown32 = 0;
@@ -5875,17 +5875,17 @@ void MiniGameOpenFieldC::Start()
 {
     void *pHandle = 0;
     int allocate = IsTutorial() == 0;
-    Score_801531C4 *pScore;
+    MiniGameOpenFieldScore_t *pScore;
 
     mpUnknown1C = new (0) MiniGameOpenFieldData;
     if (allocate) {
-        pHandle = SyncStateRegister(0, (void **)&mpUnknown1C->mpUnknown52, sizeof(Score_801531C4), 0, 0x4D474F46);
-        pScore = (Score_801531C4 *)SyncStateGetData(pHandle);
+        pHandle = SyncStateRegister(0, (void **)&mpUnknown1C->mpUnknown52, sizeof(MiniGameOpenFieldScore_t), 0, 0x4D474F46);
+        pScore = (MiniGameOpenFieldScore_t *)SyncStateGetData(pHandle);
     } else {
-        mpUnknown1C->mpUnknown52 = (Score_801531C4 *)MemAllocMem(sizeof(Score_801531C4), 0, 0);
+        mpUnknown1C->mpUnknown52 = (MiniGameOpenFieldScore_t *)MemAllocMem(sizeof(MiniGameOpenFieldScore_t), 0, 0);
         pScore = mpUnknown1C->mpUnknown52;
     }
-    memset(pScore, 0, sizeof(Score_801531C4));
+    memset(pScore, 0, sizeof(MiniGameOpenFieldScore_t));
     pScore->mUnknown8 = 3;
     pScore->mUnknown0[0] = 3;
     pScore->mUnknown0[1] = 3;
