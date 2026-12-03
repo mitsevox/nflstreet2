@@ -25,7 +25,7 @@ struct CatchAnimEntry_t {
 };
 
 /* 8-byte entries from +8 of Record_80097518. */
-struct Slot_80097440 {
+struct CatchAnimSlot_t {
     unsigned short mUnknown0;
     unsigned short mUnknown2;
     CatchAnimEntry_t *mpUnknown4;
@@ -36,7 +36,7 @@ struct Record_80097518 {
     int mUnknown0;
     unsigned short mUnknown4;
     unsigned char mUnknown6[2];
-    Slot_80097440 mUnknown8[380];
+    CatchAnimSlot_t mUnknown8[380];
     CatchAnimEntry_t *mpUnknownBE8;
     unsigned short mUnknownBEC[7];
     unsigned short mUnknownBFA[7];
@@ -44,7 +44,7 @@ struct Record_80097518 {
 
 /* Block at player +336 passed to CatchFindAnim, CatchFindLeadInAnim and CatchAnimSearch.
    Only the accessed fields are declared. */
-struct Block_800997F4 {
+struct CatchSearchBlock_t {
     int mUnknown0;
     float mUnknown4;
     int mUnknown8;
@@ -53,8 +53,8 @@ struct Block_800997F4 {
 };
 
 /* 60-byte payload AnimStGetStateData returns for the state CatchAnimStateUpdate runs; phase
-   0 initialises it from the template at +4 of Block_80099630. */
-struct Block_8009A344 {
+   0 initialises it from the template at +4 of CatchSysState_t. */
+struct CatchAnimStateData_t {
     int mUnknown0;
     float mUnknown4;
     float mUnknown8;
@@ -68,9 +68,9 @@ struct Block_8009A344 {
 };
 
 /* The 64-byte block CatchSysInit allocates under the id 'ctch'. */
-struct Block_80099630 {
+struct CatchSysState_t {
     int mUnknown0;
-    Block_8009A344 mUnknown4;
+    CatchAnimStateData_t mUnknown4;
 };
 
 /* 12-byte block allocated by CatchUpInit under the id 'ctup'. */
@@ -114,7 +114,7 @@ struct Entry_8009C684 {
 
 /* The 8 bytes at +16 of Entry_8009C684 that PlyrTrackStartHand returns for the
    PlyrReachTrackWrist callback. */
-struct Data_80096E74 {
+struct PlyrReachWristData_t {
     unsigned int mUnknown0;
     unsigned char mUnknown4;
 };

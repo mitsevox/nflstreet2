@@ -549,6 +549,26 @@
     }
   },
   "externals": {
+    "_PlayerAction_iCatchDropRange": {
+      "address": "0x803EAD28",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD28 (int 1000; src/game/PlayerActionStates.cpp reads it through an extern; its .sdata bytes stay original)."
+    },
+    "_PlayerAction_uCatchRatingScale": {
+      "address": "0x803EAD2C",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD2C (unsigned int 10; src/game/PlayerActionStates.cpp reads it through an extern; its .sdata bytes stay original)."
+    },
+    "_PlayerAction_fCatchDropSplit": {
+      "address": "0x803EAD30",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD30 (float 0.5; src/game/PlayerActionStates.cpp reads it through an extern; its .sdata bytes stay original)."
+    },
+    "_PlayerAction_uCatchSureRating": {
+      "address": "0x803EAD34",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD34 (unsigned char 100; src/game/PlayerActionStates.cpp reads it through an extern; its .sdata bytes stay original)."
+    },
+    "_GlowRender_ScreenCenter": {
+      "address": "0x803EB758",
+      "evidence": "evidence.tsv data and name rows for 0x803EB758 (float[2] {0.0, 0.0}; src/game/GlowRender.cpp reads it through an extern; its .sdata bytes stay original)."
+    },
     "TMRender_State": {
       "address": "0x803E96E8",
       "evidence": "evidence.tsv data and name rows for 0x803E96E8 (the render-state record that tmrender.c, tmrendergeom.c and llmodelobj.c reference through an extern; its .bss stays original)."

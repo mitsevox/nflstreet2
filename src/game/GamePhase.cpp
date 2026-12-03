@@ -164,7 +164,7 @@ extern void *_PlayerAnim_pFrameCache;
 extern void *_PlayerAnim_pBigObjFrameCache;
 extern AnmsState_t *_Anms_pState;
 extern ScrmPlayResult_t *_Anms_pPlayResult;
-extern Block_80099630 *_Catch_pState;
+extern CatchSysState_t *_Catch_pState;
 extern TimedSlotPool_t gTimedSlots;
 extern void *_PlyrOverlayAnim_pFile;
 extern int _PlyrOverlayAnim_iAnimSlot;
@@ -641,7 +641,7 @@ extern UISTextEntry_t _Celebration_sReplayArg;
 }
 
 extern "C" {
-extern Block_80099630 *_Catch_pState;
+extern CatchSysState_t *_Catch_pState;
 }
 
 extern "C" {
@@ -5711,7 +5711,7 @@ extern "C" AnmsSeqBank_t *AnimPlaybackGetScript(unsigned int a, int b);
 
 extern "C" void AnimPlaybackStopAll(void);
 
-extern "C" void PlyrReachTrackWrist(PlyrInfo_t *p, Vec3_t *pOut, Data_80096E74 *pData);
+extern "C" void PlyrReachTrackWrist(PlyrInfo_t *p, Vec3_t *pOut, PlyrReachWristData_t *pData);
 
 extern "C" void PlyrReachHoldWrists(PlyrInfo_t *p);
 
@@ -5743,7 +5743,7 @@ extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, CatchAnimEntry_t *pItem, Vec2
 
 extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall, float *pScale, int *pTurn);
 
-extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay, Ball_t *pBall, int first, int last, float range, Block_800997F4 *pBlock, int filter, float *pZone, unsigned char loose, int kind, int side);
+extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay, Ball_t *pBall, int first, int last, float range, CatchSearchBlock_t *pBlock, int filter, float *pZone, unsigned char loose, int kind, int side);
 
 extern "C" int CatchAnimSearchReach(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay, Ball_t *pBall, int first, int last, int filter, unsigned char loose, int kind, int side);
 
@@ -5759,9 +5759,9 @@ extern "C" void CatchSysShutdown(void);
 
 extern "C" void CatchLoadAnimsForPlayType(int value);
 
-extern "C" int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, float range, Block_800997F4 *pBlock, int b, float *c, unsigned char d, unsigned char e);
+extern "C" int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, float range, CatchSearchBlock_t *pBlock, int b, float *c, unsigned char d, unsigned char e);
 
-extern "C" int CatchFindLeadInAnim(PlyrInfo_t *p, Ball_t *pBall, float range, Block_800997F4 *pBlock, int a, float *b, unsigned char c, int *pOutA, int *pOutB);
+extern "C" int CatchFindLeadInAnim(PlyrInfo_t *p, Ball_t *pBall, float range, CatchSearchBlock_t *pBlock, int a, float *b, unsigned char c, int *pOutA, int *pOutB);
 
 extern "C" void CatchFindReachAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, int b, unsigned char d, unsigned char e);
 
@@ -8258,7 +8258,7 @@ void *_PlayerAnim_pFrameCache;
 void *_PlayerAnim_pBigObjFrameCache;
 AnmsState_t *_Anms_pState;
 ScrmPlayResult_t *_Anms_pPlayResult;
-Block_80099630 *_Catch_pState;
+CatchSysState_t *_Catch_pState;
 TimedSlotPool_t gTimedSlots;
 void *_PlyrOverlayAnim_pFile;
 int _PlyrOverlayAnim_iAnimSlot;
