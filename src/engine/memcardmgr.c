@@ -711,6 +711,8 @@ void MemCardMgrEndStream(void)
     }
 }
 
+// FAKEMATCH: (holdout draft) in MemCardMgrUpdate the result/ready-flag store pairs, the seek offset/whence pair and the
+// 0x100C result clear are written in the orders the sched1 store model gives for the target (store issued first written last).
 void MemCardMgrUpdate(void)
 {
     int error;
@@ -791,8 +793,8 @@ void MemCardMgrUpdate(void)
         poll = MemCAsyncPoll(&result);
         if (poll == 1) {
             if (result >= 0) {
-                _MemCardMgr_bResultReady = 1;
                 _MemCardMgr_iResult = 1;
+                _MemCardMgr_bResultReady = 1;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else {
@@ -823,8 +825,8 @@ void MemCardMgrUpdate(void)
                     size += 0x40;
                 }
                 if ((int)size > 0) {
-                    _MemCardMgr_Op.mSeekWhence = 0;
                     _MemCardMgr_Op.mSeekOffset = size;
+                    _MemCardMgr_Op.mSeekWhence = 0;
                     MemCardMgrFlushFile();
                     MemCardMgrSetState(0x1008);
                 } else {
@@ -917,8 +919,8 @@ void MemCardMgrUpdate(void)
         break;
     case 0x100C:
         if (MemCAsyncPoll(&result)) {
-            *(Str5_t *)_MemCardMgr_Op.mAction = *(const Str5_t *)"Save";
             _MemCardMgr_iResult = 0;
+            *(Str5_t *)_MemCardMgr_Op.mAction = *(const Str5_t *)"Save";
             SysEnableReset(0);
             MemCardMgrDeleteFile(_MemCardMgr_Op.mDescription, "");
             MemCardMgrSetState(0x100D);
@@ -1029,8 +1031,8 @@ void MemCardMgrUpdate(void)
                     break;
                 }
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else {
@@ -1098,8 +1100,8 @@ void MemCardMgrUpdate(void)
                     _MemCardMgr_pfnFreeIcon(_MemCardMgr_Op.mUnknown4, (int)_MemCardMgr_Op.mpData);
                     _MemCardMgr_Op.mpData = (unsigned char *)error;
                     SysEnableReset(1);
-                    _MemCardMgr_bResultReady = poll;
                     _MemCardMgr_iResult = poll;
+                    _MemCardMgr_bResultReady = poll;
                     strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                     MemCardMgrSetState(_MemCardMgr_iIdleState);
                     break;
@@ -1187,8 +1189,8 @@ void MemCardMgrUpdate(void)
                     break;
                 }
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else {
@@ -1234,14 +1236,14 @@ void MemCardMgrUpdate(void)
         if (poll == 1) {
             if (result >= 0) {
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else if (result == -3) {
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else {
@@ -1254,14 +1256,14 @@ void MemCardMgrUpdate(void)
         if (poll == 1) {
             if (result >= 0) {
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else if (result == -3) {
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else {
