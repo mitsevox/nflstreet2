@@ -246,6 +246,10 @@ extern "C" int PlyrAnimPickWallAnim(PlyrInfo_t *p, Command_800CEE74 *pCommand, i
                     if (turn > 0x800000) {
                         turn -= 0x1000000;
                     }
+                    // FAKEMATCH: dead branch on turn (zero is unused here) lengthens the wall loop for register allocation
+                    if (turn != 0) {
+                        zero++;
+                    }
                     Vec2Sub(&target, &pCommand->mUnknown12, &pCommand->mUnknown32);
                     Vec2Rotate(&offset, (FieldPoint_t *)&target, turn);
                     Vec2Sub(&target, &offset, &target);

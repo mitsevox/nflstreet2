@@ -13035,12 +13035,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800C1180",
-          "end": "0x800C3BEC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C4184",
           "end": "0x800C9FC0"
         },
         {
@@ -13175,15 +13169,11 @@
             "evidence": "evidence.tsv source-form 0x800C0910-0x800C1180"
           },
           {
-            "function": "PlyrAnimPickWallAnim",
-            "evidence": "evidence.tsv source-form 0x800C3BEC-0x800C4184"
-          },
-          {
             "function": "TurboResetForPlay",
             "evidence": "evidence.tsv source-form 0x800C9FC0-0x800CA14C"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 22 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 21 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
