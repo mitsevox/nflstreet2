@@ -58,12 +58,15 @@ unsigned int SNDARAM_constrain(unsigned int *start, int *length)
 
 // Keep the descriptor table ordered while selecting the first usable gap.
 // FAKEMATCH: (holdout draft) the allocation records are read and written through byte offsets from a byte pointer
-// (the target's slwi/lwzx operand shapes); same fields and values.
+// (the target's slwi/lwzx operand shapes), and one record pointer and one offset variable are reused across the
+// loop, the after-loop read and the insert block (register choice only); same fields and values.
 void *SNDARAM_alloc(int size)
 {
     int index = 0;
     unsigned int start;
     int length;
+    unsigned char *pRec;
+    int off;
 
     if (_SndAram_sState.mCount >= _SndAram_sState.mCapacity) {
         return 0;
@@ -80,14 +83,15 @@ void *SNDARAM_alloc(int size)
             }
         } else {
             for (; index < _SndAram_sState.mCount; index++) {
-                int off = index * 8;
+                off = index * 8;
                 unsigned char *base = (unsigned char *)_SndAram_sState.mpAllocations;
                 if (index == 0) {
                     start = _SndAram_sState.mLower;
                     length = *(unsigned int *)(base + off) - start;
                 } else {
                     int poff = off - 8;
-                    start = *(unsigned int *)(base + poff) + *(int *)(base + poff + 4);
+                    pRec = base + poff;
+                    start = *(unsigned int *)(base + poff) + *(int *)(pRec + 4);
                     length = *(unsigned int *)(base + off) - start;
                 }
                 SNDARAM_constrain(&start, &length);
@@ -101,7 +105,8 @@ void *SNDARAM_alloc(int size)
             {
                 int off = index * 8 - 8;
                 unsigned char *base = (unsigned char *)_SndAram_sState.mpAllocations;
-                start = *(unsigned int *)(base + off) + *(int *)(base + off + 4);
+                pRec = base + off;
+                start = *(unsigned int *)(base + off) + *(int *)(pRec + 4);
             }
             length = _SndAram_sState.mUpper - start;
             SNDARAM_constrain(&start, &length);
@@ -111,7 +116,7 @@ void *SNDARAM_alloc(int size)
         }
     insert:
         {
-            int off = index * 8;
+            off = index * 8;
             unsigned char *base = (unsigned char *)_SndAram_sState.mpAllocations;
             *(unsigned int *)(base + off) = start;
             base += off;
