@@ -1358,8 +1358,8 @@ int DbCacheDeleteRows(int key, int db, unsigned int tableMask)
                 _DbCacheSetTable(&aTables[1], -1, 2, 0);
             } else if (TDbTblColExists(db, _DbCache_aTables[i].mUnknown0, 0x44494754) == 0) {
                 _DbCacheSetValueExpr(&where, _DbCacheColKey(_DbCache_aTables[i].mUnknown0, 0x44494754), key);
-                _DbCacheSetTable(&aTables[0], _DbCache_aTables[i].mUnknown0, 2, &where);
                 _DbCacheSetTable(&aTables[1], -1, 2, 0);
+                _DbCacheSetTable(&aTables[0], _DbCache_aTables[i].mUnknown0, 2, &where);
             } else {
                 where.mOp = andOp;
                 where.mLeft.mType = 11;
