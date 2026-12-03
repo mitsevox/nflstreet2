@@ -5,7 +5,7 @@
    modules install them with RemapSetupEntries and ConSetChannelInfo; one context table and the four
    values after the last are not used by any kept code. */
 
-#include "engine/context.h"
+#include "game/ControllerMaps.h"
 
 unsigned short gPadInputRemapStandard[34][3] = {
     { 0x800C, 0x0000, 0x0000 },

@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "engine/vptmanager.h"
+#include "game/ControllerMaps.h"
 #include "game/GameCamera.h"
 #include "game/GameVpt.h"
 #include "game/PlyrInfo.h"
@@ -102,7 +103,6 @@ struct ReplayChannel_t {
 };
 
 extern "C" {
-extern char gDefaultConEntries[];
 extern void *gUISMainInfo;
 
 double fabs(double);
