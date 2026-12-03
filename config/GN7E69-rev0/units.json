@@ -26094,18 +26094,12 @@
     {
       "source": "src/game/PlyrObjs.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8003BA00-0x8003E214 (src/game/PlyrObjs.cpp), projected geometry and resource group rows and the .rodata row; linked with holdouts (owner ruling of 2026-11-20), the three holdouts keeping their original bytes.",
+      "evidence": "evidence.tsv unit row 0x8003BA00-0x8003E214 (src/game/PlyrObjs.cpp), projected geometry and resource group rows and the .rodata row; linked with holdouts (owner ruling of 2026-11-20), the holdout PlyrObjsClipShadowQuad keeping its original bytes (PlyrObjsBuildShadow exact and linked in wave h6 lane h6c, 2026-12-03).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8003BA00",
-          "end": "0x8003BA10"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8003BDF0",
           "end": "0x8003BFCC"
         },
         {
@@ -26135,10 +26129,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "PlyrObjsBuildShadow",
-            "evidence": "evidence.tsv source-form 0x8003BA10-0x8003BDF0"
-          },
           {
             "function": "PlyrObjsClipShadowQuad",
             "evidence": "evidence.tsv source-form 0x8003BFCC-0x8003C8C8"
