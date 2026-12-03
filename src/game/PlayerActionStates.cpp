@@ -32,7 +32,7 @@ extern "C" void PlayerActionMoveBall(Ball_t *pBall, Vec3_t *pPos, int *pAngles)
     BallSetVelocity(pBall, &delta);
 }
 
-extern "C" void PlayerActionCharAnimUpdateAttachments(PlyrInfo_t *p, AnmsCharacter_t *pCharacter, AnmsSceneAttachment_t *pAttachments, Frame_800DF7CC *pFrame, int index, unsigned int frame)
+extern "C" void PlayerActionCharAnimUpdateAttachments(PlyrInfo_t *p, AnmsCharacter_t *pCharacter, AnmsSceneAttachment_t *pAttachments, AnmsSeqPlayer_t *pFrame, int index, unsigned int frame)
 {
     float time = (float)frame / AnimSequencerGetTicksPerSecond(p);
     PlayerActionCharView_t *pView = (PlayerActionCharView_t *)pCharacter;
@@ -96,7 +96,7 @@ extern "C" int PlayerActionCharAnimLoad(PlyrInfo_t *p, float *pValue)
     AnmsCharacter_t *pCharacter = AnmsGetScene(pBlock->mUnknown8);
     if (pCharacter) {
         PlayerActionCharView_t *pView = (PlayerActionCharView_t *)pCharacter;
-        Frame_800DF7CC *pFrame = AnimSeqncrGetPlayerPtr(AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4), pBlock->mUnknown9);
+        AnmsSeqPlayer_t *pFrame = AnimSeqncrGetPlayerPtr(AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4), pBlock->mUnknown9);
         p->mpUnknown4->mUnknown20 |= 0x1000;
         unsigned int handle = AnimFileGetSlotFromFileNum(pFrame->mUnknown42 | 0x4000, pFrame->mUnknown14);
         void *pData = AnimFileGetPtrFromSlot(handle);
@@ -207,7 +207,7 @@ extern "C" int PlayerActionCharAnimUpdate(PlyrInfo_t *p)
         return 1;
     }
     AnmsSeqBank_t *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
-    Frame_800DF7CC *pFrame = AnimSeqncrGetPlayerPtr(pActor, pBlock->mUnknown9);
+    AnmsSeqPlayer_t *pFrame = AnimSeqncrGetPlayerPtr(pActor, pBlock->mUnknown9);
     PlayerActionCharAnimNotify(p, pCharacter, (unsigned int)pBlock->mUnknown0);
     PlayerActionCharAnimUpdateAttachments(p, pCharacter, pAttachments, pFrame, pBlock->mUnknown9, (unsigned int)pBlock->mUnknown0);
     if (!AnmsIsScenePaused(pBlock->mUnknown8)) {

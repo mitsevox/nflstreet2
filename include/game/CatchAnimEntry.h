@@ -106,13 +106,13 @@ struct CelebrationBlock_t {
 };
 
 /* 24-byte entries at +44 of PlyrTrack_t. */
-struct Entry_8009C684 {
+struct PlyrTrackEntry_t {
     void (*mpCallback0)(PlyrInfo_t *p, Vec3_t *pVec, void *pData);
     Vec3_t mUnknown4;
     unsigned char mUnknown10[8];
 };
 
-/* The 8 bytes at +16 of Entry_8009C684 that PlyrTrackStartHand returns for the
+/* The 8 bytes at +16 of PlyrTrackEntry_t that PlyrTrackStartHand returns for the
    PlyrReachTrackWrist callback. */
 struct PlyrReachWristData_t {
     unsigned int mUnknown0;
@@ -131,7 +131,7 @@ struct PlyrTrack_t {
     Vec3_t mUnknown10;
     int mUnknown1C[3];
     AnimPose_t *mpPose;
-    Entry_8009C684 mEntries[2];
+    PlyrTrackEntry_t mEntries[2];
 };
 
 /* One of the six timers of GameClockState_t: running flag +0, reload +4, count +8, start

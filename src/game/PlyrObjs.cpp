@@ -16,12 +16,8 @@
 #include "game/PlayerLook.h"
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Add.h"
+#include "game/LevelData.h"
 #include <math.h>
-struct Region_8003BDF0 {
-  unsigned char mUnknown0[128];
-  unsigned int mUnknown128;
-  unsigned char (*mUnknown132)[48];
-};
 static void *_PlyrObjs_pHandleA = 0;
 static void *_PlyrObjs_pHandleB = 0;
 static void *_PlyrObjs_pHandleC = 0;
@@ -53,7 +49,6 @@ float Vec2DotProduct(void *, void *);
 int Vec3GetAngle(void *, void *);
 void MathSinCos(int, float *, float *);
 float MathTan(int);
-Region_8003BDF0 *LevelGetData();
 int LevelFindArea(float *);
 void LevelGetQuadBase(void *, void *, void *);
 float LevelGetQuadHeight(void *);
@@ -255,7 +250,7 @@ void PlyrObjsBuildShadow(PlyrObj_t *object, float *color, Point2_t *axis,
   }
 }
 void PlyrObjsClipShadowToLevel(PlyrObj_t *object, Point2_t *axis, int angle) {
-  Region_8003BDF0 *regions = LevelGetData();
+  LevelData_t *regions = LevelGetData();
   if (!regions)
     return;
   float first[4], center[4];
@@ -270,8 +265,8 @@ void PlyrObjsClipShadowToLevel(PlyrObj_t *object, Point2_t *axis, int angle) {
   radius += Vec2Distance(p->mPoints[0], p->mPoints[2]);
   for (unsigned char i = 0; i < regions->mUnknown128; ++i) {
     Point2_t a, b, mid;
-    LevelGetQuadBase(regions->mUnknown132[i], &a, &b);
-    float scale = LevelGetQuadHeight(regions->mUnknown132[i]);
+    LevelGetQuadBase(&((LevelQuad_t *)regions->mUnknown132)[i], &a, &b);
+    float scale = LevelGetQuadHeight(&((LevelQuad_t *)regions->mUnknown132)[i]);
     mid.mX = (a.mX + b.mX) * 0.5f;
     mid.mY = (a.mY + b.mY) * 0.5f;
     float extent = Vec2Distance(&mid, &a);

@@ -569,6 +569,34 @@
       "address": "0x803EB758",
       "evidence": "evidence.tsv data and name rows for 0x803EB758 (float[2] {0.0, 0.0}; src/game/GlowRender.cpp reads it through an extern; its .sdata bytes stay original)."
     },
+    "_PlayerActionAnim_fPitchMaxTargetCost": {
+      "address": "0x803EAD14",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD14 (the .sdata float that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
+    },
+    "_PlayerActionAnim_uMaxFailedPitches": {
+      "address": "0x803EAD18",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD18 (the .sdata byte that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
+    },
+    "_PlayerActionAnim_uFailedPitchFlipChance": {
+      "address": "0x803EAD19",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD19 (the .sdata byte that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
+    },
+    "_PlayerActionAnim_fAlignStepScale": {
+      "address": "0x803EAD20",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD20 (the .sdata float that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
+    },
+    "_PlayerCreateDb_aGearColorColumns": {
+      "address": "0x802D6850",
+      "evidence": "evidence.tsv data and name rows for 0x802D6850 (the gear colour column tags that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
+    },
+    "_PlayerCreateDb_aRecordGroups": {
+      "address": "0x802D69F0",
+      "evidence": "evidence.tsv data and name rows for 0x802D69F0 (the group table that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
+    },
+    "_PlayerCreateDb_aUnlockPlayerIds": {
+      "address": "0x802D6AD8",
+      "evidence": "evidence.tsv data and name rows for 0x802D6AD8 (the unlockable player id list that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
+    },
     "TMRender_State": {
       "address": "0x803E96E8",
       "evidence": "evidence.tsv data and name rows for 0x803E96E8 (the render-state record that tmrender.c, tmrendergeom.c and llmodelobj.c reference through an extern; its .bss stays original)."
@@ -688,10 +716,6 @@
     "DbTatsCopyAllTables": {
       "address": "0x8022ED50",
       "evidence": "evidence.tsv function and name rows for 0x8022ED50 (DbTatsCopyAllTables, a registered holdout of src/engine/dbtatscopy.c, original bytes linked); called by name from src/engine/cu_802297D8.c, src/engine/cu_8022C9A8.c, src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbevas.c, src/engine/dbmanager.c, src/engine/dbniom.c, src/engine/dbocmt.c, src/engine/dboptions.c, src/engine/dbuser.c (n1e naming wave)."
-    },
-    "FEPlyrPoseTransitionCallback": {
-      "address": "0x80089E70",
-      "evidence": "evidence.tsv function and name rows for the registered FEPlyrPoseTransitions.cpp holdout; event slot 214 in src/game/GamePhase.cpp points to the original code."
     },
     "_f_bss": {
       "address": "0x803064C0",
@@ -9167,19 +9191,13 @@
     },
     {
       "source": "src/game/FEPlyrPoseTransitions.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x8008977C-0x8008A274 (src/game/FEPlyrPoseTransitions.cpp) and its exact function and data rows. Link two code runs and every native data section with one documented holdout.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional unit row 0x8008977C-0x8008A274 (src/game/FEPlyrPoseTransitions.cpp) and its exact function and data rows; all functions exact and linked (FEPlyrPoseTransitionCallback, the last holdout, made exact in wave h7 lane h7b, 2026-12-03, with a labeled FAKEMATCH).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8008977C",
-          "end": "0x80089E70"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8008A20C",
           "end": "0x8008A274"
         },
         {
@@ -9206,16 +9224,7 @@
           "start": "0x8030BD80",
           "end": "0x8030BDD4"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "FEPlyrPoseTransitionCallback",
-            "evidence": "evidence.tsv source-form 0x80089E70-0x8008A20C"
-          }
-        ],
-        "evidence": "merge notes of the pull request linking the exact front-end pose transition routines"
-      }
+      ]
     },
     {
       "source": "src/game/CAPPortrait.cpp",
@@ -26289,19 +26298,13 @@
     },
     {
       "source": "src/game/PlyrStars.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8016174C-0x80163074 (src/game/PlyrStars.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8016174C-0x80163074 (src/game/PlyrStars.cpp), its exact function extents and data rows; all functions exact and linked (PlyrStarFindFreePulse, the last holdout, made exact in wave h7 lane h7b, 2026-12-03).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8016174C",
-          "end": "0x8016216C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801621AC",
           "end": "0x80163074"
         },
         {
@@ -26334,16 +26337,7 @@
           "start": "0x803ECAEC",
           "end": "0x803ECAF0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlyrStarFindFreePulse",
-            "evidence": "evidence.tsv source-form 0x8016216C-0x801621AC"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      }
+      ]
     },
     {
       "source": "src/game/Scrimmage.cpp",

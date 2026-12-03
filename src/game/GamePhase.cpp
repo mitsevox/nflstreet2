@@ -24,7 +24,7 @@
 #include "game/GamebreakerTeamState.h"
 #include "game/GamebreakerSceneState.h"
 #include "game/AnmsSceneParams.h"
-#include "game/Frame_800DF7CC.h"
+#include "game/AnmsSeqPlayer.h"
 #include "game/StoryEvents.h"
 #include <string.h>
 #include "game/PlyrCtrlGetTeamPad.h"
@@ -3305,16 +3305,6 @@ struct PlayerAnimResidentFile_t {
     void *mHandle;
 };
 
-struct Record_8008FF28 {
-    char mUnknown0[4];
-    unsigned short mUnknown4;
-};
-
-struct Object_8008FF28 {
-    char mUnknown0[20];
-    int mUnknown20;
-};
-
 
 extern "C" {
 extern PlayerAnimResidentFile_t _PlayerAnim_aResidentFiles[];
@@ -3602,7 +3592,7 @@ int PlayerActionCharAnimGetTime(PlyrInfo_t *p, float *pA, float *pB);
 }
 
 extern "C" {
-Frame_80141210 *AnimSeqncrGetFirstPlayerPtr(AnmsSeqBank_t *pActor);
+AnmsSeqFirstPlayer_t *AnimSeqncrGetFirstPlayerPtr(AnmsSeqBank_t *pActor);
 }
 
 extern "C" {
@@ -3676,7 +3666,7 @@ struct AnmsCastClipState_t {
 };
 
 extern "C" {
-Entry_8009C684 *PlyrTrackStart(PlyrIKEntry_t *pEntries, PlyrTrack_t *pBlock,
+PlyrTrackEntry_t *PlyrTrackStart(PlyrIKEntry_t *pEntries, PlyrTrack_t *pBlock,
                             void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *),
                             Vec3_t *pVec, int c, int b, int d);
 }
@@ -5441,7 +5431,7 @@ extern "C" void PlayerAnimLoadFrontEndFiles(void);
 
 extern "C" void PlayerAnimUnloadFrontEndFiles(void);
 
-extern "C" int AnmsGetLeadPlayer(Object_8008FF28 *p,Record_8008FF28 *record);
+extern "C" PlyrInfo_t *AnmsGetLeadPlayer(AnmsSceneParams_t *pParams, AnmsSeqBank_t *pActor);
 
 extern "C" int PlayResultSeqStart(int value, int *pData);
 
@@ -5557,7 +5547,7 @@ extern "C" int AnmsGetContextValue(int index);
 
 extern "C" int AnmsGetBallMode(void);
 
-extern "C" Ball_t *AnmsFindCastTag(AnmsSceneParams_t *pRequest, int id, Frame_800DF7CC **ppFrame, unsigned char *pFound);
+extern "C" Ball_t *AnmsFindCastTag(AnmsSceneParams_t *pRequest, int id, AnmsSeqPlayer_t **ppFrame, unsigned char *pFound);
 
 extern "C" int AnmsCastClipHandler(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, void *pB, PlyrInfo_t *pC, unsigned int mode);
 
@@ -5927,7 +5917,7 @@ extern "C" void PlayerAnimStateFillDefaults(int (**pCallbacks)(AnimFileStateAnim
 
 extern "C" float PlayerAnimSlotFindValue(PlyrInfo_t *p, int id);
 
-extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, PlyrIKEntry_t *pEntries, void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *), int b, int c);
+extern "C" int PlyrTrackSetEntry(PlyrTrackEntry_t *pEntry, PlyrIKEntry_t *pEntries, void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *), int b, int c);
 
 extern "C" int PlyrTrackIsOutsideLimit(Vec3_t *pVec);
 

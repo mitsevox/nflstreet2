@@ -9,8 +9,8 @@ struct Ball_t;
 /* Views of the records returned by AnmsGetScript, AnmsGetScene and
    AnimPlaybackGet. Their original identities and the contents of the opaque
    spans remain unknown. */
-struct Frame_80141210 { unsigned char mUnknown0[0x14]; int mUnknown14; float mUnknown18, mUnknown1C, mUnknown20, mUnknown24; unsigned char mUnknown28[2]; unsigned short mUnknown2A; unsigned char mUnknown2C[4]; float mUnknown30, mUnknown34, mUnknown38, mUnknown3C; };
-struct Frame_800DF7CC;
+struct AnmsSeqFirstPlayer_t { unsigned char mUnknown0[0x14]; int mUnknown14; float mUnknown18, mUnknown1C, mUnknown20, mUnknown24; unsigned char mUnknown28[2]; unsigned short mUnknown2A; unsigned char mUnknown2C[4]; float mUnknown30, mUnknown34, mUnknown38, mUnknown3C; };
+struct AnmsSeqPlayer_t;
 
 /* One of the mUnknown6 48-byte entries at +32 of an AnmsSeqBank_t;
    AnmsPlaceBallObjects looks for the id 'JMA'. */
@@ -30,8 +30,8 @@ struct AnmsSeqBank_t {
     };
     unsigned int mUnknown8;
     unsigned char mUnknownC[12];
-    Frame_80141210 *mUnknown18;
-    Frame_800DF7CC *mpUnknown1C;
+    AnmsSeqFirstPlayer_t *mUnknown18;
+    AnmsSeqPlayer_t *mpUnknown1C;
     AnmsActorProp_t *mpUnknown20;
 };
 
