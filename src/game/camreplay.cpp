@@ -151,7 +151,7 @@ extern "C" void CamInterpUpdateEaseInOut(CamInterp_t *pInterp, int steps)
                 float t = pInterp->mTime;
                 float ease;
                 if (t < split) {
-                    // FAKEMATCH (holdout draft): do-while(0) raises the loop depth of the ease-in refs (97.67% with the operand orders below, 96.76% before)
+                    // FAKEMATCH: (holdout draft) do-while(0) raises the loop depth of the ease-in refs
                     do {
                         ease = speed * t * t / (split + split);
                     } while (0);
