@@ -603,7 +603,7 @@ static void _DebugSetup(MemDebugInfo_t *pInfo, const char *pFile, unsigned int l
     }
 }
 
-/* FAKEMATCH: _PrintInfo through MemDebugSetup below, and MemPrintStats at the end of the file, are
+/* FAKEMATCH: _PrintInfo through MemDebugSetup below, and MemPrintStatistics at the end of the file, are
    the heap printers and checkers that SN's linker strips from the game (nothing calls
    MemDebugSetup, which installs them). Only their string literals and pKind survive, in
    Memory.c's .rodata and .data; the bodies are rebuilt from those strings (no build keeps their

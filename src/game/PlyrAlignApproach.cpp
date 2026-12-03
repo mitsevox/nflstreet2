@@ -25,7 +25,7 @@ struct PlyrAlignApproachState_t {
 };
 static float _PlyrAlign_fSetupDepth = 1.2f;
 static float _PlyrAlign_fSlowRange = 3.0f;
-static float _PlyrAlign_fTurnRate = 0.75f;
+static float _PlyrAlign_fTurnScale = 0.75f;
 static float _PlyrAlign_fArriveRangeNear = 0.4f;
 static float _PlyrAlign_fLaneSteerAngle = 60.0f;
 extern "C" {
@@ -88,7 +88,7 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
       float strength = 0.72f;
       if (!(distance > _PlyrAlign_fSlowRange))
         strength = (distance / _PlyrAlign_fSlowRange) * strength;
-      PlyrTurnSetTarget(player, 0xC00000, 2, 0, _PlyrAlign_fTurnRate);
+      PlyrTurnSetTarget(player, 0xC00000, 2, 0, _PlyrAlign_fTurnScale);
       player->mUnknown512.mUnknown0 = strength;
       player->mUnknown512.mUnknown14 = 1;
       // FAKEMATCH: do-while(0) loop-depth weighting raises facing's register priority
