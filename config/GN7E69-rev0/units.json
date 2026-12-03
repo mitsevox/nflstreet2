@@ -14991,7 +14991,7 @@
     {
       "source": "src/engine/llfileio.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801C9DD8-0x801CB1BC (src/engine/llfileio.c) and its data rows; every function and data placement exact, promoted from comparison-only. The file links its .rodata, .data (_File_FontColor), .sdata (ModuleLoaded.._File_strGameName) and .sbss (device.39.._FileErrorFont); the font image 0x802F4AC0 stays original bytes (data row 0x802F4A74 .data).",
+      "evidence": "evidence.tsv unit row 0x801C9DD8-0x801CB1BC (src/engine/llfileio.c) and its data rows; every function and data placement exact, promoted from comparison-only. The file links its .rodata, .data (_File_FontColor), .sdata (ModuleLoaded.._File_strGameName) and .sbss (device.39.._FileErrorFont); the font image 0x802F4AC0 is src/engine/llFileioFont.c.",
       "sections": [
         {
           "section": ".text",
@@ -15022,6 +15022,27 @@
           "placement": ".sbss",
           "start": "0x803ECEE8",
           "end": "0x803ECEFC"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/llFileioFont.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x802F4AC0-0x802F7A00 (src/engine/llFileioFont.c) and its data row: a data-only file, after NASCAR 2005's llFileioFont.c, holding the 64-byte-aligned font image _SystemFontData. Its bytes are the original asset, which the build extracts from the original executable (assets, owner ruling of 2026-12-03).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F4AC0",
+          "end": "0x802F7A00"
+        }
+      ],
+      "assets": [
+        {
+          "symbol": "_SystemFontData",
+          "start": "0x802F4AC0",
+          "end": "0x802F79E0",
+          "file": "llFileioFont.inc"
         }
       ]
     },
