@@ -701,10 +701,6 @@
       "address": "0x8022ED50",
       "evidence": "evidence.tsv function and name rows for 0x8022ED50 (DbTatsCopyAllTables, a registered holdout of src/engine/dbtatscopy.c, original bytes linked); called by name from src/engine/cu_802297D8.c, src/engine/cu_8022C9A8.c, src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbevas.c, src/engine/dbmanager.c, src/engine/dbniom.c, src/engine/dbocmt.c, src/engine/dboptions.c, src/engine/dbuser.c (n1e naming wave)."
     },
-    "FEPlyrPoseTransitionCallback": {
-      "address": "0x80089E70",
-      "evidence": "evidence.tsv function and name rows for the registered FEPlyrPoseTransitions.cpp holdout; event slot 214 in src/game/GamePhase.cpp points to the original code."
-    },
     "_f_bss": {
       "address": "0x803064C0",
       "evidence": "Linker-defined start of .bss: __start forms it with lis/ori at 0x80003134-0x80003164 and passes the span to memset; no object storage claimed."
@@ -9159,19 +9155,13 @@
     },
     {
       "source": "src/game/FEPlyrPoseTransitions.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x8008977C-0x8008A274 (src/game/FEPlyrPoseTransitions.cpp) and its exact function and data rows. Link two code runs and every native data section with one documented holdout.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional unit row 0x8008977C-0x8008A274 (src/game/FEPlyrPoseTransitions.cpp) and its exact function and data rows; all functions exact and linked (FEPlyrPoseTransitionCallback, the last holdout, made exact in wave h7 lane h7b, 2026-12-03, with a labeled FAKEMATCH).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8008977C",
-          "end": "0x80089E70"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8008A20C",
           "end": "0x8008A274"
         },
         {
@@ -9198,16 +9188,7 @@
           "start": "0x8030BD80",
           "end": "0x8030BDD4"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "FEPlyrPoseTransitionCallback",
-            "evidence": "evidence.tsv source-form 0x80089E70-0x8008A20C"
-          }
-        ],
-        "evidence": "merge notes of the pull request linking the exact front-end pose transition routines"
-      }
+      ]
     },
     {
       "source": "src/game/CAPPortrait.cpp",

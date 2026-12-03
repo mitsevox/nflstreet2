@@ -6678,50 +6678,6 @@
       ]
     },
     {
-      "source": "src/game/FEPlyrPoseTransitions.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional unit row 0x8008977C-0x8008A274, its layout and data rows and HOLDOUT source-form row 0x80089E70-0x8008A20C. The callback is the sole comparison; its original bytes stay in the build while the other five functions and the complete data link.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8008977C",
-          "end": "0x8008A274"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x80295228",
-          "end": "0x80295230"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802D6EA0",
-          "end": "0x802D6F24"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EA820",
-          "end": "0x803EA830"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8030BD80",
-          "end": "0x8030BDD4"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "FEPlyrPoseTransitionCallback",
-          "start": "0x80089E70",
-          "end": "0x8008A20C"
-        }
-      ]
-    },
-    {
       "source": "src/game/PlayerCreateDb.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv bounded unit row for src/game/PlayerCreateDb.cpp, the function rows 0x80081CDC-0x800834CC, the exact data rows 0x80292E38-0x80293968, 0x803EA7D8-0x803EA7E4 and 0x8030BC2C-0x8030BC58, the .ctors/.dtors words 0x80289AB0 and 0x80289BF0 and the lifecycle name rows. The source is linked with holdouts (units.json); the two non-exact functions stay registered here as its partials. Its three .bss file statics are placed by the storage map (data rows 0x8030BC2C, 0x8030BC88, 0x8030BC98).",
