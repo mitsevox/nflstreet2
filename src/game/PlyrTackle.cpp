@@ -3372,21 +3372,41 @@ extern "C" void PlyrContactHitWall(PlyrInfo_t *p) {
                     p->mUnknown1008.mUnknown0 = 6;
             }
         } else if (nearY) {
-            if (MathAngleDiff(p->mMotion.mFacing, 0x400000) <= 0xE38E2 || MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xE38E2)
-                p->mUnknown1008.mUnknown0 = SyncRandGetFloat(0) >= 0.5f ? 3 : 6;
+            if (MathAngleDiff(p->mMotion.mFacing, 0x400000) <= 0xE38E2 || MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xE38E2) {
+                if (SyncRandGetFloat(0) < 0.5f)
+                    p->mUnknown1008.mUnknown0 = 6;
+                else
+                    p->mUnknown1008.mUnknown0 = 3;
+            }
         }
     } else if (kind == 210) {
         if (nearX) {
             Vec3_t pos;
             BallGetPosition(BallGetCurrent(), &pos);
             int ahead = pos.mY > p->mMotion.mPos.mY;
-            if (MathAngleDiff(p->mMotion.mFacing, 0) <= 0xE38E2)
-                p->mUnknown1008.mUnknown0 = (flag ? ahead : !ahead) ? 6 : 3;
-            else if (MathAngleDiff(p->mMotion.mFacing, 0x800000) <= 0xE38E2)
-                p->mUnknown1008.mUnknown0 = (flag != 0 ? ahead : !ahead) ? 3 : 6;
+            if (MathAngleDiff(p->mMotion.mFacing, 0) <= 0xE38E2) {
+                if (flag) {
+                    if (ahead)
+                        p->mUnknown1008.mUnknown0 = 6;
+                    else
+                        p->mUnknown1008.mUnknown0 = 3;
+                } else if (ahead)
+                    p->mUnknown1008.mUnknown0 = 3;
+                else
+                    p->mUnknown1008.mUnknown0 = 6;
+            } else if (MathAngleDiff(p->mMotion.mFacing, 0x800000) <= 0xE38E2) {
+                if (flag != 0)
+                    p->mUnknown1008.mUnknown0 = ahead ? 3 : 6;
+                else
+                    p->mUnknown1008.mUnknown0 = ahead ? 6 : 3;
+            }
         } else if (nearY) {
-            if (MathAngleDiff(p->mMotion.mFacing, 0x400000) <= 0xE38E2 || MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xE38E2)
-                p->mUnknown1008.mUnknown0 = SyncRandGetFloat(0) >= 0.5f ? 3 : 6;
+            if (MathAngleDiff(p->mMotion.mFacing, 0x400000) <= 0xE38E2 || MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xE38E2) {
+                if (SyncRandGetFloat(0) < 0.5f)
+                    p->mUnknown1008.mUnknown0 = 6;
+                else
+                    p->mUnknown1008.mUnknown0 = 3;
+            }
         }
     }
     int value;
