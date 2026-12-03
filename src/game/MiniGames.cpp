@@ -4448,7 +4448,7 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
     Vec3_t *pTarget = &MiniGameJumpBallGetTable()->mUnknown80;
     unsigned char b = 0;
     pTarget->mY = minX;
-    for (; b < count; b++) {
+    for (; b < count;) {
         Ball_t *pBall = BallGet(b);
         if (BallIsVisible(pBall)) {
             int prev = BallStateGetPrev(pBall, 0);
@@ -4467,6 +4467,17 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
                 *pTarget = pos;
             }
         }
+        // FAKEMATCH (holdout draft): four do-while(0) levels raise the loop-depth weight of b's increment so
+        // global-alloc ranks b above pTarget (target: pTarget r28); pBall and b still swap r30/r31
+        do {
+            do {
+                do {
+                    do {
+                        b++;
+                    } while (0);
+                } while (0);
+            } while (0);
+        } while (0);
     }
     if (!noneFree) {
         pTarget->mX = (maxX - minX) * 0.5f + minX;
