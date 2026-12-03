@@ -14254,12 +14254,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801050DC",
-          "end": "0x80109E48"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80109F34",
           "end": "0x8010BED4"
         },
         {
@@ -14358,10 +14352,6 @@
           {
             "function": "PitchStartAnim",
             "evidence": "evidence.tsv source-form 0x80104D98-0x801050DC"
-          },
-          {
-            "function": "PlyrPostPlayStartAction",
-            "evidence": "evidence.tsv source-form 0x80109E48-0x80109F34"
           },
           {
             "function": "PlyrSpyEnter",

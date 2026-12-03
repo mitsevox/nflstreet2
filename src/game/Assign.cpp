@@ -14608,7 +14608,24 @@ extern "C" int PlyrPostPlayStartAction(PlyrInfo_t *p, int kind, int *pOut) {
 
     *pOut = 0;
     result = 0;
+    // FAKEMATCH: two switch-tree coaxing cases. The break-only case -5 (dropped before the tree
+    // is balanced) puts a value outside -1..127 into the switch, which turns off the "text" cost
+    // table, so balance_case_nodes picks the [6,7] range as the root (target cmpwi 7; bgt).
+    // Cases 6 and 7 carry a never-read two-sided clamp of result: the body survives until after
+    // reload, so the range's bge is removed only then and its cmpwi 6 stays as the target's dead
+    // compare (0x80109E78) before the b to the return.
     switch (kind) {
+    case -5:
+        break;
+    case 6:
+    case 7:
+        if (result < 0) {
+            result = 0;
+        }
+        if (result > 1) {
+            result = 1;
+        }
+        break;
     case 8:
         memset(&message, 0, 4);
         message.mId = 49;
