@@ -9455,7 +9455,9 @@ extern "C" int PlyrShiftGetFacing(PlyrInfo_t *p, PlyrShiftState_t *pBlock) {
     side = p->mMotion.mPos.mX > target.mX ? 0x800000 : 0;
     t = (p->mMotion.mPos.mY - (ball.mY - 4.5f)) / 3.0f;
     t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    return ((int)(t * (side * 2.1457672e-05f) * 46603.38f) + (int)((1.0f - t) * (up * 2.1457672e-05f) * 46603.38f)) & 0xFFFFFF;
+    side = (int)(t * (side * 2.1457672e-05f) * 46603.38f);
+    up = (int)((1.0f - t) * (up * 2.1457672e-05f) * 46603.38f);
+    return (side + up) & 0xFFFFFF;
 }
 
 extern "C" int PlyrRunLegIsPressured(PlyrInfo_t *p) {
