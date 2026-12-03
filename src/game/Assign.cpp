@@ -20172,7 +20172,12 @@ extern "C" int AssignZoneIsTargetCovered(void *pTarget, PlyrInfo_t *p)
                 if (id == 40 || id == 92) {
                     DefCoverFindZoneReceivers(pOther, (unsigned char)PlyrGetZoneIndex(pOther));
                     if (DefCoverIsZoneReceiver(pTarget) != 0) {
-                        found = 1;
+                        // HOLDOUT draft (h7a, 98.72%): FAKEMATCH loop-depth weight on found gives
+                        // the target's found r28 / count r27; left: the target's i = found copy
+                        // (mr r30,r28), see the evidence row.
+                        do {
+                            found = 1;
+                        } while (0);
                     }
                 }
             }
