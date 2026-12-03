@@ -7354,6 +7354,16 @@ extern "C" void AssignBlockApplySideFlag(PlyrInfo_t *p, PlyrInfo_t *pOther, Assi
         if (fabsf(p->mMotion.mPos.mY - origin.mY) <= 5.0f && fabsf(pOther->mMotion.mPos.mY - origin.mY) <= 5.0f
             && pBlock->mUnknown25 == 2) {
             p->mpState->mUnknown2 &= ~pBlock->mUnknown25;
+            {
+                // FAKEMATCH: dead clamp, never read (jump2 deletes it). Its reload of the side
+                // byte is one more quantity in the last block at local-alloc, so the state
+                // pointer takes r11 as in the target (r9/r0 busy).
+                int side = p->mpState->mUnknown2;
+
+                if (side > 0) {
+                    side = 0;
+                }
+            }
         }
     }
 }

@@ -14224,12 +14224,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F6790",
-          "end": "0x800F8828"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F88E4",
           "end": "0x800FA098"
         },
         {
@@ -14356,10 +14350,6 @@
           {
             "function": "PlyrMoveToSpotUpdate",
             "evidence": "evidence.tsv source-form 0x800F6370-0x800F6790"
-          },
-          {
-            "function": "AssignBlockApplySideFlag",
-            "evidence": "evidence.tsv source-form 0x800F8828-0x800F88E4"
           },
           {
             "function": "AssignBlockShouldShove",
