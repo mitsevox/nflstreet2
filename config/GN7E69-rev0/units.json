@@ -759,11 +759,11 @@
     },
     "_LLModel_fZero": {
       "address": "0x802B7168",
-      "evidence": "evidence.tsv data row for 0x802B7168 (_LLModel_afZero, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+      "evidence": "evidence.tsv data row for 0x802B7168 (_LLModel_fZero, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
     },
     "_LLModel_fOne": {
       "address": "0x802B7170",
-      "evidence": "evidence.tsv data row for 0x802B7170 (_LLModel_afOne, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+      "evidence": "evidence.tsv data row for 0x802B7170 (_LLModel_fOne, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
     },
     "_LLModel_auLodBudget": {
       "address": "0x802FB3F8",
