@@ -711,7 +711,7 @@ void MemCardMgrEndStream(void)
     }
 }
 
-// FAKEMATCH: (holdout draft) in MemCardMgrUpdate the result/ready-flag store pairs, the seek offset/whence pair and the
+// FAKEMATCH: in MemCardMgrUpdate the result/ready-flag store pairs, the seek offset/whence pair and the
 // 0x100C result clear are written in the orders the sched1 store model gives for the target (store issued first written last).
 void MemCardMgrUpdate(void)
 {
@@ -1072,13 +1072,18 @@ void MemCardMgrUpdate(void)
         break;
     case 0x1019:
         if (MemCAsyncPoll(&result) == 1) {
+            // FAKEMATCH: the close and state change are written in both arms (cross-jumped back to one copy
+            // after scheduling); the longer arm block issues the first argument load before the mtlr.
             if (result < 0) {
                 _MemCardMgr_pfnFreeIcon(_MemCardMgr_Op.mUnknown4, (int)_MemCardMgr_Op.mpData);
                 _MemCardMgr_Op.mpData = 0;
                 _MemCardMgr_iResult = result;
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x101A);
+            } else {
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x101A);
             }
-            MemCardMgrCloseFile();
-            MemCardMgrSetState(0x101A);
         }
         break;
     case 0x101A:
@@ -1323,6 +1328,8 @@ void MemCardMgrUpdate(void)
         break;
     case 0x102B:
         if (MemCAsyncPoll(&result) == 1) {
+            // FAKEMATCH: the close and state change are written in both arms (cross-jumped back to one copy
+            // after scheduling); in the longer arm block the six argument loads issue in the target's order.
             if (result >= 0) {
                 MemCardSlot_t *pSlot;
 
@@ -1331,9 +1338,12 @@ void MemCardMgrUpdate(void)
                 MemCardMgrFindFileType(pSlot->mEntry->mName, &type);
                 pSlot->mFlag = MemCardMgrGetNameFromHeader(result, _MemCardMgr_pTypes[type].mUnknown4, pSlot->mName, 17, pSlot->mEntry,
                                            _MemCardMgr_pfnGetName);
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x102C);
+            } else {
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x102C);
             }
-            MemCardMgrCloseFile();
-            MemCardMgrSetState(0x102C);
         }
         break;
     case 0x102C:
