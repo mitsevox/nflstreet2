@@ -13160,12 +13160,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800BE8E4",
-          "end": "0x800C0910"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C1180",
           "end": "0x800C9FC0"
         },
         {
@@ -13294,10 +13288,6 @@
           {
             "function": "PreSnapEnterLookMode",
             "evidence": "evidence.tsv source-form 0x800BE808-0x800BE8E4"
-          },
-          {
-            "function": "PassLaneRateReceiver",
-            "evidence": "evidence.tsv source-form 0x800C0910-0x800C1180"
           },
           {
             "function": "TurboResetForPlay",
