@@ -25464,13 +25464,24 @@
     {
       "source": "src/engine/ssys.cpp",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x8026F5F8-0x8026FD28 (src/engine/ssys.cpp, NASCAR 2005 ssys.cpp), its function and name rows, the data rows of its .data 0x80300020-0x80300028 (Snd::pheap, Snd::outputmode) and .bss 0x803A76C8-0x803A7714 (Snd::gVoicesNext, Snd::gOutputSampleRateNext, Snd::gOutputModeNext, Snd::heapsize), and the sound_cxx compiler row 0x8026E4C0-0x80270494; all 11 functions exact (w1c), promoted from comparison-only in w1j once the linked callers (src/engine/sound.cpp, src/engine/ssysinit.c) call the class methods through include/engine/ssys.h. The output-mode strings 0x802B79C8-0x802B7A38 keep their original bytes (rule 8, data row 0x802B79C8).",
+      "evidence": "evidence.tsv unit row 0x8026F5F8-0x8026FD28 (src/engine/ssys.cpp, NASCAR 2005 ssys.cpp), its function and name rows, the data rows of its .data 0x80300020-0x80300028 (Snd::pheap, Snd::outputmode) and .bss 0x803A76C8-0x803A7714 (Snd::gVoicesNext, Snd::gOutputSampleRateNext, Snd::gOutputModeNext, Snd::heapsize), and the sound_cxx compiler row 0x8026E4C0-0x80270494; all 11 functions exact (w1c), promoted from comparison-only in w1j once the linked callers (src/engine/sound.cpp, src/engine/ssysinit.c) call the class methods through include/engine/ssys.h. The output-mode names 0x802B79D8-0x802B7A38 are the .rodata of the discarded SndSystemGetOutputModeName (linker row 0x802B79D8-0x802B7A38, after the Xbox prototype 0x28F290); the four words 0x802B79C8-0x802B79D8 keep their original bytes (data row 0x802B79C8).",
+      "link_roots": {
+        "symbols": ["SetMaxBanks__Q23Snd6Systemi", "CapOutputMode__Q23Snd6SystemQ23Snd10OutputModePb", "SetOutputMode__Q23Snd6SystemQ23Snd10OutputMode", "SetVoices__Q23Snd6SystemQ23Snd6Devicei", "SetSndInitsAram__Q23Snd6Systemb", "SetAbortHandler__Q23Snd6SystemPFPCc_v", "Init__Q23Snd6Systemi", "IsInited__Q23Snd6System", "Restore__Q23Snd6System", "SetHeap__Q23Snd6MemoryQ23Snd6DevicePvi", "SetFunctionProfiler__Q23Snd7ProfilePFPCc_vT1"],
+        "discarded": ["SndSystemGetOutputModeName__FiPPCc"],
+        "evidence": "evidence.tsv linker row 0x802B79D8-0x802B7A38: the output-mode name function has no GameCube code and no caller; its nine names remain in this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8026F5F8",
           "end": "0x8026FD28"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B79D8",
+          "end": "0x802B7A38"
         },
         {
           "section": ".data",
