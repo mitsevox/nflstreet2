@@ -341,15 +341,15 @@ void madinit(void)
         flags = pCode->mCode;
         value = pCode->mValue;
         if ((flags & 0x8000) == 0) {
-            code = (value << 22) | (((value >> 10) & 0x3F) << 16) | (length - 9);
             count = 1 << (17 - length);
+            code = (value << 22) | (((value >> 10) & 0x3F) << 16) | (length - 9);
             index = flags >> 7;
             for (j = 0; j < count; j++) {
                 madvlctbl2[index + j] = code;
             }
         } else {
-            code = (value << 22) | (((value >> 10) & 0x3F) << 16) | (length - 6);
             count = 1 << (14 - length);
+            code = (value << 22) | (((value >> 10) & 0x3F) << 16) | (length - 6);
             index = flags >> 10;
             for (j = 0; j < count; j++) {
                 madvlctbl3[index + j] = code;

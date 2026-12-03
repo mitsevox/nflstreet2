@@ -65,7 +65,8 @@ static inline int _AnimTranPlayTransitionAnim(AnimStInfo_t *p, int i, AnimHeader
         AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, -1.0f, 0.0f, fade);
         AnimWgtSetLinearInAndOut(&p->mUnknown4[i + 1].mUnknown4C, fade, hold, -1.0f, 1.0f);
         AnimWgtSetLinear(&p->mUnknown4[i + 2].mUnknown4C, 0.0f, p->mUnknown4[i + 2].mUnknown4C.mUnknown4, fade);
-        duration = (float)hold + (float)fade;
+        duration = (float)hold;
+        duration += (float)fade;
         AnimStSetStateDelay(p, key, duration);
         AnimChanSetDelayByState(pObject, pRecords, key, duration);
         result = 0;
