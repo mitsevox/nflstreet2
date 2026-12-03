@@ -1317,7 +1317,10 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 if (Length != 0 && FindLength != 0 && Length >= FindLength) {
                     Diff = ReplaceLength - FindLength;
                     for (i = 0; i < Length - FindLength + 1; i++) {
-                        bMatch = 1;
+                        // FAKEMATCH: (holdout draft) the empty do-while(0) only adds a loop-weighted ref to bMatch (bMatch r4, Diff r29 as in the target)
+                        do {
+                            bMatch = 1;
+                        } while (0);
                         for (j = i; j < i + FindLength; j++) {
                             if (j >= pString->Length ||
                                 pString->pText[j] != pFind->pText[j - i]) {
