@@ -14290,12 +14290,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80116880",
-          "end": "0x8011E484"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8011E7CC",
           "end": "0x80121918"
         },
         {
@@ -14394,10 +14388,6 @@
           {
             "function": "AssignZoneIsTargetCovered",
             "evidence": "evidence.tsv source-form 0x801167C4-0x80116880"
-          },
-          {
-            "function": "AssignEngageCanContact",
-            "evidence": "evidence.tsv source-form 0x8011E484-0x8011E7CC"
           },
           {
             "function": "AssignGapIsReachable",

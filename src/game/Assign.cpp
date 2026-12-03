@@ -23400,6 +23400,13 @@ int AssignEngageCanContact(PlyrInfo_t *p, PlyrInfo_t *pOther)
                                 } else if (AssignIsPlayType16() && !ScrmTestPlayFlag(0)) {
                                     reach = 1.25f;
                                 }
+                                // FAKEMATCH: dead clamp (both is 0 here); a second set of both on
+                                // this path keeps gcse from reusing the cr4 compare in the test
+                                // below, so both stays in r26 and is re-tested (cmpwi r26,0) as in
+                                // the target; the never-taken set is removed later.
+                                if (both < 0) {
+                                    both = 0;
+                                }
                             }
                             if (both || Vec2Distance(&joint, &otherJoint) < reach) {
                                 if (AssignIsSameBlockAnim(p, pOther) || difference > 0x3C71C7) {
