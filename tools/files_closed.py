@@ -18,10 +18,11 @@ A file is closed (the project's done rule, Lucas 2026-11-04) when:
   place one-to-one cannot be located, and counts as not evidenced. Exception (Lucas 2026-11-04): a
   data label in the imported Nintendo SDK (src/dolphin/) carries the SDK source's own name and
   needs no row of its own; its functions still do;
-- its own text uses no address-built name either: no placeholder type, label or function from a
-  header or another file, and no #include of an address-named header (code only; comments, strings,
-  assembly labels inside asm() strings and draft bodies behind #if defined(DECOMP_COMPARE) are left
-  out; SDK sources keep the SDK's spellings). files.tsv lists each as `uses NAME` among the
+- its own text writes no address-built name either: no placeholder type, label, function or local,
+  whether defined in the file or elsewhere, and no #include of an address-named header (code only;
+  comments, strings, assembly labels inside asm() strings and draft bodies behind
+  #if defined(DECOMP_COMPARE) or #ifdef DECOMP_COMPARE are left out; SDK sources keep the SDK's
+  spellings). files.tsv lists each as `uses NAME` among the
   placeholders.
 The two reviews are the last part of the rule; they live on the pull requests, so this count is
 what the tools can see: a file it lists as closed still needs its reviews.
@@ -55,7 +56,7 @@ def descriptive_file(source):
     return not naming.placeholder(stem) and not re.match(r'(?:cu|fn|unit|file|data|lbl)_', stem)
 
 
-COMPARE_BLOCK = re.compile(r'#\s*if\s+defined\s*\(\s*DECOMP_COMPARE\s*\)\s*(?://.*|/\*.*)?$')
+COMPARE_BLOCK = re.compile(r'#\s*(?:if\s+defined\s*\(\s*DECOMP_COMPARE\s*\)|ifdef\s+DECOMP_COMPARE)\s*(?://.*|/\*.*)?$')
 CONDITIONAL = re.compile(r'#\s*(if|ifdef|ifndef|elif|else|endif)\b')
 # Comments, string literals and character constants, which name nothing (an assembly routine's local
 # labels such as .L_801AA68C live in its asm() strings).
