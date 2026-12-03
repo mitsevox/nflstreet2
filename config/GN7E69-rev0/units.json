@@ -6887,7 +6887,12 @@
     {
       "source": "src/game/ReplayScreen.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80054D34-0x80054EDC (src/game/ReplayScreen.cpp) and its data rows.",
+      "evidence": "evidence.tsv unit row 0x80054D34-0x80054EDC (src/game/ReplayScreen.cpp), its data rows and the linker row 0x8028DEC8-0x8028DEF0.",
+      "link_roots": {
+        "symbols": ["ReplayScreenEnter", "ReplayScreenGetPosition", "ReplayScreenExit", "ReplayScreenGetLength", "ReplayScreenNotify", "ReplayScreenHandleMessage"],
+        "discarded": ["ReplayScreenPickScriptMsg"],
+        "evidence": "evidence.tsv linker row 0x8028DEC8-0x8028DEF0: ReplayScreenPickScriptMsg has no GameCube code and no caller; its five literals remain as this file's .rodata and its selection word as the last word of its .sdata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -6896,10 +6901,16 @@
           "end": "0x80054EDC"
         },
         {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x8028DEC8",
+          "end": "0x8028DEF0"
+        },
+        {
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EA568",
-          "end": "0x803EA570"
+          "end": "0x803EA574"
         }
       ]
     },

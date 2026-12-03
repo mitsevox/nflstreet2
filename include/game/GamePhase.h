@@ -78,6 +78,25 @@ struct AnmsState_t {
     AnmsSyncData_t mUnknown80;
 };
 
+/* 16-byte records of the .data tables used by AnmsCelebGetScriptId, AnmsBankGetEntryParam,
+   AnmsBankFindEntryParam and AnmsCelebSetEnabled. */
+struct AnmsScript_t {
+    int mUnknown0;
+    int mUnknown4;
+    unsigned int mUnknown8;
+    unsigned char mUnknownC;
+    unsigned char mUnknownD[3];
+};
+
+/* 12-byte .data block at 0x802D72BC: AnmsLoad clears the byte at +0
+   and the halfword at +2; AnmsIsCastOverride returns the byte. */
+struct AnmsCastOverride_t {
+    unsigned char mUnknown0;
+    unsigned char mUnknown1;
+    short mUnknown2;
+    unsigned char mUnknown4[8];
+};
+
 /* 16-byte records of the two-entry table cleared by AnimSeqDynSlotsReset. */
 struct AnimSeqDynSlot_t {
     int mUnknown0;
