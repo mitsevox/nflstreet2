@@ -1902,6 +1902,11 @@
       "source": "src/game/DecalTable.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x800238A0-0x80023E08 (src/game/DecalTable.cpp) and its data rows.",
+      "link_roots": {
+        "symbols": ["DecalCountUnlocked", "DecalCountNew", "DecalGetName", "DecalIsNew", "DecalClearNew", "DecalFindIndex", "DecalGetIdAt"],
+        "discarded": ["DecalIsCinematicLocked", "DecalUnlockCinematic", "DecalUnlockAllCinematics", "DecalLockAllCinematics"],
+        "evidence": "evidence.tsv linker row 0x802F4664-0x802F4684: the four cinematic-flag functions have no GameCube code and no caller; their column table remains as this file's first .data object."
+      },
       "sections": [
         {
           "section": ".text",
@@ -1919,7 +1924,7 @@
         {
           "section": ".data",
           "placement": ".data4",
-          "start": "0x802F4684",
+          "start": "0x802F4664",
           "end": "0x802F46C4"
         }
       ]
