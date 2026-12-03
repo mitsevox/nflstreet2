@@ -354,7 +354,8 @@ extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, Item_80097440 *pItem, Vec2_t 
 extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall, float *pScale, int *pTurn)
 {
     float ratio = 0.0f;
-    float speed = 1.0f;
+    float one = 1.0f;
+    float speed;
     unsigned int low = 222;
     unsigned int high = 445;
     unsigned int rating = p->mRatings[3] + p->mRatings[0] / 2 + p->mRatings[3] / 4;
@@ -378,6 +379,7 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
     if (rating < low) {
         rating = low;
     }
+    speed = one;
     skill = (speed - (float)(rating - low) / (float)(high - low)) * 0.65f;
     skill = speed - SyncRandGetFloat(0) * skill;
     pItem = CatchAnimGetRecord(handle);
@@ -457,39 +459,40 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
             bend = MathArcSin(ratio);
         }
         speed = MathCos(bend);
-        speed = (speed * ballLength + MathCos(angle) * reachLength) / Vec2Magnitude(&pItem->mUnknown14);
+        speed = speed * ballLength + MathCos(angle) * reachLength;
+        speed /= Vec2Magnitude(&pItem->mUnknown14);
         turn = bend - (MathArcTan2(pItem->mUnknown14.mY, pItem->mUnknown14.mX) - MathArcTan2(reach.mY, reach.mX));
         turn = (turn + (MathArcTan2(ballPos.mY, ballPos.mX) - MathArcTan2(reach.mY, reach.mX))) & 0xFFFFFF;
         if (turn > 0x800000) {
             turn -= 0x1000000;
         }
-    }
-    if (pItem->mUnknown6[0] != 1) {
-        if (pItem->mUnknown6[1] != 1) {
-            float minSpeed;
-            float maxSpeed;
+        if (pItem->mUnknown6[0] != 1) {
+            if (pItem->mUnknown6[1] != 1) {
+                float minSpeed;
+                float maxSpeed;
 
-            if (((unsigned int)handle >> 29 & 3) == 1) {
-                maxSpeed = 1.33f;
-                minSpeed = 0.66f;
+                if (((unsigned int)handle >> 29 & 3) == 1) {
+                    maxSpeed = 1.33f;
+                    minSpeed = 0.66f;
+                } else {
+                    maxSpeed = 1.33f;
+                    minSpeed = 0.66f;
+                }
+                maxSpeed += skill * 0.66f;
+                minSpeed -= skill * 0.61f;
+                speed = speed < minSpeed ? minSpeed : (speed > maxSpeed ? maxSpeed : speed);
+                if (!(fabsf((float)turn) <= 4194304.0f)) {
+                    float limit = (float)turn * 2.1457672e-05f < 0.0f ? -90.0f : 90.0f;
+
+                    turn = (int)(limit * 46603.38f);
+                }
             } else {
-                maxSpeed = 1.33f;
-                minSpeed = 0.66f;
+                speed = speed < 0.33f ? 0.33f : (speed > 3.0f ? 3.0f : speed);
             }
-            maxSpeed += skill * 0.66f;
-            minSpeed -= skill * 0.61f;
-            speed = speed < minSpeed ? minSpeed : (speed > maxSpeed ? maxSpeed : speed);
-            if (!(fabsf((float)turn) <= 4194304.0f)) {
-                float limit = (float)turn * 2.1457672e-05f < 0.0f ? -90.0f : 90.0f;
-
-                turn = (int)(limit * 46603.38f);
-            }
-        } else {
-            speed = speed < 0.33f ? 0.33f : (speed > 3.0f ? 3.0f : speed);
         }
     }
-    _Catch_pState->mUnknown4.mUnknown8 = time;
     _Catch_pState->mUnknown4.mUnknown0 = (p->mMotion.mFacing + turn) & 0xFFFFFF;
+    _Catch_pState->mUnknown4.mUnknown8 = time;
     _Catch_pState->mUnknown4.mUnknown14 = (int)((float)turn / time);
     return speed;
 }
