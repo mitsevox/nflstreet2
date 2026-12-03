@@ -279,7 +279,7 @@ extern "C" void PassLaneUpdateReceivers(void)
 extern "C" unsigned char PassLaneGetReceiverRating(State_80039F5C *pState, unsigned char *pA, unsigned char *pB)
 {
     unsigned char result = 2;
-    Block_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
+    State_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
     unsigned char i;
     int id = pState->mUnknown1;
 
@@ -484,7 +484,7 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
 
 extern "C" void PassLaneResetReceivers(void)
 {
-    Block_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
+    State_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
     unsigned char i;
 
     pBlock->mUnknown1C4 = 0;

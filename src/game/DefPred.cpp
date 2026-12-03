@@ -635,7 +635,7 @@ extern "C" int DefCoverIsZoneReceiver(PlyrInfo_t *p)
 
 extern "C" int DefCoverGetZoneSideline(int index)
 {
-    Entry_8011F4EC *pEntry = &AssignPlayInfoGetDefCoverData()->mUnknown18[index];
+    Box_8009E674 *pEntry = &AssignPlayInfoGetDefCoverData()->mUnknown18[index];
 
     if (pEntry->mUnknown8 != -ScrmGetSidelineX()) {
         return pEntry->mUnknownC == ScrmGetSidelineX();

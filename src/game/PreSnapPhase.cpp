@@ -94,7 +94,7 @@ extern "C" void PreSnapEndStickView(int team)
     }
 }
 
-extern "C" int PreSnapHandleStick(Stick_800BD608 *pStick, int team)
+extern "C" int PreSnapHandleStick(PreSnapStick_t *pStick, int team)
 {
     GameCamera_t *pCamera = CamGameGetCamera(5);
     int result = 0;

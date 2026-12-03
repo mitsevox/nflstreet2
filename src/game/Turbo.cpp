@@ -34,7 +34,7 @@ extern "C" int TurboIsNearSlotted(PlyrInfo_t *p)
 
 extern "C" PlyrInfo_t *TurboFindReceiverTarget(void)
 {
-    Record_8011F4EC *pRecord = AssignPlayInfoGetDefCoverData();
+    State_8011F4EC *pRecord = AssignPlayInfoGetDefCoverData();
     PlyrInfo_t *pResult = 0;
     int team = ScrmGetOffenseTeam();
     unsigned char i;
@@ -814,7 +814,7 @@ extern "C" int TurboTrySpend(PlyrInfo_t *p, int kind, int apply)
     return found;
 }
 
-extern "C" Table_800CA8EC *TurboGetBlock(void)
+extern "C" Block_800C9D6C *TurboGetBlock(void)
 {
     return _Turbo_pState;
 }
