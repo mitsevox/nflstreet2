@@ -665,10 +665,6 @@
       "address": "0x802796DC",
       "evidence": "evidence.tsv function and name rows for 0x802796DC (SNDI_validrendermode, srender.c, registered in comparisons.json, original bytes linked); called by SNDPKTPLAY_start (spktplay.c, linked)."
     },
-    "SNDPLATFORM_outputcaps": {
-      "address": "0x802733A0",
-      "evidence": "evidence.tsv function and name rows for 0x802733A0 (SNDPLATFORM_outputcaps, a registered holdout of src/engine/snddrv.c, original bytes linked); called by name from src/engine/ssysinit.c (n1e naming wave)."
-    },
     "SNDPLATFORM_init": {
       "address": "0x80273648",
       "evidence": "evidence.tsv function and name rows for 0x80273648 (SNDPLATFORM_init, a registered holdout of src/engine/snddrv.c, original bytes linked); called by name from src/engine/ssysinit.c (n1e naming wave)."
@@ -25886,18 +25882,12 @@
     {
       "source": "src/engine/snddrv.c",
       "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x8027257C-0x802753F0 (src/engine/snddrv.c), its compiler rows and the data rows of its data sections (.rodata; .data 0x80300850-0x8030085C everyother, curTick, araminited and .bss 0x803A8D40-0x803B4E20 ptr and the driver state snddrv, da1a and p1a; their data rows); linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): the 2 non-exact functions keep the original bytes and stay registered partials in comparisons.json (iSNDserve exact since wave m1 lane m1c).",
+      "evidence": "evidence.tsv unit row 0x8027257C-0x802753F0 (src/engine/snddrv.c), its compiler rows and the data rows of its data sections (.rodata; .data 0x80300850-0x8030085C everyother, curTick, araminited and .bss 0x803A8D40-0x803B4E20 ptr and the driver state snddrv, da1a and p1a; their data rows); linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): the non-exact SNDPLATFORM_init keeps the original bytes and stays a registered partial in comparisons.json (iSNDserve exact since wave m1 lane m1c, SNDPLATFORM_outputcaps since wave h6 lane h6f).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8027257C",
-          "end": "0x802733A0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80273458",
           "end": "0x80273648"
         },
         {
@@ -25928,15 +25918,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "SNDPLATFORM_outputcaps",
-            "evidence": "evidence.tsv source-form 0x802733A0-0x80273458"
-          },
-          {
             "function": "SNDPLATFORM_init",
             "evidence": "evidence.tsv source-form 0x80273648-0x80273960"
           }
         ],
-        "evidence": "merge notes of the x1 wave (lane x1d) holdouts table; each HOLDOUT: row lists the forms tried and the RTL-dump finding."
+        "evidence": "merge notes of the x1 wave (lane x1d) holdouts table (SNDPLATFORM_outputcaps made exact in wave h6 lane h6f, 2026-12-03); each HOLDOUT: row lists the forms tried and the RTL-dump finding."
       }
     },
     {

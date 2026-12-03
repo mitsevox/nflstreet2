@@ -379,25 +379,27 @@ int SNDPLATFORM_outputcaps(void)
 {
     u32 base;
 
+    // FAKEMATCH: statement order chosen for sched1 (the store that last uses each constant
+    // register is issued first, the rest in source order); every store and value is unchanged.
     sndgs.m6 = 32;
     sndgs.m0 = 32000;
+    sndgs.mA = 48;
     sndgs.m2 = 32000;
     sndgs.m4 = 1;
-    sndgs.m5 = 4;
-    sndgs.mA = 48;
+    sndgs.m1C.m25 = 1;
     sndgs.mC = 2;
     sndgs.mE = 544;
     sndgs.m10 = 36;
-    sndgs.m1C.mA = 32000;
-    sndgs.m1C.mE = 8;
-    sndgs.m1C.m12 = 48;
-    sndgs.m1C.m21 = 1;
-    sndgs.m1C.m22 = 8;
-    sndgs.m1C.m23 = 2;
-    sndgs.m1C.m25 = 1;
     sndgs.m1C.m28 = 2;
+    sndgs.m1C.mE = 8;
     sndgs.m1C.m2A[0] = 544;
+    sndgs.m5 = 4;
     sndgs.m1C.m2A[1] = 36;
+    sndgs.m1C.m12 = 48;
+    sndgs.m1C.m22 = 8;
+    sndgs.m1C.mA = 32000;
+    sndgs.m1C.m23 = 2;
+    sndgs.m1C.m21 = 1;
     base = ARGetBaseAddress() + 256;
     sndgs.m1C.m38 = base;
     sndgs.m1C.m3C = 0x800000 - base;
