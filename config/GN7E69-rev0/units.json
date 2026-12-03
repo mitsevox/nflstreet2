@@ -1374,7 +1374,12 @@
     {
       "source": "src/game/TeamTables.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8018C344-0x8018C688 (src/game/TeamTables.cpp), its function rows and the query-pool row 0x802AA1FC-0x802AA334; the whole file linked (its last holdout TeamTablesPurgeCreated exact in round 6 lane 3, 2026-11-27; linked with holdouts from round 2 lane 5).",
+      "evidence": "evidence.tsv unit row 0x8018C344-0x8018C688 (src/game/TeamTables.cpp), its function rows, the query-pool rows 0x802AA0D0-0x802AA1FC and 0x802AA1FC-0x802AA334 and the linker row 0x802AA0D0-0x802AA1FC; the whole file linked (its last holdout TeamTablesPurgeCreated exact in round 6 lane 3, 2026-11-27; linked with holdouts from round 2 lane 5).",
+      "link_roots": {
+        "symbols": ["TeamTablesCopy", "TeamTablesDestroy", "TeamTablesDeleteTeamPlayers", "TeamTablesPurgeCreated"],
+        "discarded": ["TeamTablesAssignPortraits"],
+        "evidence": "evidence.tsv linker row 0x802AA0D0-0x802AA1FC: TeamTablesAssignPortraits has no GameCube code and no caller; its six query strings remain at the start of this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -1385,7 +1390,7 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802AA1FC",
+          "start": "0x802AA0D0",
           "end": "0x802AA334"
         }
       ]
@@ -9755,13 +9760,24 @@
     {
       "source": "src/game/ScoringLog.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80176C58-0x80176F18 (src/game/ScoringLog.cpp) and its data, type, compiler and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x80176C58-0x80176F18 (src/game/ScoringLog.cpp) and its data, linker, type, compiler and source-form rows.",
+      "link_roots": {
+        "symbols": ["ScoringLogInit", "ScoringLogReset", "ScoringLogAddScore", "ScoringLogSetConversion"],
+        "discarded": ["ScoringLogGetText__FiPcUi"],
+        "evidence": "evidence.tsv linker row 0x802A5500-0x802A5578: the scoring-play text writer has no GameCube code and no caller; its literals remain in this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80176C58",
           "end": "0x80176F18"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802A54DC",
+          "end": "0x802A5578"
         },
         {
           "section": ".bss",
@@ -10035,7 +10051,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802A57D4",
-          "end": "0x802A57D8"
+          "end": "0x802A5820"
         },
         {
           "section": ".data",
