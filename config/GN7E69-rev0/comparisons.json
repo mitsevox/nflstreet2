@@ -24386,6 +24386,12 @@
           "placement": ".data4",
           "start": "0x802FFFFC",
           "end": "0x80300020"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803A7648",
+          "end": "0x803A76C8"
         }
       ],
       "functions": [

@@ -23438,7 +23438,7 @@
     {
       "source": "src/engine/sst.c",
       "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): 19 of 20 functions exact, the holdout SNDSTRMI_parsedata keeps the original bytes and stays a registered partial; the whole .rodata and .data are linked.",
+      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): 19 of 20 functions exact, the holdout SNDSTRMI_parsedata keeps the original bytes and stays a registered partial; the whole .rodata, .data and .bss (_SndStrm_apChannel 0x803A7648-0x803A76C8, data row) are linked.",
       "sections": [
         {
           "section": ".text",
@@ -23463,6 +23463,12 @@
           "placement": ".data4",
           "start": "0x802FFFFC",
           "end": "0x80300020"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803A7648",
+          "end": "0x803A76C8"
         }
       ],
       "holdouts": {
