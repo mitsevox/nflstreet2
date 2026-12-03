@@ -633,10 +633,6 @@
       "address": "0x803EADE8",
       "evidence": "evidence.tsv data and name rows for 0x803EADE8 (original .sdata used by the TurnToPlayPickDirection holdout; storage is unclaimed)."
     },
-    "_TDbIOReadTableNew": {
-      "address": "0x801FB0F8",
-      "evidence": "evidence.tsv function/name rows at0x801FB0F8; complete measured comparison in its original file; original target code remains linked."
-    },
     "T3DB_Lexer_Number": {
       "address": "0x80200DD4",
       "evidence": "evidence.tsv function/name rows at0x80200DD4; complete measured comparison in its original file; original target code remains linked."
@@ -20798,19 +20794,13 @@
     },
     {
       "source": "src/engine/t3db_io.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/t3db_io.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/t3db_io.c and its function, name, compiler and source-form rows; every function exact and linked; every data section the file compiles is linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801FA870",
-          "end": "0x801FB0F8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801FB5C0",
           "end": "0x801FC9D4"
         },
         {
@@ -20819,16 +20809,7 @@
           "start": "0x802F9548",
           "end": "0x802F9948"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_TDbIOReadTableNew",
-            "evidence": "evidence.tsv source-form 0x801FB0F8-0x801FB5C0"
-          }
-        ],
-        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db_io.c holds out _TDbIOReadTableNew."
-      }
+      ]
     },
     {
       "source": "src/engine/T3DB_Lexer.c",
