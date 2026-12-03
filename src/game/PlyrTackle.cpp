@@ -2026,7 +2026,7 @@ extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, Block_800E7588 *pBlock)
                 }
             }
             float edge = MIN(p->mMotion.mPos.mX - 4.0f, -ScrmGetSidelineX());
-            // FAKEMATCH: the never-read clamp keeps the MIN's reload of mX alive until register allocation, so 4.0f stays in f30 across the call as in the target; the function stays a holdout.
+            // FAKEMATCH: the never-read clamp keeps the MIN's reload of mX alive until register allocation, so 4.0f stays in f30 across the call as in the target.
             if (edge < 0.0f) {
                 edge = 0.0f;
             }
@@ -2060,7 +2060,9 @@ extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, Block_800E7588 *pBlock)
         p->mUnknown1008.mUnknown1 = 2;
         BallGetVelocity(BallGetCurrent(), &velocity);
         int heading = MathArcTan2(velocity.mY, velocity.mX);
-        p->mUnknown1011 = _PlyrTackle_aAnimOctants[(((heading - p->mMotion.mFacing) & 0xFFFFFF) + 0x100000) >> 21 & 7];
+        int angle = (heading - p->mMotion.mFacing) & 0xFFFFFF;
+        angle = (angle + 0x100000) >> 21 & 7;
+        p->mUnknown1011 = _PlyrTackle_aAnimOctants[angle];
         break;
     }
     }
