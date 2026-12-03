@@ -14224,12 +14224,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F6790",
-          "end": "0x800F69C0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F6AD8",
           "end": "0x800F8828"
         },
         {
@@ -14374,10 +14368,6 @@
           {
             "function": "PlyrMoveToSpotUpdate",
             "evidence": "evidence.tsv source-form 0x800F6370-0x800F6790"
-          },
-          {
-            "function": "AssignTurnAwayFromPlayers",
-            "evidence": "evidence.tsv source-form 0x800F69C0-0x800F6AD8"
           },
           {
             "function": "AssignBlockApplySideFlag",
