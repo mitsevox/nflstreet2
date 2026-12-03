@@ -18574,7 +18574,7 @@
         "discarded": [
           "_PlayBufferSaveExtras__FP14PlayBookPlay_ti",
           "_PlayBufferSaveReads__FP14PlayBookPlay_ti",
-          "_PlayBufferSaveDropBack__FP14PlayBookPlay_ti",
+          "_PlayBufferSaveHole__FP14PlayBookPlay_ti",
           "_PlayBufferSaveMotion__FP14PlayBookPlay_ti",
           "_PlayBufferSaveSlots__FiP12PlayBuffer_t",
           "_PlayBufferSaveSteps__FiP12PlayBuffer_t",
@@ -18624,7 +18624,7 @@
           "PlayBufferHasRoomForPlay__Fi",
           "PlayBufferHasRoomForPlays__FiUi",
           "PlayBufferStepsEqual__FPUcT0",
-          "PlayBufferCopyRoute__FP11PlayRoute_tP16PlayRouteBuild_t",
+          "PlayBufferCopyRoute__FP15PlayArtPlayer_tP16PlayRouteBuild_t",
           "PlayBufferIsEnabled__Fv",
           "PlayBufferGetErrorText__FiPc",
           "PlayBufferDeleteSet__Fi",

@@ -8,30 +8,9 @@
 #include <string.h>
 #include "engine/Vec2.h"
 #include "game/PlayBookDb.h"
+#include "game/PlayArtPlayer.h"
 #include "game/PlayBookTeam.h"
 #include "game/TDbCompilePerformOp.h"
-
-/* One point of a player's route (36 bytes). */
-struct PlayRoutePoint_t {
-    int mUnknown0;
-    int mUnknown4;
-    float mUnknown8;
-    float mUnknownC;
-    int mUnknown10;
-    int mUnknown14;
-    unsigned char mUnknown18;
-    char mUnknown19[3];
-    int mUnknown1C;
-    int mUnknown20;
-};
-
-/* A player's route: its point count and up to 12 points. */
-struct PlayRoute_t {
-    int mUnknown0;
-    unsigned int mUnknown4;
-    char mUnknown8[0x14];
-    PlayRoutePoint_t mUnknown1C[12];
-};
 
 /* The play being edited (7160 bytes). */
 struct PlayBuffer_t {
@@ -40,7 +19,7 @@ struct PlayBuffer_t {
     PlayBookPlay_t mUnknownCE8;
     Vec2_t mUnknownEF4[7];
     Vec2_t mUnknownF2C[7];
-    PlayRoute_t mUnknownF64[7];
+    PlayArtPlayer_t mUnknownF64[7];
 };
 
 /* A route as the route builder fills it: the point count, one word, the points and two
@@ -48,7 +27,7 @@ struct PlayBuffer_t {
 struct PlayRouteBuild_t {
     unsigned int mUnknown0;
     int mUnknown4;
-    PlayRoutePoint_t mUnknown8[12];
+    PlayArtStep_t mUnknown8[12];
     float mUnknown1B8;
     float mUnknown1BC;
 };
@@ -73,7 +52,7 @@ int SelectColumnByKey(int tag, int column, int table, int keyColumn, int key);
 int SelectLTESAndTSBPByOrder(int tag, int *pResult, int index, int key);
 void SelectTSBPPoints(int tag, int key, FieldPoint_t *pPoints);
 void LoadTSBPObject(int tag, int key, PlayBookTeam_t *pTeam, PlayBookSet_t *pObject);
-void PlayArtLoadPlayRoutes(int db, int play, PlayRoute_t *pPlayers);
+void PlayArtLoadPlayRoutes(int db, int play, PlayArtPlayer_t *pPlayers);
 }
 
 /* The editor's field-size switch, kept outside this file. */
@@ -93,7 +72,7 @@ static unsigned int _PlayBuffer_uLastId = 0;
 /* The play being edited. */
 static PlayBuffer_t _PlayBuffer_Buffer;
 
-static int _PlayBufferSaveDropBack(PlayBookPlay_t *pPlay, int play);
+static int _PlayBufferSaveHole(PlayBookPlay_t *pPlay, int play);
 static int _PlayBufferSaveReads(PlayBookPlay_t *pPlay, int play);
 static int _PlayBufferSaveMotion(PlayBookPlay_t *pPlay, int play);
 static int _PlayBufferSaveRoute(int player, PlayBuffer_t *pBuffer);
@@ -102,10 +81,9 @@ static unsigned int _PlayBufferNewId(int field, int table, unsigned int max);
 static int _PlayBufferNextFormationOrder(int type);
 static int _PlayBufferNextSetOrder(int formation);
 static int _PlayBufferNextPlayOrder(int set);
-static int _PlayBufferSetFormation(int set);
 
-/* Saves the play's extra records: the quarterback drop for a pass, the hole for a run, and the
-   motion record when the play has motion. */
+/* Saves the play's extra records: the receiver reads for a pass (types 1-5), the hole for a run
+   (types 11-17), and the motion record when the play has motion. */
 static int _PlayBufferSaveExtras(PlayBookPlay_t *pPlay, int play)
 {
     int err = 1;
@@ -125,7 +103,7 @@ static int _PlayBufferSaveExtras(PlayBookPlay_t *pPlay, int play)
     case 15:
     case 16:
     case 17:
-        err = _PlayBufferSaveDropBack(pPlay, play);
+        err = _PlayBufferSaveHole(pPlay, play);
         break;
     }
     if (pPlay->mUnknownD && err == 0) {
@@ -154,7 +132,7 @@ static void _PlayBufferUpdateRoutePoints(PlayRouteBuild_t *pRoute, int route)
     char yName[8];
     char tName[8];
     unsigned int i;
-    PlayRoutePoint_t *pPoint;
+    PlayArtStep_t *pPoint;
 
     pPoint = pRoute->mUnknown8;
     for (i = 1; i - 1 < pRoute->mUnknown0; i++, pPoint++) {
@@ -162,13 +140,14 @@ static void _PlayBufferUpdateRoutePoints(PlayRouteBuild_t *pRoute, int route)
         sprintf(yName, "ay%02d", i);
         sprintf(tName, "at%02d", i);
         TDbCompilePerformOp(0, "use \x8c update 'LTRA' set \x8c = \x81 and \x8c = \x80 and \x8c = \x85 where 'LTRA' = \x85\n",
-                            _PlayBuffer_iDb, xName, (short)(int)pPoint->mUnknownC, yName,
-                            (signed char)(int)pPoint->mUnknown8, tName, pPoint->mUnknown18, route);
+                            _PlayBuffer_iDb, xName, (short)(int)pPoint->mUnknown0, yName,
+                            (signed char)(int)pPoint->mUnknown4, tName, (unsigned char)pPoint->mUnknown10,
+                            route);
         sprintf(xName, "au%02d", i);
         sprintf(yName, "av%02d", i);
         TDbCompilePerformOp(0, "use \x8c update 'LTRA' set \x8c = \x81 and \x8c = \x80 where 'LTRA' = \x85\n",
-                            _PlayBuffer_iDb, xName, (short)(int)*(float *)&pPoint->mUnknown14, yName,
-                            (signed char)(int)*(float *)&pPoint->mUnknown10, route);
+                            _PlayBuffer_iDb, xName, (short)(int)pPoint->mUnknown8, yName,
+                            (signed char)(int)pPoint->mUnknownC, route);
     }
 }
 
@@ -186,22 +165,22 @@ static int _PlayBufferSaveRoute(int player, PlayBuffer_t *pBuffer)
     route.mUnknown1B8 = 0.0f;
     route.mUnknown1BC = 0.0f;
     if (PlayBookGetLoadFlags() & 0x200) {
-        PlayRoute_t *pRoute = &pBuffer->mUnknownF64[player];
+        PlayArtPlayer_t *pPlayer = &pBuffer->mUnknownF64[player];
 
-        route.mUnknown0 = pRoute->mUnknown4;
+        route.mUnknown0 = pPlayer->mUnknown4Word;
         for (i = 0; i < route.mUnknown0; i++) {
-            route.mUnknown8[i] = pRoute->mUnknown1C[i];
+            route.mUnknown8[i] = pPlayer->mUnknown1C[i];
         }
     } else {
         PlayBookBuildRoute(pBuffer->mUnknownCE8.mUnknown38[player][0], &route, 1);
     }
     id = _PlayBufferNewId('LTRA', 'LTRA', 0xFFFF);
     for (i = 1; i - 1 < route.mUnknown0 - 1; i++) {
-        PlayRoutePoint_t *pPoint = &route.mUnknown8[i];
+        PlayArtStep_t *pPoint = &route.mUnknown8[i];
 
         if (pPoint[-1].mUnknown10 == 0 && pPoint->mUnknown10 == 0) {
-            pPoint[-1].mUnknown8 = pPoint->mUnknown8;
-            pPoint[-1].mUnknownC = pPoint->mUnknownC;
+            pPoint[-1].mUnknown8 = pPoint->mUnknown0;
+            pPoint[-1].mUnknownC = pPoint->mUnknown4;
             pPoint[-1].mUnknown10 = 2;
             route.mUnknown0--;
             for (j = i; j < route.mUnknown0; j++) {
@@ -260,7 +239,7 @@ static int _PlayBufferSavePlay(PlayBookPlay_t *pPlay, int set)
 }
 
 /* Saves a run play's hole. */
-static int _PlayBufferSaveDropBack(PlayBookPlay_t *pPlay, int play)
+static int _PlayBufferSaveHole(PlayBookPlay_t *pPlay, int play)
 {
     return TDbCompilePerformOp(0, "use \x8c insert into 'DRLP' set 'eloh' = \x80 and 'LYLP' = \x85\n",
                                _PlayBuffer_iDb, pPlay->mUnknown1C[0][0], play);
@@ -364,11 +343,13 @@ static void _PlayBufferSwapSpots(void *pA, void *pB)
 }
 
 /* Moves spots that lie closer together than the spot spacing apart, in sort order, and starts
-   over after each move. */
+   over after each move: of two close spots the one further out on its own side moves outward,
+   and of two level spots the lower one (higher on the full field). */
 static void _PlayBufferSpreadSpots(Vec2_t *pSpots, unsigned char *pOrder)
 {
     int i;
     int j;
+    int move;
 
     for (i = 0; i < 7; i++) {
         Vec2_t *pSpot = &pSpots[pOrder[i]];
@@ -398,10 +379,12 @@ static void _PlayBufferSpreadSpots(Vec2_t *pSpots, unsigned char *pOrder)
                 continue;
             }
             if (pOther->mX == pSpot->mX) {
-                if (gPlayEditSmallField ? pSpot->mY < pOther->mY : pSpot->mY <= pOther->mY) {
-                    continue;
-                }
-            } else if ((pSpot->mX > pOther->mX || pSpot->mX <= 0.0f) && (pSpot->mX >= pOther->mX || pSpot->mX > 0.0f)) {
+                move = gPlayEditSmallField ? pSpot->mY <= pOther->mY : pSpot->mY >= pOther->mY;
+            } else {
+                move = (pSpot->mX <= pOther->mX && pSpot->mX < 0.0f) ||
+                       (pSpot->mX >= pOther->mX && pSpot->mX > 0.0f);
+            }
+            if (!move) {
                 continue;
             }
             Vec2Normalize(&dir, pSpot);
@@ -581,7 +564,7 @@ static int _PlayBufferSavePosition(int set, int player, int slot, PlayBuffer_t *
     } else {
         pPosition = &pPositions[player];
         PlaySpotFromScreen(&spot, &pPosition->mUnknown10);
-        if ((pPosition->mUnknown0 == 7 || pPosition->mUnknown0 == 24) && spot.mY < -0.9f) {
+        if ((pPosition->mUnknown0 == 7 || pPosition->mUnknown0 == 24) && spot.mY > -0.9f) {
             spot.mY = -0.9f;
             PlaySpotFromScreen(&spot, &spot);
         }
@@ -614,7 +597,6 @@ static void _PlayBufferSavePositions(int set, PlayBuffer_t *pBuffer)
     unsigned int i;
     int player;
 
-    defaultGroup = 0;
     for (i = 0; i < pSet->mUnknown18; i++) {
         int group = _PlayBufferNewId('SGF_', 'SGF', 0xFFFF);
 
@@ -628,7 +610,7 @@ static void _PlayBufferSavePositions(int set, PlayBuffer_t *pBuffer)
     }
     for (player = 0; player < 7; player++) {
         PlayBookPosition_t *pPosition = &pSet->mUnknown84[0][player];
-        int position = _PlayBufferSavePosition(set, player, 0, pBuffer);
+        int position = _PlayBufferSavePosition(set, player, defaultGroup, pBuffer);
 
         for (i = 0; i < pSet->mUnknown18; i++, pPosition += 7) {
             int group = groups[i];
@@ -639,26 +621,22 @@ static void _PlayBufferSavePositions(int set, PlayBuffer_t *pBuffer)
             unsigned char turn;
             int alignment;
 
-            if (i != 0 && pPosition->mUnknown0 == 0x7FFF) {
+            if (i != 0 && pPosition->mUnknown6 == 0x7FFF) {
                 break;
             }
             for (k = 0; k < pSet->mUnknown18; k++) {
-                if (pPosition->mUnknown0 == 0x7FFF) {
-                    group = groups[defaultGroup];
-                    break;
-                }
-                if (pPosition->mUnknown0 == pSet->mUnknown1C[k].mUnknown6) {
+                if (pPosition->mUnknown6 == 0x7FFF || pPosition->mUnknown6 == pSet->mUnknown1C[k].mUnknown6) {
                     group = groups[k];
                     break;
                 }
             }
             for (depth = 1; gPlayEditPositionCodes[depth - 1] != 0xFF; depth++) {
-                if (gPlayEditPositionCodes[depth - 1] == pPosition->mUnknown3) {
+                if (gPlayEditPositionCodes[depth - 1] == pPosition->mUnknown9) {
                     break;
                 }
             }
             for (side = 1; gPlayEditPositionCodes[side - 1] != 0xFF; side++) {
-                if (gPlayEditPositionCodes[side - 1] == pPosition->mUnknown4) {
+                if (gPlayEditPositionCodes[side - 1] == pPosition->mUnknownA) {
                     break;
                 }
             }
@@ -669,7 +647,7 @@ static void _PlayBufferSavePositions(int set, PlayBuffer_t *pBuffer)
                                 _PlayBuffer_iDb, alignment, position, group,
                                 (double)pPosition->mUnknown10.mX, (double)pPosition->mUnknown10.mY,
                                 (double)pPosition->mUnknown18.mX, (double)pPosition->mUnknown18.mY,
-                                angle, turn, depth, side, pPosition->mUnknown8);
+                                angle, turn, depth, side, pPosition->mUnknownE);
         }
     }
 }
@@ -733,8 +711,8 @@ static void _PlayBufferRenumberSets(void)
     _PlayBufferRenumberPlays();
 }
 
-/* Renumbers the special-teams formations 1, 2, 3, ... with the "Special Teams" formation last,
-   then the sets and plays. */
+/* Renumbers the offense (type 1) and defense (type 11) formations 1, 2, 3, ... with the
+   "Special Teams" formation last, then the sets and plays. */
 static void _PlayBufferRenumberFormations(void)
 {
     char name[50] = "";
@@ -793,7 +771,7 @@ static int _PlayBufferUpdatePositions(PlayBookFormation_t *pFormation)
         FieldPoint_t spot;
 
         PlaySpotFromScreen(&spot, &pPosition->mUnknown10);
-        if ((pPosition->mUnknown0 == 7 || pPosition->mUnknown0 == 24) && spot.mY < -0.9f) {
+        if ((pPosition->mUnknown0 == 7 || pPosition->mUnknown0 == 24) && spot.mY > -0.9f) {
             spot.mY = -0.9f;
             PlaySpotFromScreen(&spot, &spot);
         }
@@ -1130,13 +1108,13 @@ unsigned char PlayBufferStepsEqual(unsigned char *pA, unsigned char *pB)
 }
 
 /* Copies a built route's points into a player's route. */
-void PlayBufferCopyRoute(PlayRoute_t *pRoute, PlayRouteBuild_t *pBuilt)
+void PlayBufferCopyRoute(PlayArtPlayer_t *pPlayer, PlayRouteBuild_t *pBuilt)
 {
     unsigned int i;
 
-    pRoute->mUnknown4 = pBuilt->mUnknown0;
+    pPlayer->mUnknown4Word = pBuilt->mUnknown0;
     for (i = 0; i < pBuilt->mUnknown0; i++) {
-        pRoute->mUnknown1C[i] = pBuilt->mUnknown8[i];
+        pPlayer->mUnknown1C[i] = pBuilt->mUnknown8[i];
     }
 }
 
