@@ -443,11 +443,11 @@ int MemCAsyncGetDir(int port, const char *pGameCode, const char *pPattern, MemCD
     int found;
     int cmp;
 
-    _MemCOp.mResult = 0;
     _MemCOp.mPort = port;
     _MemCOp.mState = 12;
     _MemCOp.mBusy = 1;
     _MemCCard.mNumEntries = 0;
+    _MemCOp.mResult = 0;
     for (fileNo = 0; fileNo <= 126 && _MemCCard.mNumEntries < maxEntries; fileNo++) {
         status = CARDGetStatus(port, fileNo, &stat);
         if (status == CARD_RESULT_READY) {
@@ -886,13 +886,11 @@ static int _MemCAsyncWrite(int handle, char *pBuffer, int length)
         _MemCOp.mTransferred += count;
         _MemCOp.mCacheDirty = 1;
         if (_MemCOp.mCachePos < _MemCOp.mChunkSize) {
-            // FAKEMATCH: (holdout draft) the empty do-while(0) only raises the loop-weighted refs of handle (r27, as the target)
-            do {
-                _MemCOp.mBusy = 0;
-                _MemCOp.mHandle = handle;
-                _MemCOp.mState = 21;
-                _MemCOp.mResult = 0;
-            } while (0);
+            // FAKEMATCH: (holdout draft) store orders here and in the pending arms below follow the sched1 model: the store the target issues first is written last
+            _MemCOp.mHandle = handle;
+            _MemCOp.mState = 21;
+            _MemCOp.mResult = 0;
+            _MemCOp.mBusy = 0;
             return 0;
         }
         _MemCOp.mResult = -99;
@@ -909,15 +907,15 @@ static int _MemCAsyncWrite(int handle, char *pBuffer, int length)
         _MemCOp.mCacheValid = 0;
         length -= count;
         if (length != 0) {
-            _MemCOp.mPendingLength = length;
             _MemCOp.mPendingState = 21;
             _MemCOp.mPendingRead = 0;
             _MemCOp.mPendingWrite = pBuffer;
+            _MemCOp.mPendingLength = length;
         } else {
-            _MemCOp.mPendingLength = 0;
             _MemCOp.mPendingState = -1;
             _MemCOp.mPendingRead = 0;
             _MemCOp.mPendingWrite = 0;
+            _MemCOp.mPendingLength = 0;
         }
         return 0;
     }
