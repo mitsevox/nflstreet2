@@ -101,6 +101,8 @@ static int _Spch_AddEvent(int id, int numArgs, ...)
     va_start(args, numArgs);
     for (i = 0; i < 36; i++) {
         argv[i] = (i < numArgs) ? va_arg(args, unsigned int) : 0;
+        // FAKEMATCH: (holdout draft) dead clamp of result in the loop (no store, no effect on values)
+        { int t = result; if (t < 0) t = 0; if (t > 1) t = 1; }
     }
     if (_Spch_pPassFunction((unsigned int)id >> 16)) {
         result = SPCH_AddEventV(id, numArgs, argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6],
