@@ -2378,5 +2378,201 @@ class SNBssContainerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check(native={**self.native, "size": 56})
 
+
+def data(size, align=4, name=".data", contents=None):
+    return {"name": name, "type": sb.SHT_PROGBITS, "flags": sb.SHF_ALLOC | sb.SHF_WRITE, "size": size,
+            "align": align, "data": contents if contents is not None else bytes(size)}
+
+
+class ExtractedAssets(Fixture):
+    """A data object whose initial bytes the build extracts from the original executable (owner
+    ruling of 2026-12-03), such as the system font image of src/engine/llFileioFont.c."""
+
+    ROW = {"symbol": "_SystemFont", "start": "0x80004008", "end": "0x8000400E", "file": "font.inc"}
+
+    def asset_manifest(self, rows=None):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["units"][0] = {"source": "src/font.c", "profile": "library", "evidence": "unit locator",
+                                "sections": [{"section": ".data", "placement": ".data2",
+                                              "start": "0x80004008", "end": "0x80004010"}],
+                                "assets": [dict(self.ROW)] if rows is None else rows}
+        return manifest
+
+    def test_manifest_assets(self):
+        units, _, _ = self.load(self.asset_manifest())
+        self.assertEqual(units[0]["assets"], [{"symbol": "_SystemFont", "start": 0x80004008, "end": 0x8000400E,
+                                               "file": "font.inc"}])
+        self.assertIsNone(self.load()[0][0]["assets"])
+        for rows, message in (([], "must list"), ([{**self.ROW, "extra": 1}], "need symbol"),
+                              ([{k: v for k, v in self.ROW.items() if k != "file"}], "need symbol"),
+                              ([dict(self.ROW, symbol="lbl_80004008")], "descriptive name"),
+                              ([dict(self.ROW, file="../font.inc")], "plain .inc"),
+                              ([dict(self.ROW, file="font.h")], "plain .inc"),
+                              ([dict(self.ROW, end="0x80004014")], "initialized-data ranges"),
+                              ([dict(self.ROW, start="0x8000400E", end="0x8000400E")], "initialized-data ranges"),
+                              ([self.ROW, dict(self.ROW, start="0x8000400C", end="0x80004010", symbol="b",
+                                               file="b.inc")], "overlap"),
+                              ([self.ROW, dict(self.ROW, start="0x8000400E", end="0x80004010", file="b.inc")],
+                               "overlap")):
+            with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, message):
+                self.load(self.asset_manifest(rows))
+        # Never code: an asset in the unit's code range is refused.
+        manifest = copy.deepcopy(self.manifest)
+        manifest["units"][0]["assets"] = [dict(self.ROW, start="0x80003110", end="0x80003118")]
+        with self.assertRaisesRegex(ValueError, "initialized-data ranges"):
+            self.load(manifest)
+        # One include file per asset across the manifest.
+        manifest = self.asset_manifest()
+        manifest["units"].append({"source": "src/other.c", "profile": "library", "evidence": "unit locator",
+                                  "sections": [{"section": ".data", "placement": ".data2",
+                                                "start": "0x80004010", "end": "0x80004018"}],
+                                  "assets": [dict(self.ROW, symbol="other", start="0x80004010",
+                                                  end="0x80004018")]})
+        with self.assertRaisesRegex(ValueError, "already used"):
+            self.load(manifest)
+
+    def test_an_asset_needs_its_exact_evidence_row(self):
+        units, _, _ = self.load(self.asset_manifest())
+        sb.check_assets(units, {(0x80004008, 0x8000400E)})
+        for rows in (set(), {(0x80004008, 0x80004010)}):
+            with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, "evidence data row"):
+                sb.check_assets(units, rows)
+
+    def test_asset_bytes_come_from_the_original(self):
+        units, _, _ = self.load(self.asset_manifest())
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        with patch.object(sb, "ASSETS", Path(temporary.name) / "assets"):
+            sb.write_assets(units, self.sections)
+            written = (sb.ASSETS / "font.inc").read_text()
+            # .data2 holds bytes 0x80-0x9F from 0x80004000.
+            self.assertEqual(written.splitlines()[1], "0x88, 0x89, 0x8A, 0x8B, 0x8C, 0x8D,")
+            unit = dict(units[0], flags=[], path=sb.ROOT / "src/font.c", compile_path=None, include_dirs=[])
+            (sb.ASSETS / "font.inc").unlink()
+            with self.assertRaisesRegex(RuntimeError, "extracted assets"):
+                sb.compile_unit(unit, None, None, None, [])
+
+    def test_the_compiled_object_must_define_the_asset_extent(self):
+        symbol = {"name": "_SystemFont", "value": 0, "size": 6, "shndx": 1, "type": sb.STT_OBJECT}
+        self.plan({"src/font.c": compiled([data(8)], [symbol])}, self.asset_manifest())
+        for changed in ({"size": 8}, {"value": 2}, {"name": "_Other"}, {"type": sb.STT_FUNC}):
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "not one compiled object"):
+                self.plan({"src/font.c": compiled([data(8)], [dict(symbol, **changed)])}, self.asset_manifest())
+
+
+class CodelessUnits(Fixture):
+    """A unit whose every function the linker discards links only its data (owner ruling of 2026-12-03)."""
+
+    def codeless_manifest(self, roots=None, sections=None):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["units"][0]["sections"] = sections or [manifest["units"][0]["sections"][1]]
+        manifest["units"][0]["link_roots"] = roots or {"symbols": [], "discarded": ["a", "b"], "evidence": "x"}
+        return manifest
+
+    def test_manifest_codeless_unit(self):
+        units, _, _ = self.load(self.codeless_manifest())
+        self.assertEqual(sb.retention_roots(units[0]), [])
+        for roots in ({"symbols": [], "discarded": [], "evidence": "x"},
+                      {"symbols": [], "evidence": "x"}):
+            with self.subTest(roots=roots), self.assertRaisesRegex(ValueError, "link_roots need"):
+                self.load(self.codeless_manifest(roots))
+        # A unit with a code range keeps at least one function.
+        with self.assertRaisesRegex(ValueError, "link_roots need"):
+            self.load(self.codeless_manifest(sections=self.manifest["units"][0]["sections"]))
+        # Folding needs a kept body to drop; a codeless unit cannot fold.
+        manifest = self.codeless_manifest()
+        manifest["units"][0]["folded"] = {"symbols": {"x": "0x80003130"}, "evidence": "x"}
+        with self.assertRaisesRegex(ValueError, "link_roots need"):
+            self.load(manifest)
+
+    def test_the_retention_link_keeps_only_the_static_sections(self):
+        compilers = toolchain.recorded("compilers")
+        compiler = compilers / "ProDG/3.9.3" if compilers else sb.ROOT / "build/toolchain/ProDG/3.9.3"
+        wrapper = toolchain.recorded("wibo") or sb.ROOT / "build/toolchain/wibo"
+        if not ((compiler / "ngcld.exe").is_file() and wrapper.is_file()):
+            self.skipTest("The pinned linker is installed by build.py configure")
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        native = Path(temporary.name) / "unit.o"
+        sb.write_object(native, [text(16), rodata(4, align=4)],
+                        [{"name": "a", "value": 0, "size": 8, "shndx": 1, "type": sb.STT_FUNC},
+                         {"name": "b", "value": 8, "size": 8, "shndx": 1, "type": sb.STT_FUNC},
+                         {"name": "s_Table", "value": 0, "size": 4, "shndx": 2, "type": sb.STT_OBJECT,
+                          "bind": sb.STB_LOCAL}])
+        units, _, _ = self.load(self.codeless_manifest())
+        unit = dict(units[0], object=native)
+        mapped, symbols = sb.retained_layout(unit, compiler, wrapper)
+        self.assertEqual([section["name"] for section in mapped], [".rodata"])
+        self.assertIn("s_Table", [symbol["name"] for symbol in symbols])
+        units, _, _ = self.load(self.codeless_manifest({"symbols": [], "discarded": ["a"], "evidence": "x"}))
+        with self.assertRaisesRegex(ValueError, "discarded functions differ"):
+            sb.retained_layout(dict(units[0], object=native), compiler, wrapper)
+
+
+class LinkerPadding(unittest.TestCase):
+    """The linker's alignment padding before a unit's data range is credited to that unit
+    (owner ruling of 2026-12-03)."""
+
+    def setUp(self):
+        contents = bytearray(0x100)
+        contents[0x40:0x44] = bytes([1, 2, 3, 4])
+        self.sections = [{"name": ".data", "kind": "data", "start": 0x1000, "end": 0x1100, "contents": bytes(contents)},
+                         {"name": ".bss", "kind": "bss", "start": 0x2000, "end": 0x2100}]
+
+    def unit(self, source, entries, **extra):
+        return dict({"source": source, "sections": [dict({"kind": "data", "follows": None}, **entry)
+                                                     for entry in entries]}, **extra)
+
+    def test_aligned_zero_gaps_after_a_placed_object_are_padding(self):
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4},
+                                   {"section": ".bss", "placement": ".bss", "start": 0x2000, "end": 0x2006,
+                                    "align": 4}]),
+                 self.unit("b.c", [{"section": ".data", "placement": ".data", "start": 0x1020, "end": 0x1030,
+                                    "align": 32},
+                                   {"section": ".bss", "placement": ".bss", "start": 0x2008, "end": 0x2010,
+                                    "align": 8}])]
+        self.assertEqual(sb.padding_extents(self.sections, units),
+                         {("b.c", 0x1020): (0x1004, 0x1020, 32), ("b.c", 0x2008): (0x2006, 0x2008, 8)})
+
+    def test_other_gaps_are_not_padding(self):
+        cases = (
+            # Longer than the alignment step: an unplaced object lies between.
+            ({"start": 0x1000, "end": 0x1004, "align": 4}, {"start": 0x1010, "end": 0x1014, "align": 8}),
+            # Not at the first aligned boundary.
+            ({"start": 0x1000, "end": 0x1004, "align": 4}, {"start": 0x1008, "end": 0x100C, "align": 4}),
+            # Non-zero target bytes.
+            ({"start": 0x1030, "end": 0x1042, "align": 4}, {"start": 0x1048, "end": 0x1050, "align": 8}),
+            # Alignment 1, and no gap.
+            ({"start": 0x1000, "end": 0x1003, "align": 4}, {"start": 0x1004, "end": 0x1008, "align": 1}),
+            ({"start": 0x1000, "end": 0x1008, "align": 4}, {"start": 0x1008, "end": 0x100C, "align": 8}),
+        )
+        for left, right in cases:
+            with self.subTest(left=left, right=right):
+                units = [self.unit("a.c", [dict(left, section=".data", placement=".data")]),
+                         self.unit("b.c", [dict(right, section=".data", placement=".data")])]
+                self.assertEqual(sb.padding_extents(self.sections, units), {})
+        # Nothing placed before the range, code, and data that follows its own code.
+        units = [self.unit("b.c", [{"section": ".data", "placement": ".data", "start": 0x1020, "end": 0x1030,
+                                    "align": 32}])]
+        self.assertEqual(sb.padding_extents(self.sections, units), {})
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4}]),
+                 self.unit("b.c", [{"section": ".rodata", "placement": ".data", "start": 0x1008, "end": 0x1010,
+                                    "align": 8, "follows": ".text"}])]
+        self.assertEqual(sb.padding_extents(self.sections, units), {})
+
+    def test_storage_extents_and_holdout_pools_bound_padding(self):
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4}],
+                           holdouts=[{"pool": {"section": ".data", "start": 0x1004, "end": 0x100C}}]),
+                 self.unit("b.c", [{"section": ".data", "placement": ".data", "start": 0x1010, "end": 0x1018,
+                                    "align": 16},
+                                   {"section": ".bss", "placement": ".bss", "start": 0x2010, "end": 0x2020,
+                                    "align": 16}], storage={"gCount": (0x2000, 0x2004)})]
+        self.assertEqual(sb.padding_extents(self.sections, units),
+                         {("b.c", 0x1010): (0x100C, 0x1010, 16), ("b.c", 0x2010): (0x2004, 0x2010, 16)})
+
+
 if __name__ == "__main__":
     unittest.main()

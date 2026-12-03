@@ -31,6 +31,17 @@ def verify(root, site, decomp, source_units, comparison_site=None, *, authentica
                              <= int(s["address"], 16) + s["size"])
             expected_extents.setdefault((unit["name"], container["kind"]), []).append(
                 (extent["start"], extent["end"]))
+    # The source report credits the linker's alignment padding before a unit's data ranges to that
+    # unit (source_build.padding_extents); the SDK map lists only the units' own extents, so the
+    # padding joins an SDK unit's mapped extents wherever the map lists that kind for it.
+    padding = {unit.get("source"): unit.get("padding_extents", []) for unit in source_units}
+    for unit in sdk_units:
+        for extent in padding.get(unit.get("source")) or ():
+            start, end = int(extent["start"], 16), int(extent["end"], 16)
+            container = next(s for s in site["sections"] if int(s["address"], 16) <= start < end
+                             <= int(s["address"], 16) + s["size"])
+            if (unit["name"], container["kind"]) in expected_extents:
+                expected_extents[(unit["name"], container["kind"])].append((extent["start"], extent["end"]))
     expected_extents = {key: sorted(value) for key, value in expected_extents.items()}
     actual_extents = {}
     actual = {}
