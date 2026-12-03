@@ -2633,38 +2633,6 @@
       ]
     },
     {
-      "source": "src/game/StevTable.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8018EA3C-0x8018EF6C (src/game/StevTable.cpp), source-form rows 0x8018EA3C-0x8018EF6C and 0x8018EB20-0x8018EC68 (HOLDOUT). The file is linked with one holdout: SstlFetchEntry 0x8018EB20-0x8018EC68 keeps the original bytes and is compared here; everything else in these placements is linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8018EA3C",
-          "end": "0x8018EF6C"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802AAF9C",
-          "end": "0x802AB254"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EB6D0",
-          "end": "0x803EB6D4"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SstlFetchEntry",
-          "start": "0x8018EB20",
-          "end": "0x8018EC68"
-        }
-      ]
-    },
-    {
       "source": "src/game/FormationLineupEdit.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv provisional unit row 0x800857D0-0x80085D7C and HOLDOUT source-form row 0x8008593C-0x80085A34. Compile the whole file with its base game_cpp profile for the one documented holdout. Its original code remains in the executable; both exact code runs and the full literal pool link through units.json.",
