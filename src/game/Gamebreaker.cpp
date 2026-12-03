@@ -1678,8 +1678,8 @@ extern "C" void GamebreakerSceneAdjustSpot(FieldPoint_t *pOut)
         return;
     }
     d = ScrmGetGoalLineY() - y;
-    // FAKEMATCH: dead near = 3.5f, overwritten at once; the switch index is expanded after the case bodies, so 3.5f keeps its pool slot and the dispatch block holds the high half of its address that cases 4 and 3 share
-    switch (near = 3.5f, near = d, _GamebreakerScene_sState.mUnknown0) {
+    // FAKEMATCH: dead near = 3.5f in the switch index; the index is expanded after the case bodies, so 3.5f keeps its pool slot and the dispatch block holds the high half of its address that cases 4 and 3 share
+    switch (near = 3.5f, _GamebreakerScene_sState.mUnknown0) {
     case 5:
         if (d > 6.0f) {
             if (_GamebreakerScene_sState.mUnknown4 > 2) {
