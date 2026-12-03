@@ -11443,7 +11443,6 @@ extern "C" int PlyrBallReleaseEnter(PlyrInfo_t *p)
     AnimChannel_t *pChannels;
     unsigned char hasBall;
     int kind;
-    unsigned char mode;
     int anim;
 
     if (GamePlayGetMode() != 3 || PlyrBallReleaseHasBall(p) == 0) {
@@ -11485,43 +11484,48 @@ extern "C" int PlyrBallReleaseEnter(PlyrInfo_t *p)
     p->mFlags &= ~4;
     if (p->mpState->mUnknown1 != 2 && p->mpState->mUnknown1 != 5) {
         if (AnimStGetCurrentState(p->mpUnknown792) == 0xDE && PlayerMoveGetKind(p) == 0) {
-            mode = 8;
+            p->mUnknown1008.mUnknown0 = 8;
         } else if (p->mMotion.mUnknown28 > _Assign_fReleaseRunSpeed) {
             switch (AnimStGetCurrentState(p->mpUnknown792)) {
             case 0x54:
                 if (MathAngleDiff(p->mMotion.mFacing, p->mMotion.mUnknown32) <= 0x3FFFFF
                     && p->mMotion.mUnknown32 > 0x238E39 && p->mMotion.mUnknown32 <= 0x58E38D) {
-                    mode = 2;
+                    // FAKEMATCH: identical arms on !hasBall. They give the target its extra cmpwi r30,0 with
+                    // two li r0,2 at 0x80101ECC and raise hasBall in global-alloc (hasBall r30, kind r28).
+                    if (!hasBall) {
+                        p->mUnknown1008.mUnknown0 = 2;
+                    } else {
+                        p->mUnknown1008.mUnknown0 = 2;
+                    }
                 } else {
-                    mode = 3;
+                    p->mUnknown1008.mUnknown0 = 3;
                 }
                 break;
             case 0x4A:
             default:
                 if (p->mMotion.mUnknown28 > 40.0f / (210.0f / gFrameTimeScale) * 0.25f) {
                     if (TurboTrySpend(p, 5, 1) != 0) {
-                        mode = 5;
+                        p->mUnknown1008.mUnknown0 = 5;
                     } else if (p->mUnknown2913 == 1
                                && MathAngleDiff(p->mMotion.mUnknown32, 0) <= 0x2AAAA9) {
-                        mode = 5;
+                        p->mUnknown1008.mUnknown0 = 5;
                     } else if (p->mUnknown2913 == 0
                                && MathAngleDiff(p->mMotion.mUnknown32, 0x800000) <= 0x2AAAA9) {
-                        mode = 5;
+                        p->mUnknown1008.mUnknown0 = 5;
                     } else {
-                        mode = 2;
+                        p->mUnknown1008.mUnknown0 = 2;
                     }
                 } else {
-                    mode = 2;
+                    p->mUnknown1008.mUnknown0 = 2;
                 }
                 break;
             }
         } else {
-            mode = 2;
+            p->mUnknown1008.mUnknown0 = 2;
         }
     } else {
-        mode = 1;
+        p->mUnknown1008.mUnknown0 = 1;
     }
-    p->mUnknown1008.mUnknown0 = mode;
     if (hasBall) {
         if (kind == 4) {
             if (PlyrBallReleaseStartAnim(p) != 0) {
@@ -11560,7 +11564,7 @@ extern "C" int PlyrBallReleaseEnter(PlyrInfo_t *p)
             break;
         }
     } else {
-        pRequest->mUnknown0 = pRequest->mUnknown4 = 1.0f;
+        pRequest->mUnknown4 = pRequest->mUnknown0 = 1.0f;
     }
     PlyrOverlayAnimNotify(p, 3, 0);
     return 0;
