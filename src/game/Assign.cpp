@@ -12719,6 +12719,10 @@ extern "C" void PitchStartAnim(PlyrInfo_t *p)
         float rate;
 
         switch (pRecord->mUnknown4) {
+        case 0:
+        case 1:
+            animation = 116;
+            break;
         case 2:
         case 3:
             animation = 201;
@@ -12731,7 +12735,6 @@ extern "C" void PitchStartAnim(PlyrInfo_t *p)
         case 7:
             animation = 204;
             break;
-        case 0:
         default:
             animation = 116;
             break;
@@ -12765,10 +12768,20 @@ extern "C" void PitchStartAnim(PlyrInfo_t *p)
         }
         angle = MathRLerp(facing, angle, rate);
         p->mUnknown512.mUnknown14 = 6;
+        p->mUnknown512.mUnknown4 = angle;
         p->mUnknown512.mUnknown8 = angle;
         p->mUnknown512.mUnknown0 = 1.0f;
-        p->mUnknown512.mUnknown4 = angle;
         p->mUnknown1008.mUnknown0 = pRecord->mUnknown5;
+        // FAKEMATCH: never-read test of pRecord and a never-read rate selection on byte +4; they change no value but
+        // leave the target's dead lbz/cmplwi 1 after the +1008 store (no cross-jump of that store) and its r0 load.
+        if ((int)pRecord < 0) {
+            pOther = 0;
+        }
+        if (pRecord->mUnknown4 <= 1) {
+            rate = 0.25f;
+        } else {
+            rate = 0.5f;
+        }
     }
     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, animation, 1.0f, p);
     if (pRecord->mUnknown4 == 6 || pRecord->mUnknown4 == 7) {
