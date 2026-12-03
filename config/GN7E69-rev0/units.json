@@ -14230,12 +14230,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FB314",
-          "end": "0x800FBB70"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FBF74",
           "end": "0x800FCE58"
         },
         {
@@ -14336,10 +14330,6 @@
           {
             "function": "AssignCoverAssignSlots",
             "evidence": "evidence.tsv source-form 0x800FAECC-0x800FB314"
-          },
-          {
-            "function": "AssignCoverRankReceivers",
-            "evidence": "evidence.tsv source-form 0x800FBB70-0x800FBF74"
           },
           {
             "function": "PlyrShiftGetFacing",

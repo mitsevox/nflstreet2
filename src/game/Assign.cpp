@@ -8976,14 +8976,14 @@ extern "C" void AssignCoverRankReceivers(void) {
         *pp = 0;
     }
     pp = list;
-    x = ball.mX;
+    float x0 = ball.mX;
     pHigh1 = 0;
     pHigh2 = 0;
     pHigh3 = 0;
-    low1 = x;
-    low2 = low1;
+    high1 = x0 - 0.01f;
+    low1 = x0;
     pLow1 = 0;
-    high1 = x - 0.01f;
+    low2 = low1;
     pLow2 = 0;
     high2 = high1;
     pLow3 = 0;
@@ -8993,6 +8993,10 @@ extern "C" void AssignCoverRankReceivers(void) {
     pSlot4 = 0;
     while (*pp) {
         x = AssignGetFormationPos(*pp).mX;
+        // FAKEMATCH: cur is read only by the high-2 and high-3 arms (the other arms read *pp
+        // again), which gives the target's one lwz r0,0(r31) after the call that those two
+        // arms copy (mr r30,r0 / mr r29,r0) while the high-1 and low arms reload.
+        PlyrInfo_t *cur = *pp;
 
         if (x > high1) {
             if (high1 > high2) {
@@ -9010,10 +9014,10 @@ extern "C" void AssignCoverRankReceivers(void) {
                 high3 = high2;
                 pHigh3 = pHigh2;
             }
-            pHigh2 = *pp;
+            pHigh2 = cur;
             high2 = x;
         } else if (x > high3) {
-            pHigh3 = *pp;
+            pHigh3 = cur;
             high3 = x;
         }
         if (x < low1) {
@@ -9048,7 +9052,13 @@ extern "C" void AssignCoverRankReceivers(void) {
     pRecord->mUnknown24[5] = _AssignGetPlayerIndex(pLow3);
     pRecord->mUnknown24[6] = _AssignGetPlayerIndex(pLow2);
     pRecord->mUnknown24[7] = _AssignGetPlayerIndex(pLow1);
-    pRecord->mUnknown5 = 1;
+    // FAKEMATCH: two do { } while (0) levels around the last pRecord store raise pRecord's
+    // loop-weighted reference count, which gives the target's callee-saved register order.
+    do {
+        do {
+            pRecord->mUnknown5 = 1;
+        } while (0);
+    } while (0);
 }
 
 extern "C" PlyrInfo_t *AssignFindDefenderOnReceiver(PlyrInfo_t *pTarget, PlyrInfo_t *pOther) {
