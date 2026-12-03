@@ -754,10 +754,10 @@ int _LZHDecodeInput(void)
 int _LZHDecodeInputFull(void)
 {
     short wr = _LZH_ByteBufferEnd;
-    short next;
-    short rd = _LZH_ByteBufferBegin;
     unsigned char flag = _LZH_pInBlock->mUnknown18;
+    short rd = _LZH_ByteBufferBegin;
     short bitCount = _LZH_BitBufferSize;
+    short next;
     unsigned int bitBuf = _LZH_BitBuffer;
     int avail = _LZH_InRemaining;
     unsigned char *pIn = _LZH_pInData;
@@ -811,16 +811,20 @@ int _LZHDecodeInputFull(void)
         }
         else
         {
-            n = _LZH_LLCodeExtra[code];
-            if (n > 0)
-            {
-                RING_GETBITS(length, n);
-                length += _LZH_LLCodeBase[code];
-            }
-            else
-            {
-                length = 227;
-            }
+            // FAKEMATCH: (holdout draft) do { } while (0) around the length-extra decode; it runs once and only raises
+            // the loop-depth weight of its pseudos for global-alloc (evidence.tsv _LZHDecodeInputFull holdout draft row)
+            do {
+                n = _LZH_LLCodeExtra[code];
+                if (n > 0)
+                {
+                    RING_GETBITS(length, n);
+                    length += _LZH_LLCodeBase[code];
+                }
+                else
+                {
+                    length = 227;
+                }
+            } while (0);
         }
         distance = 0;
         do
@@ -1050,6 +1054,14 @@ int _LZHMemDecodeInput(void)
             if (index > 0)
             {
                 GETBITS(length, index);
+                // FAKEMATCH: (holdout draft) never-read test of code (index is rewritten before its next read) and two
+                // do { } while (0) around the distance add: they only change global-alloc weights (evidence.tsv
+                // _LZHMemDecodeInput holdout draft row)
+                do {
+                    if (code < 0) {
+                        index = 0;
+                    }
+                } while (0);
                 length += _LZH_LLCodeBase[code];
             }
             else
@@ -1072,7 +1084,11 @@ int _LZHMemDecodeInput(void)
         {
             index = _LZH_PCodeExtra[code];
             GETBITS(distance, index);
-            distance += _LZH_PCodeBase[code];
+            do {
+                do {
+                    distance += _LZH_PCodeBase[code];
+                } while (0);
+            } while (0);
         }
         remaining -= length;
         pSrc = pOut - distance;

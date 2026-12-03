@@ -139,12 +139,12 @@ void GlowRender(Glow_t *p)
     Vec3_t corners[4];
     Vec3_t facing;
     float angle = 1.0f;
+    float size = 0.0f;
     Vec3_t axis = {0.0f, 0.0f, -1.0f};
     Vec3_t position;
     Mtx44 projection;
-    float screen[2], center[2];
-    float size = 0.0f;
     GXGetProjectionv(saved);
+    float screen[2], center[2];
     float visibility = GlowProject(projected, &p->mUnknown18);
     screen[0] = projected[0];
     screen[1] = projected[1];
