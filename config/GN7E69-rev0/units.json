@@ -14484,7 +14484,12 @@
     {
       "source": "src/game/MemCardUtil.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80191804-0x80191948 (src/game/MemCardUtil.cpp) and its data and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x80191804-0x80191948 (src/game/MemCardUtil.cpp) and its data, linker and source-form rows.",
+      "link_roots": {
+        "symbols": ["MemCardUtilHandleEvent", "MemCardUtilInit", "MemCardUtilShutdown", "MemCardUtilGetSaveType", "MemCardUtilFormatBlocks"],
+        "discarded": ["_MemCardUtilFormatDevice__FiPCcPc", "_MemCardUtilDeleteText__FiiPCcPcN43", "_MemCardUtilFormatText__FiiPcN22", "_MemCardUtilLoadText__FiiPcT2", "_MemCardUtilRenameText__FiiPcT2", "_MemCardUtilSaveText__FiiPcT2", "_MemCardUtilStatusText__FiiPcT2"],
+        "evidence": "evidence.tsv linker row 0x802AB8E4-0x802ABD6C: the plain-text memory card message builders no GameCube code calls; SN's linker discarded them and only their literals remain at the start of this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -14495,7 +14500,7 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802ABD6C",
+          "start": "0x802AB8E4",
           "end": "0x802ABD94"
         }
       ]
