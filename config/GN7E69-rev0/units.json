@@ -9386,12 +9386,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8014FFC4",
-          "end": "0x801502B4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8015034C",
           "end": "0x80150AC4"
         },
         {
@@ -9485,10 +9479,6 @@
           {
             "function": "MiniGameCrushCarrierGetUserRank",
             "evidence": "evidence.tsv source-form 0x8014FF34-0x8014FFC4"
-          },
-          {
-            "function": "MiniGameJumpBallEndRound",
-            "evidence": "evidence.tsv source-form 0x801502B4-0x8015034C"
           },
           {
             "function": "OnUpdate__27MiniGameJumpBallDuringPlayCf",

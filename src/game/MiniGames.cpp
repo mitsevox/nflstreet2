@@ -4192,15 +4192,19 @@ void MiniGameJumpBallRulesC::AwardWin(int value)
 extern "C" void MiniGameJumpBallEndRound(void *p)
 {
     for (unsigned int i = 0; i <= 3; i++) {
-        JumpBallScoreEntry_t *pEntry = &MiniGameJumpBallGetTable()->mEntries[i];
+        JumpBallScoreTable_t *pTable = MiniGameJumpBallGetTable();
+        // FAKEMATCH: the entry address is built in pEntry in two steps (byte offset, then the table); reusing the
+        // user variable keeps loop.c from strength-reducing i * 20, so the target's per-pass mulli stays
+        JumpBallScoreEntry_t *pEntry = (JumpBallScoreEntry_t *)(i * sizeof(JumpBallScoreEntry_t));
+        pEntry = (JumpBallScoreEntry_t *)((unsigned int)pEntry + (unsigned int)pTable->mEntries);
         unsigned int score = pEntry->mUnknown10 + pEntry->mUnknown8 * 2;
         if (score > pEntry->mUnknown4) {
             pEntry->mUnknown4 = score;
         }
         pEntry->mUnknown14 += pEntry->mUnknown8;
         pEntry->mUnknown16 += pEntry->mUnknown10;
-        pEntry->mUnknown10 = 0;
         pEntry->mUnknown8 = 0;
+        pEntry->mUnknown10 = 0;
     }
     MiniGameJumpBallGetTable()->mUnknown125 = 1;
 }
@@ -5075,10 +5079,10 @@ void MiniGameJumpBallC::UpdateRecords()
         }
         QueryResult result;
         QueryCursor cursor;
-        unsigned int score = 0;
-        int key = 0;
         cursor.mUnknown0 = 0;
         cursor.mUnknown4 = 0;
+        unsigned int score = 0;
+        int key = 0;
         cursor.mUnknown8 = -1;
         cursor.mUnknown12 = 0;
         TDbCompilePerformOp(&result, "use 'EVAS' declare \x8a fastcursor for select 'SJSH' into \x85 and 'KPSH' into \x82 from 'BJSH' order by 'SJSH' asc and 'KPSH' asc\n",
@@ -5086,8 +5090,13 @@ void MiniGameJumpBallC::UpdateRecords()
         cursor.mUnknown4 = 0;
         TDbCompilePerformOp(0, "fetch from \212\n", &cursor);
         if (cursor.mUnknown0) {
+            // FAKEMATCH (holdout draft): compiled-out assert; with the one below it ends the cse path into this
+            // block, so the zero, &cursor and &info are set once ahead of the tests and loop.c hoists them
+            do { } while (0);
             TDbSQLDestroyCursor(&cursor);
         }
+        // FAKEMATCH (holdout draft): compiled-out assert (see above)
+        do { } while (0);
         MiniGameSlotInfo_t info;
         MiniGameJumpBallGetEntryInfo(this, i, &info);
         if (score < (unsigned int)info.mUnknown8) {
