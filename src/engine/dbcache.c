@@ -807,6 +807,7 @@ void DbCacheUpdateHandler(int ready, unsigned short id, unsigned char *pDone)
     unsigned short i;
     unsigned short j;
     unsigned short k;
+    int *pStart;
 
     if (ready == 0) {
         if (pDone != 0) {
@@ -818,6 +819,7 @@ void DbCacheUpdateHandler(int ready, unsigned short id, unsigned char *pDone)
         return;
     }
     pCache = DbCacheFindById(id);
+    pStart = pCache->mUnknown40;
     for (i = 0; pCache->mUnknown48[i].mId != -1; i++) {
         for (j = 0; j <= 1; j++) {
             if (_DbCache_aCachedCols[j].mCol == pCache->mUnknown48[i].mId) {
@@ -826,18 +828,21 @@ void DbCacheUpdateHandler(int ready, unsigned short id, unsigned char *pDone)
         }
         if ((unsigned int)pCache->mUnknown48[i].mUnknown0 < (unsigned int)_DbCache_aCachedCols[j].mUnknown12) {
             for (;;) {
-                for (k = pCache->mUnknown40[j]; pCache->mpUnknown20[j][k] != _DbCache_aCachedCols[j].mFill; k++) {
+                for (k = pStart[j]; pCache->mpUnknown20[j][k] != _DbCache_aCachedCols[j].mFill; k++) {
                     if (pCache->mpUnknown12[j][k] == pCache->mUnknown8
                         && pCache->mpUnknown20[j][k] == pCache->mUnknown48[i].mUnknown0) {
                         break;
                     }
                 }
-                if (pCache->mpUnknown20[j][k] != _DbCache_aCachedCols[j].mFill || pCache->mUnknown40[j] == 0) {
+                if (pCache->mpUnknown20[j][k] != _DbCache_aCachedCols[j].mFill || pStart[j] == 0) {
                     break;
                 }
-                pCache->mUnknown40[j] = 0;
+                // FAKEMATCH: (holdout draft) empty do-while barriers here and after the store of k only change sched1/allocation
+                do { } while (0);
+                pStart[j] = 0;
             }
-            pCache->mUnknown40[j] = k;
+            pStart[j] = k;
+            do { } while (0);
             if (pCache->mpUnknown20[j][k] == _DbCache_aCachedCols[j].mFill) {
                 pCache->mpUnknown20[j][k] = pCache->mUnknown48[i].mUnknown0;
                 pCache->mpUnknown12[j][k] = pCache->mUnknown8;
