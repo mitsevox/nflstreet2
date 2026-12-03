@@ -21966,44 +21966,6 @@
       ]
     },
     {
-      "source": "src/engine/sst.c",
-      "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494. SNDSTRMI_parsedata is the file's holdout (units.json holdouts, HOLDOUT: row); the other 19 functions are exact and linked (SNDSTRMI_create since wave m1).",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8026D200",
-          "end": "0x8026E4C0"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B7910",
-          "end": "0x802B7938"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802FFFFC",
-          "end": "0x80300020"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x803A7648",
-          "end": "0x803A76C8"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SNDSTRMI_parsedata__FP18SndStreamChannel_tP16SndStreamChunk_t",
-          "start": "0x8026D9CC",
-          "end": "0x8026DAE4"
-        }
-      ]
-    },
-    {
       "source": "src/engine/yuvconv.c",
       "profile": "engine_c",
       "evidence": "evidence.tsv provisional unit row 0x801DB900-0x801DC9C8, function and name rows of the six yuvconv functions, the luty/lutcb/lutcr data rows and the engine_c compiler row. YUV_convert_RGBA is exact; yuvtoRGBA32_C, yuvtoRGB32_C and yuvtoA32_C differ only in the scheduling of the first luty lookup (hoisted above the chroma struct copies) and the registers that follow; YUV_convert and YUV_convert_noscale keep more values live in the target (x and y spilled, line address recomputed per pass).",
