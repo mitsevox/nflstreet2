@@ -9052,38 +9052,6 @@
       ]
     },
     {
-      "source": "src/game/PlyrAlignApproach.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional unit row 0x800E2FE4-0x800E3A34, its exact literal extent and HOLDOUT source-form row 0x800E2FE4-0x800E36DC. The approach-command routine is the sole comparison. Its code stays original while the lane routine and full native literal pool link from source.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E2FE4",
-          "end": "0x800E3A34"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x8029DB28",
-          "end": "0x8029DB70"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EAD38",
-          "end": "0x803EAD4C"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "PlyrAlignMoveToTarget",
-          "start": "0x800E2FE4",
-          "end": "0x800E36DC"
-        }
-      ]
-    },
-    {
       "source": "src/game/PlyrObjs.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x8003BA00-0x8003E214 (src/game/PlyrObjs.cpp), projected geometry and resource group rows. The source is linked with holdouts (units.json); the three non-exact functions stay registered here as its partials.",

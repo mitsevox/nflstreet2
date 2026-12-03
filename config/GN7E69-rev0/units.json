@@ -677,10 +677,6 @@
       "address": "0x80089E70",
       "evidence": "evidence.tsv function and name rows for the registered FEPlyrPoseTransitions.cpp holdout; event slot 214 in src/game/GamePhase.cpp points to the original code."
     },
-    "PlyrAlignMoveToTarget": {
-      "address": "0x800E2FE4",
-      "evidence": "evidence.tsv function and name rows for the PlyrAlignApproach.cpp holdout, called by PlyrAlignUpdate in src/game/PlyrTackle.cpp."
-    },
     "_f_bss": {
       "address": "0x803064C0",
       "evidence": "Linker-defined start of .bss: __start forms it with lis/ori at 0x80003134-0x80003164 and passes the span to memset; no object storage claimed."
@@ -2716,13 +2712,13 @@
     },
     {
       "source": "src/game/PlyrAlignApproach.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x800E2FE4-0x800E3A34, its literal rows and documented leading holdout. The exact lane routine, the full native literal pool and the file's five .sdata floats 0x803EAD38-0x803EAD4C link.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x800E2FE4-0x800E3A34 (src/game/PlyrAlignApproach.cpp), its compiler and source-form rows, the exact function rows and the data rows for .rodata 0x8029DB28-0x8029DB70 and .sdata 0x803EAD38-0x803EAD4C; both functions exact and the whole file linked.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x800E36DC",
+          "start": "0x800E2FE4",
           "end": "0x800E3A34"
         },
         {
@@ -2737,16 +2733,7 @@
           "start": "0x803EAD38",
           "end": "0x803EAD4C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlyrAlignMoveToTarget",
-            "evidence": "evidence.tsv source-form 0x800E2FE4-0x800E36DC"
-          }
-        ],
-        "evidence": "merge notes of the pull request linking the exact player alignment lane routine"
-      }
+      ]
     },
     {
       "source": "src/game/PlayerPathHelpers.cpp",

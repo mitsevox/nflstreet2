@@ -1,4 +1,6 @@
-/* Selects approach commands and advances lane movement during player alignment. */
+/* Defender alignment before the snap: walks or turns a player to his alignment spot (approach,
+   shuffle and turn animations, sidestepping a defender found in his lane) and runs the lane
+   approach phases. */
 
 #include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
@@ -67,10 +69,17 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
   if ((!(distance <= 0.65f) && !state->unk_0x24) ||
       (!(distance <= _PlyrAlign_fArriveRangeNear) && state->unk_0x24) || state->unk_0x3) {
     PlayerReleaseJointCtrls(player);
-    int facing = MathArcTan2(delta.mY, delta.mX);
-    if (PlayerActionIsFacingPoint(player, target, distance)) {
-      PlyrAlignStartShuffle(player, state, facing,
-                  fabsf(player->mMotion.mPos.mX - target->mX));
+    int facing;
+    int isFacing;
+    // FAKEMATCH: do-while(0) loop-depth weighting raises facing's register priority
+    do {
+      facing = MathArcTan2(delta.mY, delta.mX);
+      isFacing = PlayerActionIsFacingPoint(player, target, distance);
+    } while (0);
+    if (isFacing) {
+      // FAKEMATCH: do-while(0) loop-depth weighting for the facing, state and target registers
+      do { PlyrAlignStartShuffle(player, state, facing,
+                  fabsf(player->mMotion.mPos.mX - target->mX)); } while (0);
       return;
     }
     if (state->unk_0x3)
@@ -82,7 +91,8 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
       PlyrTurnSetTarget(player, 0xC00000, 2, 0, _PlyrAlign_fTurnRate);
       player->mUnknown512.mUnknown0 = strength;
       player->mUnknown512.mUnknown14 = 1;
-      player->mUnknown512.mUnknown8 = facing;
+      // FAKEMATCH: do-while(0) loop-depth weighting raises facing's register priority
+      do { player->mUnknown512.mUnknown8 = facing; } while (0);
     } else {
       if (!(distance <= 8.0f)) {
         if (!(player->mMotion.mUnknown28 >= 0.006f)) {
@@ -144,9 +154,14 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
       }
     }
   adjust:
-    player->mUnknown512.mUnknown4 = facing;
-    unsigned int count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
-    for (unsigned char i = 0; i < count; ++i) {
+    // FAKEMATCH: do-while(0) puts the store in its own block, so the team call issues first
+    do { player->mUnknown512.mUnknown4 = facing; } while (0);
+    int team = ScrmGetDefenseTeam();
+    unsigned char i = 0;
+    // FAKEMATCH: empty do-while(0) keeps the counter's li between the two team calls
+    do { } while (0);
+    unsigned int count = ScrmGetTeamPlayerCount(team);
+    for (; i < count; ++i) {
       int value;
       if (AssignFindNearestInLane(player, player->mIdBytes[2], &value, 0x155555, 5.0f,
                       facing, 1.0f)) {
@@ -197,7 +212,8 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
       AnimStStartState(player->mpUnknown792, player->mpUnknown796,
                   player->mpUnknown800, 85, 1.0f, player);
     }
-    state->unk_0x1 = 0;
+    // FAKEMATCH: do-while(0) loop-depth weighting raises the state pointer's register priority
+    do { state->unk_0x1 = 0; } while (0);
   }
 }
 void PlyrAlignUpdateLane(PlyrInfo_t *player) {
