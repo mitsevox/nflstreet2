@@ -13188,6 +13188,32 @@
       ]
     },
     {
+      "source": "src/dolphin/gba/GBAJoyBoot.c",
+      "profile": "dolphin_release",
+      "evidence": "evidence.tsv unit row 0x803060D0-0x803060FD (src/dolphin/gba/GBAJoyBoot.c) and its data and name rows: the code-less file of the SDK gba library's JoyBoot, whose functions are not in the executable; its one static D54 remains (#1528 rulings 1 and 3; NASCAR 2005's symbols list GBAJoyBoot.c with D54 alone).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x803060D0",
+          "end": "0x803060FD"
+        }
+      ]
+    },
+    {
+      "source": "src/dolphin/gba/GBAKey.c",
+      "profile": "dolphin_release",
+      "evidence": "evidence.tsv unit row 0x80306100-0x80306480 (src/dolphin/gba/GBAKey.c) and its data and name rows: the code-less file of the SDK gba library's JoyBoot key exchange, whose functions are not in the executable; its static D35 (the DSP microcode) remains (#1528 rulings 1 and 3; NASCAR 2005's symbols list GBAKey.c with D35 and the two literals of its discarded panic call, which stay original bytes).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x80306100",
+          "end": "0x80306480"
+        }
+      ]
+    },
+    {
       "source": "src/dolphin/ax/AXComp.c",
       "profile": "dolphin_release",
       "evidence": "Genuine pinned complete donor initializer source, authenticated Git blob and native compiled data equality. Actual AXCL/AXOut target references support extent; data-only source-file attribution remains provisional. No CPUinstruction/function credit. https://github.com/doldecomp/dolsdk2004 revision 2328b4164b1a98422a2255d83ce9a5a7548990cc path src/ax/AXComp.c blob bc0eb97c877c88f4aa1b998362ef2eb661e8423e.",
