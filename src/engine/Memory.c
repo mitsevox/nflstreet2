@@ -1019,14 +1019,14 @@ static void *_MemAllocInternal(int ident, unsigned int size, int flags, int offs
     return pBlock + 1;
 }
 
-void *MemAllocMem(int size, int a, int b)
+void *MemAllocMem(int size, int flags, int offset)
 {
-    return _MemAllocInternal(0, size, a, b);
+    return _MemAllocInternal(0, size, flags, offset);
 }
 
-void *MemHAllocMem(int a, int size, int ident, int flags)
+void *MemHAllocMem(int ident, int size, int flags, int offset)
 {
-    return _MemAllocInternal(a, size, ident, flags);
+    return _MemAllocInternal(ident, size, flags, offset);
 }
 
 int MemFree(void *pAddr)
