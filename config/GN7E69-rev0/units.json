@@ -27392,19 +27392,13 @@
     },
     {
       "source": "src/engine/saramman.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv saramman.c unit, compiler, state and HOLDOUT source-form rows. Five exact functions (480 bytes) and the native 16-byte state link; SNDARAM_alloc keeps original instructions.",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv saramman.c unit, compiler, state and source-form rows. All six functions exact and linked (the last holdout SNDARAM_alloc exact in wave h8, 2026-12-03, source-form rows) and the native 16-byte state link.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8027981C",
-          "end": "0x80279960"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80279B24",
           "end": "0x80279BC0"
         },
         {
@@ -27419,16 +27413,7 @@
           "start": "0x802C20B0",
           "end": "0x802C217C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SNDARAM_alloc",
-            "evidence": "evidence.tsv source-form 0x80279960-0x80279B24"
-          }
-        ],
-        "evidence": "The gap-search/insertion body remains a measured partial after source-form and RTL investigation; the other five functions and the complete native state link."
-      }
+      ]
     },
     {
       "source": "src/engine/reswrite.c",

@@ -18245,38 +18245,6 @@
       ]
     },
     {
-      "source": "src/engine/saramman.c",
-      "profile": "sound_cxx",
-      "evidence": "evidence.tsv saramman.c unit, state data/types and the SNDARAM_alloc/free HOLDOUT rows. All six bodies are reconstructed; five and the native state link, the SNDARAM_alloc loop remains a registered partial.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8027981C",
-          "end": "0x80279BC0"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x803B53EC",
-          "end": "0x803B53FC"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802C20B0",
-          "end": "0x802C217C"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SNDARAM_alloc",
-          "start": "0x80279960",
-          "end": "0x80279B24"
-        }
-      ]
-    },
-    {
       "source": "src/engine/animtran.c",
       "profile": "engine_c_fastmath",
       "evidence": "evidence.tsv unit row 0x801BE82C-0x801BF090 (src/engine/animtran.c, animtran.c), function rows, data row 0x802AEE68-0x802AEEA8 and compiler row engine_c_fastmath. Comparison only; original bytes stay linked.",
