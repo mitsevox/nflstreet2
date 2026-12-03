@@ -233,7 +233,7 @@ extern "C" int PlyrGetZoneIndex(PlyrInfo_t *p)
 
 extern "C" void PassLaneUpdateReceivers(void)
 {
-    State_8011F4EC *pState = fn_8011F4EC();
+    State_8011F4EC *pState = AssignPlayInfoGetDefCoverData();
 
     if (ScrmIsNotReplay() == 0) {
         PlyrInfo_t *pCarrier = BallGetCurrentHolder();
@@ -279,7 +279,7 @@ extern "C" void PassLaneUpdateReceivers(void)
 extern "C" unsigned char PassLaneGetReceiverRating(State_80039F5C *pState, unsigned char *pA, unsigned char *pB)
 {
     unsigned char result = 2;
-    Block_8011F4EC *pBlock = fn_8011F4EC();
+    Block_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
     unsigned char i;
     int id = pState->mUnknown1;
 
@@ -462,7 +462,7 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
     flight = AssignGetPassSpeed(&passer.mObject, &receiver.mObject, 0.9f, &passTicks);
     pos = receiver.mObject.mMotion.mPos;
     velocity = *(Vec3_t *)&receiver.mObject.mMotion.mUnknown40;
-    fn_80103F80(BallGetCurrent(), pos, velocity, receiver.mObject.mMotion.mUnknown28, receiver.mObject.mMotion.mUnknown32,
+    AssignPassGetCatchPoint(BallGetCurrent(), pos, velocity, receiver.mObject.mMotion.mUnknown28, receiver.mObject.mMotion.mUnknown32,
                 flight, &landing, &receiver.mObject);
     Vec2Sub(&span, &pReceiver->mMotion.mPos, &pPasser->mMotion.mPos);
     distance = Vec2Magnitude(&span);
@@ -476,7 +476,7 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
 
 extern "C" void PassLaneResetReceivers(void)
 {
-    Block_8011F4EC *pBlock = fn_8011F4EC();
+    Block_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
     unsigned char i;
 
     pBlock->mUnknown1C4 = 0;
