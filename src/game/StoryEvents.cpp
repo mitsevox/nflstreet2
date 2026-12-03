@@ -415,26 +415,28 @@ int StoryEventsCreateAwayTeam(int *pTeam, int *pCopy)
 {
     int ids[21];
     int list[14];
-    unsigned int count;
-    int full;
+    // FAKEMATCH: count and full kept as one two-word local (99.01%); the target still copies the count zero into full (mr) and allocates other registers
+    struct {
+        unsigned int count;
+        int full;
+    } mode = {0, 0};
     int team;
     int etnr;
 
-    full = count = 0;
     if (_StoryEvents_pEvent->mItes == 1 && MiniGameIsEnabled()) {
         switch (MiniGameGetType()) {
         case 1:
-            full = 1;
+            mode.full = 1;
         case 0:
         case 3:
-            count = 3;
+            mode.count = 3;
             break;
         case 4:
-            count = 4;
+            mode.count = 4;
             break;
         case 5:
         default:
-            count = 7;
+            mode.count = 7;
             break;
         }
     }
@@ -445,7 +447,7 @@ int StoryEventsCreateAwayTeam(int *pTeam, int *pCopy)
     }
     *pTeam = TeamDbCreate(6, etnr, name);
     team = TeamDbCreate(6, etnr, name);
-    if (full) {
+    if (mode.full) {
         int counts[7] = {0};
         counts[0] = 7;
         TeamDbCreatePlayers(*pTeam, _StoryEvents_aCreatePositions, counts, 7, ids, 21);
@@ -461,8 +463,8 @@ int StoryEventsCreateAwayTeam(int *pTeam, int *pCopy)
     DepthChartAutoFill(0, list, 4);
     TeamDbLoadSideWithCopies(team, list, 0, 7);
     TeamDbSetPlayersTgti(team);
-    if (pCopy && count) {
-        for (unsigned int i = 0; i < count; i++) {
+    if (pCopy && mode.count) {
+        for (unsigned int i = 0; i < mode.count; i++) {
             pCopy[i] = list[i];
         }
     }
