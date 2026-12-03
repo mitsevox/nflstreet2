@@ -3306,7 +3306,7 @@ void SpchIGSetDownedCarrier(int value);
 }
 
 extern "C" {
-extern char lbl_802EC880[];
+extern char gLivePlayConEntries[];
 }
 
 extern float gFrameTimeScale;

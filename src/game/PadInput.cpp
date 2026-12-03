@@ -7,9 +7,9 @@
 struct PerDeviceData_t;
 
 extern "C" {
-extern char lbl_802EC198[];
-extern char lbl_802EC264[];
-extern char lbl_802EC330[];
+extern char gPadInputRemapStandard[];
+extern char gPadInputRemapType2[];
+extern char gDefaultConEntries[];
 
 int ConSetChannelInfo(int a, int b, void *p);
 int ConGetChannelInfo(int a, int b);
@@ -25,8 +25,8 @@ float RemapCheckEntry(int a, int b, char *p);
 int SyncTimeGetGameTime(void);
 }
 
-static char *_PadInput_apRemapStandard[4] = {lbl_802EC198, lbl_802EC198, lbl_802EC198, lbl_802EC198};
-static char *_PadInput_apRemapType2[4] = {lbl_802EC264, lbl_802EC264, lbl_802EC264, lbl_802EC264};
+static char *_PadInput_apRemapStandard[4] = {gPadInputRemapStandard, gPadInputRemapStandard, gPadInputRemapStandard, gPadInputRemapStandard};
+static char *_PadInput_apRemapType2[4] = {gPadInputRemapType2, gPadInputRemapType2, gPadInputRemapType2, gPadInputRemapType2};
 static unsigned char _PadInput_abResetSlot[10];
 static char *_PadInput_pDeviceData = 0;
 static int (*_PadInput_pAxisCallback)();
@@ -172,7 +172,7 @@ void PadInputSetupRemap(int slot, int index)
 
 void PadInputSetDefaultHandler(void)
 {
-    ConSetChannelInfo(-1, 3, lbl_802EC330);
+    ConSetChannelInfo(-1, 3, gDefaultConEntries);
 }
 
 void PadInputSaveHandlers(void **pHandlers)
