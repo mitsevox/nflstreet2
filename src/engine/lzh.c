@@ -351,22 +351,23 @@ int _LZHEncodeInput(void)
     unsigned short scan;
     while (_LZH_CodeBufferSize <= 0x3FFF) {
         while (_LZH_WindowBufferSize <= 228) {
-            if (_LZH_InRemaining == 0) {
+            if (_LZH_InRemaining != 0) {
+                _LZH_pHashValue[_LZH_WindowEnd] = 16381;
+                _LZH_InRemaining--;
+                _LZH_pWindow[_LZH_WindowEnd++] = *_LZH_pInData++;
+                _LZH_WindowEnd &= 0x7FFF;
+                _LZH_WindowBufferSize++;
+            } else {
                 if (_LZH_pInBlock->mUnknown18 == 0) {
                     _LZHUpdateChecksum(&_LZH_Checksum, _LZH_pInBlock->mUnknown00, _LZH_pInBlock->mUnknown04);
                     _LZH_pInBlock->mUnknown08 = _LZH_pInBlock->mUnknown04;
                     return 1;
                 }
+                if (_LZH_WindowBufferSize == 0) {
+                    goto done;
+                }
                 break;
             }
-            _LZH_pHashValue[_LZH_WindowEnd] = 16381;
-            _LZH_InRemaining--;
-            _LZH_pWindow[_LZH_WindowEnd++] = *_LZH_pInData++;
-            _LZH_WindowBufferSize++;
-            _LZH_WindowEnd &= 0x7FFF;
-        }
-        if (_LZH_WindowBufferSize == 0) {
-            break;
         }
         pos = _LZH_WindowBuffer;
         a = _LZH_pWindow[pos];
@@ -402,8 +403,8 @@ int _LZHEncodeInput(void)
         if (best > 3 || (best == 3 && bestPos <= 4096)) {
             _LZH_pLLCodeBuffer[_LZH_CodeBufferSize] = best;
             _LZH_pPCodeBuffer[_LZH_CodeBufferSize++] = bestPos;
-            next = pos;
-            _LZH_WindowBuffer = (pos + best) & 0x7FFF;
+            next = _LZH_WindowBuffer;
+            _LZH_WindowBuffer = (_LZH_WindowBuffer + best) & 0x7FFF;
             do {
                 _LZH_pHashValue[next] = hash;
                 _LZH_pHashLink[next] = _LZH_pHashTable[hash];
@@ -429,6 +430,7 @@ int _LZHEncodeInput(void)
             _LZH_WindowBufferSize--;
         }
     }
+done:
     if (_LZH_InRemaining == 0 && _LZH_WindowBufferSize == 0 && _LZH_pInBlock->mUnknown18 != 0) {
         _LZHUpdateChecksum(&_LZH_Checksum, _LZH_pInBlock->mUnknown00, _LZH_pInBlock->mUnknown04);
     }
