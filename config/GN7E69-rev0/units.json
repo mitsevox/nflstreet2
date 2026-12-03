@@ -29316,6 +29316,25 @@
           "end": "0x802AB364"
         }
       ]
+    },
+    {
+      "source": "src/game/PlayerRenderDefaults.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional PlayerRenderDefaults.cpp data-only unit and initialized-data schema rows. Whole native .rodata 228 bytes and .data 380 bytes occupy complete previously unassigned slots between linked neighboring files under the standing data-only slot rule; original filename, nominal types, object grouping and linkage are inferred, not recovered. No retained code or BSS is attributed to this file.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AE658",
+          "end": "0x802AE73C"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F37D0",
+          "end": "0x802F394C"
+        }
+      ]
     }
   ]
 }
