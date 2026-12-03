@@ -6594,8 +6594,8 @@ extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
                 p->mUnknown512.mUnknown15 = result;
                 direction = PlyrMoveToSpotGetAvoidHeading(p, pRecord);
                 p->mUnknown512.mUnknown14 = result;
-                p->mUnknown512.mUnknown4 = direction;
                 p->mUnknown512.mUnknown8 = direction;
+                p->mUnknown512.mUnknown4 = direction;
                 p->mUnknown512.mUnknown0 = pRecord->mUnknown12;
                 memset(&message, 0, sizeof(message));
                 if (ScrmTestPlayFlag(13) == 0 && BallStateGet(BallGetCurrent(), 0) != 4
@@ -6643,12 +6643,12 @@ extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
                     && MathAngleDiff(p->mMotion.mUnknown32, pRecord->mUnknown20) > 0x400000) {
                     p->mUnknown512.mUnknown14 = 1;
                     p->mUnknown512.mUnknown8 = pRecord->mUnknown20;
-                    p->mUnknown512.mUnknown0 = 0.0f;
                     p->mUnknown512.mUnknown4 = pRecord->mUnknown20;
+                    p->mUnknown512.mUnknown0 = 0.0f;
                 } else {
-                    p->mUnknown512.mUnknown4 = direction;
-                    p->mUnknown512.mUnknown14 = 1;
                     p->mUnknown512.mUnknown8 = direction;
+                    p->mUnknown512.mUnknown14 = 1;
+                    p->mUnknown512.mUnknown4 = direction;
                     p->mUnknown512.mUnknown0 = pRecord->mUnknown12;
                 }
             }
@@ -8511,6 +8511,7 @@ extern "C" void AssignCoverInitSlots(void) {
     int team;
     int mode;
     int swapped;
+    unsigned char *pDst;
 
     pRecord->mUnknown0 = 1;
     pRecord->mUnknown2 = 150;
@@ -8523,6 +8524,7 @@ extern "C" void AssignCoverInitSlots(void) {
             pRecord->mUnknown8[i] = PlayAlignGetKeyPlayer();
         }
     }
+    pDst = pRecord->mUnknown12;
     do {
         swapped = 0;
         for (i = 0; i <= 1; i++) {
@@ -8541,7 +8543,13 @@ extern "C" void AssignCoverInitSlots(void) {
         }
     } while (swapped == 1);
     for (i = 0; i <= 2; i++) {
-        pRecord->mUnknown12[i] = pRecord->mUnknown8[i];
+        unsigned char *pOut;
+
+        // FAKEMATCH: the do-while (0) around the pointer copy lets loop.c hoist it as the target's mr r3,r25; logic unchanged.
+        do {
+            pOut = pDst;
+        } while (0);
+        pOut[i] = pRecord->mUnknown8[i];
     }
 }
 
@@ -8678,7 +8686,6 @@ extern "C" void AssignCoverTickReassign(void) {
         if (pRecord->mUnknown0 & 0x8000) {
             unsigned int n;
             int swapped;
-            int total;
 
             ScrmGetDefenseTeam();
             team = ScrmGetOffenseTeam();
@@ -8737,8 +8744,8 @@ extern "C" void AssignCoverTickReassign(void) {
                     }
                 }
             } while (swapped == 1);
-            total = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
-            for (i = 0; i < total; i++) {
+            n = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
+            for (i = 0; i < (int)n; i++) {
                 PlyrInfo_t *p = PlyrGet(ScrmGetDefenseTeam(), i);
                 unsigned short route = PlyrStateQueueFind(0, p->mpState, 0x16, 0xFFFF);
 
@@ -8758,7 +8765,10 @@ extern "C" void AssignCoverTickReassign(void) {
                     if (ahead < behind || (ahead <= behind && p->mMotion.mPos.mX > ScrmGetBallSpot().mX)) {
                         slot = ahead;
                     } else {
-                        slot = count - behind - 1;
+                        // FAKEMATCH: the do-while (0) wrapper (a macro-style block) weights count's use for global-alloc priority; logic unchanged.
+                        do {
+                            slot = count - behind - 1;
+                        } while (0);
                     }
                     for (j = 0; j < 3; j++) {
                         if (pRecord->mUnknown8[j] == order[slot]) {
@@ -8768,7 +8778,9 @@ extern "C" void AssignCoverTickReassign(void) {
                     }
                     pRecord->mUnknown32[(p->mId >> 16) & 0xFF] = slot;
                     if (route == 0) {
-                        PlyrRefSetPlayer(PlyrGet(team, pRecord->mUnknown8[slot - 1]), &p->mUnknown336);
+                        int *pRef = &p->mUnknown336;
+
+                        PlyrRefSetPlayer(PlyrGet(team, pRecord->mUnknown8[slot - 1]), pRef);
                     }
                 }
             }
@@ -9314,16 +9326,17 @@ extern "C" int PlyrShiftSteer(PlyrInfo_t *p, PlyrShiftState_t *pBlock) {
         direction += offset;
         facing = direction;
         if (pBlock->mUnknown36) {
-            facing = pBlock->mUnknown24 + offset;
+            facing = pBlock->mUnknown24;
+            facing += offset;
         }
         if (pBlock->mUnknown39 && delta.mY > 0.0f) {
             direction = facing = PlyrShiftGetFacing(p, pBlock);
             speed = 1.0f;
         }
         p->mUnknown512.mUnknown0 = speed;
-        p->mUnknown512.mUnknown14 = 3;
         p->mUnknown512.mUnknown4 = direction;
         p->mUnknown512.mUnknown8 = facing;
+        p->mUnknown512.mUnknown14 = 3;
         return 0;
     }
     if (pBlock->mUnknown32 == 1) {
@@ -11056,6 +11069,7 @@ void AssignPassGetErrorRadius(PlyrInfo_t *p,float *out,float *maximum,float a,fl
 extern "C" {
 void AssignPassApplyError(PlyrInfo_t *p, float, Vec3_t *point, FieldPoint_t *offset, float factor, float skill)
 {
+    float length = 0.0f;
     float error = 0.0f;
     float amount = 0.0f;
     float maximum = 0.0f;
@@ -11064,7 +11078,6 @@ void AssignPassApplyError(PlyrInfo_t *p, float, Vec3_t *point, FieldPoint_t *off
     FieldPoint_t unused;
     FieldPoint_t final;
     float distance;
-    float length;
     float ratio;
 
     if (GamebreakerGetPassFlag(p->mIdBytes[2]) == 2) {
@@ -11072,7 +11085,9 @@ void AssignPassApplyError(PlyrInfo_t *p, float, Vec3_t *point, FieldPoint_t *off
     }
     Vec3Sub(&delta, point, &p->mMotion.mPos);
     distance = Vec2Magnitude(&delta);
-    length = factor * (_Assign_fPassRangeMax - _Assign_fPassRangeMin) + _Assign_fPassRangeMin;
+    length = _Assign_fPassRangeMax;
+    length -= _Assign_fPassRangeMin;
+    length = factor * length + _Assign_fPassRangeMin;
     ratio = distance / length;
     length *= (float)SyncRandGetRange(0, 7) * 0.01f + 1.0f;
     if (ratio > 0.9f) {
@@ -12338,7 +12353,6 @@ extern "C" void AssignPassGetCatchPoint(Ball_t *pBall, Vec3_t pos, Vec3_t veloci
     float runSpeed;
     float distance;
     float closing;
-    float time;
     float reach;
     float slack;
     float burst;
@@ -12353,9 +12367,7 @@ extern "C" void AssignPassGetCatchPoint(Ball_t *pBall, Vec3_t pos, Vec3_t veloci
         return;
     }
     running = speed > PlyrMoveGetRatedSpeed(p, 0.14f, 1.0f) && angle <= 0x7FFFFF;
-    if (speed > SurfaceScaleAverageSpeed(gPlyrMoveFwdSpeed)) {
-        speed = SurfaceScaleAverageSpeed(gPlyrMoveFwdSpeed);
-    }
+    speed = speed > SurfaceScaleAverageSpeed(gPlyrMoveFwdSpeed) ? SurfaceScaleAverageSpeed(gPlyrMoveFwdSpeed) : speed;
     BallGetPosition(pBall, &ball);
     runSpeed = speed;
     Vec3Sub(&ball, &ball, &pos);
@@ -12373,14 +12385,17 @@ extern "C" void AssignPassGetCatchPoint(Ball_t *pBall, Vec3_t pos, Vec3_t veloci
     turn = MathAngleDiff(angle, MathArcTan2(ball.mY, ball.mX));
     if (turn > 0x400000) {
         turn = MathAngleDiff(0x800000, turn);
-        closing = ballSpeed * MathCos(MathArcSin(runSpeed * MathSin(turn) / ballSpeed)) - runSpeed * MathCos(turn);
+        closing = MathCos(MathArcSin(runSpeed * MathSin(turn) / ballSpeed));
+        closing = ballSpeed * closing - runSpeed * MathCos(turn);
     } else {
-        closing = ballSpeed * MathCos(MathArcSin(runSpeed * MathSin(turn) / ballSpeed)) + runSpeed * MathCos(turn);
+        closing = MathCos(MathArcSin(runSpeed * MathSin(turn) / ballSpeed));
+        closing = ballSpeed * closing + runSpeed * MathCos(turn);
     }
-    time = distance / closing / gFrameTimeScale;
+    ballSpeed = distance / closing;
+    ballSpeed /= gFrameTimeScale;
     pOut->mX = pos.mX;
     pOut->mY = pos.mY;
-    Vec2ScaleAcc(pOut, &velocity, time);
+    Vec2ScaleAcc(pOut, &velocity, ballSpeed);
     pOut->mZ = 1.3f;
     Vec2Sub(&delta, pOut, &p->mMotion.mPos);
     distance = Vec2Magnitude(&delta);
@@ -12389,7 +12404,7 @@ extern "C" void AssignPassGetCatchPoint(Ball_t *pBall, Vec3_t pos, Vec3_t veloci
     if (slack < 0.0f) {
         slack = 0.0f;
     }
-    reach = (slack * burst + PlyrMoveGetRatedSpeed(p, 0.72f, 1.0f) * time) * 0.75f;
+    reach = (slack * burst + PlyrMoveGetRatedSpeed(p, 0.72f, 1.0f) * ballSpeed) * 0.75f;
     if (reach < distance) {
         float short_ = distance - reach;
 

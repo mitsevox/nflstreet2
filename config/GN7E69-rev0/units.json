@@ -14183,24 +14183,18 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FAD10",
-          "end": "0x800FAD2C"
+          "end": "0x800FAECC"
         },
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x800FB768",
+          "start": "0x800FB314",
           "end": "0x800FBB70"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800FBF74",
-          "end": "0x800FC7A0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FCA78",
           "end": "0x800FCE58"
         },
         {
@@ -14219,12 +14213,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FEDBC",
-          "end": "0x80100BF8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80100EA0",
           "end": "0x80101CB4"
         },
         {
@@ -14357,24 +14345,12 @@
             "evidence": "evidence.tsv source-form 0x800FA300-0x800FAD10"
           },
           {
-            "function": "AssignCoverInitSlots",
-            "evidence": "evidence.tsv source-form 0x800FAD2C-0x800FAECC"
-          },
-          {
             "function": "AssignCoverAssignSlots",
             "evidence": "evidence.tsv source-form 0x800FAECC-0x800FB314"
           },
           {
-            "function": "AssignCoverTickReassign",
-            "evidence": "evidence.tsv source-form 0x800FB314-0x800FB768"
-          },
-          {
             "function": "AssignCoverRankReceivers",
             "evidence": "evidence.tsv source-form 0x800FBB70-0x800FBF74"
-          },
-          {
-            "function": "PlyrShiftSteer",
-            "evidence": "evidence.tsv source-form 0x800FC7A0-0x800FCA78"
           },
           {
             "function": "PlyrShiftGetFacing",
@@ -14387,10 +14363,6 @@
           {
             "function": "AssignAvoidSteer",
             "evidence": "evidence.tsv source-form 0x800FEB60-0x800FEDBC"
-          },
-          {
-            "function": "AssignPassApplyError",
-            "evidence": "evidence.tsv source-form 0x80100BF8-0x80100EA0"
           },
           {
             "function": "PlyrBallReleaseEnter",
@@ -14437,7 +14409,7 @@
             "evidence": "evidence.tsv source-form 0x80121918-0x80121BE8"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/Assign.cpp: the 26 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/Assign.cpp: the 22 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
