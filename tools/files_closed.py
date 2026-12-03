@@ -74,8 +74,11 @@ def used_placeholders(path):
     A file that defines only descriptive names can still be written in terms of a placeholder type,
     label or function from another file or header; it is not closed while it does (the done rule:
     every function, label and type in it is named)."""
+    source = ROOT / path
+    if not source.is_file():
+        return []
     lines, depth = [], 0
-    for line in (ROOT / path).read_text(errors='replace').splitlines():
+    for line in source.read_text(errors='replace').splitlines():
         if depth:
             match = CONDITIONAL.match(line.strip())
             if match:
