@@ -4404,7 +4404,7 @@
     {
       "source": "src/engine/dbsrpt.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x8022C0E0-0x8022C894 (src/engine/dbsrpt.c), its function, name and data rows and the engine_c compiler row of the range it was split from (src/engine/cu_802297D8.c); every function exact (its former holdout DbFindUnusedTeamIds 0x8022C628 matched in lane 7), complete .text linked. The file's .rodata 0x802B3610-0x802B45F0 (its query strings, including those of functions the linker removed, and the constant pool of one of them), .sdata 0x803EC030-0x803EC03C and .bss 0x803A2390-0x803A23E8 link from this file.",
+      "evidence": "evidence.tsv provisional unit row 0x8022C0E0-0x8022C894 (src/engine/dbsrpt.c), its function, name and data rows and the engine_c compiler row of the range it was split from (src/engine/cu_802297D8.c); every function exact (its former holdout DbFindUnusedTeamIds 0x8022C628 matched in lane 7), complete .text linked. The file's .rodata 0x802B3610-0x802B45F0 (its query strings, including those of functions the linker removed, and the constant pool of one of them), .data 0x802FA630-0x802FA8B0 (the rating weights of a removed function), .sdata 0x803EC030-0x803EC03C and .bss 0x803A2390-0x803A23E8 link from this file.",
       "link_roots": {
         "symbols": [
           "DbSrptDeleteCursorTeams",
@@ -4433,6 +4433,12 @@
           "placement": ".data3",
           "start": "0x802B3610",
           "end": "0x802B45F0"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802FA630",
+          "end": "0x802FA8B0"
         },
         {
           "section": ".sdata",
@@ -28232,7 +28238,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x802FA8C0",
-          "end": "0x802FB270"
+          "end": "0x802FB300"
         },
         {
           "section": ".sdata",
