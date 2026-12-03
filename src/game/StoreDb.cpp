@@ -83,6 +83,16 @@ static inline unsigned long long MakeColumnKey(unsigned int table, unsigned int 
     return ((unsigned long long)table << 32) | column;
 }
 
+static inline void _StoreFilterSetCompare(DbFilter *pFilter, int op, int kind, unsigned int table, unsigned int column,
+                                          int valueKind, int value)
+{
+    pFilter->mUnknown32 = op;
+    pFilter->mUnknown0.mKind = kind;
+    pFilter->mUnknown0.mValue.mLong = ((long long)table << 32) | column;
+    pFilter->mUnknown16.mKind = valueKind;
+    pFilter->mUnknown16.mValue.mInt = value;
+}
+
 extern "C" {
 
 void StoreTeamAddPlayer(int team)
@@ -205,13 +215,10 @@ int StoreCountItems(int index)
     DbFilter both;
     DbFilter categoryFilter;
     unsigned short count;
-    // FAKEMATCH: the price filter is set up through an alias taken before the call; it only steers the base register
-    DbFilter *pPrice = &priceFilter;
     const StoreCategory_t *pDescriptor = StoreGetCategory(index);
     int result = 0;
-    pPrice->SetOperands(6, MakeColumnKey(pDescriptor->mTable, pDescriptor->mPriceColumn), 2, 0);
-    pPrice->mUnknown32 = 0x10004;
-    DbFilter *pFilter = pPrice;
+    _StoreFilterSetCompare(&priceFilter, 0x10004, 6, pDescriptor->mTable, pDescriptor->mPriceColumn, 2, 0);
+    DbFilter *pFilter = &priceFilter;
     if (pDescriptor->mTable == 0x52414547) {
         pFilter = &both;
         both.Set(11, &priceFilter, &categoryFilter);
