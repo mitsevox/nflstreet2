@@ -354,12 +354,11 @@ extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, Item_80097440 *pItem, Vec2_t 
 extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall, float *pScale, int *pTurn)
 {
     float ratio = 0.0f;
-    float one = 1.0f;
     float speed;
+    float skill = 1.0f;
     unsigned int low = 222;
     unsigned int high = 445;
     unsigned int rating = p->mRatings[3] + p->mRatings[0] / 2 + p->mRatings[3] / 4;
-    float skill;
     Item_80097440 *pItem;
     Vec3_t ballPos;
     Vec3_t startPos;
@@ -379,7 +378,7 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
     if (rating < low) {
         rating = low;
     }
-    speed = one;
+    speed = skill;
     skill = (speed - (float)(rating - low) / (float)(high - low)) * 0.65f;
     skill = speed - SyncRandGetFloat(0) * skill;
     pItem = CatchAnimGetRecord(handle);
@@ -418,15 +417,15 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
                 longest = 1.15f;
                 shortest = 0.95f;
             }
-            longest = time * (longest + skill * 0.25f);
-            shortest = time * (shortest - skill * 0.15f);
-            t = t <= longest ? t : longest;
-            t = t >= shortest ? t : shortest;
+            longest += skill * 0.25f;
+            shortest -= skill * 0.15f;
+            t = t <= time * longest ? t : time * longest;
+            t = t >= time * shortest ? t : time * shortest;
             *pScale = t / time;
             time = t;
         }
     }
-    Vec3Scale(&drift, &spin, time * (time * 0.5f));
+    Vec3Scale(&drift, &spin, time * 0.5f * time);
     Vec3ScaleAcc(&drift, &velocity, time);
     ballPos.mX += drift.mX;
     ballPos.mY += drift.mY;
