@@ -70,7 +70,8 @@ ADDRESS_BUILT = re.compile(r'[A-Za-z]_?8[01][0-9A-Fa-f]{6}(?![0-9A-Fa-f])|(?<![A
 
 def used_placeholders(path):
     """Address-built names a source file's own text uses: identifiers in its code (draft bodies behind
-    #if defined(DECOMP_COMPARE) left out, as they are not built) and the headers it #includes.
+    #if defined(DECOMP_COMPARE) or #ifdef DECOMP_COMPARE left out, as they are not built; their #else
+    branch is) and the headers it #includes.
 
     A file that defines only descriptive names can still be written in terms of a placeholder type,
     label or function from another file or header; it is not closed while it does (the done rule:
