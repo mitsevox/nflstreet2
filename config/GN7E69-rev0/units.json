@@ -25652,12 +25652,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800DAEE4",
-          "end": "0x800DCE2C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800DD2E8",
           "end": "0x800DDF34"
         },
         {
@@ -25681,10 +25675,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "PlayerActionAnimScoreReaction",
-            "evidence": "evidence.tsv source-form 0x800DCE2C-0x800DD2E8"
-          },
           {
             "function": "PlayerActionAnimFindTurnEntry",
             "evidence": "evidence.tsv source-form 0x800DDF34-0x800DE19C"

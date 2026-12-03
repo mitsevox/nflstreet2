@@ -806,33 +806,6 @@ extern "C" int PlayerActionAnimSpeedBlendPhase(AnimFileStateAnimList_t *pTable, 
     return 0;
 }
 
-static inline int _PlayerActionAnimIsReactionValid(PlyrInfo_t *p, unsigned char kind, unsigned char role, FieldPoint_t *pPoint)
-{
-    switch (kind) {
-    // FAKEMATCH: the empty case 1 leaves no compare in this switch of the target (it tests 2, 3 and 7);
-    // it only shapes the compare tree (ble after the 2 test) and changes no result
-    case 1:
-        break;
-    case 2:
-        if (role == 7 || role == 24 || p->mMotion.mPos.mX < pPoint->mX + 0.25f ||
-            p->mMotion.mPos.mY < pPoint->mY - 3.0f) return 1;
-        return 0;
-    case 3:
-        if (role == 7 || role == 24 || p->mMotion.mPos.mX < pPoint->mX + 0.25f ||
-            !(p->mMotion.mPos.mY >= pPoint->mY - 3.0f)) return 0;
-        break;
-    case 7:
-    {
-        int valid = 0;
-        if (!(p->mMotion.mPos.mY - pPoint->mY >= 2.5f)) {
-            valid = fabsf(p->mMotion.mPos.mX - pPoint->mX) > 9.0f;
-        }
-        return valid;
-    }
-    }
-    return 1;
-}
-
 extern "C" int PlayerActionAnimScoreReaction(PlyrInfo_t *p, unsigned char *pInfo)
 {
     FieldPoint_t point;
@@ -914,8 +887,38 @@ extern "C" int PlayerActionAnimScoreReaction(PlyrInfo_t *p, unsigned char *pInfo
             result = 3; check = 1;
         }
         if (check == 1) {
+            int valid;
+
             ScrmGetOffenseTeam();
-            if (!_PlayerActionAnimIsReactionValid(p, pInfo[2], role, &point)) result = 0;
+            /* Position check of the reaction against the ball spot, by the reaction's kind byte. */
+            switch (pInfo[2]) {
+            // FAKEMATCH: the empty case 1 leaves no compare in this switch of the target (it tests 2, 3 and 7);
+            // it only shapes the compare tree (ble after the 2 test) and changes no result
+            case 1:
+                break;
+            case 2:
+                if (role == 7 || role == 24 || p->mMotion.mPos.mX < point.mX + 0.25f ||
+                    p->mMotion.mPos.mY < point.mY - 3.0f) goto accept;
+                goto reject;
+            case 3:
+                if (role == 7 || role == 24 || p->mMotion.mPos.mX < point.mX + 0.25f ||
+                    !(p->mMotion.mPos.mY >= point.mY - 3.0f)) {
+                reject:
+                    valid = 0;
+                    goto decide;
+                }
+                break;
+            case 7:
+                valid = 0;
+                if (!(p->mMotion.mPos.mY - point.mY >= 2.5f)) {
+                    valid = fabsf(p->mMotion.mPos.mX - point.mX) > 9.0f;
+                }
+                goto decide;
+            }
+        accept:
+            valid = 1;
+        decide:
+            if (!valid) result = 0;
         }
     }
     return result;
