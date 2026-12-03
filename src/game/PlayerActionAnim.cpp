@@ -1289,11 +1289,17 @@ extern "C" unsigned short PlayerActionAnimFindTurnEntry(AnimFileStateAnimList_t 
     for (unsigned int i = 0; i < pTable->mCount; i++) {
         AnimTurnInfo_t *pInfo = (AnimTurnInfo_t *)pTable->mEntries[i].mpInfo;
         if (PlayerActionAnimKeysMatch(pInfo->mUnknown4, (unsigned char *)&p->mUnknown1008) &&
-            difference >= pInfo->mUnknown16 && difference <= pInfo->mUnknown20 &&
-            ((direction == 1 && pInfo->mUnknown12 > 0) || (direction < 0 && pInfo->mUnknown12 < 0))) {
-            if (!pChosen || (unsigned int)SyncRandGetRange(0, 100) <= 49) {
-                pChosen = pInfo;
-                chosen = i;
+            difference >= pInfo->mUnknown16 && difference <= pInfo->mUnknown20) {
+            if (direction > 0 && pInfo->mUnknown12 > 0) {
+                if (!pChosen || (unsigned int)SyncRandGetRange(0, 100) <= 49) {
+                    pChosen = pInfo;
+                    chosen = i;
+                }
+            } else if (direction < 0 && pInfo->mUnknown12 < 0) {
+                if (!pChosen || (unsigned int)SyncRandGetRange(0, 100) <= 49) {
+                    pChosen = pInfo;
+                    chosen = i;
+                }
             }
         }
     }

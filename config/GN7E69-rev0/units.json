@@ -25527,19 +25527,13 @@
     },
     {
       "source": "src/game/PlayerActionAnim.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x800DAEE4-0x800DF6EC (src/game/PlayerActionAnim.cpp), its function extents and the exact data rows 0x8029D8A8-0x8029D9F0 (.rodata) and 0x803EAD1C-0x803EAD20 (.sdata); linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x800DAEE4-0x800DF6EC (src/game/PlayerActionAnim.cpp), its function extents and the exact data rows 0x8029D8A8-0x8029D9F0 (.rodata) and 0x803EAD1C-0x803EAD20 (.sdata); the whole file linked (its last holdout PlayerActionAnimFindTurnEntry exact since wave h8, 2026-12-03).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800DAEE4",
-          "end": "0x800DDF34"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800DE19C",
           "end": "0x800DF6EC"
         },
         {
@@ -25555,16 +25549,59 @@
           "end": "0x803EAD20"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlayerActionAnimFindTurnEntry",
-            "evidence": "evidence.tsv source-form 0x800DDF34-0x800DE19C"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      },
       "link_roots": {
+        "symbols": [
+          "PlayerActionAnimGetTurnSide",
+          "PlayerActionAnimDirectionPhase",
+          "PlayerActionAnimReleasePitch",
+          "PlayerActionAnimAdjustToss",
+          "PlayerActionAnimGetReleaseTime",
+          "PlayerActionAnimArmPitch",
+          "PlayerActionAnimArmToss",
+          "PlayerActionAnimPitchInit",
+          "PlayerActionAnimPitchTryStart",
+          "PlayerActionAnimTossUpdate",
+          "PlayerActionAnimPitchUpdate",
+          "PlayerActionAnimAiConsiderPitch",
+          "PlayerActionAnimIsPitchArmed",
+          "PlayerActionAnimIsAiPasser",
+          "PlayerActionAnimSteerPassReady",
+          "PlayerActionAnimIsPassReady",
+          "PlayerActionAnimIsPassPending",
+          "PlayerActionAnimFacingCallback",
+          "PlayerActionAnimResetSteerFrames",
+          "PlayerActionAnimSetTurnAngle",
+          "PlayerActionAnimGetSignedSpeed",
+          "PlayerActionAnimFindSpeedSample",
+          "PlayerActionAnimUpdateSpeedBlend",
+          "PlayerActionAnimTurnPhase",
+          "PlayerActionAnimSpeedBlendPhase",
+          "PlayerActionAnimScoreReaction",
+          "PlayerActionAnimReactionPhase",
+          "PlayerActionAnimIsReactionAlt",
+          "PlayerActionAnimGetReactionKind",
+          "PlayerActionAnimDepthPhase",
+          "PlayerActionAnimIsVariantFree",
+          "PlayerActionAnimVariantAllowed",
+          "PlayerActionAnimGetIdleMask",
+          "PlayerActionAnimLoadVariantList",
+          "PlayerActionAnimStartVariant",
+          "PlayerActionAnimApplyVariantFlag",
+          "PlayerActionAnimIdlePhase",
+          "PlayerActionAnimSetTurnKeys",
+          "PlayerActionAnimKeysMatch",
+          "PlayerActionAnimFindTurnEntry",
+          "PlayerActionAnimTurnInPlacePhase",
+          "PlayerActionAnimIsFlaggedKey",
+          "PlayerActionAnimSetupAlign",
+          "PlayerActionAnimFindAlignTarget",
+          "PlayerActionAnimBlendAlign",
+          "PlayerActionAnimBuildAlignCommand",
+          "PlayerActionAnimUpdatePairAlign",
+          "PlayerActionAnimShiftPartner",
+          "PlayerActionAnimGenericPhase",
+          "PlayerActionAnimMirrorAlign"
+        ],
         "discarded": [
           "PlayerActionAnimSetSpeedRatio"
         ],
