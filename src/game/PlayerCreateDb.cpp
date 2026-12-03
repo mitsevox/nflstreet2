@@ -316,7 +316,7 @@ int PlayerGetUnlockedCount(int count, unsigned int *pOut)
 void PlayerUnlockAll(int db)
 {
     int mask = 0;
-    int i;
+    int i = 0;
 
     for (i = 0; i < 10; i++) {
         mask |= 1 << i;
