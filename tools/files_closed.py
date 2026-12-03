@@ -17,7 +17,12 @@ A file is closed (the project's done rule, Lucas 2026-11-04) when:
   build, a label's from its section's linked placement. A label whose section the build did not
   place one-to-one cannot be located, and counts as not evidenced. Exception (Lucas 2026-11-04): a
   data label in the imported Nintendo SDK (src/dolphin/) carries the SDK source's own name and
-  needs no row of its own; its functions still do.
+  needs no row of its own; its functions still do;
+- its own text uses no address-built name either: no placeholder type, label or function from a
+  header or another file, and no #include of an address-named header (code only; comments, strings,
+  assembly labels inside asm() strings and draft bodies behind #if defined(DECOMP_COMPARE) are left
+  out; SDK sources keep the SDK's spellings). files.tsv lists each as `uses NAME` among the
+  placeholders.
 The two reviews are the last part of the rule; they live on the pull requests, so this count is
 what the tools can see: a file it lists as closed still needs its reviews.
 
@@ -48,6 +53,42 @@ SDK = 'src/dolphin/'  # The imported Nintendo SDK, built with CodeWarrior.
 def descriptive_file(source):
     stem = Path(source).stem
     return not naming.placeholder(stem) and not re.match(r'(?:cu|fn|unit|file|data|lbl)_', stem)
+
+
+COMPARE_BLOCK = re.compile(r'#\s*if\s+defined\s*\(\s*DECOMP_COMPARE\s*\)')
+CONDITIONAL = re.compile(r'#\s*(if|ifdef|ifndef|endif)\b')
+# Comments, string literals and character constants, which name nothing (an assembly routine's local
+# labels such as .L_801AA68C live in its asm() strings).
+NOT_CODE = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
+INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
+IDENTIFIER = re.compile(r'(?<![0-9A-Za-z_])[A-Za-z_][A-Za-z0-9_]*')
+# naming.PLACEHOLDER without its `Unknown` alternative: an unidentified field keeps an unknown-field name
+# (mUnknown1C, the naming rules' unk_0x1C), which is allowed; an address-built name is not.
+ADDRESS_BUILT = re.compile(r'[A-Za-z]_?8[01][0-9A-Fa-f]{6}(?![0-9A-Fa-f])|(?<![A-Za-z0-9])vfn_\d+(?![A-Za-z0-9])')
+
+
+def used_placeholders(path):
+    """Address-built names a source file's own text uses: identifiers in its code (draft bodies behind
+    #if defined(DECOMP_COMPARE) left out, as they are not built) and the headers it #includes.
+
+    A file that defines only descriptive names can still be written in terms of a placeholder type,
+    label or function from another file or header; it is not closed while it does (the done rule:
+    every function, label and type in it is named)."""
+    lines, depth = [], 0
+    for line in (ROOT / path).read_text(errors='replace').splitlines():
+        if depth:
+            match = CONDITIONAL.match(line.strip())
+            if match:
+                depth += 1 if match[1] != 'endif' else -1
+            continue
+        if COMPARE_BLOCK.match(line.strip()):
+            depth = 1
+            continue
+        lines.append(line)
+    text = '\n'.join(lines)
+    used = [Path(header).name for header in INCLUDE.findall(text) if ADDRESS_BUILT.search(Path(header).stem)]
+    used += [name for name in IDENTIFIER.findall(NOT_CODE.sub(' ', text)) if ADDRESS_BUILT.search(name)]
+    return list(dict.fromkeys(used))
 
 
 def unit_labels(index, unit):
@@ -152,6 +193,14 @@ def survey(source_report=ROOT / 'build/source/report.json'):
             if problem:
                 for path in dict.fromkeys(charged + blamed):
                     tally[path][problem].append(readable)
+        if not sdk:  # SDK sources keep the SDK's own spellings (owner rule, 2026-11-04).
+            for path in files:
+                for name in used_placeholders(path):
+                    entry = f'uses {name}'
+                    if name not in tally[path]['unnamed'] and entry not in tally[path]['unnamed']:
+                        tally[path]['unnamed'].append(entry)
+                        if owners and path != source:  # The wrapper's row counts the whole object.
+                            tally[source]['unnamed'].append(entry)
         for path in files:
             if owners is None or path == source:
                 # A unit with holdouts is linked partly while any remain, whatever comparisons.json says.
