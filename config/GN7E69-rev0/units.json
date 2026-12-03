@@ -549,6 +549,18 @@
     }
   },
   "externals": {
+    "_PlayerCreateDb_aGearColorColumns": {
+      "address": "0x802D6850",
+      "evidence": "evidence.tsv data and name rows for 0x802D6850 (the gear colour column tags that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
+    },
+    "_PlayerCreateDb_aRecordGroups": {
+      "address": "0x802D69F0",
+      "evidence": "evidence.tsv data and name rows for 0x802D69F0 (the group table that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
+    },
+    "_PlayerCreateDb_aUnlockPlayerIds": {
+      "address": "0x802D6AD8",
+      "evidence": "evidence.tsv data and name rows for 0x802D6AD8 (the unlockable player id list that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
+    },
     "TMRender_State": {
       "address": "0x803E96E8",
       "evidence": "evidence.tsv data and name rows for 0x803E96E8 (the render-state record that tmrender.c, tmrendergeom.c and llmodelobj.c reference through an extern; its .bss stays original)."

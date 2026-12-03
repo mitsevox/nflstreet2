@@ -444,7 +444,7 @@ int PlayerPathIsLaneClear(PlyrInfo_t *p, FieldPoint_t *pPoint);
 
 #include "game/PlyrContactCommand.h"
 struct AnimAlignNode_t { unsigned short mUnknown0; unsigned char mUnknown2; char mUnknown3[17]; };
-#include "game/Frame_800DF7CC.h"
+#include "game/AnmsSeqPlayer.h"
 struct Attachment_800DF7CC { Vec3_t mPos; QuatEulerAngles_t mAngles; int mFrame; };
 struct Character_800DF7CC {
     int mUnknown0, mUnknown4; unsigned int mFlags;
@@ -529,7 +529,7 @@ extern "C" void PlayerActionAnimMirrorAlign(PlyrInfo_t *p, AnimStStateData_t *pR
 extern "C" int PlayerActionTakeFlag1000(PlyrInfo_t *p);
 extern "C" void PlayerActionGetJointPose(PlyrInfo_t *p, int joint, Vec3_t *pPos, QuatEulerAngles_t *pAngles);
 extern "C" void PlayerActionMoveBall(Ball_t *pBall, Vec3_t *pPos, int *pAngles);
-extern "C" void PlayerActionCharAnimUpdateAttachments(PlyrInfo_t *p, AnmsCharacter_t *pCharacter, Attachment_800DF7CC *pAttachments, Frame_800DF7CC *pFrame, int index, unsigned int frame);
+extern "C" void PlayerActionCharAnimUpdateAttachments(PlyrInfo_t *p, AnmsCharacter_t *pCharacter, Attachment_800DF7CC *pAttachments, AnmsSeqPlayer_t *pFrame, int index, unsigned int frame);
 extern "C" void PlayerActionCharAnimNotify(PlyrInfo_t *p, void *pRecord, unsigned int value);
 extern "C" int PlayerActionCharAnimLoad(PlyrInfo_t *p, float *pValue);
 extern "C" void PlayerActionCharAnimEnter(PlyrInfo_t *p);
