@@ -43,7 +43,7 @@ void PlayBookBuildRoute(unsigned char *pScript, PlayRouteBuild_t *pRoute, int to
 unsigned int PlayBookGetLoadFlags(void);
 void PlayBookSetLoadFlags(unsigned int flags);
 void PlayBookClearLoadFlags(unsigned int flags);
-void PlaySpotFromScreen(void *pOut, void *pIn);
+void PlayBookPointToArt(FieldPoint_t *pSrc, FieldPoint_t *pDst);
 PlayBookPosition_t *PlayAlignGetPosition(void *pAlign, PlayBookFormation_t *pFormation, int index);
 void *MemAllocTemp(int a, int size, int b, int c);
 void MemFreeTemp(void *p);
@@ -176,16 +176,18 @@ static int _PlayBufferSaveRoute(int player, PlayBuffer_t *pBuffer)
         PlayBookBuildRoute(pBuffer->mUnknownCE8.mUnknown38[player][0], &route, 1);
     }
     id = _PlayBufferNewId('LTRA', 'LTRA', 0xFFFF);
-    for (i = 1; i - 1 < route.mUnknown0 - 1; i++) {
-        PlayArtStep_t *pPoint = &route.mUnknown8[i];
+    if (route.mUnknown0 > 0) {
+        for (i = 1; i - 1 < route.mUnknown0 - 1; i++) {
+            PlayArtStep_t *pPoint = &route.mUnknown8[i];
 
-        if (pPoint[-1].mUnknown10 == 0 && pPoint->mUnknown10 == 0) {
-            pPoint[-1].mUnknown8 = pPoint->mUnknown0;
-            pPoint[-1].mUnknownC = pPoint->mUnknown4;
-            pPoint[-1].mUnknown10 = 2;
-            route.mUnknown0--;
-            for (j = i; j < route.mUnknown0; j++) {
-                route.mUnknown8[j] = route.mUnknown8[j + 1];
+            if (pPoint[-1].mUnknown10 == 0 && pPoint->mUnknown10 == 0) {
+                pPoint[-1].mUnknown8 = pPoint->mUnknown0;
+                pPoint[-1].mUnknownC = pPoint->mUnknown4;
+                pPoint[-1].mUnknown10 = 2;
+                route.mUnknown0--;
+                for (j = i; j < route.mUnknown0; j++) {
+                    route.mUnknown8[j] = route.mUnknown8[j + 1];
+                }
             }
         }
     }
@@ -564,12 +566,12 @@ static int _PlayBufferSavePosition(int set, int player, int slot, PlayBuffer_t *
         spot = *(FieldPoint_t *)&pBuffer->mUnknownF2C[player];
     } else {
         pPosition = &pPositions[player];
-        PlaySpotFromScreen(&spot, &pPosition->mUnknown10);
+        PlayBookPointToArt(&pPosition->mUnknown10, &spot);
         if (pPosition->mUnknown0 == 7 || pPosition->mUnknown0 == 24) {
             spot = pPosition->mUnknown10;
             if (spot.mY > -0.9f) {
                 spot.mY = -0.9f;
-                PlaySpotFromScreen(&spot, &spot);
+                PlayBookPointToArt(&spot, &spot);
             }
         }
     }
@@ -775,12 +777,12 @@ static int _PlayBufferUpdatePositions(PlayBookFormation_t *pFormation)
         PlayBookPosition_t *pPosition = PlayAlignGetPosition(&gPlayEditAlign, pFormation, player);
         FieldPoint_t spot;
 
-        PlaySpotFromScreen(&spot, &pPosition->mUnknown10);
+        PlayBookPointToArt(&pPosition->mUnknown10, &spot);
         if (pPosition->mUnknown0 == 7 || pPosition->mUnknown0 == 24) {
             spot = pPosition->mUnknown10;
             if (spot.mY > -0.9f) {
                 spot.mY = -0.9f;
-                PlaySpotFromScreen(&spot, &spot);
+                PlayBookPointToArt(&spot, &spot);
             }
         }
         err = TDbCompilePerformOp(0, "use \x8c update 'PTES' set 'soPD' = \x81 and 'soPE' = \x81 and 'xtra' = \x83 and 'ytra' = \x83 where 'PTES' = \x85\n",
