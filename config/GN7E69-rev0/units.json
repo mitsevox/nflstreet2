@@ -3000,12 +3000,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800E3CC0",
-          "end": "0x800E3DCC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E4120",
           "end": "0x800E8BE8"
         },
         {
@@ -3036,15 +3030,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "PlyrAlignGetCallTarget",
-            "evidence": "evidence.tsv source-form 0x800E3DCC-0x800E4120"
-          },
-          {
             "function": "PlyrTurnEnter",
             "evidence": "evidence.tsv source-form 0x800E8BE8-0x800E8E04"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/PlyrTackle.cpp: the 3 functions whose compiled bytes differ from the target keep the original bytes (PlyrTackleAimAtCarrier exact and linked since wave k1 lane c, PlyrContactSendHitFrom since the permuter N2 batch, PlyrTurnUpdate since close lane 3 of 2026-12-02, PlyrTackleStart, PlyrTackleStartAnim and PlyrContactHitWall since wave h6 lane h6c, 2026-12-03); each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/PlyrTackle.cpp: the function whose compiled bytes differ from the target keeps the original bytes (PlyrTackleAimAtCarrier exact and linked since wave k1 lane c, PlyrContactSendHitFrom since the permuter N2 batch, PlyrTurnUpdate since close lane 3 of 2026-12-02, PlyrTackleStart, PlyrTackleStartAnim and PlyrContactHitWall since wave h6 lane h6c, 2026-12-03, PlyrAlignGetCallTarget since wave r8 lane r8b, 2026-12-03); each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       }
     },
     {
