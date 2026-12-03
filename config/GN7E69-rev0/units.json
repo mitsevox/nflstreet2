@@ -941,10 +941,6 @@
       "address": "0x803EA6FB",
       "evidence": "evidence.tsv data and name rows for 0x803EA6FB (_SndgEvent_bCrowdBankToggle): Selects which of the two crowd banks SndgEventCycleCrowdBanks reloads next (channel 3 when set, channel 4 otherwise). Original bytes stay linked; the source references it through an extern."
     },
-    "_SndgEvent_auGroupVariant": {
-      "address": "0x802D63D0",
-      "evidence": "evidence.tsv data and name rows for 0x802D63D0 (_SndgEvent_auGroupVariant): Per-group sound variant counters: SndgEventPlayGroup and SndgEventPlayGroupVolume advance entry [group] and wrap it at the group size from _SndgEvent_aSfxGroups, then play the group base sound plus it. Original bytes stay linked; the source references it through an extern."
-    },
     "gGamebreakerLevel1Frac": {
       "address": "0x803ED6A4",
       "evidence": "evidence.tsv data and name rows for 0x803ED6A4 (gGamebreakerLevel1Frac): Gamebreaker meter fraction of the first level: InGameScreens.cpp gives a team meter mode 1 at this fraction and sets the meter to it when a challenge grants the level, and HudSetGameBreakerMeter splits the bar at it; 0.5. Original bytes stay linked; the source references it through an extern."
@@ -1135,7 +1131,7 @@
     {
       "source": "src/game/SndgEvents.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row of src/game/SndgEvents.cpp (0x8006F810-0x80071C3C) and the data row 0x80290B58-0x80290BC8 of its whole .rodata (pools and the two constant tables); the whole file linked (its last holdout SndgEventGetSurfaceSfx exact since wave g1, 2026-12-01). Its .bss _SndgEvent_DelayedPos 0x8030AA7C-0x8030AA88 and .sbss (nine pool handles 0x803EC820-0x803EC844) are linked from the compiled object (data rows).",
+      "evidence": "evidence.tsv provisional SndgEvents.cpp unit, function and data rows: all 37 existing functions remain exact; eleven inferred group counters now emit a complete 12-byte native .data allocation including one alignment byte. The 36 mixed small-data scalar definitions remain unresolved externs backed by original bytes; this is partial initialized-data ownership, not complete original storage recovery.",
       "sections": [
         {
           "section": ".text",
@@ -1160,6 +1156,12 @@
           "placement": ".sbss",
           "start": "0x803EC820",
           "end": "0x803EC844"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802D63D0",
+          "end": "0x802D63DC"
         }
       ]
     },
