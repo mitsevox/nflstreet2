@@ -316,6 +316,7 @@ int _TDbIOReadTableNew(TDbDatabase_t *pDb, TDbIOTableHdr_t *pHdr, int id,
     unsigned char pad[8];
     int i;
     int err;
+    int dummy = 0;
 
     _TDbMemNotify(2, (int)pDb->mId, id);
     err = TDbExtMemAlloc(pDb->mHeap, pHdr->mColumnCount * sizeof(TDbColumn_t) + 0x4C, &pTable);
@@ -356,6 +357,10 @@ int _TDbIOReadTableNew(TDbDatabase_t *pDb, TDbIOTableHdr_t *pHdr, int id,
                     err = TDbExtMemAlloc(pDb->mHeap, pTable->mExtraSize, &pTable->mExtraData);
                     if (err == 0) {
                         int readStatus = _TDbIOReadBuffer(pStream, pTable->mExtraData, pTable->mExtraSize);
+                        /* FAKEMATCH: a never-taken increment of an unused local splits the status copy from its test. */
+                        if (dummy != 0) {
+                            dummy++;
+                        }
                         if (readStatus != 0) {
                             err = readStatus;
                             goto freeExtraData;
