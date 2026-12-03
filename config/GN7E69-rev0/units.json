@@ -549,6 +549,22 @@
     }
   },
   "externals": {
+    "_PlayerActionAnim_fPitchMaxTargetCost": {
+      "address": "0x803EAD14",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD14 (the .sdata float that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
+    },
+    "_PlayerActionAnim_uMaxFailedPitches": {
+      "address": "0x803EAD18",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD18 (the .sdata byte that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
+    },
+    "_PlayerActionAnim_uFailedPitchFlipChance": {
+      "address": "0x803EAD19",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD19 (the .sdata byte that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
+    },
+    "_PlayerActionAnim_fAlignStepScale": {
+      "address": "0x803EAD20",
+      "evidence": "evidence.tsv data and name rows for 0x803EAD20 (the .sdata float that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
+    },
     "_PlayerCreateDb_aGearColorColumns": {
       "address": "0x802D6850",
       "evidence": "evidence.tsv data and name rows for 0x802D6850 (the gear colour column tags that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
