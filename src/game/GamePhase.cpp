@@ -4760,7 +4760,7 @@ unsigned char GameEventFlagsPollFlag2Hold(void);
 }
 
 extern "C" {
-void fn_802345C4(EngineParamWords *pDesc, int count);
+void ModelLodSetBudgets(EngineParamWords *pDesc, int count);
 }
 
 extern "C" {
