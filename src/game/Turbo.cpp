@@ -580,6 +580,9 @@ extern "C" void TurboResetForPlay(void)
     }
     for (team = 0; team <= 1; team++) {
         for (j = 0; j < _Turbo_pState->mCounts[team]; j++) {
+            // FAKEMATCH: two dead branches (i is not used after its own loop); they live until after sched1 and
+            // make the loop too large to be one interblock region, so the conversion's fctiwz stays in its arm
+            if (j != 0) i++;
             if (!GamebreakerGetTimerFlag(team)) {
                 _Turbo_pState->mEntries[team][j].mUnknown4 = 0;
                 _Turbo_pState->mEntries[team][j].mUnknownC = 0;
@@ -587,6 +590,7 @@ extern "C" void TurboResetForPlay(void)
                 _Turbo_pState->mEntries[team][j].mUnknown4 = GameSkillGetMoveBudget(team);
                 _Turbo_pState->mEntries[team][j].mUnknownC = (unsigned int)(gFrameTimeScale * 8333333.0f);
             }
+            if (team != 0) i++;
             _Turbo_pState->mEntries[team][j].mUnknown14 = _Turbo_pState->mEntries[team][j].mUnknown4;
             _Turbo_pState->mEntries[team][j].mRef = 0;
             _Turbo_pState->mEntries[team][j].mUnknown10 = 0;
