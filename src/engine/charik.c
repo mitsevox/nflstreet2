@@ -100,11 +100,12 @@ static inline void _CharIKGetMatrixPos(float *pPos, float *pMatrix)
     pPos[2] = pMatrix[11];
 }
 
+// FAKEMATCH: reverse store order keeps the destination out of a stwu update form (holdout draft).
 static inline void _CharIKSetAngles(int *pDst, int *pSrc)
 {
-    pDst[0] = pSrc[0];
-    pDst[1] = pSrc[1];
     pDst[2] = pSrc[2];
+    pDst[1] = pSrc[1];
+    pDst[0] = pSrc[0];
 }
 
 void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *pInst,
@@ -145,7 +146,8 @@ void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *
         CharIKBuildChainMatrices(pChain, pChain->mStart, pChain->mEnd, angles, mats);
         _CharIKGetMatrixPos(endPos, mats[pChain->mEnd]);
         for (; i >= pChain->mStart; i--) {
-            bone = pChain->mpLinks[i].mBone;
+            CharIKLink_t *pLink = &pChain->mpLinks[i];
+            bone = pLink->mBone;
             _CharIKGetMatrixPos(jointPos, mats[i]);
             Vec3Sub(toEnd, endPos, jointPos);
             Vec3Sub(toTarget, pTarget, jointPos);
@@ -173,7 +175,8 @@ void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *
                     CharIKClampAngle(pLimit->mRange[2], pRest->z, &rot[2]);
                 }
                 if (_CharIK_bApplyAngles) {
-                    _CharIKSetAngles(angles[bone], rot);
+                    // FAKEMATCH: do-while(0) only splits the write-back for register allocation (holdout draft).
+                    do { _CharIKSetAngles(angles[bone], rot); } while (0);
                 }
                 MatLoad(mats[i - 1]);
                 MatTranslate(pSkel->mPos[bone]);

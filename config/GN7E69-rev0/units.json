@@ -28713,7 +28713,7 @@
     {
       "source": "src/engine/spchpick.c",
       "profile": "speech_cxx_holdouts",
-      "evidence": "evidence.tsv provisional spchpick.c unit 0x801AF75C-0x801B1A3C; all67 functions and all32 initialized/1280 BSS bytes reconstructed. Two documented holdouts (iSPCH_ChooseSamples, iSPCH_MakeSampleRequests) retain original code; all other code links through the existing owner-approved named profile.",
+      "evidence": "evidence.tsv provisional spchpick.c unit 0x801AF75C-0x801B1A3C; all67 functions and all32 initialized/1280 BSS bytes reconstructed. One documented holdout (iSPCH_MakeSampleRequests) retains original code (iSPCH_ChooseSamples is exact since wave m1 lane m1d, 2026-11-28); all other code links through the existing owner-approved named profile.",
       "sections": [
         {
           "section": ".text",

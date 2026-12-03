@@ -20125,7 +20125,7 @@
     {
       "source": "src/engine/spchpick.c",
       "profile": "speech_cxx",
-      "evidence": "Complete spchpick.c reconstructed and named. Two full partial bodies keep their original providers in the linked file and remain measured with the existing speech_cxx profile; units.json links every exact function and whole native data through speech_cxx_holdouts. Each partial has a HOLDOUT source-form row.",
+      "evidence": "Complete spchpick.c reconstructed and named. One full partial body (iSPCH_MakeSampleRequests) keeps its original provider in the linked file and remains measured with the existing speech_cxx profile; units.json links every exact function and whole native data through speech_cxx_holdouts. The partial has a HOLDOUT source-form row.",
       "sections": [
         {
           "section": ".text",
@@ -22035,7 +22035,7 @@
     {
       "source": "src/engine/pathaction.c",
       "profile": "path_cxx",
-      "evidence": "Complete named file; documented holdouts remain measured under path_cxx. units.json links every exact function and whole native data through existing path_cxx_holdouts. Provisional file edges retained; see unit and HOLDOUT source-form rows.",
+      "evidence": "Complete named file; its one documented holdout, PATHI_serviceaction, remains measured under path_cxx. units.json links every exact function and whole native data through existing path_cxx_holdouts. Provisional file edges retained; see unit and HOLDOUT source-form rows.",
       "sections": [
         {
           "section": ".text",
