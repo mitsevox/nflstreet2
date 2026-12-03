@@ -28566,13 +28566,19 @@
     {
       "source": "src/engine/animtran.c",
       "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/animtran.c (0x801BE82C-0x801BF090) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 3 of 5 functions exact, the 2 holdouts keep the original bytes.",
+      "evidence": "evidence.tsv unit row of src/engine/animtran.c (0x801BE82C-0x801BF090) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 4 of 5 functions exact (_AnimTranGetBestTransition exact in wave h6, 2026-12-03, FAKEMATCH source-form row), the holdout _AnimTranDoTransition keeps the original bytes.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801BE82C",
           "end": "0x801BE99C"
+        },
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x801BEFA4",
+          "end": "0x801BF090"
         },
         {
           "section": ".rodata",
@@ -28586,13 +28592,9 @@
           {
             "function": "_AnimTranDoTransition",
             "evidence": "evidence.tsv source-form 0x801BE99C-0x801BEFA4"
-          },
-          {
-            "function": "_AnimTranGetBestTransition",
-            "evidence": "evidence.tsv source-form 0x801BEFA4-0x801BF090"
           }
         ],
-        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/animtran.c holds out fn_801BE99C, fn_801BEFA4."
+        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/animtran.c holds out fn_801BE99C (_AnimTranDoTransition); fn_801BEFA4 (_AnimTranGetBestTransition) exact since wave h6 (2026-12-03)."
       }
     },
     {
