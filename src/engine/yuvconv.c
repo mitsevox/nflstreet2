@@ -971,11 +971,15 @@ void yuvtoRGBA32_C(u8 *y, u8 *u, u8 *v, u8 *dst, u8 *end)
     while (dst < end) {
         cv = lutcr[*v++];
         cu = lutcb[*u++];
+        // FAKEMATCH: (holdout draft) empty do-while(0) barrier; it only shifts the scheduling of the chroma and luma table copies
+        do { } while (0);
         _YuvLutAddARGB(&cu, &cv);
         p0 = luty[y[0]];
         p1 = luty[y[1]];
         y += 2;
         _YuvLutAddARGB(&p0, &cu);
+        // FAKEMATCH: (holdout draft) empty do-while(0) barrier; it only shifts the scheduling of the chroma and luma table copies
+        do { } while (0);
         _YuvLutAddARGB(&p1, &cu);
         dst[0] = _YuvClamp(p0.b);
         dst[1] = _YuvClamp(p0.g);
