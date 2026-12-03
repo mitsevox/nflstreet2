@@ -403,9 +403,11 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
 
         if (!(fabsf(height) <= 0.03f)) {
             float target = height < 0.0f ? reach.mZ - 0.03f : reach.mZ + 0.03f;
-            float t = ((startPos.mZ - target) * 0.005962963f + velocity.mZ * velocity.mZ) * 112495.65f;
+            float t = (startPos.mZ - target) * 0.005962963f + velocity.mZ * velocity.mZ;
 
-            t = sqrtf(t >= 0.0f ? t : 0.0f);
+            t *= 112495.65f;
+            t = t >= 0.0f ? t : 0.0f;
+            t = sqrtf(t);
             t = velocity.mZ * 335.40372f + t;
             float longest;
             float shortest;
@@ -441,11 +443,16 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
     MathAngleDiff((MathArcTan2(velocity.mY, velocity.mX) + 0x800000) & 0xFFFFFF,
                   (p->mMotion.mFacing + pItem->mUnknown28 + pItem->mUnknown38) & 0xFFFFFF);
     *pTurn = 0;
-    angle = ((MathArcTan2(toReach.mY, toReach.mX) + 0x800000) - MathArcTan2(pItem->mUnknown14.mY, pItem->mUnknown14.mX)) &
+    angle = (MathArcTan2(toReach.mY, toReach.mX) - (MathArcTan2(pItem->mUnknown14.mY, pItem->mUnknown14.mX) - 0x800000)) &
             0xFFFFFF;
     if (pItem->mUnknown6[0] == 1) {
         CatchAnimSetupSlide(p, pItem, (Vec2_t *)&landing, &reach, time, &turn, pBall);
-        speed = 1.0f;
+        // FAKEMATCH: this do { } while (0) and the one around the 0.33..3.0 clamp below run their body once;
+        // they only raise speed's loop-weighted reference count so global allocation ranks it above time
+        // (speed f31, time f30, as in the target)
+        do {
+            speed = 1.0f;
+        } while (0);
     } else {
         int bend;
 
@@ -486,7 +493,10 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
                     turn = (int)(limit * 46603.38f);
                 }
             } else {
-                speed = speed < 0.33f ? 0.33f : (speed > 3.0f ? 3.0f : speed);
+                // FAKEMATCH: loop-depth wrapper, see the slide arm above
+                do {
+                    speed = speed < 0.33f ? 0.33f : (speed > 3.0f ? 3.0f : speed);
+                } while (0);
             }
         }
     }
@@ -1175,18 +1185,18 @@ extern "C" void CatchFindReachAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode
 extern "C" int CatchFindLeadInReachAnim(PlyrInfo_t *p, Ball_t *pBall, unsigned char b, int *pOutA, int *pOutB)
 {
     PlyrContactCommand_t command;
+    int value = -1;
     unsigned char order[3] = { 1, 2, 3 };
     Vec3_t end;
     unsigned char key;
     int extra = 0;
     int index;
     int angle;
-    int value = -1;
     int result = 0x1FFFFFFF;
     unsigned char i;
     unsigned char j;
 
-    *pOutA = value;
+    *pOutA = -1;
     if (__builtin_fabsf(p->mMotion.mPos.mY) < ScrmGetGoalLineY() - 5.0f) {
         order[0] = 2;
         order[1] = 1;

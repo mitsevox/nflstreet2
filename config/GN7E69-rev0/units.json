@@ -8481,7 +8481,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8000F870",
-          "end": "0x80012ABC"
+          "end": "0x80012D50"
         },
         {
           "section": ".text",
@@ -8535,10 +8535,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "MsgTeamSelectGetVisibleRows",
-            "evidence": "evidence.tsv source-form 0x80012ABC-0x80012D50"
-          },
           {
             "function": "MsgTeamSelectScroll",
             "evidence": "evidence.tsv source-form 0x80012D50-0x80012F3C"
@@ -13355,18 +13351,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80095FD8",
-          "end": "0x80097A88"
+          "end": "0x8009817C"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800994E0",
-          "end": "0x80099C80"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80099F04",
           "end": "0x8009A5DC"
         },
         {
@@ -13397,12 +13387,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800A4790",
-          "end": "0x800B1AAC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B1BF8",
           "end": "0x800B4A88"
         },
         {
@@ -13469,20 +13453,12 @@
             "evidence": "evidence.tsv source-form 0x800955D8-0x80095FD8"
           },
           {
-            "function": "CatchAnimComputeTiming",
-            "evidence": "evidence.tsv source-form 0x80097A88-0x8009817C"
-          },
-          {
             "function": "CatchAnimSearch",
             "evidence": "evidence.tsv source-form 0x8009817C-0x80098EAC"
           },
           {
             "function": "CatchAnimSearchReach",
             "evidence": "evidence.tsv source-form 0x80098EAC-0x800994E0"
-          },
-          {
-            "function": "CatchFindLeadInReachAnim",
-            "evidence": "evidence.tsv source-form 0x80099C80-0x80099F04"
           },
           {
             "function": "CatchAnimUnpackHandle",
@@ -13505,15 +13481,11 @@
             "evidence": "evidence.tsv source-form 0x800A46D8-0x800A4790"
           },
           {
-            "function": "_PenaltyCallPromptUpdate",
-            "evidence": "evidence.tsv source-form 0x800B1AAC-0x800B1BF8"
-          },
-          {
             "function": "PlyrAnimInstallGameHandlers",
             "evidence": "evidence.tsv source-form 0x800B4A88-0x800B4D7C"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 14 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 11 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
@@ -25650,12 +25622,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800DAEE4",
-          "end": "0x800DCE2C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800DD2E8",
           "end": "0x800DDF34"
         },
         {
@@ -25679,10 +25645,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "PlayerActionAnimScoreReaction",
-            "evidence": "evidence.tsv source-form 0x800DCE2C-0x800DD2E8"
-          },
           {
             "function": "PlayerActionAnimFindTurnEntry",
             "evidence": "evidence.tsv source-form 0x800DDF34-0x800DE19C"
@@ -27203,19 +27165,13 @@
     },
     {
       "source": "src/game/CreatePlayerShop.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x8000DCD8-0x8000F870 for src/game/CreatePlayerShop.cpp, its exact function extents, the data row 0x8000EE78-0x8000F870 of the .rodata that follows the code, the exact data rows 0x803EB948-0x803EB950 (.sdata) and 0x8036AD78-0x8036ADB0 (its own .bss object), and the exact data rows of its storage map: the COMMON function-local statics 0x8036AD28-0x8036AD78 (.bss) and its .sbss 0x803ECDE0-0x803ECE38, where the target interleaves the eight guard words and two file statics with the COMMON sInstance objects (source-form row CreatePlayerShop storage layout). The .sbss file statics are placed one by one by the storage map (owner ruling of 2026-11-20 on #1368, questions 1 and 5: https://github.com/mitsevox/nflstreet2/pull/1368#issuecomment-7048591206); linked with holdouts (owner ruling of 2026-11-20), the one holdout keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional unit row 0x8000DCD8-0x8000F870 for src/game/CreatePlayerShop.cpp, its exact function extents, the data row 0x8000EE78-0x8000F870 of the .rodata that follows the code, the exact data rows 0x803EB948-0x803EB950 (.sdata) and 0x8036AD78-0x8036ADB0 (its own .bss object), and the exact data rows of its storage map: the COMMON function-local statics 0x8036AD28-0x8036AD78 (.bss) and its .sbss 0x803ECDE0-0x803ECE38, where the target interleaves the eight guard words and two file statics with the COMMON sInstance objects (source-form row CreatePlayerShop storage layout). The .sbss file statics are placed one by one by the storage map (owner ruling of 2026-11-20 on #1368, questions 1 and 5: https://github.com/mitsevox/nflstreet2/pull/1368#issuecomment-7048591206); linked whole (its last holdout, ShopStoreMenu::Enter, compiles exact since wave h6 lane h6b).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8000DCD8",
-          "end": "0x8000DFB0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8000E07C",
           "end": "0x8000EE78"
         },
         {
@@ -27329,16 +27285,7 @@
           "start": "0x803ECE34",
           "end": "0x803ECE38"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "Enter__13ShopStoreMenuiPiT2",
-            "evidence": "evidence.tsv source-form 0x8000DFB0-0x8000E07C"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (t1 holdout table; the HOLDOUT: row is x1a's)"
-      }
+      ]
     },
     {
       "source": "src/game/PlayerCreateDb.cpp",
