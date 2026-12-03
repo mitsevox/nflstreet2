@@ -55,8 +55,8 @@ def descriptive_file(source):
     return not naming.placeholder(stem) and not re.match(r'(?:cu|fn|unit|file|data|lbl)_', stem)
 
 
-COMPARE_BLOCK = re.compile(r'#\s*if\s+defined\s*\(\s*DECOMP_COMPARE\s*\)')
-CONDITIONAL = re.compile(r'#\s*(if|ifdef|ifndef|endif)\b')
+COMPARE_BLOCK = re.compile(r'#\s*if\s+defined\s*\(\s*DECOMP_COMPARE\s*\)\s*(?://.*|/\*.*)?$')
+CONDITIONAL = re.compile(r'#\s*(if|ifdef|ifndef|elif|else|endif)\b')
 # Comments, string literals and character constants, which name nothing (an assembly routine's local
 # labels such as .L_801AA68C live in its asm() strings).
 NOT_CODE = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
@@ -81,16 +81,21 @@ def used_placeholders(path):
     for line in source.read_text(errors='replace').splitlines():
         if depth:
             match = CONDITIONAL.match(line.strip())
-            if match:
-                depth += 1 if match[1] != 'endif' else -1
+            if match and match[1] in ('if', 'ifdef', 'ifndef'):
+                depth += 1
+            elif match and match[1] == 'endif':
+                depth -= 1
+            elif match and depth == 1:  # The #else or #elif branch of the compare block is built.
+                depth = 0
             continue
         if COMPARE_BLOCK.match(line.strip()):
             depth = 1
             continue
         lines.append(line)
-    text = '\n'.join(lines)
+    # Comments go first (a commented-out #include names nothing); strings stay for the #include paths.
+    text = NOT_CODE.sub(lambda match: match[0] if match[0][0] in '"\'' else ' ', '\n'.join(lines))
     used = [Path(header).name for header in INCLUDE.findall(text) if ADDRESS_BUILT.search(Path(header).stem)]
-    used += [name for name in IDENTIFIER.findall(NOT_CODE.sub(' ', text)) if ADDRESS_BUILT.search(name)]
+    used += [name for name in IDENTIFIER.findall(NOT_CODE.sub(' ', INCLUDE.sub(' ', text))) if ADDRESS_BUILT.search(name)]
     return list(dict.fromkeys(used))
 
 
@@ -200,9 +205,12 @@ def survey(source_report=ROOT / 'build/source/report.json'):
             for path in files:
                 for name in used_placeholders(path):
                     entry = f'uses {name}'
-                    if name not in tally[path]['unnamed'] and entry not in tally[path]['unnamed']:
+                    # A name the file defines is already listed (Class_X::Foo also names Class_X).
+                    listed = {part for item in tally[path]['unnamed'] for part in item.split('::')}
+                    if name not in listed and entry not in tally[path]['unnamed']:
                         tally[path]['unnamed'].append(entry)
-                        if owners and path != source:  # The wrapper's row counts the whole object.
+                        # The wrapper's row counts the whole object, each name once.
+                        if owners and path != source and entry not in tally[source]['unnamed']:
                             tally[source]['unnamed'].append(entry)
         for path in files:
             if owners is None or path == source:
