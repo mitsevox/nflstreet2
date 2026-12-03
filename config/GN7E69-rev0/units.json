@@ -549,6 +549,78 @@
     }
   },
   "externals": {
+    "_DbMtts_szInsertSlotQuery": {
+      "address": "0x802B2F64",
+      "evidence": "evidence.tsv data and name rows for 0x802B2F64 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szDeleteSlotsQuery": {
+      "address": "0x802B3010",
+      "evidence": "evidence.tsv data and name rows for 0x802B3010 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szSetSlotTeamQuery": {
+      "address": "0x802B30D0",
+      "evidence": "evidence.tsv data and name rows for 0x802B30D0 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szSetSlotDetailsQuery": {
+      "address": "0x802B3180",
+      "evidence": "evidence.tsv data and name rows for 0x802B3180 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szDeclareSlotCursorQuery": {
+      "address": "0x802B3524",
+      "evidence": "evidence.tsv data and name rows for 0x802B3524 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szDeleteTableQuery": {
+      "address": "0x802B35D4",
+      "evidence": "evidence.tsv data and name rows for 0x802B35D4 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szDeleteRpstQuery": {
+      "address": "0x802B35E4",
+      "evidence": "evidence.tsv data and name rows for 0x802B35E4 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szDeleteDrstQuery": {
+      "address": "0x802B35F8",
+      "evidence": "evidence.tsv data and name rows for 0x802B35F8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_aPlayerTables": {
+      "address": "0x802FA600",
+      "evidence": "evidence.tsv data and name rows for 0x802FA600 (original .data table-id table used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_apPlayerTableSets": {
+      "address": "0x803EC010",
+      "evidence": "evidence.tsv data and name rows for 0x803EC010 (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_aPlayerTableCounts": {
+      "address": "0x803EC014",
+      "evidence": "evidence.tsv data and name rows for 0x803EC014 (original .sdata count byte used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_appPlayerColumnLists": {
+      "address": "0x803EC018",
+      "evidence": "evidence.tsv data and name rows for 0x803EC018 (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_apPlayerColumnCounts": {
+      "address": "0x803EC01C",
+      "evidence": "evidence.tsv data and name rows for 0x803EC01C (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_aTeamTables": {
+      "address": "0x803EC020",
+      "evidence": "evidence.tsv data and name rows for 0x803EC020 (original .sdata table id used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_apTeamColumnList": {
+      "address": "0x803EC024",
+      "evidence": "evidence.tsv data and name rows for 0x803EC024 (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_pBeginGameFunc": {
+      "address": "0x803EC028",
+      "evidence": "evidence.tsv data and name rows for 0x803EC028 (original .sdata function pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_pResumeGameFunc": {
+      "address": "0x803EC02C",
+      "evidence": "evidence.tsv data and name rows for 0x803EC02C (original .sdata function pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_aTeamColumnCounts": {
+      "address": "0x803ED01C",
+      "evidence": "evidence.tsv data and name rows for 0x803ED01C (original .sbss count byte used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
     "YUV_convert": {
       "address": "0x801DB900",
       "evidence": "evidence.tsv function and related name rows at 0x801DB900 (YUV_convert, a registered holdout of src/engine/yuvconv.c, original bytes linked). render.c calls it by name."
