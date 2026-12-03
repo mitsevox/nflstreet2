@@ -671,7 +671,7 @@
     },
     "SNDI_validrendermode": {
       "address": "0x802796DC",
-      "evidence": "evidence.tsv function and name rows for 0x802796DC (SNDI_validrendermode, srender.c, registered in comparisons.json, original bytes linked); called by SNDPKTPLAY_start (spktplay.c comparison, c19 wave)."
+      "evidence": "evidence.tsv function and name rows for 0x802796DC (SNDI_validrendermode, srender.c, registered in comparisons.json, original bytes linked); called by SNDPKTPLAY_start (spktplay.c, linked)."
     },
     "SNDPLATFORM_outputcaps": {
       "address": "0x802733A0",
@@ -24208,19 +24208,13 @@
     },
     {
       "source": "src/engine/spktplay.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x80278A68-0x80279648 (src/engine/spktplay.c), its function and name rows, the data rows 0x802C20A0-0x802C20B0 and 0x803B5060-0x803B53E4, and the sound_cxx compiler row 0x80276DE4-0x8027CF9C. Thirteen functions and both data sections link. Only SNDPKTPLAY_start keeps original code and stays a comparison.",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x80278A68-0x80279648 (src/engine/spktplay.c), its function and name rows, the data rows 0x802C20A0-0x802C20B0 and 0x803B5060-0x803B53E4, and the sound_cxx compiler row 0x80276DE4-0x8027CF9C. All fourteen functions and both data sections link; SNDPKTPLAY_start was promoted from its holdout in the close lanes of 2026-12-02.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80278A68",
-          "end": "0x80278BF0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80279048",
           "end": "0x80279648"
         },
         {
@@ -24235,16 +24229,7 @@
           "start": "0x803B5060",
           "end": "0x803B53E4"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SNDPKTPLAY_start",
-            "evidence": "evidence.tsv source-form 0x80278BF0-0x80279048"
-          }
-        ],
-        "evidence": "evidence.tsv source-form 0x80278BF0-0x80279048 records the measured remaining register differences and forms tried."
-      }
+      ]
     },
     {
       "source": "src/engine/spktctoh.c",
