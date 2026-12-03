@@ -685,10 +685,6 @@
       "address": "0x801F7208",
       "evidence": "evidence.tsv function and name rows for 0x801F7208 (STREAM_kill, a registered holdout of src/engine/stream.c, original bytes linked); called by name from src/engine/sst.c (n1e naming wave)."
     },
-    "DbManagerMode2Leave": {
-      "address": "0x802331BC",
-      "evidence": "evidence.tsv function and name rows for 0x802331BC (DbManagerMode2Leave, a registered holdout of src/engine/dbmanager.c, original bytes linked); called by name from src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbuser.c (n1e naming wave)."
-    },
     "DbTatsCopyAllTables": {
       "address": "0x8022ED50",
       "evidence": "evidence.tsv function and name rows for 0x8022ED50 (DbTatsCopyAllTables, a registered holdout of src/engine/dbtatscopy.c, original bytes linked); called by name from src/engine/cu_802297D8.c, src/engine/cu_8022C9A8.c, src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbevas.c, src/engine/dbmanager.c, src/engine/dbniom.c, src/engine/dbocmt.c, src/engine/dboptions.c, src/engine/dbuser.c (n1e naming wave)."
@@ -4455,19 +4451,13 @@
     },
     {
       "source": "src/engine/dbmanager.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x802328A8-0x802336C4 (src/engine/dbmanager.c), its function and name rows and the compiler and source-form rows of the range it was split from (src/engine/cu_8022F428.c); linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdout, whose range keeps the original bytes. The SQL strings (.rodata 0x802B6E10-0x802B7120) and handler and mode tables (.data 0x802FB38C-0x802FB3F8) link from this file.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv provisional unit row 0x802328A8-0x802336C4 (src/engine/dbmanager.c), its function and name rows and the compiler and source-form rows of the range it was split from (src/engine/cu_8022F428.c); every function exact and linked (DbManagerMode2Leave, the last holdout, since close lane 6 of 2026-12-02: its source-form row). The SQL strings (.rodata 0x802B6E10-0x802B7120) and handler and mode tables (.data 0x802FB38C-0x802FB3F8) link from this file.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x802328A8",
-          "end": "0x802331BC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80233344",
           "end": "0x802336C4"
         },
         {
@@ -4482,16 +4472,7 @@
           "start": "0x802FB38C",
           "end": "0x802FB3F8"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "DbManagerMode2Leave",
-            "evidence": "evidence.tsv source-form 0x802331BC-0x80233344"
-          }
-        ],
-        "evidence": "x1f merge notes (swarm x1 tracking table): src/engine/dbmanager.c holds out fn_802331BC only."
-      }
+      ]
     },
     {
       "source": "src/engine/llmodel.c",
