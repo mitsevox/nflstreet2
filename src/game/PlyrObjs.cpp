@@ -200,9 +200,12 @@ void PlyrObjsBuildShadow(PlyrObj_t *object, float *color, Point2_t *axis,
   if (!(length >= 0.4f)) {
     if (!(length <= 0.2f)) {
       Vec3Scale(delta, delta, 1.0f / length);
-      float t = (length - 0.2f) * 5.0f;
-      float f = width + t * -width + t * 0.4f;
-      float b = width + t * (0.85f - width);
+      // FAKEMATCH: reused locals; length holds the blend factor and b first holds the partial forward width, so both
+      // are set twice (global pseudos): the factor keeps length's f31 and the forward width is not tied to the partial.
+      length = (length - 0.2f) * 5.0f;
+      float b = width + length * -width;
+      float f = b + length * 0.4f;
+      b = width + length * (0.85f - width);
       forward.mX = delta[0] * f;
       forward.mY = delta[1] * f;
       backward.mX = -delta[0] * b;

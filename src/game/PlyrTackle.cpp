@@ -1680,14 +1680,15 @@ int PlyrEngageGetInputDir(PlyrInfo_t *p)
     } else {
         angle = angle < 225 ? 225 : angle > 359 ? 359 : angle;
     }
+    // FAKEMATCH: the 68..112 and 113..135 tests read a copy of angle, so fold cannot merge them with the adjacent 23..67 and 113..157 tests of angle; the tests keep the target order and the result is 4 for the same angles.
+    int copy = angle;
     if (angle >= 225 && angle <= 247) direction = 16;
     else if (angle >= 248 && angle <= 292) direction = 14;
     else if (angle >= 293 && angle <= 337) direction = 15;
     else if (angle >= 338 && angle <= 358) return 1;
     else if (angle >= 0 && angle <= 22) return 1;
-    // FAKEMATCH: the ranges are listed out of order so fold does not merge the adjacent 23..67 and 68..112 tests into one range; the result is 4 for the same angles.
-    else if ((angle >= 23 && angle <= 67) || (angle >= 113 && angle <= 157) || (angle >= 68 && angle <= 112) ||
-             (angle >= 113 && angle <= 135))
+    else if ((angle >= 23 && angle <= 67) || (copy >= 68 && copy <= 112) || (angle >= 113 && angle <= 157) ||
+             (copy >= 113 && copy <= 135))
         direction = 4;
     return direction;
 }
@@ -2025,7 +2026,7 @@ extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, Block_800E7588 *pBlock)
                 }
             }
             float edge = MIN(p->mMotion.mPos.mX - 4.0f, -ScrmGetSidelineX());
-            // FAKEMATCH: the never-read clamp keeps the MIN's reload of mX alive until register allocation, so 4.0f stays in f30 across the call as in the target; the function stays a holdout.
+            // FAKEMATCH: the never-read clamp keeps the MIN's reload of mX alive until register allocation, so 4.0f stays in f30 across the call as in the target.
             if (edge < 0.0f) {
                 edge = 0.0f;
             }
@@ -2039,7 +2040,10 @@ extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, Block_800E7588 *pBlock)
                 p->mUnknown1011 = 5;
             }
         }
-        pBlock->mUnknown10 = 1;
+        // FAKEMATCH: the do/while (0) raises the loop-depth weight of this pBlock reference, so global-alloc ranks pBlock above count (r24/r23 as in the target); it runs once.
+        do {
+            pBlock->mUnknown10 = 1;
+        } while (0);
         break;
     }
     case 2:
@@ -2056,7 +2060,9 @@ extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, Block_800E7588 *pBlock)
         p->mUnknown1008.mUnknown1 = 2;
         BallGetVelocity(BallGetCurrent(), &velocity);
         int heading = MathArcTan2(velocity.mY, velocity.mX);
-        p->mUnknown1011 = _PlyrTackle_aAnimOctants[(((heading - p->mMotion.mFacing) & 0xFFFFFF) + 0x100000) >> 21 & 7];
+        int angle = (heading - p->mMotion.mFacing) & 0xFFFFFF;
+        angle = (angle + 0x100000) >> 21 & 7;
+        p->mUnknown1011 = _PlyrTackle_aAnimOctants[angle];
         break;
     }
     }
@@ -2280,9 +2286,11 @@ int PlyrTackleStart(PlyrInfo_t *p, int unused, int mode)
         choice = 2;
         kind = 1;
         if (distance <= 0.0f || !(distance < 4.0f)) {
-            // FAKEMATCH: the unused clamp stands in for the target's dead test of this distance against 0.0f (fcmpu at 0x800E8208), which keeps 0.0f in f31 across the call; the function stays a holdout.
+            // FAKEMATCH: the never-read two-sided clamp keeps 0.0f in f31 across the call and leaves the target's dead
+            // compare of this distance against 0.0f (fcmpu at 0x800E8208): its branch is deleted after reload, the compare stays.
             distance = ScrmGetGoalLineY() - p->mMotion.mPos.mY;
             if (distance < 0.0f) distance = 0.0f;
+            if (distance > 4.0f) distance = 4.0f;
         }
         if (kind == 1) {
             int team = ScrmGetDefenseTeam();
@@ -2309,7 +2317,11 @@ int PlyrTackleStart(PlyrInfo_t *p, int unused, int mode)
             kind = 4;
         }
     }
-    if (choice == 0) choice = SyncRandGetRange(0, 3) + 1;
+    // FAKEMATCH: the do/while (0) raises the loop-depth weight of choice's references, so global-alloc ranks choice
+    // above kind (r29/r27 as in the target); it runs once.
+    do {
+        if (choice == 0) choice = SyncRandGetRange(0, 3) + 1;
+    } while (0);
     PlayerMoveBegin(p, mode, 12);
     message.mUnknown1[0] = kind;
     message.mUnknown1[1] = choice;
@@ -2573,13 +2585,23 @@ extern "C" int PlyrTurnEnter(PlyrInfo_t *p) {
         else
             p->mUnknown512.mUnknown14 = 7;
         p->mUnknown512.mUnknown4 = state->mUnknown0;
-        p->mUnknown512.mUnknown8 = state->mUnknown0;
+        // FAKEMATCH: the do/while (0) around the second copy raises its loop-depth weight, so local-alloc takes its value first (r0) and the first copy's r9, as in the target; it runs once.
+        do {
+            p->mUnknown512.mUnknown8 = state->mUnknown0;
+        } while (0);
         p->mUnknown512.mUnknown0 = state->mUnknown4;
         // FAKEMATCH: the empty do/while (a compiled-out macro in form) keeps the three move-command copies ahead of the flag clear and the animation call arguments, as the target schedules them; it does nothing.
         do {
         } while (0);
-        p->mFlags &= ~4;
-        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, 1.0f, p);
+        unsigned int flags = p->mFlags;
+        float rate;
+        // FAKEMATCH: the rate set in a do/while (0) (runs once) raises its loop-depth weight, so sched1 issues the 1.0f
+        // load after the flags read as in the target; the function stays a holdout.
+        do {
+            rate = 1.0f;
+        } while (0);
+        p->mFlags = flags & ~4;
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, rate, p);
         state->mUnknown8 = 1;
     }
     p->mFlags &= ~0x40000;
@@ -3350,21 +3372,41 @@ extern "C" void PlyrContactHitWall(PlyrInfo_t *p) {
                     p->mUnknown1008.mUnknown0 = 6;
             }
         } else if (nearY) {
-            if (MathAngleDiff(p->mMotion.mFacing, 0x400000) <= 0xE38E2 || MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xE38E2)
-                p->mUnknown1008.mUnknown0 = SyncRandGetFloat(0) >= 0.5f ? 3 : 6;
+            if (MathAngleDiff(p->mMotion.mFacing, 0x400000) <= 0xE38E2 || MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xE38E2) {
+                if (SyncRandGetFloat(0) < 0.5f)
+                    p->mUnknown1008.mUnknown0 = 6;
+                else
+                    p->mUnknown1008.mUnknown0 = 3;
+            }
         }
     } else if (kind == 210) {
         if (nearX) {
             Vec3_t pos;
             BallGetPosition(BallGetCurrent(), &pos);
             int ahead = pos.mY > p->mMotion.mPos.mY;
-            if (MathAngleDiff(p->mMotion.mFacing, 0) <= 0xE38E2)
-                p->mUnknown1008.mUnknown0 = (flag ? ahead : !ahead) ? 6 : 3;
-            else if (MathAngleDiff(p->mMotion.mFacing, 0x800000) <= 0xE38E2)
-                p->mUnknown1008.mUnknown0 = (flag != 0 ? ahead : !ahead) ? 3 : 6;
+            if (MathAngleDiff(p->mMotion.mFacing, 0) <= 0xE38E2) {
+                if (flag) {
+                    if (ahead)
+                        p->mUnknown1008.mUnknown0 = 6;
+                    else
+                        p->mUnknown1008.mUnknown0 = 3;
+                } else if (ahead)
+                    p->mUnknown1008.mUnknown0 = 3;
+                else
+                    p->mUnknown1008.mUnknown0 = 6;
+            } else if (MathAngleDiff(p->mMotion.mFacing, 0x800000) <= 0xE38E2) {
+                if (flag != 0)
+                    p->mUnknown1008.mUnknown0 = ahead ? 3 : 6;
+                else
+                    p->mUnknown1008.mUnknown0 = ahead ? 6 : 3;
+            }
         } else if (nearY) {
-            if (MathAngleDiff(p->mMotion.mFacing, 0x400000) <= 0xE38E2 || MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xE38E2)
-                p->mUnknown1008.mUnknown0 = SyncRandGetFloat(0) >= 0.5f ? 3 : 6;
+            if (MathAngleDiff(p->mMotion.mFacing, 0x400000) <= 0xE38E2 || MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xE38E2) {
+                if (SyncRandGetFloat(0) < 0.5f)
+                    p->mUnknown1008.mUnknown0 = 6;
+                else
+                    p->mUnknown1008.mUnknown0 = 3;
+            }
         }
     }
     int value;
