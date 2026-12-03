@@ -5093,23 +5093,30 @@ void MiniGameJumpBallC::UpdateRecords()
         }
         QueryResult result;
         QueryCursor cursor;
-        cursor.mUnknown0 = 0;
-        cursor.mUnknown4 = 0;
         unsigned int score = 0;
         int key = 0;
+        cursor.mUnknown0 = 0;
+        cursor.mUnknown4 = 0;
         cursor.mUnknown8 = -1;
         cursor.mUnknown12 = 0;
         TDbCompilePerformOp(&result, "use 'EVAS' declare \x8a fastcursor for select 'SJSH' into \x85 and 'KPSH' into \x82 from 'BJSH' order by 'SJSH' asc and 'KPSH' asc\n",
                     &cursor, &score, &key);
         cursor.mUnknown4 = 0;
         TDbCompilePerformOp(0, "fetch from \212\n", &cursor);
+        // FAKEMATCH: never-read clamp of a copy of score after the fetch (no code is left for it); it keeps score read here, so
+        // sched1 issues the cursor -1 store after the declare call argument copies as in the target.
+        {
+            unsigned int t = score;
+            if (t > 9)
+                t = 9;
+        }
         if (cursor.mUnknown0) {
-            // FAKEMATCH (holdout draft): compiled-out assert; with the one below it ends the cse path into this
+            // FAKEMATCH: compiled-out assert; with the one below it ends the cse path into this
             // block, so the zero, &cursor and &info are set once ahead of the tests and loop.c hoists them
             do { } while (0);
             TDbSQLDestroyCursor(&cursor);
         }
-        // FAKEMATCH (holdout draft): compiled-out assert (see above)
+        // FAKEMATCH: compiled-out assert (see above)
         do { } while (0);
         MiniGameSlotInfo_t info;
         MiniGameJumpBallGetEntryInfo(this, i, &info);
