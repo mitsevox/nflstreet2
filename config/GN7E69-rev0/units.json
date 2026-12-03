@@ -2961,12 +2961,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800E4120",
-          "end": "0x800E6984"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E6AC8",
           "end": "0x800E8BE8"
         },
         {
@@ -2999,10 +2993,6 @@
           {
             "function": "PlyrAlignGetCallTarget",
             "evidence": "evidence.tsv source-form 0x800E3DCC-0x800E4120"
-          },
-          {
-            "function": "PlyrEngageGetInputDir",
-            "evidence": "evidence.tsv source-form 0x800E6984-0x800E6AC8"
           },
           {
             "function": "PlyrTurnEnter",
