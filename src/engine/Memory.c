@@ -245,16 +245,24 @@ static int _ShortenBlock(MemBlock_t *pBlock, int size)
     unsigned int rem;
     int need;
     void *pPrev;
+    char *pEnd;
 
     if (size < 16) {
         size = 16;
     }
     size = (size + 15) & ~15;
-    rem = (unsigned int)pBlock->mpTail;
+    pEnd = (char *)pBlock->mpTail;
+    pPrev = *(void **)pEnd;
+    pTail = (void **)pEnd;
+    /* FAKEMATCH: the empty loop's notes stop regmove from rewriting pEnd to pTail in the
+       subtraction below, and the two dead clears of pEnd keep it cse's canonical register
+       there; together they leave the tail load a scratch that dies in the subtraction after
+       the copy to pTail, as in the target. */
+    do {
+    } while (0);
     need = size + 4;
-    pPrev = *(void **)rem;
-    pTail = (void **)rem;
-    n = rem - (unsigned int)pPrev - need;
+    n = pEnd - (char *)pPrev - need;
+    pEnd = 0;
     if (n < 32) {
         return -1;
     }
@@ -287,6 +295,7 @@ static int _ShortenBlock(MemBlock_t *pBlock, int size)
     *pTail = &pFree->mpTail;
     pNode->mSize = (char *)pTail - (char *)pNode;
     _FreeListInsert(pBlock->mpHeap, pNode);
+    pEnd = 0;
     return size;
 }
 

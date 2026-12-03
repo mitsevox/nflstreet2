@@ -1292,19 +1292,13 @@
     },
     {
       "source": "src/engine/Memory.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x801D134C-0x801D34C4 (src/engine/Memory.c), its compiler, type, source-form and function rows; linked with holdouts (owner ruling of 2026-11-20): 38 of 39 functions exact, the holdout _ShortenBlock keeps the original bytes (MemInitHeap exact since wave m1 lane m1c). It links its 52-byte .sdata run 0x803EBCC4-0x803EBCF8 (the fifteen _Mem_* state objects, NASCAR 2005 names, their data rows); the strings stay external at their original addresses. Its .bss _Mem_pAddrToHeap 0x80384BC0-0x80384CC0 is linked from the compiled object and its COMMON lock _Mem_Crit 0x803E92AC-0x803E92CC is placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x801D134C-0x801D34C4 (src/engine/Memory.c), its compiler, type, source-form and function rows; all 39 functions exact and linked (_ShortenBlock, the last holdout, exact in the single-holdout round of 2026-12-03 with its FAKEMATCH source-form row). It links its 52-byte .sdata run 0x803EBCC4-0x803EBCF8 (the fifteen _Mem_* state objects, NASCAR 2005 names, their data rows); the strings stay external at their original addresses. Its .bss _Mem_pAddrToHeap 0x80384BC0-0x80384CC0 is linked from the compiled object and its COMMON lock _Mem_Crit 0x803E92AC-0x803E92CC is placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801D134C",
-          "end": "0x801D177C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801D18A0",
           "end": "0x801D34C4"
         },
         {
@@ -1320,15 +1314,6 @@
           "end": "0x80384CC0"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_ShortenBlock",
-            "evidence": "evidence.tsv source-form 0x801D177C-0x801D18A0"
-          }
-        ],
-        "evidence": "round-3 lane-6 merge notes (PR #1452 holdouts table): src/engine/Memory.c holds out fn_801D177C, fn_801D18A0, fn_801D1C14, fn_801D2130 and fn_801D2478 (fn_801D2478, MemCustomHeap, exact since #1492; fn_801D2130 named MemInitHeap in round 5 lane 3 and exact since wave m1 lane m1c; _ShortenBlock remains)."
-      },
       "storage": [
         {
           "symbol": "_Mem_Crit",
