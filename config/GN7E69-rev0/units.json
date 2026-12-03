@@ -549,6 +549,18 @@
     }
   },
   "externals": {
+    "TMRender_State": {
+      "address": "0x803E96E8",
+      "evidence": "evidence.tsv data and name rows for 0x803E96E8 (the render-state record that tmrender.c, tmrendergeom.c and llmodelobj.c reference through an extern; its .bss stays original)."
+    },
+    "GCmpTypeLZH": {
+      "address": "0x80301968",
+      "evidence": "evidence.tsv data and name rows for 0x80301968 (the LZH codec record that src/engine/GCmp.c registers through an extern; its bytes stay original)."
+    },
+    "_SystemFontData": {
+      "address": "0x802F4AC0",
+      "evidence": "evidence.tsv data and name rows for 0x802F4AC0 (the built-in font that src/engine/llfileio.c loads through an extern; its bytes stay original)."
+    },
     "_DbMtts_szInsertSlotQuery": {
       "address": "0x802B2F64",
       "evidence": "evidence.tsv data and name rows for 0x802B2F64 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
@@ -22682,7 +22694,7 @@
       "evidence": "evidence.tsv unit row 0x801E9538-0x801E9F70 (src/engine/rigidbody.cpp), its compiler, function, name, source-form, type and field rows, data rows 0x802B1690-0x802B1708 and linker row 0x802B16CC-0x802B16D8; all twenty functions exact, with the file .rodata (head and tail literal pools, the pool of the discarded GetBodyKineticEnergy and the body vtable) linked.",
       "link_roots": {
         "symbols": [
-          "__9RigidBodyfP13Vec3_801DE1E0fP15ShapeCollectionPv",
+          "__9RigidBodyfP9Vector3_tfP15ShapeCollectionPv",
           "GetState__9RigidBodyPf",
           "SetState__9RigidBodyPf",
           "GetDerivative__9RigidBodyPvPf",
@@ -24659,7 +24671,7 @@
     {
       "source": "src/engine/supxalf.cpp",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x8027B4F4-0x8027B888 (src/engine/supxalf.cpp), its four function and name rows, the Decoder_8027B7B0 type row, the source-form row 0x8027B4F4-0x8027B888; no owned data, and the sound_cxx compiler rows 0x802714A8-0x8027CF9C; every function exact, completed in the c17 wave and linked.",
+      "evidence": "evidence.tsv unit row 0x8027B4F4-0x8027B888 (src/engine/supxalf.cpp), its four function and name rows, the SndXaLoopUnpackFilter_t type row, the source-form row 0x8027B4F4-0x8027B888; no owned data, and the sound_cxx compiler rows 0x802714A8-0x8027CF9C; every function exact, completed in the c17 wave and linked.",
       "sections": [
         {
           "section": ".text",

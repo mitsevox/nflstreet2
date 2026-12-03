@@ -4,7 +4,7 @@
    results popup with Retry, Quit or the next step, and at the end of a category sends the
    player to the matching game mode. */
 
-#include "engine/cu_80229270.h"
+#include "engine/dbmodules.h"
 #include "game/StyleTracker.h"
 #include "game/UISProcessHint.h"
 #include "game/TDbCompilePerformOp.h"

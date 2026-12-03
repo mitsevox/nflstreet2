@@ -5,7 +5,7 @@
 #include "engine/vram.h"
 #include "engine/dbtats.h"
 #include "engine/dbteams.h"
-#include "engine/cu_80229270.h"
+#include "engine/dbmodules.h"
 #include "game/GameOptions.h"
 #include "game/DbgFont.h"
 #include "game/ResOpenDevice.h"
