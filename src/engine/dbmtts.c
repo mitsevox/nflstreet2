@@ -153,7 +153,6 @@ extern int TDbQrySetFirstRow(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExp
                        TDbCol_801F9718 *pCols, void *pResult, int callback);
 extern int TDbQryUpdateExpr(int db, TDbSQLTableRef_801FDC18 *pTables, TDbExpr_t *pWhere,
                             unsigned long long *pKeys, TDbExpr_t *pTerms, void *pRes, int cb);
-/* Set index per column letter ('A'/'a' first); neutral label. */
 extern unsigned char _DbMtts_aLetterTableIndex[];
 extern int *_DbMtts_apPlayerTableSets[1];
 extern unsigned char _DbMtts_aPlayerTableCounts[1];
