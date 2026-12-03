@@ -4095,7 +4095,7 @@ int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, PlyrI
         }
     }
     if ((mode == 0 && result > threshold) || (mode == 1 && result < threshold)) {
-        // FAKEMATCH (holdout draft): do-while(0) raises answer's loop-depth weight so it takes the target r23
+        // FAKEMATCH: (holdout draft) do-while(0) raises answer's loop-depth weight so it takes the target r23
         do {
             answer = original == result;
         } while (0);
@@ -4470,7 +4470,7 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
                 *pTarget = pos;
             }
         }
-        // FAKEMATCH (holdout draft): four do-while(0) levels raise the loop-depth weight of b's increment so
+        // FAKEMATCH: (holdout draft) four do-while(0) levels raise the loop-depth weight of b's increment so
         // global-alloc ranks b above pTarget (target: pTarget r28); pBall and b still swap r30/r31
         do {
             do {
