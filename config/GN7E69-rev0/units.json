@@ -23438,7 +23438,7 @@
     {
       "source": "src/engine/sst.c",
       "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): 19 of 20 functions exact, the holdout SNDSTRMI_parsedata keeps the original bytes and stays a registered partial; the whole .rodata and .data are linked.",
+      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): 19 of 20 functions exact, the holdout SNDSTRMI_parsedata keeps the original bytes and stays a registered partial; the whole .rodata, .data and .bss (_SndStrm_apChannel 0x803A7648-0x803A76C8, data row) are linked.",
       "sections": [
         {
           "section": ".text",
@@ -23463,6 +23463,12 @@
           "placement": ".data4",
           "start": "0x802FFFFC",
           "end": "0x80300020"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803A7648",
+          "end": "0x803A76C8"
         }
       ],
       "holdouts": {
@@ -28826,7 +28832,7 @@
     {
       "source": "src/Common/UIStudio/UISStack.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 1 of 2 functions exact, the holdouts UISStackProcess keep the original bytes.",
+      "evidence": "evidence.tsv unit row 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 1 of 2 functions exact, the holdout UISStackProcess keeps the original bytes; its .rodata and its .bss (_UISStack_aiFormatArgs 0x8039F808-0x8039F858, data row) are linked from the compiled object.",
       "sections": [
         {
           "section": ".text",
@@ -28839,6 +28845,12 @@
           "placement": ".data3",
           "start": "0x802B1E78",
           "end": "0x802B1E88"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x8039F808",
+          "end": "0x8039F858"
         }
       ],
       "holdouts": {
