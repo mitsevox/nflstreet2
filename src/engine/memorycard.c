@@ -462,9 +462,15 @@ int MemCAsyncGetDir(int port, const char *pGameCode, const char *pPattern, MemCD
                 cmp = strncmp((char *)stat.company, "69", 2);
                 found = 0;
             }
-            if (cmp == 0 && _MemCExprMatch(pPattern, stat.fileName)) {
-                found = 1;
-            }
+            // FAKEMATCH: (holdout draft) two empty do-while(0) loops raise the loop-weighted refs of pPattern, so global
+            // allocation gives the parameters the target registers (port r22, maxEntries r23, pGameCode r24, pPattern r25).
+            do {
+                do {
+                    if (cmp == 0 && _MemCExprMatch(pPattern, stat.fileName)) {
+                        found = 1;
+                    }
+                } while (0);
+            } while (0);
             if (found) {
                 _MemCConvertFileTime(&pEntries[_MemCCard.mNumEntries], stat.time);
                 strncpy(pEntries[_MemCCard.mNumEntries].mName, stat.fileName, 32);

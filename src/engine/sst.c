@@ -344,7 +344,15 @@ void SNDSTRMI_parsedata(SndStreamChannel_t *channel, SndStreamChunk_t *chunk)
             value = offsets[i];
             packet.mChannelData[i] = samples + value;
         } else {
-            packet.mChannelData[i] = samples + offsets[i];
+            unsigned int v2;
+
+            // FAKEMATCH: (holdout draft) two empty do-while(0) loops only raise the loop-weighted refs of offsets above those of i
+            do {
+                do {
+                    v2 = offsets[i];
+                } while (0);
+            } while (0);
+            packet.mChannelData[i] = samples + v2;
         }
     }
     if (packet.mFrames == 0) {
