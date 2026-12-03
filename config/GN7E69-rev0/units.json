@@ -757,11 +757,11 @@
       "address": "0x802B715C",
       "evidence": "evidence.tsv data row for 0x802B715C (_LLModel_szTwoPass, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
     },
-    "_LLModel_afZero": {
+    "_LLModel_fZero": {
       "address": "0x802B7168",
       "evidence": "evidence.tsv data row for 0x802B7168 (_LLModel_afZero, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
     },
-    "_LLModel_afOne": {
+    "_LLModel_fOne": {
       "address": "0x802B7170",
       "evidence": "evidence.tsv data row for 0x802B7170 (_LLModel_afOne, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
     },
@@ -4505,7 +4505,7 @@
             "evidence": "evidence.tsv source-form 0x802338D4-0x80233BB8"
           }
         ],
-        "evidence": "r1a merge notes (PR #1496 holdouts table): src/engine/llmodel.c (then cu_802336C4.c) holds out fn_802338D4 (r5 lane 4, 2026-11-27: fn_80233760 exact and linked)."
+        "evidence": "r1a merge notes (PR #1496 holdouts table): src/engine/llmodel.c (then cu_802336C4.c) holds out ModelPoseBuildMatrices (0x802338D4, then fn_802338D4); ModelBlendUpdate (0x80233760, then fn_80233760) is exact and linked since r5 lane 4, 2026-11-27. Its source-form HOLDOUT row 0x802338D4-0x80233BB8 gives the current state."
       }
     },
     {

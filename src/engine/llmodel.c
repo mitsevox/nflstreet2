@@ -183,8 +183,8 @@ extern char _LLModel_szBase[];
 extern char _LLModel_szOver[];
 extern char _LLModel_szOnePass[];
 extern char _LLModel_szTwoPass[];
-extern const float _LLModel_afZero[];
-extern const float _LLModel_afOne[];
+extern const float _LLModel_fZero[];
+extern const float _LLModel_fOne[];
 extern unsigned int _LLModel_auLodBudget[];
 extern ModelScreenBox_t _LLModel_ScreenBox;
 extern unsigned int _LLModel_auLodCount[8];
@@ -392,8 +392,8 @@ void ModelClusterBuildMatricesSlerp(ModelClusterModel_t *pModel, ModelClusterObj
 
 /* Builds the local matrix of one bone from its three angles and position and
    concatenates it with the parent's matrix (as in src/engine/tmclusterobj.c). */
-static inline void _BuildBoneMatrix(Mtx44 *pParent, Mtx44 *pOut, int rx, int ry, int rz,
-                                    float *pPos)
+static inline void _ModelBuildBoneMatrix(Mtx44 *pParent, Mtx44 *pOut, int rx, int ry, int rz,
+                                         float *pPos)
 {
     float sx, cx, sy, cy, sz, cz;
     float sxsy, cxsy;
@@ -441,11 +441,11 @@ void ModelPoseBuildMatrices(ModelPose_t *pPose, ModelPoseSkeleton_t *pSkeleton, 
     }
     MatStore(root);
     pBone = pSkeleton->mBones;
-    _BuildBoneMatrix(&root, &pMatrices[0], pAngles[0], pAngles[1], pAngles[2], pBone->mPos);
+    _ModelBuildBoneMatrix(&root, &pMatrices[0], pAngles[0], pAngles[1], pAngles[2], pBone->mPos);
     for (i = 1; i < pSkeleton->mNumBones; i++) {
         pBone = &pSkeleton->mBones[i];
-        _BuildBoneMatrix(&pMatrices[pBone->mParent], &pMatrices[i], pAngles[i * 3],
-                         pAngles[i * 3 + 1], pAngles[i * 3 + 2], pBone->mPos);
+        _ModelBuildBoneMatrix(&pMatrices[pBone->mParent], &pMatrices[i], pAngles[i * 3],
+                              pAngles[i * 3 + 1], pAngles[i * 3 + 2], pBone->mPos);
     }
     if (pCache != 0) {
         DCFlushRange(pPose->mpMatrices, i * sizeof(Mtx44));
@@ -913,7 +913,7 @@ void ModelFloatArrayAlloc(ModelFloatArray_t *pArray, unsigned int count)
     pArray->mCount = count;
     pArray->mpValues = fn_801D2B7C(count * sizeof(float), 0, 0);
     for (i = 0; i < pArray->mCount; i++) {
-        pArray->mpValues[i] = _LLModel_afZero[0];
+        pArray->mpValues[i] = _LLModel_fZero[0];
     }
 }
 
@@ -933,9 +933,9 @@ void ModelFloatArraySetMode(ModelFloatArray_t *pArray, int value)
 void ModelDrawContextReset(ModelDrawContext_t *pBlock)
 {
     memset(pBlock, 0, sizeof(ModelDrawContext_t));
-    pBlock->mScale[0] = _LLModel_afOne[0];
-    pBlock->mScale[1] = _LLModel_afOne[0];
-    pBlock->mScale[2] = _LLModel_afOne[0];
+    pBlock->mScale[0] = _LLModel_fOne[0];
+    pBlock->mScale[1] = _LLModel_fOne[0];
+    pBlock->mScale[2] = _LLModel_fOne[0];
 }
 
 void ModelPacketSetDirty(ModelPacket_t *pPart, int mask)

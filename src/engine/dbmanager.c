@@ -1,314 +1,32 @@
-/* Partial source: starts and stops every game-database module and runs the game-mode steps over the database tables. */
+/* The game-database manager: creates the game database from template.dat at start-up, starts
+   and stops every game-database module, loads and saves it, and runs the enter, leave, load,
+   save, finish and abort steps of the three game modes over the database tables. */
 
 #include "engine/TDbCreate.h"
 #include "engine/tdbext.h"
 #include "engine/dbutil.h"
 #include "engine/TDbLoad.h"
 
-#include <dolphin/gx/GXGeometry.h>
-#include <dolphin/gx/GXTev.h>
-#include <dolphin/mtx.h>
 #include <dolphin/os.h>
 #include <string.h>
 #include "engine/DbNiomModeFuncs.h"
 #include "game/DbUserSetCurrent.h"
-#include "engine/llmodel.h"
 #include "game/TDbCompilePerformOp.h"
-#include "engine/texfile.h"
-#include "game/Object_80235588.h"
 #include "game/QueryStatus.h"
 
 #include "engine/DbUserEntry.h"
 
 #include "engine/DbNiomHandlers.h"
-#include "game/Request_802329F0.h"
+#include "engine/dbmanager.h"
 
-typedef struct Block_80233588 {
-    int mUnknown0;
-    char *mpUnknown4;
-    int mUnknown8;
-} Block_80233588;
-
-int DbManagerCreateGameDb(Block_80233588 *p);
 int DbManagerInitHook(void);
 
-typedef struct ModelBlend_t {
-    void *mpUnknown0;
-    unsigned int mUnknown4;
-    char mUnknown8[8];
-    char mUnknown10[0x34];
-} ModelBlend_t;
-
-typedef struct ModelClusterModel_t {
-    char mUnknown0[12];
-    int *mpUnknown12;
-    void *mpUnknown16;
-} ModelClusterModel_t;
-
-typedef struct ModelClusterObj_t {
-    int mUnknown0;
-    int mUnknown4;
-} ModelClusterObj_t;
-
-typedef struct ModelSwapStates_t {
-    unsigned int mUnknown0[2];
-    unsigned char mUnknown8[64];
-} ModelSwapStates_t;
-
-typedef struct ModelSwapList_t {
-    unsigned int mUnknown0;
-} ModelSwapList_t;
-
-typedef struct ModelSwapModel_t {
-    char mUnknown0[20];
-    ModelSwapList_t *mpUnknown20;
-} ModelSwapModel_t;
-
-typedef struct ModelScreenBox_t {
-    float mUnknown0;
-    float mUnknown4;
-    float mUnknown8;
-    char mUnknown12[4];
-    float mUnknown16;
-    float mUnknown20;
-    char mUnknown24[8];
-} ModelScreenBox_t;
-
-/* Record updated by 0x8023424C and searched by 0x80234394; partial layout. */
-typedef struct ModelLodInstance_t {
-    int mUnknown0;
-    float mUnknown4;
-    float mUnknown8;
-    float mUnknown12;
-    float mUnknown16;
-    unsigned int mUnknown20;
-    ModelLodSet_t *mpUnknown24;
-    float *mpUnknown28;
-    void *mpUnknown32;
-    void *mpUnknown36;
-} ModelLodInstance_t;
-
-typedef struct ModelTexDesc_t {
-    const char *mpUnknown0;
-    char mUnknown4[16];
-    void *mpUnknown20;
-    struct ModelTexLib_t *mpUnknown24;
-    void *mpUnknown28;
-} ModelTexDesc_t;
-
-typedef struct ModelTexLib_t {
-    char mUnknown0[36];
-    void *mpUnknown36;
-} ModelTexLib_t;
-
-typedef struct ModelMaterialEntry_t {
-    char mUnknown0[8];
-    short mUnknown8;
-    char mUnknown10[2];
-    const char *mpUnknown12;
-    char mUnknown16[32];
-} ModelMaterialEntry_t;
-
-typedef struct ModelMaterialTable_t {
-    int mUnknown0;
-    ModelMaterialEntry_t *mpUnknown4;
-} ModelMaterialTable_t;
-
-typedef struct ModelMaterialModel_t {
-    char mUnknown0[24];
-    ModelMaterialTable_t *mpUnknown24;
-} ModelMaterialModel_t;
-
-typedef struct ModelMaterialList_t {
-    unsigned int mUnknown0;
-} ModelMaterialList_t;
-
-typedef struct ModelFloatArray_t {
-    unsigned int mUnknown0;
-    float *mpUnknown4;
-    int mUnknown8;
-} ModelFloatArray_t;
-
-typedef struct ModelPacket_t {
-    int mUnknown0;
-    int mUnknown4;
-    int mUnknown8;
-    void *mpUnknown12;
-    int mUnknown16;
-    ModelSwapStates_t mUnknown20;
-    int mUnknown92;
-    short mUnknown96[64];
-    void *mpUnknown224;
-    void *mpUnknown228;
-    void *mpUnknown232[2];
-} ModelPacket_t;
-
-typedef struct ModelDrawContext_t {
-    char mUnknown0[64];
-    Mtx44 mUnknown64;
-} ModelDrawContext_t;
-
-typedef struct ModelTexChunkInfo_t {
-    char mUnknown0[8];
-    int mUnknown8;
-} ModelTexChunkInfo_t;
-
-typedef struct ModelTexSet_t {
-    char mUnknown0[40];
-    void *mpUnknown40;
-    void *mpUnknown44;
-} ModelTexSet_t;
-
-typedef struct ModelTexOwner_t {
-    char mUnknown0[88];
-    ModelTexSet_t *mpUnknown88;
-} ModelTexOwner_t;
-
-typedef struct Table_803E96E8 {
-    char mUnknown0[12];
-    struct Group_803E96E8 *mpUnknown12;
-} Table_803E96E8;
-
-typedef struct Group_803E96E8 {
-    char mUnknown0[12];
-    unsigned short *mpUnknown12;
-} Group_803E96E8;
-
-typedef struct Range_80216190 {
-    char mUnknown0[16];
-    unsigned short mUnknown16;
-    unsigned short mUnknown18;
-} Range_80216190;
-
-typedef struct Source_80235328 {
-    char *mpUnknown0;
-} Source_80235328;
-
-typedef struct Owner_80235328 {
-    char mUnknown0[8];
-    Source_80235328 *mpUnknown8;
-} Owner_80235328;
-
-typedef struct Cache_8022F8A8 {
-    unsigned short mUnknown0;
-    char mUnknown2[2];
-    int mUnknown4;
-    int mUnknown8;
-    void *mpUnknown12[2];
-    void *mpUnknown20[2];
-    void *mpUnknown28[2];
-    union {
-        int mWord;
-        unsigned char mBytes[4];
-    } mUnknown36;
-    char mUnknown40[56];
-    struct Cache_8022F8A8 *mpUnknown96;
-    struct Cache_8022F8A8 *mpUnknown100;
-} Cache_8022F8A8;
-
-typedef struct Entry_802FB310 {
-    int mUnknown0;
-    int mUnknown4;
-    int mUnknown8;
-    int mUnknown12;
-} Entry_802FB310;
-
-extern char lbl_802B5D88[];
-extern char lbl_802B5DB0[];
-extern char lbl_802B6520[];
-extern char lbl_802B7128[];
-extern char lbl_802B7130[];
-extern char lbl_802B7154[];
-extern char lbl_802B715C[];
-extern DbUserEntry_t _DbUser_aEntries[];
-extern Entry_802FB310 _DbCache_aTables[];
-extern int lbl_802FB3F8[];
-extern void *lbl_803A2648[];
-extern Table_803E96E8 lbl_803E96E8;
-extern int _DbUser_iSize;
-extern char *_DbUser_pFileName;
-extern int _DbUser_iMode;
-extern int _DbUser_iCurrent;
-extern unsigned char _DbUser_iCount;
-extern Cache_8022F8A8 *_DbCache_pList;
-extern int _DbOccp_iHandlerTag;
-extern int _DbOccp_iDb;
-extern int lbl_803EC0F0;
-extern void *lbl_803EC0F4;
-extern int lbl_803ED020;
-extern int lbl_803ED024;
-extern const int _DbUser_aDbIds[2];
-
-double fabs(double);
-
-extern void MatPush(void);
-extern void MatPushUnit(void);
-extern void MatPop(void);
-extern void MatCat(Mtx44 m);
-extern void MatStore(Mtx44 m);
-extern void MatLoadSlot(int a);
-extern void *fn_801D2B7C(int size, int a, int b);
-extern int fn_801D2BD0(void *p);
-extern int ResLoad(void *pData, int index, int a);
-extern int ResCopyToBuffer(void *pArchive, int id, void *pDest);
-extern int ResUnLoad(void *pData, int index);
-extern int ResIsLoaded(void *pData, int index);
 extern int TDbExists(int handle);
 extern int TDbSave(int handle, int a, int b);
 extern int TDbTblDefaultDbPush(int a, int *pTable4, int *pTable8);
 extern int TDbTblDefaultDbPop(void);
-extern int TDbTblFindUnusedId(int handle, int *pTable);
 extern int TDbTblExists(int handle, int table);
 extern int TDbTblInfoSetPersistent(int handle, int table, int a);
-extern int TDbRegisterHandler(void *pCallback, int tag);
-extern int TDbUnregisterHandler(int tag);
-extern void LLTexCopyFlush(void *pDst, void *pSrc, unsigned int size);
-extern void TMModelResRelocate(void *p);
-extern void *TMModelResGetChunk(void *p, unsigned int tag, void *pOut);
-extern void TMModelReset(void *p);
-extern void TMModelClone(void *pDst, void *pSrc);
-extern void TMModelBindModelRes(void *p, void *pData);
-extern void TMModelRemapMaterials(void *p, void *pRef);
-extern void TMModelRemapClusters(void *p, void *q);
-extern void TMModelResetChannels(void *p);
-extern void TMModelAllocChannels(void *p);
-extern void TMModelFreeChannels(void *p);
-extern void TMModelAddExtent(void *p, void *q, int a, int b);
-extern void TMMaterialBindTextureClut(const char *pName, void *pTexture, void *pPalette);
-extern void TMMaterialBindShader(int handle);
-extern void TMMaterialListAlloc(void *p, int a);
-extern void TMMaterialListFree(void *p);
-extern void TMMaterialListSelect(void *p, int a);
-extern void TMRenderBindModel(void *p);
-extern void TMRenderBindClusterObj(void *p);
-extern void TMRenderBindMaterialList(void *p);
-extern void TMRenderGeomList(short *pValues, int count);
-extern void TMRenderGeomListDirect(short *pValues, int count);
-extern int TMShaderLibGetShader(const char *pName);
-extern void TMTexLibLoad(void *p, int a);
-extern void TMTexLibUnload(void *p);
-extern void *TMTexLibGetTextureByTexNode(void *p);
-extern void *TMTexLibGetClutByTexNode(void *p, int a);
-extern void TMClusterObjInitObj(void *p);
-extern void TMClusterObjAllocMatrices(ModelClusterObj_t *pJoints, int a);
-extern void TMClusterObjSynthesizeMatrices(ModelClusterObj_t *pJoints, void *p, int *q, void *pPose);
-extern void TMClusterObjSynthesizeMatricesSlerp(ModelClusterObj_t *pJoints, void *p, int *q, void *pPose, unsigned char *pFlags);
-extern void TMTevSetTevOp(int a, int b, int c);
-extern void TMClipProjection(int a);
-extern void TMClipMatrix(int a);
-extern void TMClipMatrixWorld(int a, void *p, void *q);
-extern unsigned int TMClipBBox(void *p, void *q, int a);
-extern void TMClipResetExtent(void *p);
-extern void TMBufferNew(void *p, int a, int b);
-extern void TMBufferDelete(void *p);
-extern void TMBufferReset(void *p);
-extern void TMBlendSetWeights(short *pValues, int count);
-extern void TMBlendBegin(void *p);
-extern void TMBlendEnd(void);
-extern void TMBlendBindModel(void *p);
-extern void TMBlendGeomAll(void);
-extern Range_80216190 *TMSwapGetState(Group_803E96E8 *pGroup, int a, int key);
-extern int TMSwapGetGeomRefs(ModelSwapList_t *pList, short *pOut, unsigned int index, int value);
 extern int DbOcmtModuleInit(void);
 extern void DbOcmtModuleShutdown(void);
 extern int DbOptionsModuleInit(void);
@@ -346,17 +64,7 @@ extern int DbLeagueLoad(void);
 extern int DbEvasModuleInit(void);
 extern void DbEvasModuleShutdown(void);
 extern int DbTatsCopyAllTables(int a, int b, int c);
-extern signed char DbUserFindIndex(int key);
-extern int DbUserGetDb(int key);
-extern int DbCacheCreate(int key, Cache_8022F8A8 **ppCache);
-extern int DbCacheCopyRows(unsigned short id, int a, int b, int c, int d, int e, int f);
-extern void ModelDrawContextReset(void *p);
-struct TMRenderState_t;
-struct TMGeomNode_t;
-extern void ModelObjEnvMapTexCoords(struct TMRenderState_t *pState, struct TMGeomNode_t *pNode);
-extern void fn_80236F00(void);
 
-void DbOccpUpdateHandler(void *p, int mode, unsigned char *pDone);
 int DbManagerEnterMode0(void);
 int DbManagerEnterMode1(void);
 int DbManagerMode1Leave(void);
@@ -365,174 +73,12 @@ void DbManagerGetModeFuncs(int mode, DbNiomModeFuncs_t *pFuncs);
 int DbManagerLoadGameDb(void **ppData, void *p);
 int DbManagerSaveGameDb(int a, int b);
 int DbManagerDestroyGameDb(void);
-int ModelSwapBuildGeomList(short *pOut, ModelSwapModel_t *pModel, ModelSwapStates_t *pValues);
-void ModelSwapReset(ModelSwapStates_t *pValues);
-float ModelBoxArea(ModelScreenBox_t *pBox);
-unsigned int ModelProjectBBox(float *pBox, void *m, void *p, void *q);
-extern int TMClipVertex(float *pNdc, float *pClip, float *pPos);
-void ModelBoxClip(ModelScreenBox_t *pBox);
-int ModelLodSelectBySize(ModelLodSet_t *pObject, float value);
-ModelTexDesc_t *ModelTexDescFind(ModelTexDesc_t *pDescs, const char *pName);
-void ModelMaterialBindTexture(void *p, int a, int b, ModelTexDesc_t *pA, ModelTexDesc_t *pB, int c);
-void ModelPacketSetDirty(ModelPacket_t *pPart, int mask);
-void ModelPacketSetModel(ModelPacket_t *pPart, void *pRecord);
-void ModelPacketUpdateGeomList(ModelPacket_t *pPart);
-void ModelTexLoadEx(int a, ModelTexSet_t *pSprite, int c, int d, const char *pName, int e);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* prototypes of the db functions in 0x8022F428-0x802355E4 (dbuser.c to cu_802336C4.c) */
-int DbUserFindIdByDb(int key);
-int DbUserSetCurrent(int value);
-int DbUserSelect(int value);
-int DbUserGetCurrent(void);
-int DbUserOpenDatabases(void);
-int DbUserPostLoad(int a);
-int DbUserCloseDatabases(void);
-int DbUserSetName(int value, char *pName);
-unsigned short DbCacheNewId(void);
-Cache_8022F8A8 *DbCacheFindById(unsigned short id);
-Cache_8022F8A8 *DbCacheFindByDb(int key);
-int DbCacheDestroy(Cache_8022F8A8 *pCache);
-int DbCacheGetTableId(int index);
-int DbCacheOpen(int key, unsigned short *pId);
-int DbCacheClose(unsigned short id);
 int DbCacheCopy(int a, int b, int c, int key, int e, int f);
-int DbOccpModuleInit(int handle);
-void DbOccpModuleShutdown(void);
-int DbOccpQueryNone(void);
 int DbManagerInitModules(void);
 void DbManagerShutdownModules(void);
 int DbManagerPushGameDb(void);
 int DbManagerPopGameDb(void);
-int DbManagerInit(struct Request_802329F0 *p);
 int DbManagerShutdown(void);
 int DbManagerLoad(void **ppData, void *p);
 int DbManagerSave(int a, int b);
@@ -558,84 +104,10 @@ void DbManagerGetModeFuncs(int mode, DbNiomModeFuncs_t *pFuncs);
 int DbManagerResultAccept(int a, int b, unsigned char *pDone);
 int DbManagerResultRecord(void);
 int DbManagerResultFinish(void);
-int DbManagerCreateGameDb(Block_80233588 *p);
 int DbManagerLoadGameDb(void **ppData, void *p);
 int DbManagerSaveGameDb(int a, int b);
 int DbManagerDestroyGameDb(void);
 int DbManagerInitHook(void);
-void ModelBlendInit(ModelBlend_t *pBlock, void *pSource, int a);
-void ModelBlendFree(ModelBlend_t *pBlock);
-void ModelBlendUpdate(ModelBlend_t *pBlock, short *pValues, int count);
-void ModelClusterBuildMatrices(ModelClusterModel_t *pModel, ModelClusterObj_t *pJoints, void *pPose, unsigned int mask);
-void ModelClusterBuildMatricesSlerp(ModelClusterModel_t *pModel, ModelClusterObj_t *pJoints, void *pPose, unsigned int mask, unsigned char *pFlags);
-void ModelClusterInit(void *pJoints, int a, int b);
-void ModelClusterFree(void *pJoints);
-void ModelClusterSetSkeleton(void *pJoints, void *pSkeleton);
-void ModelClusterBeginPose(void);
-int ModelSwapBuildGeomList(short *pOut, ModelSwapModel_t *pModel, ModelSwapStates_t *pValues);
-void ModelSwapReset(ModelSwapStates_t *pValues);
-void ModelSwapSetState(void *p, int index, int value);
-void ModelLodBindData(ModelLod_t *pLod, void *pData, void *p);
-void ModelLodLoadRes(ModelLodSet_t *pObject, ModelLod_t *pLods, const char *pName, int a, void *pData, void *p);
-void ModelLodLoad(ModelLodSet_t *pObject, ModelLod_t *pLods, const char *pName, int a, void *pArchive, AnimSkeleton_t *pSkeleton, void **ppData, int load);
-void ModelLodUnload(ModelLodSet_t *pObject);
-float ModelBoxArea(ModelScreenBox_t *pBox);
-void ModelBoxClip(ModelScreenBox_t *pBox);
-int ModelLodSelectBySize(ModelLodSet_t *pObject, float value);
-int ModelLodSelectByBox(ModelLodSet_t *pObject, void *pBox);
-ModelLodModel_t *ModelLodGetModel(ModelLodSet_t *pObject, int index);
-void ModelLodInstancesInit(void);
-void ModelLodInstancesShutdown(void);
-void ModelLodAddInstance(void *p);
-void ModelLodRemoveInstance(void *p);
-void ModelLodRateInstance(ModelLodInstance_t *p, int *pCounts, ModelScreenBox_t *pClip);
-int ModelLodDemoteInstance(ModelLodInstance_t **ppList, unsigned int count, int key);
-void ModelSetMaterialLib(void *p);
-void ModelLodSetBudgets(void *pSource, int count);
-ModelTexDesc_t *ModelTexDescFind(ModelTexDesc_t *pDescs, const char *pName);
-void ModelTexDescBindModel(ModelMaterialList_t *pObject, ModelMaterialModel_t *pModel, ModelTexDesc_t *pDescs);
-void ModelMaterialBindTexture(void *p, int a, int b, ModelTexDesc_t *pA, ModelTexDesc_t *pB, int c);
-void ModelTexDescLoad(void *pData, ModelTexDesc_t *pDesc, int a, int b);
-void ModelTexDescUnload(ModelTexDesc_t *pDesc);
-void ModelMaterialListAlloc(void *p, int a);
-void ModelMaterialListFree(void *p);
-void ModelPassShadersInit(int a);
-void ModelPassShadersClear(void);
-void ModelFloatArrayFree(ModelFloatArray_t *pArray);
-void ModelFloatArraySetMode(ModelFloatArray_t *pArray, int value);
-void ModelPacketSetDirty(ModelPacket_t *pPart, int mask);
-void ModelPacketInit(ModelPacket_t *pPart, int a);
-void ModelPacketFree(ModelPacket_t *pPart);
-void ModelPacketSetModel(ModelPacket_t *pPart, void *pRecord);
-void ModelPacketSetBlendModel(ModelPacket_t *pPart, ModelBlend_t *pBlock);
-void ModelDrawContextInit(void *p);
-void ModelDrawContextBegin(void *p);
-void ModelDrawContextSetMatrix(ModelDrawContext_t *pObject, Mtx44 a, Mtx44 b);
-int ModelDrawContextFinish(void *p);
-void ModelPacketUpdateGeomList(ModelPacket_t *pPart);
-void ModelPacketDraw(int a, ModelPacket_t *pPart, int mode);
-void ModelPacketSetClusterObj(ModelPacket_t *pPart, void *p);
-void ModelPacketSetFloatArray(ModelPacket_t *pPart, void *p);
-void ModelPacketSetMaterialList(ModelPacket_t *pPart, int index, void *p);
-void ModelClipBBox(void *pIn, void *pOut);
-unsigned int ModelProjectBBox(float *pBox, void *m, void *p, void *q);
-void ModelPacketSetMode(void *p, int a);
-void ModelDrawContextSetMode(void *p, int a);
-void ModelDrawContextSetClipFlags(void *p, unsigned int a);
-void ModelTexLoad(int a, ModelTexSet_t *pSprite, const char *pName, int b);
-void ModelTexLoadEx(int a, ModelTexSet_t *pSprite, int c, int d, const char *pName, int e);
-void ModelTexUnload(ModelTexSet_t *pSprite, int keep);
-void ModelTexCopyImage(ModelTexOwner_t *pHolder, int index, void *pData, unsigned char sourceIndex);
-void ModelTexCopyPalette(ModelTexSet_t *pSprite, int index, void *pData, unsigned char sourceIndex, int offset);
-void ModelObjEnvMapSwapState(Owner_80235328 *pOwner, int key);
-void ModelObjSetLightParamsNop(void *p);
-void ModelObjSetLightColorsNop(void *p);
-void ModelObjSetTextureFlagsNop(Object_80235588 *p, int flags);
-void ModelObjSetFlags(Object_80235588 *p, int flags);
-void ModelObjClearFlags(Object_80235588 *p, int flags);
-void ModelObjSetSwapStateFromFlags(Object_80235588 *p, int flags);
-void ModelObjSetSwapState(Object_80235588 *p, int mode);
-void ModelObjInit(Object_80235588 *p, int a);
 
 static DbNiomHandlers_t _DbManager_Handlers = { DbManagerShutdown, DbManagerLoad, DbManagerSave };
 static int _DbManager_aResultFuncs[3] = { (int)DbManagerResultAccept, (int)DbManagerResultRecord, (int)DbManagerResultFinish };
@@ -707,11 +179,11 @@ int DbManagerPopGameDb(void)
     return TDbTblDefaultDbPop();
 }
 
-int DbManagerInit(struct Request_802329F0 *p)
+int DbManagerInit(struct DbManagerInitRequest_t *p)
 {
     int result;
     DbNiomSetHandlers(&_DbManager_Handlers);
-    result = DbManagerCreateGameDb((Block_80233588 *)&p->mSize);
+    result = DbManagerCreateGameDb((DbManagerCreateArgs_t *)&p->mSize);
     if (result == 0) {
         result = DbManagerPushGameDb();
         if (result == 0) {
@@ -1111,7 +583,7 @@ int DbManagerResultFinish(void)
     return 0;
 }
 
-int DbManagerCreateGameDb(Block_80233588 *p)
+int DbManagerCreateGameDb(DbManagerCreateArgs_t *p)
 {
     int err = TDbCreate(0x454D4147, p->mUnknown0);
 

@@ -27,15 +27,8 @@
 #include "engine/DbUserEntry.h"
 
 #include "engine/DbNiomHandlers.h"
-#include "game/Request_802329F0.h"
+#include "engine/dbmanager.h"
 
-typedef struct Block_80233588 {
-    int mUnknown0;
-    char *mpUnknown4;
-    int mUnknown8;
-} Block_80233588;
-
-int DbManagerCreateGameDb(Block_80233588 *p);
 int DbManagerInitHook(void);
 
 typedef struct ModelBlend_t {
@@ -264,10 +257,6 @@ extern char lbl_802B706C[];
 extern char lbl_802B709C[];
 extern char lbl_802B70DC[];
 extern char lbl_802B70FC[];
-extern char lbl_802B7128[];
-extern char lbl_802B7130[];
-extern char lbl_802B7154[];
-extern char lbl_802B715C[];
 extern DbUserEntry_t _DbUser_aEntries[];
 int DbFindUnusedPlayerIds(int handle, int table, int *pIds, unsigned short *pCount);
 
@@ -280,8 +269,6 @@ static CacheCol_802FB340 _DbCache_aCachedCols[2] = {
     { 0x44494754, 0x4D414554, 0x3FF, 0x3F1, 0 },
     { 0x44494750, 0x59414C50, 0x7FFF, 0x7F15, DbFindUnusedPlayerIds },
 };
-extern int lbl_802FB3F8[];
-extern void *lbl_803A2648[];
 extern Table_803E96E8 lbl_803E96E8;
 extern int _DbUser_iSize;
 extern char *_DbUser_pFileName;
@@ -291,10 +278,6 @@ extern unsigned char _DbUser_iCount;
 static Cache_8022F8A8 *_DbCache_pList = 0;
 extern int _DbOccp_iHandlerTag;
 extern int _DbOccp_iDb;
-extern int lbl_803EC0F0;
-extern void *lbl_803EC0F4;
-extern int lbl_803ED020;
-extern int lbl_803ED024;
 extern const int _DbUser_aDbIds[2];
 
 double fabs(double);
@@ -612,7 +595,6 @@ int DbManagerInitModules(void);
 void DbManagerShutdownModules(void);
 int DbManagerPushGameDb(void);
 int DbManagerPopGameDb(void);
-int DbManagerInit(struct Request_802329F0 *p);
 int DbManagerShutdown(void);
 int DbManagerLoad(void **ppData, void *p);
 int DbManagerSave(int a, int b);
@@ -638,7 +620,6 @@ void DbManagerGetModeFuncs(int mode, DbNiomModeFuncs_t *pFuncs);
 int DbManagerResultAccept(int a, int b, unsigned char *pDone);
 int DbManagerResultRecord(void);
 int DbManagerResultFinish(void);
-int DbManagerCreateGameDb(Block_80233588 *p);
 int DbManagerLoadGameDb(void **ppData, void *p);
 int DbManagerSaveGameDb(int a, int b);
 int DbManagerDestroyGameDb(void);
