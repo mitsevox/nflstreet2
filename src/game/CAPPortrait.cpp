@@ -199,16 +199,16 @@ void PortraitLoadModels(PortraitJob_t *pObject)
     memset(values, 0, sizeof(values));
     if (pObject->mUnknown44[0] == 0xFFFF) {
         PortraitConvertMorphs(&pObject->mValues52, values);
-        ModelBlendInit(pObject->mUnknown520, fn_8015E2FC(6, 0, 0), 50000);
+        ModelBlendInit(pObject->mUnknown520, PlaModelGetPartLod(6, 0, 0), 50000);
         ModelBlendUpdate(pObject->mUnknown520, values, 53);
     } else {
-        fn_8015E73C(pObject->mUnknown44[0]);
+        PlaModelLoadFace(pObject->mUnknown44[0]);
         values[1] = 0x1000;
         values[pObject->mUnknown364 + 2] = 0x1000;
-        ModelBlendInit(pObject->mUnknown520, fn_8015E2FC(4, 0, 0), 50000);
+        ModelBlendInit(pObject->mUnknown520, PlaModelGetPartLod(4, 0, 0), 50000);
         ModelBlendUpdate(pObject->mUnknown520, values, 37);
     }
-    fn_8015F3FC(0);
+    PlaModelResetFace(0);
     PlyrRenderUnbindPartTable();
 }
 
@@ -223,7 +223,7 @@ void PortraitFreeModels(PortraitJob_t *pObject)
     }
     ModelBlendFree(pObject->mUnknown520);
     if (pObject->mUnknown44[0] != 0xFFFF) {
-        fn_8015E908(0);
+        PlaModelFreeFace(0);
     }
 }
 
