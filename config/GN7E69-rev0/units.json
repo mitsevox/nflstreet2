@@ -14834,13 +14834,24 @@
     {
       "source": "src/engine/strmath.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801C333C-0x801C33E8 (src/engine/strmath.c) and its data rows; every function exact, promoted from comparison-only.",
+      "evidence": "evidence.tsv unit row 0x801C333C-0x801C33E8 (src/engine/strmath.c), its data rows and the linker row 0x802AF058-0x802AF0B8; every function exact, promoted from comparison-only.",
+      "link_roots": {
+        "symbols": ["atoi"],
+        "discarded": ["atoff", "atof"],
+        "evidence": "evidence.tsv linker row 0x802AF058-0x802AF0B8: atoff and atof have no GameCube code and no caller; atoff's .rodata remains as this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801C333C",
           "end": "0x801C33E8"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AF058",
+          "end": "0x802AF0B8"
         }
       ]
     },
