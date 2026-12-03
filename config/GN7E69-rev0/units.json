@@ -5898,6 +5898,26 @@
       ]
     },
     {
+      "source": "src/engine/smemmap.cpp",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C2258-0x802C22D4 (src/engine/smemmap.cpp), its data and linker rows: a code-less sound-library file whose only function, the main-RAM heap dump, SN's linker discarded (#1528 ruling 1 slot, codeless unit of #1604).",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2258",
+          "end": "0x802C22D4"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "SNDMEM_printmap"
+        ],
+        "evidence": "evidence.tsv linker row 0x802C2258-0x802C22D4: SNDMEM_printmap has no code in the executable and no caller; its five format strings remain."
+      }
+    },
+    {
       "source": "src/dolphin/os/OSFont.c",
       "profile": "dolphin_release",
       "evidence": "sdk.json unit src/dolphin/os/OSFont.c and its evidence.tsv function/data rows; every function exact, promoted from comparison-only.",
@@ -15602,12 +15622,29 @@
       "source": "src/engine/t3dbUtil.c",
       "profile": "engine_c_fastmath",
       "evidence": "evidence.tsv unit row 0x8020CCBC-0x8020CD2C (src/engine/t3dbUtil.c) and its data rows; every function exact, promoted from comparison-only.",
+      "link_roots": {
+        "symbols": ["TDbUtilFillTableColRefsForTableColLits"],
+        "discarded": ["TDbUtilGetBuildDate", "TDbUtilGetVersion"],
+        "evidence": "evidence.tsv linker row 0x802B1BB0-0x802B1BC4: the build-date and version functions have no GameCube code and no caller; their literals and the _tDbVersion buffer remain."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8020CCBC",
           "end": "0x8020CD2C"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B1BB0",
+          "end": "0x802B1BC4"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x8039B48C",
+          "end": "0x8039B498"
         }
       ]
     },
@@ -18138,7 +18175,7 @@
     {
       "source": "src/engine/math_support.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv whole-file provisional unit row0x80265D2C-0x80266640, individual function/name/compiler/source-form/type/field rows and exact read-only constant extent0x802B76C8-0x802B77A8. All four functions and all224 constant bytes verified together.",
+      "evidence": "evidence.tsv whole-file provisional unit row0x80265D2C-0x80266640, individual function/name/compiler/source-form/type/field rows, exact read-only constant extent0x802B76C8-0x802B77A8 and the .sdata2 data row 0x803EE3D8-0x803EE458. All four functions and all224 constant bytes verified together.",
       "sections": [
         {
           "section": ".text",
@@ -18151,6 +18188,12 @@
           "placement": ".data3",
           "start": "0x802B76C8",
           "end": "0x802B77A8"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803EE3D8",
+          "end": "0x803EE458"
         }
       ]
     },
