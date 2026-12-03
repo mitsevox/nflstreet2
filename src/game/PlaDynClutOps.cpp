@@ -73,7 +73,7 @@ static inline int BlendChannel(int a, int b, int weightA, int weightB, int total
 
 static inline int ScaleChannel(int value, int scale)
 {
-    int result = value * 2 * scale / 255;
+    int result = scale * 2 * value / 255;
 
     if (result > 255) {
         result = 255;
@@ -302,8 +302,7 @@ void PlaDynClutScaleRange(ColorEntry *pEntry, PlaDynClutTable_t *pState, PlaDynC
     for (int i = pEntry->mFrom; i <= pEntry->mTo; i++) {
         color.r = ScaleChannel(color.r, scale.r);
         color.g = ScaleChannel(color.g, scale.g);
-        // FAKEMATCH: the blue arguments are swapped (the product is the same) so the doubled operand and load order follow the target; the loop registers still differ
-        color.b = ScaleChannel(scale.b, color.b);
+        color.b = ScaleChannel(color.b, scale.b);
         PackColor(pData, i, &color, format);
     }
 }
