@@ -292,8 +292,6 @@ struct AnimPlaybackSys_t {
     AnimPlayback_t mUnknown10[2];
 };
 
-typedef CatchAnimEntry_t Item_8009A63C;
-
 extern "C" {
 int Crc32Update(const void *p, int size, int seed);
 }
@@ -5779,7 +5777,7 @@ extern "C" int CatchAnimIsSpecialRecord(int handle);
 
 extern "C" void CatchAnimUnpackHandle(int high, int low, void *pKind, int *pHandle);
 
-extern "C" Item_8009A63C *CatchAnimGetRecord(int ref);
+extern "C" CatchAnimEntry_t *CatchAnimGetRecord(int ref);
 
 extern "C" int CatchIsInCatchAnim(PlyrInfo_t *p);
 
