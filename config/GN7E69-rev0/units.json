@@ -14224,48 +14224,18 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F6790",
-          "end": "0x800F69C0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F6AD8",
-          "end": "0x800F8828"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F88E4",
-          "end": "0x800FA098"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FA0DC",
           "end": "0x800FAECC"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800FB314",
-          "end": "0x800FBB70"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FBF74",
           "end": "0x800FCE58"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800FCFC0",
-          "end": "0x800FDAC8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FDFD8",
           "end": "0x800FEB60"
         },
         {
@@ -14278,12 +14248,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801050DC",
-          "end": "0x80109E48"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80109F34",
           "end": "0x8010BED4"
         },
         {
@@ -14308,18 +14272,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80116880",
-          "end": "0x8011BCDC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8011C4E0",
-          "end": "0x8011E484"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8011E7CC",
           "end": "0x80121918"
         },
         {
@@ -14376,32 +14328,12 @@
             "evidence": "evidence.tsv source-form 0x800F6370-0x800F6790"
           },
           {
-            "function": "AssignTurnAwayFromPlayers",
-            "evidence": "evidence.tsv source-form 0x800F69C0-0x800F6AD8"
-          },
-          {
-            "function": "AssignBlockApplySideFlag",
-            "evidence": "evidence.tsv source-form 0x800F8828-0x800F88E4"
-          },
-          {
-            "function": "AssignBlockShouldShove",
-            "evidence": "evidence.tsv source-form 0x800FA098-0x800FA0DC"
-          },
-          {
             "function": "AssignCoverAssignSlots",
             "evidence": "evidence.tsv source-form 0x800FAECC-0x800FB314"
           },
           {
-            "function": "AssignCoverRankReceivers",
-            "evidence": "evidence.tsv source-form 0x800FBB70-0x800FBF74"
-          },
-          {
             "function": "PlyrShiftGetFacing",
             "evidence": "evidence.tsv source-form 0x800FCE58-0x800FCFC0"
-          },
-          {
-            "function": "PlyrLineUpUpdate",
-            "evidence": "evidence.tsv source-form 0x800FDAC8-0x800FDFD8"
           },
           {
             "function": "AssignAvoidSteer",
@@ -14410,10 +14342,6 @@
           {
             "function": "PitchStartAnim",
             "evidence": "evidence.tsv source-form 0x80104D98-0x801050DC"
-          },
-          {
-            "function": "PlyrPostPlayStartAction",
-            "evidence": "evidence.tsv source-form 0x80109E48-0x80109F34"
           },
           {
             "function": "PlyrSpyEnter",
@@ -14430,14 +14358,6 @@
           {
             "function": "AssignZoneIsTargetCovered",
             "evidence": "evidence.tsv source-form 0x801167C4-0x80116880"
-          },
-          {
-            "function": "AssignEngageWeighPassBlockTarget",
-            "evidence": "evidence.tsv source-form 0x8011BCDC-0x8011C4E0"
-          },
-          {
-            "function": "AssignEngageCanContact",
-            "evidence": "evidence.tsv source-form 0x8011E484-0x8011E7CC"
           },
           {
             "function": "AssignGapIsReachable",
