@@ -28460,6 +28460,13 @@
           "end": "0x802AEEA8"
         }
       ],
+      "storage": [
+        {
+          "symbol": "AnimTran_TransListArray",
+          "start": "0x803D4F50",
+          "end": "0x803D4F98"
+        }
+      ],
       "holdouts": {
         "functions": [
           {
