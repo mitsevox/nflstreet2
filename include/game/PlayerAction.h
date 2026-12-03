@@ -3,7 +3,7 @@
 #ifndef GAME_PLAYERACTION_H
 #define GAME_PLAYERACTION_H
 
-#include "engine/fn_801C065C.h"
+#include "engine/animseqncr.h"
 #include "engine/animchan.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/AnimMomentumActor.h"
