@@ -10242,11 +10242,30 @@ void AssignAvoidSteer(PlyrInfo_t *p, FieldPoint_t *point, float *speed)
     turn = MathAngleDiff(target, heading);
     MathAngleDiff(p->mMotion.mUnknown32, heading);
     scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
+    // FAKEMATCH: the turn test is written in both arms of the +40 test, three arms as if/else clamps and the last
+    // as a conditional expression; every arm computes the same clamp, so jump2 cross-jumps all four into one block
+    // and leaves the target's orphan fcmpu/cmpwi with no branch.
     if (s->mUnknown40 != 0.0f) {
-        scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
+        if (turn != 0) {
+            if (!(Vec2Magnitude(&direction) < 1.0f)) {
+                scale = 1.0f;
+            } else {
+                scale = Vec2Magnitude(&direction);
+            }
+        } else {
+            if (!(Vec2Magnitude(&direction) < 1.0f)) {
+                scale = 1.0f;
+            } else {
+                scale = Vec2Magnitude(&direction);
+            }
+        }
     } else {
         if (turn != 0) {
-            scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
+            if (!(Vec2Magnitude(&direction) < 1.0f)) {
+                scale = 1.0f;
+            } else {
+                scale = Vec2Magnitude(&direction);
+            }
         } else {
             scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
         }

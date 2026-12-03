@@ -14308,12 +14308,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FCFC0",
-          "end": "0x800FEB60"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FEDBC",
           "end": "0x80104D98"
         },
         {
@@ -14406,10 +14400,6 @@
           {
             "function": "PlyrShiftGetFacing",
             "evidence": "evidence.tsv source-form 0x800FCE58-0x800FCFC0"
-          },
-          {
-            "function": "AssignAvoidSteer",
-            "evidence": "evidence.tsv source-form 0x800FEB60-0x800FEDBC"
           },
           {
             "function": "PitchStartAnim",
