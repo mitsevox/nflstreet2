@@ -19720,38 +19720,6 @@
       ]
     },
     {
-      "source": "src/game/Handoff.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800EC76C-0x800EF224 for src/game/Handoff.cpp and the TurnToPlayPickDirection source-form row 0x800EC870-0x800EC9E4. Its code keeps the original bytes. The other routines and the whole literal pool link through units.json.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800EC76C",
-          "end": "0x800EF224"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x8029DE70",
-          "end": "0x8029DF40"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EADF4",
-          "end": "0x803EAE00"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "TurnToPlayPickDirection",
-          "start": "0x800EC870",
-          "end": "0x800EC9E4"
-        }
-      ]
-    },
-    {
       "source": "src/game/InGameScreens.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x80055584-0x8005D60C (src/game/InGameScreens.cpp, merged with the former src/game/GameStats.cpp), its function, name, data and source-form rows. The source is linked with holdouts (units.json, owner ruling of 2026-11-20); the non-exact functions stay registered here as its partials. The .rodata starts at 0x8028E008 with the GameStats query literal, which puts the file's 8-aligned double pool 0x8028E6D0 at its target offset. The static initializer 0x8005D540 and its .ctors/.dtors stubs 0x8005D5B4/0x8005D5E0 are not registered here; they are linked with the unit (their name rows).",
