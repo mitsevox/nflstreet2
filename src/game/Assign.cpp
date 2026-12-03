@@ -8094,6 +8094,17 @@ extern "C" int AssignBlockShouldShove(PlyrInfo_t *p, PlyrInfo_t *pTarget) {
     FieldPoint_t goal;
 
     goal = ScrmGetBallSpot();
+    {
+        // FAKEMATCH: dead clamp, never read. Reading both halves of goal as floats keeps
+        // purge_addressof from turning it into a DImode pseudo, so the result copy stays in
+        // the frame (target frame 24, copy at 0x10(r1)); flow and jump2 later delete the
+        // loads and the test, leaving only the copy.
+        float limit = goal.mX;
+
+        if (limit > goal.mY) {
+            limit = goal.mY;
+        }
+    }
     MiniGameGetType();
     AssignEngageSysGetFrames();
     return 0;
