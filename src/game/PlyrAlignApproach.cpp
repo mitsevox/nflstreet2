@@ -21,9 +21,12 @@ struct PlyrAlignApproachState_t {
   unsigned char unk_0x3C[16];
   unsigned char unk_0x4C, unk_0x4D;
 };
+static float _PlyrAlign_fSetupDepth = 1.2f;
+static float _PlyrAlign_fSlowRange = 3.0f;
+static float _PlyrAlign_fTurnRate = 0.75f;
+static float _PlyrAlign_fArriveRangeNear = 0.4f;
+static float _PlyrAlign_fLaneSteerAngle = 60.0f;
 extern "C" {
-extern float lbl_803EAD38, lbl_803EAD3C, lbl_803EAD40, lbl_803EAD44,
-    lbl_803EAD48;
 FieldPoint_t ScrmGetTeamSetupSpot(int);
 void Vec2Sub(void *, void *, void *);
 int MathArcTan2(float, float);
@@ -62,7 +65,7 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
     }
   }
   if ((!(distance <= 0.65f) && !state->unk_0x24) ||
-      (!(distance <= lbl_803EAD44) && state->unk_0x24) || state->unk_0x3) {
+      (!(distance <= _PlyrAlign_fArriveRangeNear) && state->unk_0x24) || state->unk_0x3) {
     PlayerReleaseJointCtrls(player);
     int facing = MathArcTan2(delta.mY, delta.mX);
     if (PlayerActionIsFacingPoint(player, target, distance)) {
@@ -74,9 +77,9 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
       return;
     if (state->unk_0x24) {
       float strength = 0.72f;
-      if (!(distance > lbl_803EAD3C))
-        strength = (distance / lbl_803EAD3C) * strength;
-      PlyrTurnSetTarget(player, 0xC00000, 2, 0, lbl_803EAD40);
+      if (!(distance > _PlyrAlign_fSlowRange))
+        strength = (distance / _PlyrAlign_fSlowRange) * strength;
+      PlyrTurnSetTarget(player, 0xC00000, 2, 0, _PlyrAlign_fTurnRate);
       player->mUnknown512.mUnknown0 = strength;
       player->mUnknown512.mUnknown14 = 1;
       player->mUnknown512.mUnknown8 = facing;
@@ -148,11 +151,11 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
       if (AssignFindNearestInLane(player, player->mIdBytes[2], &value, 0x155555, 5.0f,
                       facing, 1.0f)) {
         if (MathAngleDiff(facing, 0) <= 0x2AAAA9) {
-          player->mUnknown512.mUnknown4 += (int)(lbl_803EAD48 * 46603.379f);
+          player->mUnknown512.mUnknown4 += (int)(_PlyrAlign_fLaneSteerAngle * 46603.379f);
           break;
         }
         if (MathAngleDiff(facing, 0x800000) <= 0x2AAAA9) {
-          player->mUnknown512.mUnknown4 -= (int)(lbl_803EAD48 * 46603.379f);
+          player->mUnknown512.mUnknown4 -= (int)(_PlyrAlign_fLaneSteerAngle * 46603.379f);
           break;
         }
       }
@@ -163,7 +166,7 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
   {
     int current = AnimStGetCurrentState(player->mpUnknown792);
     if (!(player->mMotion.mPos.mY >=
-          ScrmGetTeamSetupSpot(player->mIdBytes[2]).mY + 0.15625f + lbl_803EAD38)) {
+          ScrmGetTeamSetupSpot(player->mIdBytes[2]).mY + 0.15625f + _PlyrAlign_fSetupDepth)) {
       if (current != 86) {
         player->mUnknown512.mUnknown14 = 3;
         player->mUnknown512.mUnknown4 = 0x400000;
@@ -238,7 +241,7 @@ void PlyrAlignUpdateLane(PlyrInfo_t *player) {
         if (player->mUnknown560.mFlags.mBytes[0] ||
             !(player->mMotion.mPos.mY >=
               ScrmGetTeamSetupSpot(player->mIdBytes[2]).mY + 0.15625f +
-                  lbl_803EAD38 * 0.5f)) {
+                  _PlyrAlign_fSetupDepth * 0.5f)) {
           PlayerPathStartSideAnim(player, 1, 2);
           state->mLanePhase = 1;
         } else {

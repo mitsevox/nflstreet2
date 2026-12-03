@@ -2717,7 +2717,7 @@
     {
       "source": "src/game/PlyrAlignApproach.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x800E2FE4-0x800E3A34, its literal rows and documented leading holdout. The exact lane routine and the full native literal pool link.",
+      "evidence": "evidence.tsv provisional unit row 0x800E2FE4-0x800E3A34, its literal rows and documented leading holdout. The exact lane routine, the full native literal pool and the file's five .sdata floats 0x803EAD38-0x803EAD4C link.",
       "sections": [
         {
           "section": ".text",
@@ -2730,6 +2730,12 @@
           "placement": ".data3",
           "start": "0x8029DB28",
           "end": "0x8029DB70"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EAD38",
+          "end": "0x803EAD4C"
         }
       ],
       "holdouts": {
@@ -11765,13 +11771,19 @@
     {
       "source": "src/game/camballmode.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x801422C8-0x801422EC (src/game/camballmode.cpp) and its data, compiler and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x801422C8-0x801422EC (src/game/camballmode.cpp) and its data, compiler and source-form rows; .data 0x802DCF80-0x802DCF8C is the mode record CamBallMode.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801422C8",
           "end": "0x801422EC"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802DCF80",
+          "end": "0x802DCF8C"
         },
         {
           "section": ".sdata",

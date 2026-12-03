@@ -9067,6 +9067,12 @@
           "placement": ".data3",
           "start": "0x8029DB28",
           "end": "0x8029DB70"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EAD38",
+          "end": "0x803EAD4C"
         }
       ],
       "functions": [
