@@ -29316,6 +29316,19 @@
           "end": "0x802AB364"
         }
       ]
+    },
+    {
+      "source": "src/engine/dbpositiontables.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv provisional whole data-only position-table slot under the standing data-only-slot rule: linked dbthcd.c on the left and linked dbuser.c on the right, complete native .data 144 bytes. The two tables give a self-consistent 29-to-26 index expansion and matching occurrence counts. Original file name, declaration grouping and linkage are not recovered; a dbthcd.c tail is an alternative. No code or orphan BSS assigned.",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802FB270",
+          "end": "0x802FB300"
+        }
+      ]
     }
   ]
 }
