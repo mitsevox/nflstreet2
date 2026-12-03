@@ -8481,7 +8481,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8000F870",
-          "end": "0x80012ABC"
+          "end": "0x80012D50"
         },
         {
           "section": ".text",
@@ -8535,10 +8535,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "MsgTeamSelectGetVisibleRows",
-            "evidence": "evidence.tsv source-form 0x80012ABC-0x80012D50"
-          },
           {
             "function": "MsgTeamSelectScroll",
             "evidence": "evidence.tsv source-form 0x80012D50-0x80012F3C"
