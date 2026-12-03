@@ -1217,8 +1217,7 @@ extern "C" {
 extern float _Assign_fSteerMinDepth;
 }
 
-/* View of the block at player +336 (same layout as AssignBlockPlanState_t in
-   src/game/cu_800F81C0.cpp). */
+/* View of the block at player +336 (same layout as AssignBlockPlanState_t). */
 struct AssignBlockSteerState_t {
     int mRef;
     int mUnknown4;
@@ -1340,7 +1339,7 @@ extern float _Assign_fOpenReceiverRange;
 }
 
 /* View of the block at player +336 used by the state 22 handlers
-   (as AssignBlockPlanState_t in src/game/cu_800F930C.cpp). */
+   (as AssignBlockPlanState_t). */
 struct AssignBlockState_t {
     int mRef;
     int mUnknown4;
@@ -1707,7 +1706,7 @@ extern float _Assign_fPassSlowRatingMax;
 
 extern float _Assign_fPassSlowMax;
 
-static inline float AssignAddRatingNoise(float base, float random, int rating)
+static inline float _AssignAddRatingNoise(float base, float random, int rating)
 {
     return rating <= 255 ? random * (255 - rating) * (1.0f / 255.0f) + base : base;
 }
@@ -3298,7 +3297,7 @@ struct AssignEngageMoveState_t {
     unsigned char mUnknown94;
 };
 
-static inline void AssignEngageApplyMove(PlyrInfo_t *p, AssignEngageMoveState_t *pState)
+static inline void _AssignEngageApplyMove(PlyrInfo_t *p, AssignEngageMoveState_t *pState)
 {
     p->mUnknown512.mUnknown14 = 5;
     p->mUnknown512.mUnknown4 = pState->mUnknown56;
@@ -3510,7 +3509,7 @@ extern "C" FieldPoint_t AssignGetFormationPos(PlyrInfo_t *p);
 extern "C" int AssignCoverGetStrongSide(void);
 extern "C" PlyrInfo_t *AssignCoverPickOpenReceiver(PlyrInfo_t *p, int flag);
 extern "C" void AssignBlockRefreshTarget(PlyrInfo_t *p, int *pRef);
-extern "C" int AssignBlockShouldPursue();
+extern "C" int AssignBlockShouldShove();
 extern "C" PlyrInfo_t *AssignCoverGetManMatchup(PlyrInfo_t *p);
 extern "C" PlyrInfo_t *AssignFindNearestCoverDefender(PlyrInfo_t *p);
 extern "C" void AssignCoverRankReceivers(void);
@@ -8134,7 +8133,7 @@ extern "C" void AssignBlockRefreshTarget(PlyrInfo_t *p, int *pRef) {
     }
 }
 
-extern "C" int AssignBlockShouldPursue() {
+extern "C" int AssignBlockShouldShove() {
     FieldPoint_t goal;
 
     goal = ScrmGetBallSpot();
@@ -8240,7 +8239,7 @@ extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
         active = 1;
     }
     if (pTarget) {
-        if (AssignBlockShouldPursue(p, pTarget) && PlyrShoveStart(p, (PlyrStateMsg_t *)pTarget)) {
+        if (AssignBlockShouldShove(p, pTarget) && PlyrShoveStart(p, (PlyrStateMsg_t *)pTarget)) {
             return 0;
         }
         if (pTarget->mpState->mId != 20) {
@@ -8930,7 +8929,7 @@ extern "C" void AssignCoverReset(void) {
     }
 }
 
-static inline unsigned char AssignGetPlayerIndex(PlyrInfo_t *p) {
+static inline unsigned char _AssignGetPlayerIndex(PlyrInfo_t *p) {
     if (p) {
         return p->mIdBytes[1];
     }
@@ -9066,14 +9065,14 @@ extern "C" void AssignCoverRankReceivers(void) {
         }
         pp++;
     }
-    pRecord->mUnknown24[0] = AssignGetPlayerIndex(pHigh1);
-    pRecord->mUnknown24[1] = AssignGetPlayerIndex(pHigh2);
-    pRecord->mUnknown24[2] = AssignGetPlayerIndex(pHigh3);
-    pRecord->mUnknown24[3] = AssignGetPlayerIndex(pSlot3);
-    pRecord->mUnknown24[4] = AssignGetPlayerIndex(pSlot4);
-    pRecord->mUnknown24[5] = AssignGetPlayerIndex(pLow3);
-    pRecord->mUnknown24[6] = AssignGetPlayerIndex(pLow2);
-    pRecord->mUnknown24[7] = AssignGetPlayerIndex(pLow1);
+    pRecord->mUnknown24[0] = _AssignGetPlayerIndex(pHigh1);
+    pRecord->mUnknown24[1] = _AssignGetPlayerIndex(pHigh2);
+    pRecord->mUnknown24[2] = _AssignGetPlayerIndex(pHigh3);
+    pRecord->mUnknown24[3] = _AssignGetPlayerIndex(pSlot3);
+    pRecord->mUnknown24[4] = _AssignGetPlayerIndex(pSlot4);
+    pRecord->mUnknown24[5] = _AssignGetPlayerIndex(pLow3);
+    pRecord->mUnknown24[6] = _AssignGetPlayerIndex(pLow2);
+    pRecord->mUnknown24[7] = _AssignGetPlayerIndex(pLow1);
     pRecord->mUnknown5 = 1;
 }
 
@@ -12034,7 +12033,7 @@ extern "C" void PlyrBallReleaseThrow(PlyrInfo_t *p)
     spin += (1.0f - pRecord->mUnknown4) * 0.2f * 2.0f;
     spin += pRecord->mUnknownC;
     random = SyncRandGetFloat(0);
-    spin = AssignAddRatingNoise(spin, random, p->mRatings[6]);
+    spin = _AssignAddRatingNoise(spin, random, p->mRatings[6]);
     if (GamebreakerGetPassFlag(p->mIdBytes[2]) == 0) {
         spin = _Assign_fPassSpinBreakerOff;
     }
@@ -21825,8 +21824,8 @@ extern "C" void AssignEngageUpdateMoves(void)
                                     if (pState->mUnknown24.mUnknown8 != pMoves[j].mKey) {
                                         pState->mUnknown24 = result;
                                         pOtherState->mUnknown24 = otherResult;
-                                        AssignEngageApplyMove(p, pState);
-                                        AssignEngageApplyMove(pOther, pOtherState);
+                                        _AssignEngageApplyMove(p, pState);
+                                        _AssignEngageApplyMove(pOther, pOtherState);
                                         PlyrContactApplyRecord(p, &result);
                                         PlyrContactApplyRecord(pOther, &otherResult);
                                         p->mFlags &= ~4;
@@ -21858,8 +21857,8 @@ extern "C" void AssignEngageUpdateMoves(void)
                         && PlyrContactQueryPairRecords(&query, &result, &otherResult)) {
                         pState->mUnknown24 = result;
                         pOtherState->mUnknown24 = otherResult;
-                        AssignEngageApplyMove(p, pState);
-                        AssignEngageApplyMove(pOther, pOtherState);
+                        _AssignEngageApplyMove(p, pState);
+                        _AssignEngageApplyMove(pOther, pOtherState);
                         PlyrContactApplyRecord(p, &result);
                         PlyrContactApplyRecord(pOther, &otherResult);
                         PlyrCollideAddExempt(p, pOther);
@@ -21873,8 +21872,8 @@ extern "C" void AssignEngageUpdateMoves(void)
                         }
                     }
                 }
-                AssignEngageApplyMove(p, pState);
-                AssignEngageApplyMove(pOther, pOtherState);
+                _AssignEngageApplyMove(p, pState);
+                _AssignEngageApplyMove(pOther, pOtherState);
             }
         }
     }

@@ -3767,7 +3767,7 @@
           "end": "0x800FA098"
         },
         {
-          "symbol": "AssignBlockShouldPursue",
+          "symbol": "AssignBlockShouldShove",
           "start": "0x800FA098",
           "end": "0x800FA0DC"
         },
