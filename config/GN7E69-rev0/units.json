@@ -9377,12 +9377,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8014E220",
-          "end": "0x8014FDD0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8014FF2C",
           "end": "0x8014FF34"
         },
         {
@@ -9468,10 +9462,6 @@
           {
             "function": "OnEnter__28MiniGameCrushCarrierPreGameCf",
             "evidence": "evidence.tsv source-form 0x8014DDCC-0x8014E220"
-          },
-          {
-            "function": "IsBestPlayerStat__21MiniGameCrushCarrierCiiiP10PlyrInfo_tii",
-            "evidence": "evidence.tsv source-form 0x8014FDD0-0x8014FF2C"
           },
           {
             "function": "MiniGameCrushCarrierGetUserRank",
@@ -25789,19 +25779,13 @@
     },
     {
       "source": "src/game/StoryEvents.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8005D60C-0x80060948 (src/game/StoryEvents.cpp), its exact function extents, the exact data rows 0x8028ED08-0x8028F4C8, 0x802D4D40-0x802D4E28 and 0x803EA5B8-0x803EA5E8, the .ctors/.dtors words 0x80289A8C/0x80289BCC and the .bss/.sbss rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8005D60C-0x80060948 (src/game/StoryEvents.cpp), its exact function extents, the exact data rows 0x8028ED08-0x8028F4C8, 0x802D4D40-0x802D4E28 and 0x803EA5B8-0x803EA5E8, the .ctors/.dtors words 0x80289A8C/0x80289BCC and the .bss/.sbss rows; all functions exact and linked (the last holdout StoryEventsCreateAwayTeam exact in wave h8, 2026-12-03, source-form row 0x8005DD6C).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8005D60C",
-          "end": "0x8005DD6C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8005DFE8",
           "end": "0x80060948"
         },
         {
@@ -25846,16 +25830,7 @@
           "start": "0x80289BCC",
           "end": "0x80289BD0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "StoryEventsCreateAwayTeam",
-            "evidence": "evidence.tsv source-form 0x8005DD6C-0x8005DFE8"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      }
+      ]
     },
     {
       "source": "src/game/TeamDb.cpp",

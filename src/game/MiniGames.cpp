@@ -4078,7 +4078,8 @@ int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, PlyrI
     int result = 0;
     bool found = false;
     int count = 6;
-    for (unsigned char t = 0; t <= 1; t++) {
+    unsigned char t = 0;
+    for (t = 0; t <= 1; t++) {
         for (unsigned char i = 0; i < (unsigned int)count; i++) {
             PlyrInfo_t *pCandidate = PlyrGet(t, i);
             if (pCandidate->mUnknown9[2] != 0) {
@@ -4095,10 +4096,7 @@ int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, PlyrI
         }
     }
     if ((mode == 0 && result > threshold) || (mode == 1 && result < threshold)) {
-        // FAKEMATCH: (holdout draft) do-while(0) raises answer's loop-depth weight so it takes the target r23
-        do {
-            answer = original == result;
-        } while (0);
+        answer = original == result;
     }
     return answer;
 }
