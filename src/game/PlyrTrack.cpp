@@ -267,12 +267,13 @@ extern "C" void PlyrTrackRelease(PlyrInfo_t *p, PlyrTrack_t *pBlock, int a)
     }
 }
 
-extern "C" void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b)
+extern "C" int *PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b)
 {
     int *pData = (int *)PlyrTrackStartHead(p, (void (*)(PlyrInfo_t *, Vec3_t *, void *))PlyrTrackTargetJoint, a, b);
 
     pData[0] = ref;
     pData[1] = joint;
+    return pData;
 }
 
 extern "C" void PlyrTrackInit(PlyrTrack_t *pBlock, AnimPose_t *pPose)

@@ -1738,7 +1738,7 @@ extern "C" int BallStateGetPrev(Ball_t *pBall, int *pOut);
 extern "C" PlyrHandReach_t *PlyrTrackStartHand(PlyrInfo_t *p, void (*pCallback)(PlyrInfo_t *, Vec3_t *, PlyrHandReach_t *),
                                        int a, unsigned int delay, int b);
 
-extern "C" void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
+extern "C" int *PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
 
 extern "C" float AnimSeqGetTimeToOpcode(AnimSeq_t *p, int key);
 

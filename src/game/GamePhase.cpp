@@ -5918,7 +5918,7 @@ extern "C" void PlyrTrackUpdateAll(PlyrInfo_t *p);
 
 extern "C" void PlyrTrackRelease(PlyrInfo_t *p, PlyrTrack_t *pBlock, int a);
 
-extern "C" void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
+extern "C" int *PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
 
 extern "C" void PlyrTrackInit(PlyrTrack_t *pBlock, AnimPose_t *pPose);
 
