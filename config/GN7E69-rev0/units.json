@@ -13368,18 +13368,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8009C328",
-          "end": "0x8009CEE4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8009CF30",
-          "end": "0x8009D0AC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8009D1AC",
           "end": "0x800A46D8"
         },
         {
@@ -13466,14 +13454,6 @@
           {
             "function": "PlyrSyncComparePoseEntries",
             "evidence": "evidence.tsv source-form 0x8009C220-0x8009C328"
-          },
-          {
-            "function": "PlyrTrackHeadOnJoint",
-            "evidence": "evidence.tsv source-form 0x8009CEE4-0x8009CF30"
-          },
-          {
-            "function": "PlyrTrackPickLookTarget",
-            "evidence": "evidence.tsv source-form 0x8009D0AC-0x8009D1AC"
           },
           {
             "function": "DefReactGetInterceptAngle",
