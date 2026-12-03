@@ -25880,7 +25880,7 @@
     {
       "source": "src/engine/xmlread.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x8021625C-0x802176E8 (src/engine/xmlread.c), its compiler rows and the data rows of its data sections; all twelve functions exact and linked (_XmlSkipElement exact in the single-holdout round of 2026-12-03, its source-form FAKEMATCH row at 0x802166F0).",
+      "evidence": "evidence.tsv unit row 0x8021625C-0x802176E8 (src/engine/xmlread.c), its compiler rows and the data rows of its data sections; all twelve functions exact and linked (_XmlSkipElement exact in the single-holdout round of 2026-12-03, its source-form FAKEMATCH row at 0x802166F0). The complete initialized allocation additionally includes the adjacent 256-byte high-nibble companion table, whose values equal the existing digit table shifted four bits at every byte index; original ownership remains inferred and historical file edges provisional.",
       "sections": [
         {
           "section": ".text",
@@ -25897,7 +25897,7 @@
         {
           "section": ".data",
           "placement": ".data4",
-          "start": "0x802F9E98",
+          "start": "0x802F9D98",
           "end": "0x802F9F98"
         }
       ]
