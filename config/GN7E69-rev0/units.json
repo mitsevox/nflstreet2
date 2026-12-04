@@ -440,7 +440,7 @@
       "include_dirs": [
         "include/libc"
       ],
-      "evidence": "evidence.tsv compiler row 0x801F5760-0x801F5D84: per-file Speech.cpp game_cpp plus -fno-implement-inlines. All fifteen target bodies and complete data are represented; default game_cpp additionally emits unreferenced out-of-line constructor/operator-new copies absent from this target file. This flag suppresses only those inline copies, retaining inlined allocation/initialization in SpchInit and all fourteen exact functions. Original flags are not recovered; this is the best-evidence whole-unit profile, not a per-function override."
+      "evidence": "evidence.tsv compiler row 0x801F5760-0x801F5D84: per-file Speech.cpp game_cpp plus -fno-implement-inlines. All fifteen target bodies and complete data are represented; default game_cpp additionally emits unreferenced out-of-line constructor/operator-new copies absent from this target file. This flag suppresses only those inline copies, retaining inlined allocation/initialization in SpchInit and all fifteen exact functions. Original flags are not recovered; this is the best-evidence whole-unit profile, not a per-function override."
     },
     "speech_frontend_cpp_holdouts": {
       "flags": [
@@ -15135,7 +15135,7 @@
     {
       "source": "src/engine/yuvconv.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x801DB900-0x801DC9C8 (src/engine/yuvconv.c), its function and name rows, the engine_c compiler row and the exact luty/lutcb/lutcr data rows; linked with holdouts (owner ruling of 2026-11-20): YUV_convert_RGBA and YUV_convert_noscale exact and linked with the file's whole .data 0x802F7CA0-0x802F94A0, the holdouts YUV_convert, yuvtoRGB32_C, yuvtoA32_C and yuvtoRGBA32_C keep the original bytes.",
+      "evidence": "evidence.tsv provisional unit row 0x801DB900-0x801DC9C8 (src/engine/yuvconv.c), its function and name rows, the engine_c compiler row and the exact luty/lutcb/lutcr data rows; linked with holdouts (owner ruling of 2026-11-20): YUV_convert_RGBA, YUV_convert and YUV_convert_noscale exact and linked with the file's whole .data 0x802F7CA0-0x802F94A0; the holdouts yuvtoRGB32_C, yuvtoA32_C and yuvtoRGBA32_C keep the original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -25993,7 +25993,7 @@
     {
       "source": "src/engine/memorycard.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv unit row of src/engine/memorycard.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole; all functions now exact and linked (the last holdout MemCAsyncGetDir exact 2026-12-03, source-form row 0x801D4848).",
+      "evidence": "evidence.tsv unit row of src/engine/memorycard.c and its function, name, compiler and source-form rows; the whole file linked: every function exact (the last, MemCAsyncGetDir, since 2026-12-03, source-form row 0x801D4848) and every data section the file compiles linked whole.",
       "sections": [
         {
           "section": ".text",
@@ -26049,7 +26049,7 @@
     {
       "source": "src/game/camplay.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8013FF84-0x8014116C (src/game/camplay.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes; all functions now exact and linked (the last holdout CamPlayProcess exact 2026-12-03, source-form row 0x80140708).",
+      "evidence": "evidence.tsv unit row 0x8013FF84-0x8014116C (src/game/camplay.cpp), its exact function extents and data rows; the whole file linked: every function exact (the last, CamPlayProcess, since 2026-12-03, source-form row 0x80140708).",
       "sections": [
         {
           "section": ".text",
@@ -27239,7 +27239,7 @@
     {
       "source": "src/engine/Speech.cpp",
       "profile": "speech_frontend_cpp",
-      "evidence": "evidence.tsv Speech.cpp unit, per-file inline-emission compiler basis, complete native-data extents and _Spch_AddEvent HOLDOUT; all fifteen functions exact and linked (the last holdout _Spch_AddEvent exact in wave zc, 2026-12-03, source-form row 0x801F58B8) plus all 1320 data bytes.",
+      "evidence": "evidence.tsv Speech.cpp unit, per-file inline-emission compiler basis and complete native-data extents; the whole file linked: all fifteen functions exact (the last, _Spch_AddEvent, since wave zc, 2026-12-03, source-form row 0x801F58B8) plus all 1320 data bytes.",
       "sections": [
         {
           "section": ".text",
@@ -28604,12 +28604,12 @@
           "end": "0x803EBB78"
         }
       ],
-      "evidence": "evidence.tsv provisional unit row 0x801B7880-0x801B8C18; full file reconstructed and named, exact functions and whole native data linked around documented holdouts; all functions now exact and linked (the last holdout PATHI_serviceaction exact 2026-12-03, source-form row 0x801B7880)."
+      "evidence": "evidence.tsv provisional unit row 0x801B7880-0x801B8C18; full file reconstructed and named; the whole file linked: every function exact (the last, PATHI_serviceaction, since 2026-12-03, source-form row 0x801B7880) and the whole native data."
     },
     {
       "source": "src/Common/UIStudio/UISStack.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 1 of 2 functions exact, the holdout UISStackProcess keeps the original bytes; its .rodata and its .bss (_UISStack_aiFormatArgs 0x8039F808-0x8039F858, data row) are linked from the compiled object; all functions now exact and linked (the last holdout UISStackProcess exact 2026-12-03, source-form row 0x8021A45C).",
+      "evidence": "evidence.tsv unit row 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c), its compiler, function and data rows; the whole file linked: both functions exact (UISStackProcess since 2026-12-03, source-form row 0x8021A45C); its .rodata and its .bss (_UISStack_aiFormatArgs 0x8039F808-0x8039F858, data row) are linked from the compiled object.",
       "sections": [
         {
           "section": ".text",
