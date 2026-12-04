@@ -73,7 +73,7 @@ static inline int BlendChannel(int a, int b, int weightA, int weightB, int total
 
 static inline int ScaleChannel(int value, int scale)
 {
-    int result = scale * 2 * value / 255;
+    int result = value * 2 * scale / 255;
 
     if (result > 255) {
         result = 255;
@@ -299,14 +299,11 @@ void PlaDynClutScaleRange(ColorEntry *pEntry, PlaDynClutTable_t *pState, PlaDynC
 
     GetPaletteColor(pPalettes, pEntry, &scale);
     UnpackColor(pData, pEntry->mColor, &color, format);
-    // FAKEMATCH: (holdout draft) two never-read clamps (no code left); they move &color, i and the 0x80808081 constant
-    // into the target registers
-    { int t = format; if (t < 0) t = 0; if (t > 1) t = 1; }
-    { int t = color.r; if (t < 0) t = 0; if (t > 1) t = 1; }
     for (int i = pEntry->mFrom; i <= pEntry->mTo; i++) {
         color.r = ScaleChannel(color.r, scale.r);
         color.g = ScaleChannel(color.g, scale.g);
-        color.b = ScaleChannel(color.b, scale.b);
+        PaletteColor *pB = &color;
+        pB->b = ScaleChannel(pB->b, scale.b);
         PackColor(pData, i, &color, format);
     }
 }

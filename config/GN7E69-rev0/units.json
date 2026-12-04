@@ -19745,19 +19745,13 @@
     },
     {
       "source": "src/game/PlaDynClutOps.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x80044F20-0x80046004 (src/game/PlaDynClutOps.cpp) and the exact .rodata data row 0x8028D568-0x8028D588; linked with holdouts (owner ruling of 2026-11-20): 12 of 13 functions exact, the scale handler PlaDynClutScaleRange keeps the original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x80044F20-0x80046004 (src/game/PlaDynClutOps.cpp) and the exact .rodata data row 0x8028D568-0x8028D588; linked with holdouts (owner ruling of 2026-11-20): 12 of 13 functions exact, the scale handler PlaDynClutScaleRange keeps the original bytes; all functions now exact and linked (the last holdout PlaDynClutScaleRange exact 2026-12-03, source-form row 0x80045D5C).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80044F20",
-          "end": "0x80045D5C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80045F64",
           "end": "0x80046004"
         },
         {
@@ -19766,16 +19760,7 @@
           "start": "0x8028D568",
           "end": "0x8028D588"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlaDynClutScaleRange",
-            "evidence": "evidence.tsv source-form 0x80045D5C-0x80045F64"
-          }
-        ],
-        "evidence": "fd1a merge notes (swarm fd1 tracking table): src/game/PlaDynClutOps.cpp held out PlaDynClutBlendRange, PlaDynClutBlendPaletteToEnd, PlaDynClutBlendStartToPalette, PlaDynClutBlendSourceToEnd, PlaDynClutBlendStartToSource and PlaDynClutScaleRange; lane1-a (2026-11-27) made the five blend handlers exact, PlaDynClutScaleRange holds out."
-      }
+      ]
     },
     {
       "source": "src/game/PenaltyRules.cpp",
