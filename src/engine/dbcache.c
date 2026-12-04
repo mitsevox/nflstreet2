@@ -1048,6 +1048,7 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
     unsigned short j;
     unsigned short n;
     int tag;
+    int name;
     int registered;
     int ok;
     int err;
@@ -1143,6 +1144,8 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 goto cleanup;
             }
             if (colMask != 0) {
+                // FAKEMATCH: (holdout draft) the 'D' and 'T' bytes below are written under the same per-byte test as the digits (identical arms), and through the id copied into an int and truncated per test, which keeps the target's two extra compares and their clrlwi
+                name = pCache->mUnknown0;
                 if (pCache->mUnknown0 < 10) {
                     tag = (pCache->mUnknown0 + '0') << 24;
                 } else {
@@ -1153,13 +1156,12 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 } else {
                     tag |= (unsigned char)(pCache->mUnknown0 / 10 + '0') << 16;
                 }
-                // FAKEMATCH: (holdout draft) the 'D' and 'T' bytes under the same per-byte test as the digits (identical arms) keep the target's two compares
-                if (pCache->mUnknown0 < 10) {
+                if ((unsigned short)name < 10) {
                     tag |= 'D' << 8;
                 } else {
                     tag |= 'D' << 8;
                 }
-                if (pCache->mUnknown0 < 10) {
+                if ((unsigned short)name < 10) {
                     tag |= 'T';
                 } else {
                     tag |= 'T';
