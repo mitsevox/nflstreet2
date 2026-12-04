@@ -121,16 +121,6 @@ void ParticleTrailDraw(ParticleTrailSet_t *p)
     TMRenderSetBlendMode(1);
 }
 
-// FAKEMATCH: An advancing cursor and volatile local reads retain the vertex loads before FIFO writes.
-static inline void _FxPosition(volatile Vec3_t *&v)
-{
-    float x = v->mX;
-    float z = v->mZ;
-    float y = v->mY;
-    GXPosition3f32(x, y, z);
-    ++v;
-}
-
 // Project the glow, test visibility, and draw its flare and ghost images.
 void GlowRender(Glow_t *p)
 {
@@ -254,14 +244,17 @@ void GlowRender(Glow_t *p)
             color.a = (unsigned char)(alpha * 255.0f);
             GXSetChanMatColor(GX_COLOR0A0, color);
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
-            volatile Vec3_t *vertex = corners;
-            _FxPosition(vertex);
+            Vec3_t *vertex = corners;
+            GXPosition3f32(vertex->mX, vertex->mY, vertex->mZ);
+            vertex++;
             GXTexCoord2f32(0.0f, 0.0f);
-            _FxPosition(vertex);
+            GXPosition3f32(vertex->mX, vertex->mY, vertex->mZ);
+            vertex++;
             GXTexCoord2f32(1.0f, 0.0f);
-            _FxPosition(vertex);
+            GXPosition3f32(vertex->mX, vertex->mY, vertex->mZ);
+            vertex++;
             GXTexCoord2f32(0.0f, 1.0f);
-            _FxPosition(vertex);
+            GXPosition3f32(vertex->mX, vertex->mY, vertex->mZ);
             GXTexCoord2f32(1.0f, 1.0f);
         }
     }
