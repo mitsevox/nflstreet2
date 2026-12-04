@@ -13211,12 +13211,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80094D94",
-          "end": "0x800955D8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80095FD8",
           "end": "0x8009817C"
         },
         {
@@ -13295,10 +13289,6 @@
           {
             "function": "AnimSeqQueueEntryStart",
             "evidence": "evidence.tsv source-form 0x80094C4C-0x80094D94"
-          },
-          {
-            "function": "AnimSeqListRoleCandidates",
-            "evidence": "evidence.tsv source-form 0x800955D8-0x80095FD8"
           },
           {
             "function": "CatchAnimSearch",

@@ -2653,6 +2653,7 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
     unsigned short count = 0;
     int result;
     AnmsSeqPlayer_t *pFrame;
+    unsigned short i;
 
     memset(ppOut, 0, 24 * sizeof(PlyrInfo_t *));
     result = 1;
@@ -2664,24 +2665,24 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
 
         ppOut[0] = pCarrier;
         if (pCarrier != 0) {
-            if (pCarrier->mIdBytes[3] == 1) {
-                count = 1;
-            } else {
-                count = 0;
+            if (pCarrier->mIdBytes[3] != 1) {
                 ppOut[0] = 0;
+                count = 0;
+                goto check;
             }
         } else {
-            unsigned short slot = AnmsGetContextValue(6);
-
-            if (slot != 0xFF) {
-                ppOut[0] = PlyrGet(slot >> 8, slot & 0xFF);
+            i = AnmsGetContextValue(6);
+            if (i != 0xFF) {
+                ppOut[0] = PlyrGet(i >> 8, i & 0xFF);
             } else {
                 ppOut[0] = pCarrier;
             }
-            if (ppOut[0] != 0) {
-                count = 1;
+            if (ppOut[0] == 0) {
+                goto check;
             }
         }
+        count = 1;
+    check:
         if (ppOut[0] != 0 && ppOut[0]->mUnknown9[0] != 8 && ppOut[0]->mUnknown9[0] != 1) {
             ppOut[0] = 0;
             count = 0;
@@ -2713,7 +2714,6 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
     case 0x544D4B38:
     case 0x544D4B39: /* 'TMK9' */
         if (pObject != 0) {
-            unsigned short i;
             unsigned int total = ScrmGetActivePlayerCount(pObject->mIdBytes[2]);
 
             for (i = 0; i < total; i++) {
@@ -2723,7 +2723,6 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
         break;
     case 0x544D4B53: /* 'TMKS' */
         if (pObject != 0) {
-            unsigned short i;
             unsigned int total = ScrmGetActivePlayerCount(pObject->mIdBytes[2]);
 
             for (i = 0; i < total; i++) {
@@ -2762,7 +2761,6 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
     case 0x544D4F38:
     case 0x544D4F39: /* 'TMO9' */
         if (pObject != 0) {
-            unsigned short i;
             unsigned int total = ScrmGetActivePlayerCount(pObject->mIdBytes[2] ^ 1);
 
             for (i = 0; i < total; i++) {
@@ -2772,7 +2770,6 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
         break;
     case 0x544D4F53: /* 'TMOS' */
         if (pObject != 0) {
-            unsigned short i;
             unsigned int total = ScrmGetActivePlayerCount(pObject->mIdBytes[2] ^ 1);
 
             for (i = 0; i < total; i++) {
@@ -2811,9 +2808,13 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
             } else {
                 AnmsGetReplayEventPlayer(5, ppOut, &count);
             }
-            if (count != 0 && ppOut[0]->mIdBytes[2] == ScrmGetSnapOffense()) {
-                ppOut[0] = 0;
-                count = 0;
+            if (count != 0) {
+                int team = ppOut[0]->mIdBytes[2];
+
+                if (team == ScrmGetSnapOffense()) {
+                    ppOut[0] = 0;
+                    count = 0;
+                }
             }
         }
         break;
@@ -2898,6 +2899,16 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
     case 0x4C434F41: /* 'LCOA' */
     case 0x494E4A5F: /* 'INJ_' */
     case 0x57434F41: /* 'WCOA' */
+    // FAKEMATCH: placeholder tags. The dispatch tree needs seven more break-only cases, one between
+    // each of CH09/CM01, CM02/DB__, DB__/DL__, HB__/INJ_, IREC/K___, LCOA/OL__ and TNOR/WCOA (their
+    // compares are deleted, only balance_case_nodes counts them); the real tag values are not recoverable.
+    case 0x43524F57: /* 'CROW' */
+    case 0x43484552: /* 'CHER' */
+    case 0x44455F5F: /* 'DE__' */
+    case 0x484C5F5F: /* 'HL__' */
+    case 0x4A554447: /* 'JUDG' */
+    case 0x4C4A5F5F: /* 'LJ__' */
+    case 0x554D505F: /* 'UMP_' */
         break;
     }
     *pCount = count;
