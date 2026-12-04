@@ -15572,6 +15572,11 @@
           "end": "0x8014FDD0"
         },
         {
+          "symbol": "IsBestPlayerStat__21MiniGameCrushCarrierCiiiP10PlyrInfo_tii",
+          "start": "0x8014FDD0",
+          "end": "0x8014FF2C"
+        },
+        {
           "symbol": "AllowsHotspotEffects__21MiniGameCrushCarrierC",
           "start": "0x8014FF2C",
           "end": "0x8014FF34"
