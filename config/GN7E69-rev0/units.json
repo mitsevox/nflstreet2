@@ -9344,18 +9344,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80148424",
-          "end": "0x8014CCE8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8014CF44",
-          "end": "0x8014D67C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8014D948",
           "end": "0x8014DDCC"
         },
         {
@@ -9430,14 +9418,6 @@
       },
       "holdouts": {
         "functions": [
-          {
-            "function": "MiniGame4On4GetTeamStats",
-            "evidence": "evidence.tsv source-form 0x8014CCE8-0x8014CF44"
-          },
-          {
-            "function": "PlaceSixPlayerFormation",
-            "evidence": "evidence.tsv source-form 0x8014D67C-0x8014D948"
-          },
           {
             "function": "OnEnter__28MiniGameCrushCarrierPreGameCf",
             "evidence": "evidence.tsv source-form 0x8014DDCC-0x8014E220"
@@ -15184,7 +15164,7 @@
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x801DBEB4",
+          "start": "0x801DB900",
           "end": "0x801DC1C4"
         },
         {
@@ -15202,10 +15182,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "YUV_convert",
-            "evidence": "evidence.tsv source-form 0x801DB900-0x801DBEB4"
-          },
           {
             "function": "yuvtoRGB32_C",
             "evidence": "evidence.tsv source-form 0x801DC1C4-0x801DC42C"
@@ -28671,14 +28647,14 @@
     },
     {
       "source": "src/Common/UIStudio/UISStack.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 1 of 2 functions exact, the holdout UISStackProcess keeps the original bytes; its .rodata and its .bss (_UISStack_aiFormatArgs 0x8039F808-0x8039F858, data row) are linked from the compiled object.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 1 of 2 functions exact, the holdout UISStackProcess keeps the original bytes; its .rodata and its .bss (_UISStack_aiFormatArgs 0x8039F808-0x8039F858, data row) are linked from the compiled object; all functions now exact and linked (the last holdout UISStackProcess exact 2026-12-03, source-form row 0x8021A45C).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8021A438",
-          "end": "0x8021A45C"
+          "end": "0x8021C5EC"
         },
         {
           "section": ".rodata",
@@ -28692,16 +28668,7 @@
           "start": "0x8039F808",
           "end": "0x8039F858"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "UISStackProcess",
-            "evidence": "evidence.tsv source-form 0x8021A45C-0x8021C5EC"
-          }
-        ],
-        "evidence": "wave w2 lane w2a merge notes (PR #1484 holdouts table): src/Common/UIStudio/UISStack.c holds out UISStackProcess."
-      }
+      ]
     },
     {
       "source": "src/Common/UIStudio/UISUtils.c",

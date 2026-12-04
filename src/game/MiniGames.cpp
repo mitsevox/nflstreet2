@@ -2908,25 +2908,30 @@ void MiniGame4On4GetTeamStats(MiniGameC *p, int team, MiniGame4On4TeamStats_t *p
     int ids[4];
     PlayerCursor cursor;
     int id = 0;
+    int found = 0;
     int handle = GameInfoGetTeamId(team);
     int value = 0;
     PlayerCursorOpenDefault(&cursor, 0);
-    if (DepthChartGetEntry(team, 0, &id)) {
+    found = DepthChartGetEntry(team, 0, &id);
+    if (found) {
         PlayerDbSeekOriginalId(&cursor, id, 0);
         id = PlayerDbGetId(&cursor);
     }
     ids[0] = id;
-    if (DepthChartGetEntry(team, 2, &id)) {
+    found = DepthChartGetEntry(team, 2, &id);
+    if (found) {
         PlayerDbSeekOriginalId(&cursor, id, 0);
         id = PlayerDbGetId(&cursor);
     }
     ids[1] = id;
-    if (DepthChartGetEntry(team, 3, &id)) {
+    found = DepthChartGetEntry(team, 3, &id);
+    if (found) {
         PlayerDbSeekOriginalId(&cursor, id, 0);
         id = PlayerDbGetId(&cursor);
     }
     ids[2] = id;
-    if (DepthChartGetEntry(team, 1, &id)) {
+    found = DepthChartGetEntry(team, 1, &id);
+    if (found) {
         PlayerDbSeekOriginalId(&cursor, id, 0);
         id = PlayerDbGetId(&cursor);
     }
@@ -3174,30 +3179,38 @@ void PlaceSixPlayerFormation(void)
     pPlayer->mMotion.mPos.mX = 0.0f;
     pPlayer->mMotion.mPos.mY = 0.0f;
     int sectorAngle = (int)(sectorWidth * 46603.378f);
-    pPlayer->mUnknown512.mUnknown4 = (first * sectorAngle - sectorAngle / 2) & 0xFFFFFF;
-    pPlayer->mUnknown512.mUnknown0 = 1.0f;
-    pPlayer->mMotion.mFacing = pPlayer->mUnknown512.mUnknown4;
-    pPlayer->mUnknown512.mUnknown8 = pPlayer->mUnknown512.mUnknown4;
+    // FAKEMATCH: never-compiled 1.0f store (deleted by the first jump pass, before cse) only creates the 1.0f
+    // literal-pool entry here, ahead of the 2^31 entry of the unsigned conversion below, as in the target's
+    // .rodata (60.0, 0.0, 46603.378, 1.0, 2^31, 2^52, 8.0); the real store stays last (Xbox 0x13BFB0 order).
+    if (0) {
+        pPlayer->mUnknown512.mUnknown0 = 1.0f;
+    }
+    int angle = (first * sectorAngle + ((unsigned int)(-(sectorWidth / 2) * 46603.378f) & 0xFFFFFF)) & 0xFFFFFF;
+    pPlayer->mMotion.mFacing = angle;
     pPlayer->mUnknown512.mUnknown14 = 1;
+    pPlayer->mUnknown512.mUnknown8 = angle;
+    pPlayer->mUnknown512.mUnknown4 = angle;
+    pPlayer->mUnknown512.mUnknown0 = 1.0f;
 
     for (unsigned char i = 0; i <= 4; i++) {
-        pPlayer = PlyrGet(0, i);
+        PlyrInfo_t *pPlayer = PlyrGet(0, i);
         PlyrStateQueueExitAndClear(0, pPlayer->mpState, pPlayer);
         PlyrClearPendingMsg(pPlayer, 0);
         unsigned int sector = (i + first) % 6;
         unsigned int spread = SyncRandGetRange(0, 2);
-        float degrees = sector * sectorWidth + SyncRandGetRange(0, (unsigned int)sectorWidth);
         float radius = spread + 8.0f;
+        float degrees = sector * sectorWidth + SyncRandGetRange(0, (unsigned int)sectorWidth);
         Vec2FromAngle(&pPlayer->mMotion.mPos.mX, (int)(degrees * 46603.378f), radius);
         pPlayer->mMotion.mPos.mX = pPlayer->mMotion.mPos.mX < -ScrmGetSidelineX() ? -ScrmGetSidelineX() :
             (pPlayer->mMotion.mPos.mX > ScrmGetSidelineX() ? ScrmGetSidelineX() : pPlayer->mMotion.mPos.mX);
         pPlayer->mMotion.mPos.mY = pPlayer->mMotion.mPos.mY < -ScrmGetGoalLineY() ? -ScrmGetGoalLineY() :
             (pPlayer->mMotion.mPos.mY > ScrmGetGoalLineY() ? ScrmGetGoalLineY() : pPlayer->mMotion.mPos.mY);
-        pPlayer->mUnknown512.mUnknown0 = 1.0f;
-        pPlayer->mUnknown512.mUnknown4 = ((int)(degrees * 46603.378f) + 0x800000) & 0xFFFFFF;
-        pPlayer->mMotion.mFacing = pPlayer->mUnknown512.mUnknown4;
-        pPlayer->mUnknown512.mUnknown8 = pPlayer->mUnknown512.mUnknown4;
+        int angle = ((int)(degrees * 46603.378f) + 0x800000) & 0xFFFFFF;
+        pPlayer->mMotion.mFacing = angle;
+        pPlayer->mUnknown512.mUnknown8 = angle;
         pPlayer->mUnknown512.mUnknown14 = 1;
+        pPlayer->mUnknown512.mUnknown4 = angle;
+        pPlayer->mUnknown512.mUnknown0 = 1.0f;
     }
 }
 

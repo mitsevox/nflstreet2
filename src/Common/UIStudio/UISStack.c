@@ -130,10 +130,15 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             pControlInfo = (UISControlInfoT *)*--*ppTop;
             pSubControlInfo = (UISControlInfoT *)*--*ppTop;
             if (NumArgs > 4) {
-                if (NumArgs > 5 && (Offset = *--*ppTop) != 0) {
-                    pAcelFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
-                } else {
-                    pAcelFnc = NULL;
+                if (NumArgs > 5) {
+                    // FAKEMATCH: dead store (flow deletes it); cse then no longer knows pAcelFnc is NULL here and keeps the else-arm NULL
+                    pAcelFnc = (Uint8 *)pScreen->pData;
+                    Offset = *--*ppTop;
+                    if (Offset != 0) {
+                        pAcelFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
+                    } else {
+                        pAcelFnc = NULL;
+                    }
                 }
                 Offset = *--*ppTop;
                 if (Offset != 0) {
@@ -293,7 +298,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             d = *pState->pCode;
             pState->pCode++;
             Value = (a << 24) | (b << 16) | (c << 8) | d;
-            *pState->pTop = Value;
+            UIS_FLOAT(*pState->pTop) = UIS_FLOAT(Value);
             pState->pTop++;
             break;
         }
@@ -377,7 +382,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Value = *--*ppTop;
             Value2 = *--*ppTop;
             **ppTop = Value || Value2;
-            pState->pTop++;
+            (*ppTop)++;
             break;
         }
         case 33: {
@@ -822,10 +827,11 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Value += (*ppTop)[(Int16)Offset];
             if (Op == 107) {
                 **ppTop = Value;
+                (*ppTop)++;
             } else {
                 **ppTop = *(Int32 *)Value;
+                (*ppTop)++;
             }
-            (*ppTop)++;
             break;
         }
         case 86: {
@@ -908,6 +914,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Uint32 b;
             Uint32 c;
             Uint32 d;
+            Uint32 Word;
 
             pArray = NULL;
             Element = 0;
@@ -937,24 +944,22 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 (*ppCode)++;
                 c = **ppCode;
                 (*ppCode)++;
-                // FAKEMATCH: (holdout draft) the 32-bit base is built in the byte variable a, so the loop's Value stays its own quantity
-                a = (a << 24) | (b << 16) | (c << 8);
                 d = **ppCode;
                 (*ppCode)++;
-                a |= d;
+                Word = (a << 24) | (b << 16) | (c << 8) | d;
                 c = **ppCode;
                 (*ppCode)++;
                 Offset = c << 8;
                 d = **ppCode;
                 (*ppCode)++;
                 Offset |= d;
-                pArray = (Int32 *)((Int32)a + (*ppTop)[(Int16)Offset]);
+                pArray = (Int32 *)((Int32)Word + (*ppTop)[(Int16)Offset]);
                 break;
             }
             NumDims = pArray[0];
-            for (Dim = 0; Dim < NumDims; Dim++) {
-                Value = pTop[-(Dim + bOnStack) - 1];
-                Size = pArray[Dim + 1];
+            for (Dim = 1; Dim <= NumDims; Dim++) {
+                Value = pTop[-(Dim + bOnStack)];
+                Size = pArray[Dim];
                 if (Value >= Size || Value < 0) {
                     Value = Size - 1;
                 }
@@ -989,6 +994,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Uint32 b;
             Uint32 c;
             Uint32 d;
+            Uint32 Word;
 
             pArray = NULL;
             Element = 0;
@@ -1014,25 +1020,23 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 (*ppCode)++;
                 c = **ppCode;
                 (*ppCode)++;
-                // FAKEMATCH: (holdout draft) the 32-bit base is built in the byte variable a, so the loop's Value stays its own quantity
-                a = (a << 24) | (b << 16) | (c << 8);
                 d = **ppCode;
                 (*ppCode)++;
-                a |= d;
+                Word = (a << 24) | (b << 16) | (c << 8) | d;
                 c = **ppCode;
                 (*ppCode)++;
                 Offset = c << 8;
                 d = **ppCode;
                 (*ppCode)++;
                 Offset |= d;
-                pArray = (Int32 *)((Int32)a + (*ppTop)[(Int16)Offset]);
+                pArray = (Int32 *)((Int32)Word + (*ppTop)[(Int16)Offset]);
                 break;
             }
             NumDims = pArray[0];
             Consume = bOnStack + 1;
-            for (Dim = 0; Dim < NumDims; Dim++) {
-                Value = pTop[-(Dim + Consume) - 1];
-                Size = pArray[Dim + 1];
+            for (Dim = 1; Dim <= NumDims; Dim++) {
+                Value = pTop[-(Dim + Consume)];
+                Size = pArray[Dim];
                 if (Value >= Size || Value < 0) {
                     Value = Size - 1;
                 }
@@ -1323,7 +1327,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 if (Length != 0 && FindLength != 0 && Length >= FindLength) {
                     Diff = ReplaceLength - FindLength;
                     for (i = 0; i < Length - FindLength + 1; i++) {
-                        // FAKEMATCH: (holdout draft) the empty do-while(0) only adds a loop-weighted ref to bMatch (bMatch r4, Diff r29 as in the target)
+                        // FAKEMATCH: the empty do-while(0) only adds a loop-weighted ref to bMatch (bMatch r4, Diff r29 as in the target)
                         do {
                             bMatch = 1;
                         } while (0);

@@ -871,18 +871,21 @@ static inline void _YuvConvertLine(u32 *line, u8 *y, u8 *u, u8 *v, int n)
 int YUV_convert(u8 **planes, int x, int y, int pitch, int width, int height, int frameBuffer)
 {
     int j;
-    int n = width >> 1;
-    int stride = pitch << 1;
     u8 *base = (u8 *)(frameBuffer + 0x40000000);
+    int n = width >> 1;
 
     for (j = 0; j < height / 2; j++) {
-        u8 *line = base + y * stride + ((x << 1) + j * stride * 2);
-        u8 *yp = planes[0] + width * j;
-        u8 *up = planes[1] + (j >> 1) * n;
-        u8 *vp = planes[2] + (j >> 1) * n;
+        int stride = pitch << 1;
+        u8 *yp, *up, *vp, *line;
 
-        _YuvConvertLine((u32 *)line, yp, up, vp, n);
-        _YuvConvertLine((u32 *)(line + stride), yp, up, vp, n);
+        line = base + stride * y;
+        line += (x << 1) + (stride + stride) * j;
+        yp = planes[0] + width * j;
+        up = planes[1] + n * (j >> 1);
+        vp = planes[2] + n * (j >> 1);
+        _YuvConvertLine((u32 *)line, yp, up, vp, width >> 1);
+        line += pitch << 1;
+        _YuvConvertLine((u32 *)line, yp, up, vp, width >> 1);
     }
     return 0;
 }
