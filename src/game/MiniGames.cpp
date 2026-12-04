@@ -4486,18 +4486,10 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
                 *pTarget = pos;
             }
         }
-        // FAKEMATCH: five run-once do-while(0) levels around the increment raise its loop-depth weight so
-        // global-alloc ranks i above pTarget, pPlayer and prev (target: i r30, pTarget r28, pPlayer/prev r29)
+        // FAKEMATCH: (holdout draft) one run-once do-while(0) around the increment raises its loop-depth weight in
+        // global-alloc (compiled-out assert shape); the draft keeps it, the linked bytes are the original
         do {
-            do {
-                do {
-                    do {
-                        do {
-                            i++;
-                        } while (0);
-                    } while (0);
-                } while (0);
-            } while (0);
+            i++;
         } while (0);
     }
     if (!noneFree) {
