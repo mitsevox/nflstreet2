@@ -262,6 +262,8 @@ static int _ProcPatchDirBlock(ResFile_t *pWrite)
 
     position = FileGetPosition(pWrite->mFile);
     FileSeek(pWrite->mFile, pWrite->mDirOffset, 0);
+    /* FAKEMATCH: (holdout draft) the tag is read and then forced to DIR1, so the write is always DIR1; the read and
+       compare only keep the target's unused load and compare of the directory tag */
     tag = pWrite->mDirTag;
     if (tag != 0x44495231) {
         tag = 0x44495231;

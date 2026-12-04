@@ -189,6 +189,9 @@ extern "C" int PlyrSyncComparePoseEntries(void *pA, void *pB)
     PlyrSyncPoseEntry_t *p = (PlyrSyncPoseEntry_t *)pA;
     PlyrSyncPoseEntry_t *pOther = (PlyrSyncPoseEntry_t *)pB;
     int result = 0;
+    // FAKEMATCH: pB's +20 pointer is read two ways, through ppB in the test and through pBase + offset in the
+    // else arm; the parallel ppB/offset induction (stepped with ppA) and the dead pBase = 0 below only shape
+    // loop.c's giv combination (pB + 20 formed inside the loop, lwzx). Same values and logic.
     Vec3_t **ppA = &p->mpUnknown20;
     int offset = 0;
     Vec3_t **ppB = &pOther->mpUnknown20;
