@@ -766,6 +766,7 @@ int _LZHDecodeInputFull(void)
     short n;
     short bits;
     short code;
+    short symbol;
     short length;
     unsigned short distance;
     unsigned char *pSrc;
@@ -814,10 +815,10 @@ int _LZHDecodeInputFull(void)
             // FAKEMATCH: (holdout draft) do { } while (0) around the length-extra decode; it runs once and only raises
             // the loop-depth weight of its pseudos for global-alloc (evidence.tsv _LZHDecodeInputFull holdout draft row)
             do {
-                n = _LZH_LLCodeExtra[code];
-                if (n > 0)
+                bits = _LZH_LLCodeExtra[code];
+                if (bits > 0)
                 {
-                    RING_GETBITS(length, n);
+                    RING_GETBITS(length, bits);
                     length += _LZH_LLCodeBase[code];
                 }
                 else
@@ -833,16 +834,16 @@ int _LZHDecodeInputFull(void)
             RING_GETBITS(bits, n);
             distance = _LZH_PCode_DecodeTable[distance].mUnknown00 + bits;
         } while (_LZH_PCode_DecodeTable[distance].mUnknown02 != 0);
-        code = _LZH_PCode_DecodeTable[distance].mUnknown00;
-        if (code <= 3)
+        symbol = _LZH_PCode_DecodeTable[distance].mUnknown00;
+        if (symbol <= 3)
         {
-            distance = code + 1;
+            distance = symbol + 1;
         }
         else
         {
-            n = _LZH_PCodeExtra[code];
-            RING_GETBITS(distance, n);
-            distance += _LZH_PCodeBase[code];
+            bits = _LZH_PCodeExtra[symbol];
+            RING_GETBITS(distance, bits);
+            distance += _LZH_PCodeBase[symbol];
         }
         remaining -= length;
         pSrc = pOut - distance;

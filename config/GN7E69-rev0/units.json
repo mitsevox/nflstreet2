@@ -26169,12 +26169,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801D4A3C",
-          "end": "0x801D546C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801D56A0",
           "end": "0x801D5D30"
         },
         {
@@ -26201,13 +26195,9 @@
           {
             "function": "MemCAsyncGetDir",
             "evidence": "evidence.tsv source-form 0x801D4848-0x801D4A3C"
-          },
-          {
-            "function": "_MemCAsyncWrite",
-            "evidence": "evidence.tsv source-form 0x801D546C-0x801D56A0"
           }
         ],
-        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/memorycard.c holds out MemCAsyncGetDir, _MemCAsyncWrite and MemCAsyncPoll (MemCAsyncDelete is exact and linked; MemCAsyncOpen exact and linked in round 5 lane 3); m2 wave (lane m2c): the file compiles under engine_c_fastmath and MemCAsyncPoll is exact and linked, MemCAsyncGetDir and _MemCAsyncWrite still held out."
+        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/memorycard.c holds out MemCAsyncGetDir, _MemCAsyncWrite and MemCAsyncPoll (MemCAsyncDelete is exact and linked; MemCAsyncOpen exact and linked in round 5 lane 3); m2 wave (lane m2c): the file compiles under engine_c_fastmath and MemCAsyncPoll is exact and linked; r9 wave (lane r9c): _MemCAsyncWrite exact and linked; MemCAsyncGetDir still held out."
       }
     },
     {

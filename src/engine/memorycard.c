@@ -866,14 +866,14 @@ static int _MemCAsyncWrite(int handle, char *pBuffer, int length)
             _MemCOp.mState = 20;
             _MemCOp.mBusy = 1;
             _MemCOp.mResult = -99;
-            status = CARDReadAsync(&_MemCOp.mFileInfo, _MemCOp.mCache, chunk, offset, 0);
+            _MemCOp.mResult = CARDReadAsync(&_MemCOp.mFileInfo, _MemCOp.mCache, chunk, offset, 0);
+            // FAKEMATCH: store order from the sched1 store model (the busy flag, read back from mResult, written last)
             _MemCOp.mCacheValid = 1;
-            _MemCOp.mBusy = status == CARD_RESULT_READY;
             _MemCOp.mPendingState = 21;
             _MemCOp.mPendingRead = 0;
             _MemCOp.mPendingWrite = pBuffer;
             _MemCOp.mPendingLength = length;
-            _MemCOp.mResult = status;
+            _MemCOp.mBusy = _MemCOp.mResult == CARD_RESULT_READY;
             return 0;
         }
         count = _MemCOp.mChunkSize - _MemCOp.mCachePos;
@@ -886,7 +886,7 @@ static int _MemCAsyncWrite(int handle, char *pBuffer, int length)
         _MemCOp.mTransferred += count;
         _MemCOp.mCacheDirty = 1;
         if (_MemCOp.mCachePos < _MemCOp.mChunkSize) {
-            // FAKEMATCH: (holdout draft) store orders here and in the pending arms below follow the sched1 model: the store the target issues first is written last
+            // FAKEMATCH: store orders here and in the pending arms below follow the sched1 model: the store the target issues first is written last
             _MemCOp.mHandle = handle;
             _MemCOp.mState = 21;
             _MemCOp.mResult = 0;
