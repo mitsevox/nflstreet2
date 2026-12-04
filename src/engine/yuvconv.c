@@ -794,40 +794,65 @@ YuvLut_t lutcr[256] = {
 static inline void _YuvConvertLine(u32 *line, u8 *y, u8 *u, u8 *v, int n)
 {
     int x = 0;
+    int x2 = 0;
     u32 *d;
     u8 *up;
     u8 *vp;
     u32 w0, w1, w2, w3;
 
     while (x < n && ((u32)line & 15)) {
-        line[x] = YUV_PACK(y[x << 1], u[x], y[(x << 1) + 1], v[x]);
+        w0 = y[x2] << 24;
+        w0 |= u[x] << 16;
+        w0 |= y[x2 + 1] << 8;
+        w0 |= v[x];
+        line[x] = w0;
         x++;
+        x2 = x << 1;
     }
     if (x <= n) {
         GXRedirectWriteGatherPipe(line);
         d = line + x;
         up = u + x;
         vp = v + x;
-        goto test;
-        do {
-            *d++ = YUV_PACK(y[x << 1], *up, y[(x << 1) + 1], *vp);
-            x++;
-            up++;
-            vp++;
+        for (;;) {
         test:
-            while (x + 8 < n) {
-                w0 = YUV_PACK(y[(x << 1) + 0], up[0], y[(x << 1) + 1], vp[0]);
-                w1 = YUV_PACK(y[(x << 1) + 2], up[1], y[(x << 1) + 3], vp[1]);
-                w2 = YUV_PACK(y[(x << 1) + 4], up[2], y[(x << 1) + 5], vp[2]);
-                w3 = YUV_PACK(y[(x << 1) + 6], up[3], y[(x << 1) + 7], vp[3]);
+            if (x + 8 < n) {
+                w0 = y[x2 + 0] << 24;
+                w0 |= y[x2 + 1] << 8;
+                w0 |= up[0] << 16;
+                w0 |= vp[0];
+                w1 = y[x2 + 2] << 24;
+                w1 |= y[x2 + 3] << 8;
+                w1 |= up[1] << 16;
+                w1 |= vp[1];
+                w2 = y[x2 + 4] << 24;
+                w2 |= y[x2 + 5] << 8;
+                w2 |= up[2] << 16;
+                w2 |= vp[2];
+                w3 = y[x2 + 6] << 24;
+                w3 |= y[x2 + 7] << 8;
+                w3 |= up[3] << 16;
+                w3 |= vp[3];
                 GXWGFifo.u32 = w0;
                 GXWGFifo.u32 = w1;
                 GXWGFifo.u32 = w2;
                 GXWGFifo.u32 = w3;
-                w0 = YUV_PACK(y[(x << 1) + 8], up[4], y[(x << 1) + 9], vp[4]);
-                w1 = YUV_PACK(y[(x << 1) + 10], up[5], y[(x << 1) + 11], vp[5]);
-                w2 = YUV_PACK(y[(x << 1) + 12], up[6], y[(x << 1) + 13], vp[6]);
-                w3 = YUV_PACK(y[(x << 1) + 14], up[7], y[(x << 1) + 15], vp[7]);
+                w0 = y[x2 + 8] << 24;
+                w0 |= y[x2 + 9] << 8;
+                w0 |= up[4] << 16;
+                w0 |= vp[4];
+                w1 = y[x2 + 10] << 24;
+                w1 |= y[x2 + 11] << 8;
+                w1 |= up[5] << 16;
+                w1 |= vp[5];
+                w2 = y[x2 + 12] << 24;
+                w2 |= y[x2 + 13] << 8;
+                w2 |= up[6] << 16;
+                w2 |= vp[6];
+                w3 = y[x2 + 14] << 24;
+                w3 |= y[x2 + 15] << 8;
+                w3 |= up[7] << 16;
+                w3 |= vp[7];
                 GXWGFifo.u32 = w0;
                 GXWGFifo.u32 = w1;
                 GXWGFifo.u32 = w2;
@@ -836,8 +861,22 @@ static inline void _YuvConvertLine(u32 *line, u8 *y, u8 *u, u8 *v, int n)
                 up += 8;
                 vp += 8;
                 x += 8;
+                x2 = x << 1;
+                goto test;
             }
-        } while (x < n);
+            if (x >= n) {
+                break;
+            }
+            w0 = y[x2] << 24;
+            w0 |= *up << 16;
+            w0 |= y[x2 + 1] << 8;
+            w0 |= *vp;
+            vp++;
+            *d++ = w0;
+            up++;
+            x++;
+            x2 = x << 1;
+        }
         GXRestoreWriteGatherPipe();
     }
 }
@@ -865,16 +904,18 @@ int YUV_convert_noscale(u8 **planes, int x, int y, int pitch, int width, int hei
 {
     int j;
     int n = width >> 1;
-    int stride = pitch << 1;
     u8 *base = (u8 *)(frameBuffer + 0x40000000);
 
     for (j = 0; j < height; j++) {
-        u8 *line = base + (y * stride + (x << 1) + j * stride);
-        u8 *yp = planes[0] + width * j;
-        u8 *up = planes[1] + (j >> 1) * n;
-        u8 *vp = planes[2] + (j >> 1) * n;
-
-        _YuvConvertLine((u32 *)line, yp, up, vp, n);
+        int stride = pitch << 1;
+        u8 *yp, *up, *vp, *line;
+        line = base + stride * y;
+        line += (x << 1) + stride * j;
+        yp = planes[0] + width * j;
+        up = planes[1] + n * (j >> 1);
+        vp = planes[2];
+        vp += n * (j >> 1);
+        _YuvConvertLine((u32 *)line, yp, up, vp, width >> 1);
     }
     return 0;
 }
