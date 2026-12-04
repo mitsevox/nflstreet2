@@ -274,7 +274,7 @@ float GlowProject(float *out, Vec3_t *position)
     point[0] = position->mX;
     point[1] = position->mY;
     point[2] = position->mZ;
-    point[3] = result = 1.0f;
+    point[3] = 1.0f;
     Vec4Mat44Mul(clip, point);
     float reciprocal = 1.0f / clip[3];
     normalized[0] = clip[0] * reciprocal;
@@ -286,6 +286,7 @@ float GlowProject(float *out, Vec3_t *position)
         out[1] = normalized[1];
         out[2] = normalized[2];
         out[3] = 1.0f;
+        result = 1.0f;
         float x = fabsf(normalized[0]);
         float y = fabsf(normalized[1]);
         if (x > y) {

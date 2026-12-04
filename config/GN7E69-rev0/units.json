@@ -11149,13 +11149,13 @@
     },
     {
       "source": "src/game/MsgEATrax.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8001F56C-0x8001FFE4 (src/game/MsgEATrax.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout MsgEATraxLoadPlaylist keeping its original bytes (two before round 6 lane 2, 2026-11-27).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8001F56C-0x8001FFE4 (src/game/MsgEATrax.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout MsgEATraxLoadPlaylist keeping its original bytes (two before round 6 lane 2, 2026-11-27); all functions now exact and linked (the last holdout MsgEATraxLoadPlaylist exact 2026-12-04, source-form row 0x8001F56C).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x8001F704",
+          "start": "0x8001F56C",
           "end": "0x8001FFD8"
         },
         {
@@ -11171,16 +11171,7 @@
           "start": "0x803EBA90",
           "end": "0x803EBA98"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "MsgEATraxLoadPlaylist",
-            "evidence": "evidence.tsv source-form 0x8001F56C-0x8001F704"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (round-2 lane 1 tracking table)"
-      }
+      ]
     },
     {
       "source": "src/game/MemPool.cpp",
@@ -25337,19 +25328,13 @@
     },
     {
       "source": "src/game/InGameScreens.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x80055584-0x8005D60C (src/game/InGameScreens.cpp), its function extents, the exact data rows 0x8028E008-0x8028ED08 (.rodata), 0x802D4B14-0x802D4D40 (.data), 0x803EA588-0x803EA5B8 (.sdata), the .bss/.sbss rows and the .ctors/.dtors words 0x80289A88/0x80289BC8; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes; keeping its Record_8005CE10 destructor and vtable for src/game/MiniGames.cpp's folded references (kept_locals, owner ruling of 2026-11-26).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x80055584-0x8005D60C (src/game/InGameScreens.cpp), its function extents, the exact data rows 0x8028E008-0x8028ED08 (.rodata), 0x802D4B14-0x802D4D40 (.data), 0x803EA588-0x803EA5B8 (.sdata), the .bss/.sbss rows and the .ctors/.dtors words 0x80289A88/0x80289BC8; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes; keeping its Record_8005CE10 destructor and vtable for src/game/MiniGames.cpp's folded references (kept_locals, owner ruling of 2026-11-26); all functions now exact and linked (the last holdout InGameRewardFormatLogo exact 2026-12-04, source-form row 0x8005B610).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80055584",
-          "end": "0x8005B610"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8005B6AC",
           "end": "0x8005D60C"
         },
         {
@@ -25395,15 +25380,6 @@
           "end": "0x80289BCC"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "InGameRewardFormatLogo",
-            "evidence": "evidence.tsv source-form 0x8005B610-0x8005B6AC"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      },
       "kept_locals": {
         "symbols": {
           "_._22QuickStrikeScoreRecord": "0x8005D580",
@@ -27965,7 +27941,7 @@
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x80197E64",
+          "start": "0x80197D08",
           "end": "0x801981D8"
         },
         {
@@ -27980,10 +27956,6 @@
           {
             "function": "GlowRender",
             "evidence": "evidence.tsv source-form 0x80197680-0x80197D08"
-          },
-          {
-            "function": "GlowProject",
-            "evidence": "evidence.tsv source-form 0x80197D08-0x80197E64"
           }
         ],
         "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/game/GlowRender.cpp holds out fn_8019723C, fn_80197680, fn_80197D08 (round 5 lane 2 merge notes, 2026-11-27: ParticleTrailDraw made exact)."
