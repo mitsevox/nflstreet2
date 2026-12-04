@@ -27818,19 +27818,13 @@
     },
     {
       "source": "src/engine/particleLib.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row0x801DD498-0x801DFE0C (provisional sibling-supported particleLib.c); all45 functions reconstructed, whole native data placed, five documented HOLDOUT source-form rows kept original function bytes; round 5 lane 3 (2026-11-27) made _sumGasMotionForces, ParticleLibInit and ParticleObjInitState exact and linked them; wave h6 lane h6f (2026-12-03) made _particleIntegrateTimestep exact; one holdout remains (ParticleLibShutdown).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row0x801DD498-0x801DFE0C (provisional sibling-supported particleLib.c); all 45 functions reconstructed and linked, whole native data placed; the last holdout ParticleLibShutdown exact since wave r9 (2026-12-03, source-form row 0x801DE410).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801DD498",
-          "end": "0x801DE410"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801DE4F8",
           "end": "0x801DFE0C"
         },
         {
@@ -27864,16 +27858,34 @@
           "end": "0x803ECF50"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "ParticleLibShutdown",
-            "evidence": "evidence.tsv source-form 0x801DE410-0x801DE4F8"
-          }
-        ],
-        "evidence": "PR1445 merge notes: five measured partials in particleLib.c, each retained in comparisons.json and tracked by a HOLDOUT row; owner holdouts ruling2026-11-20 (round 5 lane 3 merge notes, 2026-11-27: _sumGasMotionForces, ParticleLibInit and ParticleObjInitState made exact; wave h6 lane h6f, 2026-12-03: _particleIntegrateTimestep made exact)."
-      },
       "link_roots": {
+        "symbols": [
+          "ParticleGetRandom",
+          "ParticleLibInit",
+          "ParticleLibShutdown",
+          "ParticleLibSetUpdatesPerSec",
+          "ParticleObjInitParms",
+          "ParticleObjInitState",
+          "ParticleObjAddSys",
+          "ParticleObjAttachTex",
+          "ParticleObjSetLocalMat",
+          "ParticleObjUpdate",
+          "ParticlePoolCreate",
+          "ParticlePoolBorrow",
+          "ParticlePoolReturn",
+          "PSysRenderCalcParticleColor",
+          "PSysRenderCalcParticleScale",
+          "PartRead8",
+          "PartRead16",
+          "PartRead32",
+          "PartRead",
+          "PartReadVec3",
+          "_partReadWrite",
+          "ParticleParmLoad",
+          "ParticleLibGetSysList",
+          "ParticleLibGetOrientation",
+          "ParticleLibShutdownCustomBehavior"
+        ],
         "discarded": [
           "PSysRenderCalcParticleFrame"
         ],

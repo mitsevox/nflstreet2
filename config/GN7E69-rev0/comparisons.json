@@ -17671,64 +17671,6 @@
       ]
     },
     {
-      "source": "src/engine/particleLib.c",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv provisional particleLib.c unit0x801DD498-0x801DFE0C, function/name/type/data rows and the HOLDOUT source-form rows. Complete45-function file; units.json links every other function and all data. These partial bodies (two after round 5 lane 3, 2026-11-27) retain the original providers. engine_c is the accepted engine_c_holdouts profile without only -ffunction-sections.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801DD498",
-          "end": "0x801DFE0C"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B1058",
-          "end": "0x802B10F0"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802F94AC",
-          "end": "0x802F94D0"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EBD58",
-          "end": "0x803EBD60"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8039AD10",
-          "end": "0x8039ADB8"
-        },
-        {
-          "section": ".sbss",
-          "placement": ".sbss",
-          "start": "0x803ECF4C",
-          "end": "0x803ECF50"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_particleIntegrateTimestep",
-          "start": "0x801DDFB0",
-          "end": "0x801DE010"
-        },
-        {
-          "symbol": "ParticleLibShutdown",
-          "start": "0x801DE410",
-          "end": "0x801DE4F8"
-        }
-      ],
-      "discarded": [
-        "PSysRenderCalcParticleFrame"
-      ]
-    },
-    {
       "source": "src/engine/memorycard.c",
       "profile": "engine_c_fastmath",
       "evidence": "evidence.tsv compiler row 0x801D3C68-0x801D5D30 (src/engine/memorycard.c), its function rows and the exact .rodata data row 0x802AFCC8-0x802AFCF8. Draft comparisons only; original assembly remains linked. The file's strings are literals (.rodata 0x802AFCC8-0x802AFEC8, data row 0x802AFCF8), and MemCAsyncPoll 0x801D5840, a 99.67% partial under engine_c, is exact under the file's engine_c_fastmath profile (m2 wave) and linked; _MemCAsyncWrite is exact and linked (r9 wave); MemCAsyncGetDir remains a partial (its HOLDOUT row).",
@@ -18052,7 +17994,6 @@
         }
       ]
     },
-    
     {
       "source": "src/engine/charik.c",
       "profile": "engine_c",

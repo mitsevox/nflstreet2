@@ -19950,7 +19950,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
             float maxX = -1000.0f;
             float minX = 1000.0f;
 
-            for (i = 0; i < count; i++) {
+            for (i = 0; count > i; i++) {
                 FieldPoint_t pos;
                 weights[i] = AssignZoneScoreReceiver(p, DefCoverGetZoneReceiverByDepth(i, &pos), count);
                 xs[i] = pos.mX;

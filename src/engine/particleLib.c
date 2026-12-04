@@ -558,7 +558,6 @@ static inline void _ParticleCopyVec3(Vector3_t *pDst, Vector3_t *pSrc)
 void ParticleLibShutdown(void)
 {
     ParticleLibState_t *pState = &partLibState;
-    int zero;
 
     _ParticlePoolShutdown();
     ParticleLibShutdownCustomBehavior();
@@ -569,24 +568,20 @@ void ParticleLibShutdown(void)
         MemShutdownHeap(pState->mHeap);
     }
     pState->mUnknown64 = 0;
-    // FAKEMATCH: holdout draft only: the first two zeros through a local that is then
-    // redefined (dead store), so the later zeros take a new register; values unchanged.
-    zero = 0;
-    pState->mUnknown00 = zero;
-    pState->mUnknown74 = 0.0f;
-    pState->mUnknown1C = zero;
-    zero = 1;
-    _ParticleCopyVec3(&pState->mUnknown78, &gGravNorm);
+    pState->mHeap = 0;
     pState->mUnknown68 = 0;
     pState->mpUnknown04 = 0;
     pState->mpUnknown08 = 0;
     pState->mpUnknown0C = 0;
+    pState->mUnknown00 = 0;
     pState->mUnknown60 = 0;
     pState->mUnknown62 = 0;
     pState->mpRandom = 0;
     pState->mUnknown84 = 0;
-    pState->mHeap = 0;
+    pState->mUnknown74 = 0.0f;
     pState->mUnknown18 = 0;
+    pState->mUnknown1C = 0;
+    _ParticleCopyVec3(&pState->mUnknown78, &gGravNorm);
     MatPush();
     MatMakeUnit();
     MatStore(pState->mUnknown20);
