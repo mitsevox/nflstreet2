@@ -194,12 +194,15 @@ extern "C" int PlyrSyncComparePoseEntries(void *pA, void *pB)
     Vec3_t **ppB = &pOther->mpUnknown20;
     for (int i = 0; i < 3; i++) {
         result |= SyncStateCompareBytes(&p[i], &pOther[i], 20);
+        char *pBase = (char *)pB + 20;
         if (*ppA && *ppB) {
             result |= (*ppA)->mX != (*ppB)->mX;
             result |= (*ppA)->mY != (*ppB)->mY;
             result |= (*ppA)->mZ != (*ppB)->mZ;
         } else {
-            result |= *(Vec3_t **)((char *)pB + 20 + offset) != *ppA;
+            result |= *ppA != *(Vec3_t **)(pBase + offset);
+            // FAKEMATCH: dead store; a second set of pBase in the loop keeps loop.c from hoisting the base address.
+            pBase = 0;
         }
         ppA += 16;
         offset += 64;

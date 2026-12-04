@@ -440,8 +440,7 @@ int MemCAsyncGetDir(int port, const char *pGameCode, const char *pPattern, MemCD
     char code[12];
     unsigned int fileNo;
     int status;
-    int found;
-    int cmp;
+    unsigned char found;
 
     _MemCOp.mPort = port;
     _MemCOp.mState = 12;
@@ -456,21 +455,10 @@ int MemCAsyncGetDir(int port, const char *pGameCode, const char *pPattern, MemCD
             strncpy(&code[5], (char *)stat.company, 2);
             code[7] = 0;
             if (_MemCHackDetectSharedFile(pGameCode) == 0) {
-                found = 0;
-                cmp = strncmp(code, pGameCode, 7);
+                found = strncmp(code, pGameCode, 7) == 0 && _MemCExprMatch(pPattern, stat.fileName);
             } else {
-                cmp = strncmp((char *)stat.company, "69", 2);
-                found = 0;
+                found = strncmp((char *)stat.company, "69", 2) == 0 && _MemCExprMatch(pPattern, stat.fileName);
             }
-            // FAKEMATCH: (holdout draft) two empty do-while(0) loops raise the loop-weighted refs of pPattern, so global
-            // allocation gives the parameters the target registers (port r22, maxEntries r23, pGameCode r24, pPattern r25).
-            do {
-                do {
-                    if (cmp == 0 && _MemCExprMatch(pPattern, stat.fileName)) {
-                        found = 1;
-                    }
-                } while (0);
-            } while (0);
             if (found) {
                 _MemCConvertFileTime(&pEntries[_MemCCard.mNumEntries], stat.time);
                 strncpy(pEntries[_MemCCard.mNumEntries].mName, stat.fileName, 32);

@@ -3338,6 +3338,7 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
         int others[2][7];
         unsigned char team;
         unsigned short i;
+        unsigned short k;
         for (team = 0; team <= 1; team++) {
             QueryCursor cursor;
             cursor.mUnknown0 = 0;
@@ -3346,31 +3347,33 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
             cursor.mUnknown12 = 0;
             TDbCompilePerformOp(0, "declare \212 cursor for select * from 'YALP' where ('DIGT' = \203) order by 'DIGP'\n",
                                 &cursor, team);
-            for (i = 0; i <= 6; i++) {
+            for (k = 0; k <= 6; k++) {
                 TDbCompilePerformOp(0, "fetch from \212 'DIGP' into \202 and 'DIOP' into \202\n", &cursor,
-                                    &ids[team][i], &others[team][i]);
-                PlyrInfo_t *pPlayer = PlyrGet(team, i);
+                                    &ids[team][k], &others[team][k]);
+                PlyrInfo_t *pPlayer = PlyrGet(team, k);
                 if (!keepIds) {
-                    pPlayer->mUnknown2908 = ids[team][i];
+                    pPlayer->mUnknown2908 = ids[team][k];
                 }
-                pBlock->mUnknown40[team][i] = pPlayer->mUnknown2908;
+                pBlock->mUnknown40[team][k] = pPlayer->mUnknown2908;
             }
             if (cursor.mUnknown0) {
                 TDbSQLDestroyCursor(&cursor);
             }
         }
         if (!keepIds) {
-            {
-                PlyrInfo_t *pFirst = PlyrGet(1, 0);
-                PlyrInfo_t *pSecond = PlyrGet(0, 2);
-                unsigned short id = pFirst->mUnknown2908;
-                pFirst->mUnknown2908 = pSecond->mUnknown2908;
-                pSecond->mUnknown2908 = id;
-            }
-            for (unsigned short i = 1, j = 3; i <= 2; i++, j++) {
-                PlyrInfo_t *pFirst = PlyrGet(1, i);
-                PlyrInfo_t *pSecond = PlyrGet(0, j);
-                unsigned short id = pFirst->mUnknown2908;
+            PlyrInfo_t *pFirst;
+            PlyrInfo_t *pSecond;
+            unsigned short id;
+            unsigned short j;
+            pFirst = PlyrGet(1, 0);
+            pSecond = PlyrGet(0, 2);
+            id = pFirst->mUnknown2908;
+            pFirst->mUnknown2908 = pSecond->mUnknown2908;
+            pSecond->mUnknown2908 = id;
+            for (k = 1, j = 3; k <= 2; k++, j++) {
+                pFirst = PlyrGet(1, k);
+                pSecond = PlyrGet(0, j);
+                id = pFirst->mUnknown2908;
                 pFirst->mUnknown2908 = pSecond->mUnknown2908;
                 pSecond->mUnknown2908 = id;
             }
@@ -4422,6 +4425,7 @@ void MiniGameJumpBallDuringPlayC::OnEnter(float dt)
 void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
 {
     unsigned char i;
+    Ball_t *pBall;
     for (i = 0; i < BallsGetCount(); i++) {
         if (BallStateGet(BallGet(i), 0) == 4) {
             if (!mUnknown8) {
@@ -4448,12 +4452,12 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
     GameEventClear();
     for (unsigned int k = 0; k <= 3; k++) {
         PlyrInfo_t *pPlayer = PlyrGet(1, k);
-        Ball_t *pHeld = BallFindHeldBy(pPlayer);
-        if (pHeld) {
-            i = BallGetIndex(pHeld);
+        pBall = BallFindHeldBy(pPlayer);
+        if (pBall) {
+            i = BallGetIndex(pBall);
             if (!mUnknown5[i]) {
                 mUnknown5[i] = 1;
-                MiniGameJumpBallAddCatch(gMiniGameJumpBall.mpUnknown1C, pPlayer->mUnknown2908, BallGetCurrent() == pHeld);
+                MiniGameJumpBallAddCatch(gMiniGameJumpBall.mpUnknown1C, pPlayer->mUnknown2908, BallGetCurrent() == pBall);
             }
         }
     }
@@ -4461,10 +4465,10 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
     float maxX = 1.17549435e-38f;
     Vec3_t pos = {0.0f, 0.0f, 0.0f};
     Vec3_t *pTarget = &MiniGameJumpBallGetTable()->mUnknown80;
-    unsigned char b = 0;
+    i = 0;
     pTarget->mY = minX;
-    for (; b < count;) {
-        Ball_t *pBall = BallGet(b);
+    for (; i < count;) {
+        pBall = BallGet(i);
         if (BallIsVisible(pBall)) {
             int prev = BallStateGetPrev(pBall, 0);
             int state = BallStateGet(pBall, 0);
@@ -4482,13 +4486,15 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
                 *pTarget = pos;
             }
         }
-        // FAKEMATCH: (holdout draft) four do-while(0) levels raise the loop-depth weight of b's increment so
-        // global-alloc ranks b above pTarget (target: pTarget r28); pBall and b still swap r30/r31
+        // FAKEMATCH: five run-once do-while(0) levels around the increment raise its loop-depth weight so
+        // global-alloc ranks i above pTarget, pPlayer and prev (target: i r30, pTarget r28, pPlayer/prev r29)
         do {
             do {
                 do {
                     do {
-                        b++;
+                        do {
+                            i++;
+                        } while (0);
                     } while (0);
                 } while (0);
             } while (0);

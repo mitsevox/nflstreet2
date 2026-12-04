@@ -9333,25 +9333,13 @@
     },
     {
       "source": "src/game/MiniGames.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x80148424-0x801564DC (src/game/MiniGames.cpp), its function extents, the data row 0x802A0568-0x802A3078 (.rodata) and the file's .data, .sdata, .bss, .sbss and .ctors/.dtors placements; linked with holdouts (owner ruling of 2026-11-20), each of the 16 holdouts keeping its original bytes; the Record_8005CE10 destructor and vtable copies folded into src/game/InGameScreens.cpp's kept copies and the three unreferenced implicit constructors discarded (owner ruling of 2026-11-26, PR #1459; linker rows MiniGames Record_8005CE10 fold and MiniGames discarded constructors).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x80148424-0x801564DC (src/game/MiniGames.cpp), its function extents, the data row 0x802A0568-0x802A3078 (.rodata) and the file's .data, .sdata, .bss, .sbss and .ctors/.dtors placements; linked with holdouts (owner ruling of 2026-11-20), each of the 16 holdouts keeping its original bytes; the Record_8005CE10 destructor and vtable copies folded into src/game/InGameScreens.cpp's kept copies and the three unreferenced implicit constructors discarded (owner ruling of 2026-11-26, PR #1459; linker rows MiniGames Record_8005CE10 fold and MiniGames discarded constructors); all functions now exact and linked (the last holdout OnUpdate__27MiniGameJumpBallDuringPlayCf exact 2026-12-03, source-form row 0x80150AC4).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80148424",
-          "end": "0x8014DDCC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8014E220",
-          "end": "0x80150AC4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80150DFC",
           "end": "0x801564DC"
         },
         {
@@ -9411,19 +9399,6 @@
           "_vt.22QuickStrikeScoreRecord": "0x8028EAD0"
         },
         "evidence": "evidence.tsv linker row MiniGames Record_8005CE10 fold: under -fno-weak the inline Record_8005CE10 destructor and vtable are local to this file and to src/game/InGameScreens.cpp; the target keeps InGameScreens.cpp's destructor 0x8005D580 and vtable 0x8028EAD0 for both files' references, has no destructor in this file, and keeps this file's vtable copy 0x802A3060 unreferenced."
-      },
-      "holdouts": {
-        "functions": [
-          {
-            "function": "OnEnter__28MiniGameCrushCarrierPreGameCf",
-            "evidence": "evidence.tsv source-form 0x8014DDCC-0x8014E220"
-          },
-          {
-            "function": "OnUpdate__27MiniGameJumpBallDuringPlayCf",
-            "evidence": "evidence.tsv source-form 0x80150AC4-0x80150DFC"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (round 3 lane 5 holdout table)"
       }
     },
     {
@@ -13308,12 +13283,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8009A63C",
-          "end": "0x8009C220"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8009C328",
           "end": "0x800A46D8"
         },
         {
@@ -13396,10 +13365,6 @@
           {
             "function": "CatchAnimUnpackHandle",
             "evidence": "evidence.tsv source-form 0x8009A5DC-0x8009A63C"
-          },
-          {
-            "function": "PlyrSyncComparePoseEntries",
-            "evidence": "evidence.tsv source-form 0x8009C220-0x8009C328"
           },
           {
             "function": "DefReactGetInterceptAngle",
@@ -26012,19 +25977,13 @@
     },
     {
       "source": "src/engine/memorycard.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/memorycard.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/memorycard.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole; all functions now exact and linked (the last holdout MemCAsyncGetDir exact 2026-12-03, source-form row 0x801D4848).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801D3C68",
-          "end": "0x801D4848"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801D4A3C",
           "end": "0x801D5D30"
         },
         {
@@ -26045,16 +26004,7 @@
           "start": "0x80384CC0",
           "end": "0x80398DE0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "MemCAsyncGetDir",
-            "evidence": "evidence.tsv source-form 0x801D4848-0x801D4A3C"
-          }
-        ],
-        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/memorycard.c holds out MemCAsyncGetDir, _MemCAsyncWrite and MemCAsyncPoll (MemCAsyncDelete is exact and linked; MemCAsyncOpen exact and linked in round 5 lane 3); m2 wave (lane m2c): the file compiles under engine_c_fastmath and MemCAsyncPoll is exact and linked; r9 wave (lane r9c): _MemCAsyncWrite exact and linked; MemCAsyncGetDir still held out."
-      }
+      ]
     },
     {
       "source": "src/engine/stream.c",
