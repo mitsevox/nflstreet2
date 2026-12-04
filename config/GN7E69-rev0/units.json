@@ -685,10 +685,6 @@
       "address": "0x8020B564",
       "evidence": "evidence.tsv function/name/source-form rows for 0x8020B564; the documented holdout at the start of src/engine/t3db_table.c keeps its original bytes until its draft in comparisons.json is linked; _TDbTblCreate calls it (bl at 0x8020BCD4)."
     },
-    "madinit__Fv": {
-      "address": "0x801DA52C",
-      "evidence": "evidence.tsv function/name rows for 0x801DA52C; the documented holdout 0x801DA52C-0x801DA7E8 at the start of src/engine/maddec.cpp, which keeps its original bytes until its draft in comparisons.json is linked; called by 0x801DABE0."
-    },
     "calcFIRCoeffs": {
       "address": "0x80279E74",
       "evidence": "evidence.tsv function and name rows for 0x80279E74 (calcFIRCoeffs, sfir.c, registered in comparisons.json, original bytes linked); referenced by the linked src/engine/sfhpffir8.c (SFILTER_modifyHPFFIR8)."
@@ -21680,13 +21676,13 @@
     },
     {
       "source": "src/engine/maddec.cpp",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x801DA52C-0x801DB058 (src/engine/maddec.cpp), its function, name and data rows. Linked with holdouts (da1c; owner ruling of 2026-11-20, config README Holdouts): madinit__Fv 0x801DA52C-0x801DA7E8 (the table initializer) is the holdout; it keeps its original bytes and stays a comparison. Its draft is compiled with the file, so .text 0x801DA7E8-0x801DB058 and all of the file's data link, including the two VLC code tables 0x802B0060-0x802B0E50 that only madinit reads, as part of the whole .rodata 0x802B0060-0x802B0F50.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x801DA52C-0x801DB058 (src/engine/maddec.cpp), its function, name and data rows. Linked with holdouts (da1c; owner ruling of 2026-11-20, config README Holdouts): madinit__Fv 0x801DA52C-0x801DA7E8 (the table initializer) is the holdout; it keeps its original bytes and stays a comparison. Its draft is compiled with the file, so .text 0x801DA7E8-0x801DB058 and all of the file's data link, including the two VLC code tables 0x802B0060-0x802B0E50 that only madinit reads, as part of the whole .rodata 0x802B0060-0x802B0F50; all functions now exact and linked (the last holdout madinit__Fv exact 2026-12-04, source-form row 0x801DA52C).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x801DA7E8",
+          "start": "0x801DA52C",
           "end": "0x801DB058"
         },
         {
@@ -21713,16 +21709,7 @@
           "start": "0x803ECF1C",
           "end": "0x803ECF30"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "madinit__Fv",
-            "evidence": "evidence.tsv source-form 0x801DA52C-0x801DA7E8"
-          }
-        ],
-        "evidence": "da1c merge notes (swarm o1/da1/da1c report): src/engine/maddec.cpp holds out madinit__Fv (its HOLDOUT: row), linked with holdouts so its whole .rodata, the two VLC code tables only madinit reads, links."
-      }
+      ]
     },
     {
       "source": "src/engine/animwgt.c",

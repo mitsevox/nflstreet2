@@ -16439,50 +16439,7 @@
     },
     
     
-    {
-      "source": "src/engine/maddec.cpp",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801DA52C-0x801DB058 (src/engine/maddec.cpp) and the source-form rows from 0x801DA52C. Documented holdout at the start of .text: the table initializer 0x801DA52C-0x801DA7E8 is compiled with DECOMP_COMPARE for comparison only and keeps its original bytes; the rest of the file and all of its data are linked through units.json.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801DA52C",
-          "end": "0x801DB058"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B0060",
-          "end": "0x802B0F50"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802F7BA0",
-          "end": "0x802F7CA0"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x80399110",
-          "end": "0x8039AC10"
-        },
-        {
-          "section": ".sbss",
-          "placement": ".sbss",
-          "start": "0x803ECF1C",
-          "end": "0x803ECF30"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "madinit__Fv",
-          "start": "0x801DA52C",
-          "end": "0x801DA7E8"
-        }
-      ]
-    },
+    
     {
       "source": "src/engine/madidct.cpp",
       "profile": "engine_c",
