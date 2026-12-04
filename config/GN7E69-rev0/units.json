@@ -689,10 +689,6 @@
       "address": "0x801DA52C",
       "evidence": "evidence.tsv function/name rows for 0x801DA52C; the documented holdout 0x801DA52C-0x801DA7E8 at the start of src/engine/maddec.cpp, which keeps its original bytes until its draft in comparisons.json is linked; called by 0x801DABE0."
     },
-    "FormationLineupSwapAllUser": {
-      "address": "0x8008593C",
-      "evidence": "evidence.tsv function and name rows for 0x8008593C, the documented holdout of src/game/FormationLineupEdit.cpp keeping its original bytes."
-    },
     "calcFIRCoeffs": {
       "address": "0x80279E74",
       "evidence": "evidence.tsv function and name rows for 0x80279E74 (calcFIRCoeffs, sfir.c, registered in comparisons.json, original bytes linked); referenced by the linked src/engine/sfhpffir8.c (SFILTER_modifyHPFFIR8)."
@@ -8477,19 +8473,13 @@
     },
     {
       "source": "src/game/MsgFrontEnd.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8000F870-0x8001701C (src/game/MsgFrontEnd.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8000F870-0x8001701C (src/game/MsgFrontEnd.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes; all functions now exact and linked (the last holdout MsgTeamSelectScroll exact 2026-12-03, source-form row 0x80012D50).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8000F870",
-          "end": "0x80012D50"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80012F3C",
           "end": "0x8001701C"
         },
         {
@@ -8535,16 +8525,7 @@
           "start": "0x80289C50",
           "end": "0x80289C54"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "MsgTeamSelectScroll",
-            "evidence": "evidence.tsv source-form 0x80012D50-0x80012F3C"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      }
+      ]
     },
     {
       "source": "src/game/BallPhysics.cpp",
@@ -22034,19 +22015,13 @@
     },
     {
       "source": "src/game/FormationLineupEdit.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x800857D0-0x80085D7C, exact function extents and data rows. Both code runs and the whole native literal pool link; the one documented holdout keeps original code.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional unit row 0x800857D0-0x80085D7C, exact function extents and data rows. Both code runs and the whole native literal pool link; the one documented holdout keeps original code; all functions now exact and linked (the last holdout FormationLineupSwapAllUser exact 2026-12-03, source-form row 0x8008593C).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800857D0",
-          "end": "0x8008593C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80085A34",
           "end": "0x80085D7C"
         },
         {
@@ -22055,16 +22030,7 @@
           "start": "0x80294150",
           "end": "0x80294568"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "FormationLineupSwapAllUser",
-            "evidence": "evidence.tsv source-form 0x8008593C-0x80085A34"
-          }
-        ],
-        "evidence": "merge notes of the pull request linking the exact FormationLineupEdit.cpp functions"
-      }
+      ]
     },
     {
       "source": "src/game/Main.cpp",

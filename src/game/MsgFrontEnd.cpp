@@ -1993,7 +1993,24 @@ void MsgTeamSelectScroll(int team, int unused, int delta, int *pOut)
     } else {
         _MsgTeamSelect_aScroll[list].mRow += delta;
     }
-    GetRow(team, list, row, pOut);
+    if (row != -1) {
+        DbCursorSeek((DbCursor *)&_MsgTeamSelect_aPlayerDb[list], row);
+        int id = PlayerDbGetId(&_MsgTeamSelect_aPlayerDb[list]);
+        int i;
+
+        pOut[0] = id;
+        pOut[1] = -1;
+        int count = _MsgTeamSelect_aiRosterCount[team];
+        for (i = 0; i < count; i++) {
+            if (_MsgTeamSelect_aRoster[list].mEntries[i].mId == id && _MsgTeamSelect_aRoster[list].mEntries[i].mSlot >= 0) {
+                pOut[1] = _MsgTeamSelect_aRoster[list].mEntries[i].mSlot;
+                break;
+            }
+        }
+    } else {
+        pOut[0] = row;
+        pOut[1] = row;
+    }
 }
 
 void MsgTeamSelectGetRowInfo(int team, int row, char *pName, int nameLength, char *pRole, int roleLength,
