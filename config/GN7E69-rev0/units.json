@@ -14234,12 +14234,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800EFC68",
-          "end": "0x800F3344"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F3838",
           "end": "0x800FAECC"
         },
         {
@@ -14305,10 +14299,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "JumpBallChaseDecidePlayBall",
-            "evidence": "evidence.tsv source-form 0x800F3344-0x800F3838"
-          },
           {
             "function": "AssignCoverAssignSlots",
             "evidence": "evidence.tsv source-form 0x800FAECC-0x800FB314"
@@ -26131,19 +26121,13 @@
     },
     {
       "source": "src/game/camplay.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8013FF84-0x8014116C (src/game/camplay.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8013FF84-0x8014116C (src/game/camplay.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes; all functions now exact and linked (the last holdout CamPlayProcess exact 2026-12-03, source-form row 0x80140708).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8013FF84",
-          "end": "0x80140708"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80140DB4",
           "end": "0x8014116C"
         },
         {
@@ -26176,16 +26160,7 @@
           "start": "0x8031B6AC",
           "end": "0x8031B6C4"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "CamPlayProcess",
-            "evidence": "evidence.tsv source-form 0x80140708-0x80140DB4"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      }
+      ]
     },
     {
       "source": "src/game/PlyrStars.cpp",
@@ -28669,12 +28644,12 @@
     },
     {
       "source": "src/engine/pathaction.c",
-      "profile": "path_cxx_holdouts",
+      "profile": "path_cxx",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x801B845C",
+          "start": "0x801B7880",
           "end": "0x801B8C18"
         },
         {
@@ -28690,16 +28665,7 @@
           "end": "0x803EBB78"
         }
       ],
-      "evidence": "evidence.tsv provisional unit row 0x801B7880-0x801B8C18; full file reconstructed and named, exact functions and whole native data linked around documented holdouts.",
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PATHI_serviceaction",
-            "evidence": "evidence.tsv source-form 0x801B7880-0x801B845C"
-          }
-        ],
-        "evidence": "PR1461 merge notes list each measured partial; existing owner holdouts ruling of 2026-11-20. All native data sections kept whole."
-      }
+      "evidence": "evidence.tsv provisional unit row 0x801B7880-0x801B8C18; full file reconstructed and named, exact functions and whole native data linked around documented holdouts; all functions now exact and linked (the last holdout PATHI_serviceaction exact 2026-12-03, source-form row 0x801B7880)."
     },
     {
       "source": "src/Common/UIStudio/UISStack.c",

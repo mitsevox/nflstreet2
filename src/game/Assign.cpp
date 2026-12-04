@@ -5523,11 +5523,11 @@ extern "C" void JumpBallChaseDecidePlayBall(PlyrInfo_t *p, PlyrInfo_t *pOther, J
             break;
         case 4:
             switch (pBlock->mUnknown24) {
-            case 4:
-                result = p->mMotion.mPos.mY < pOther->mMotion.mPos.mY;
-                break;
             case 0:
                 result = 0;
+                break;
+            case 4:
+                result = p->mMotion.mPos.mY < pOther->mMotion.mPos.mY;
                 break;
             case 1:
                 result = 0;
