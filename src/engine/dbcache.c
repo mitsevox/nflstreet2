@@ -803,11 +803,10 @@ int DbCacheDestroy(DbCache_t *pCache)
 
 void DbCacheUpdateHandler(int ready, unsigned short id, unsigned char *pDone)
 {
-    DbCache_t *pCache;
     unsigned short i;
+    DbCache_t *pCache;
     unsigned short j;
     unsigned short k;
-    unsigned short col;
 
     if (ready == 0) {
         if (pDone != 0) {
@@ -826,33 +825,31 @@ void DbCacheUpdateHandler(int ready, unsigned short id, unsigned char *pDone)
             }
         }
         if ((unsigned int)pCache->mUnknown48[i].mUnknown0 < (unsigned int)_DbCache_aCachedCols[j].mUnknown12) {
-            int *pStart = pCache->mUnknown40;
-
             for (;;) {
-                for (k = pStart[j]; pCache->mpUnknown20[j][k] != _DbCache_aCachedCols[j].mFill; k++) {
+                for (k = pCache->mUnknown40[j]; pCache->mpUnknown20[j][k] != _DbCache_aCachedCols[j].mFill; k++) {
                     if (pCache->mpUnknown12[j][k] == pCache->mUnknown8
                         && pCache->mpUnknown20[j][k] == pCache->mUnknown48[i].mUnknown0) {
                         break;
                     }
                 }
-                if (pCache->mpUnknown20[j][k] != _DbCache_aCachedCols[j].mFill || pStart[j] == 0) {
-                    break;
+                if (pCache->mpUnknown20[j][k] == _DbCache_aCachedCols[j].mFill && pCache->mUnknown40[j] != 0) {
+                    pCache->mUnknown40[j] = 0;
+                    continue;
                 }
-                pStart[j] = 0;
+                pCache->mUnknown40[j] = k;
+                break;
             }
-            pStart[j] = k;
-            col = j;
-            if (pCache->mpUnknown20[col][k] == _DbCache_aCachedCols[col].mFill) {
-                pCache->mpUnknown20[col][k] = pCache->mUnknown48[i].mUnknown0;
-                pCache->mpUnknown12[col][k] = pCache->mUnknown8;
-                if (col == 0) {
-                    pCache->mpUnknown28[col][k] = pCache->mUnknown8;
+            if (pCache->mpUnknown20[j][k] == _DbCache_aCachedCols[j].mFill) {
+                pCache->mpUnknown20[j][k] = pCache->mUnknown48[i].mUnknown0;
+                pCache->mpUnknown12[j][k] = pCache->mUnknown8;
+                if (j == 0) {
+                    pCache->mpUnknown28[j][k] = pCache->mUnknown8;
                     pCache->mUnknown48[i].mUnknown0 = pCache->mUnknown8;
                 } else {
-                    pCache->mUnknown48[i].mUnknown0 = pCache->mpUnknown28[col][k];
+                    pCache->mUnknown48[i].mUnknown0 = pCache->mpUnknown28[j][k];
                 }
             } else {
-                pCache->mUnknown48[i].mUnknown0 = pCache->mpUnknown28[col][k];
+                pCache->mUnknown48[i].mUnknown0 = pCache->mpUnknown28[j][k];
             }
         }
     }
@@ -1145,8 +1142,27 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 goto cleanup;
             }
             if (colMask != 0) {
-                tag = ((pCache->mUnknown0 > 9 ? pCache->mUnknown0 % 10 + '0' : pCache->mUnknown0 + '0') << 24)
-                    | ((pCache->mUnknown0 > 9 ? pCache->mUnknown0 / 10 + '0' : '0') << 16) | ('D' << 8) | 'T';
+                if (pCache->mUnknown0 < 10) {
+                    tag = (pCache->mUnknown0 + '0') << 24;
+                } else {
+                    tag = (unsigned char)(pCache->mUnknown0 % 10 + '0') << 24;
+                }
+                if (pCache->mUnknown0 < 10) {
+                    tag |= '0' << 16;
+                } else {
+                    tag |= (unsigned char)(pCache->mUnknown0 / 10 + '0') << 16;
+                }
+                // FAKEMATCH: (holdout draft) the 'D' and 'T' bytes under the same per-byte test as the digits (identical arms) keep the target's two compares
+                if (pCache->mUnknown0 < 10) {
+                    tag |= 'D' << 8;
+                } else {
+                    tag |= 'D' << 8;
+                }
+                if (pCache->mUnknown0 < 10) {
+                    tag |= 'T';
+                } else {
+                    tag |= 'T';
+                }
                 err = TDbRegisterHandler(DbCacheUpdateHandler, tag);
                 registered = err == 0;
                 if (err == 0) {
@@ -1162,9 +1178,9 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                                     n++;
                                 }
                             }
+                            pCache->mUnknown48[n].mTableId = -1;
                             pCache->mUnknown48[n].mUnknown0 = 0;
                             pCache->mUnknown48[n].mId = -1;
-                            pCache->mUnknown48[n].mTableId = -1;
                             err = TDbQryUpdateWithHandler(db, aTables, 0, tag, pCache->mUnknown48, pCache->mUnknown0, 0,
                                                           0);
                             ok = 0;

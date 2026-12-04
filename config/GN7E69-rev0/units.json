@@ -4656,12 +4656,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8022F80C",
-          "end": "0x8022FC8C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8022FEF8",
           "end": "0x80230400"
         },
         {
@@ -4686,10 +4680,6 @@
       "holdouts": {
         "functions": [
           {
-            "function": "DbCacheUpdateHandler",
-            "evidence": "evidence.tsv source-form 0x8022FC8C-0x8022FEF8"
-          },
-          {
             "function": "DbCacheCopyRows",
             "evidence": "evidence.tsv source-form 0x80230400-0x80230CC8"
           },
@@ -4698,7 +4688,7 @@
             "evidence": "evidence.tsv source-form 0x80230D8C-0x802311C8"
           }
         ],
-        "evidence": "e2c merge notes (PR #1468 holdouts table): src/engine/dbcache.c holds out DbCacheUpdateHandler (0x8022FC8C), DbCacheCopyRows (0x80230400) and DbCacheDeleteRows (0x80230D8C) (r5 lane 4, 2026-11-27: DbCacheCreateScratchTable exact and linked)."
+        "evidence": "e2c merge notes (PR #1468 holdouts table): src/engine/dbcache.c holds out DbCacheCopyRows (0x80230400) and DbCacheDeleteRows (0x80230D8C) (r5 lane 4, 2026-11-27: DbCacheCreateScratchTable exact and linked; wave r10, 2026-12-03: DbCacheUpdateHandler exact and linked)."
       }
     },
     {
