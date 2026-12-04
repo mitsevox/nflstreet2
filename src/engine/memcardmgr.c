@@ -711,8 +711,8 @@ void MemCardMgrEndStream(void)
     }
 }
 
-// FAKEMATCH: (holdout draft) in MemCardMgrUpdate the result/ready-flag store pairs, the seek offset/whence pair and the
-// 0x100C result clear are written in the orders the sched1 store model gives for the target (store issued first written last).
+// FAKEMATCH: in MemCardMgrUpdate the result/ready-flag store pairs, the seek offset/whence pair and the 0x100C result
+// clear are written in the orders the sched1 store model gives for the target (store issued first written last).
 void MemCardMgrUpdate(void)
 {
     int error;
@@ -1072,13 +1072,19 @@ void MemCardMgrUpdate(void)
         break;
     case 0x1019:
         if (MemCAsyncPoll(&result) == 1) {
-            if (result < 0) {
+            // FAKEMATCH: the close and next-state calls are written in both arms (jump2 cross-jumps the two tails after
+            // sched2); with them in the error arm's block, the later call and the state argument depend on the free
+            // call's first argument load, so sched2 issues that load before the mtlr as in the target.
+            if (result >= 0) {
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x101A);
+            } else {
                 _MemCardMgr_pfnFreeIcon(_MemCardMgr_Op.mUnknown4, (int)_MemCardMgr_Op.mpData);
                 _MemCardMgr_Op.mpData = 0;
                 _MemCardMgr_iResult = result;
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x101A);
             }
-            MemCardMgrCloseFile();
-            MemCardMgrSetState(0x101A);
         }
         break;
     case 0x101A:
@@ -1323,6 +1329,9 @@ void MemCardMgrUpdate(void)
         break;
     case 0x102B:
         if (MemCAsyncPoll(&result) == 1) {
+            // FAKEMATCH: the close and next-state calls are written in both arms (jump2 cross-jumps the two tails after
+            // sched2); with them in the same block, the later calls depend on the argument-register loads, so sched1
+            // issues the r8, r7 and r3 loads in the target's order.
             if (result >= 0) {
                 MemCardSlot_t *pSlot;
 
@@ -1331,9 +1340,12 @@ void MemCardMgrUpdate(void)
                 MemCardMgrFindFileType(pSlot->mEntry->mName, &type);
                 pSlot->mFlag = MemCardMgrGetNameFromHeader(result, _MemCardMgr_pTypes[type].mUnknown4, pSlot->mName, 17, pSlot->mEntry,
                                            _MemCardMgr_pfnGetName);
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x102C);
+            } else {
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x102C);
             }
-            MemCardMgrCloseFile();
-            MemCardMgrSetState(0x102C);
         }
         break;
     case 0x102C:
