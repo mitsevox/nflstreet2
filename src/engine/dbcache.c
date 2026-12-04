@@ -1071,11 +1071,12 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 if (err == 0 && DBCACHE_BIT_IS_SET(&tableMask, i)
                     && TDbTblExists(db, _DbCache_aTables[i].mUnknown4) == 0
                     && TDbIdxExists(db, _DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown12) == 13) {
-                    _DbCacheSetIdxCol(&aCols[0], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
-                    n = 1;
+                    n = 0;
+                    _DbCacheSetIdxCol(&aCols[n], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
+                    n++;
                     if (TDbTblColExists(db, _DbCache_aTables[i].mUnknown4, 0x44494750) == 0) {
-                        n = 2;
-                        _DbCacheSetIdxCol(&aCols[1], _DbCache_aTables[i].mUnknown4, 0x44494750, err);
+                        _DbCacheSetIdxCol(&aCols[n], _DbCache_aTables[i].mUnknown4, 0x44494750, err);
+                        n++;
                     }
                     _DbCacheSetIdxCol(&aCols[n], -1, -1, 3);
                     _DbCacheSetValueExpr(&where, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
