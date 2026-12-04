@@ -1034,6 +1034,10 @@ int DbCacheOpen(int key, unsigned short *pId)
     return err;
 }
 
+/* Handler tag of cache id: "DT" and the id's two digits (units digit first in the swapped word). */
+#define DBCACHE_TAG_NAME(id) ((id) < 10 ? 0x54443000 | (((id) + '0') & 0xFF) : 0x54440000 | (((id) / 10 + '0') & 0xFF) << 8 | (((id) % 10 + '0') & 0xFF))
+#define DBCACHE_SWAP32(x) (((x) << 24) | (((x) << 8) & 0xFF0000) | (((x) >> 8) & 0xFF00) | ((x) >> 24))
+
 int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, unsigned int tableMask,
                 unsigned int colMask)
 {
@@ -1047,8 +1051,8 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
     unsigned short i;
     unsigned short j;
     unsigned short n;
+    unsigned short count;
     int tag;
-    int name;
     int registered;
     int ok;
     int err;
@@ -1072,14 +1076,14 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 if (err == 0 && DBCACHE_BIT_IS_SET(&tableMask, i)
                     && TDbTblExists(db, _DbCache_aTables[i].mUnknown4) == 0
                     && TDbIdxExists(db, _DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown12) == 13) {
-                    n = 0;
-                    _DbCacheSetIdxCol(&aCols[n], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
-                    n++;
+                    count = 0;
+                    _DbCacheSetIdxCol(&aCols[count], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
+                    count++;
                     if (TDbTblColExists(db, _DbCache_aTables[i].mUnknown4, 0x44494750) == 0) {
-                        _DbCacheSetIdxCol(&aCols[n], _DbCache_aTables[i].mUnknown4, 0x44494750, err);
-                        n++;
+                        _DbCacheSetIdxCol(&aCols[count], _DbCache_aTables[i].mUnknown4, 0x44494750, err);
+                        count++;
                     }
-                    _DbCacheSetIdxCol(&aCols[n], -1, -1, 3);
+                    _DbCacheSetIdxCol(&aCols[count], -1, -1, 3);
                     _DbCacheSetValueExpr(&where, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
                     err = TDbIdxCreate(db, _DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown12, aCols,
                                        &where, 0);
@@ -1144,28 +1148,7 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 goto cleanup;
             }
             if (colMask != 0) {
-                // FAKEMATCH: (holdout draft) the 'D' and 'T' bytes below are written under the same per-byte test as the digits (identical arms), and through the id copied into an int and truncated per test, which keeps the target's two extra compares and their clrlwi
-                name = pCache->mUnknown0;
-                if (pCache->mUnknown0 < 10) {
-                    tag = (pCache->mUnknown0 + '0') << 24;
-                } else {
-                    tag = (unsigned char)(pCache->mUnknown0 % 10 + '0') << 24;
-                }
-                if (pCache->mUnknown0 < 10) {
-                    tag |= '0' << 16;
-                } else {
-                    tag |= (unsigned char)(pCache->mUnknown0 / 10 + '0') << 16;
-                }
-                if ((unsigned short)name < 10) {
-                    tag |= 'D' << 8;
-                } else {
-                    tag |= 'D' << 8;
-                }
-                if ((unsigned short)name < 10) {
-                    tag |= 'T';
-                } else {
-                    tag |= 'T';
-                }
+                tag = DBCACHE_SWAP32(DBCACHE_TAG_NAME(pCache->mUnknown0));
                 err = TDbRegisterHandler(DbCacheUpdateHandler, tag);
                 registered = err == 0;
                 if (err == 0) {
@@ -1181,13 +1164,7 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                                     n++;
                                 }
                             }
-                            {
-                                TDbColLiteral_t *pLit = &pCache->mUnknown48[n];
-
-                                pLit->mUnknown0 = 0;
-                                pLit->mTableId = -1;
-                                pLit->mId = -1;
-                            }
+                            _CacheRecInit(&pCache->mUnknown48[n]);
                             err = TDbQryUpdateWithHandler(db, aTables, 0, tag, pCache->mUnknown48, pCache->mUnknown0, 0,
                                                           0);
                             ok = 0;
