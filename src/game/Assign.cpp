@@ -6519,11 +6519,10 @@ extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
         if (!(p->mFlags & 0x4000)) {
             if (PlyrMoveToSpotShouldEngage(p, pRecord)) {
                 AssignEngageSetMode(p, 0);
-                result = 1;
                 AssignEngageEnd(p);
-                p->mUnknown512.mUnknown15 = result;
+                p->mUnknown512.mUnknown15 = 1;
                 direction = PlyrMoveToSpotGetAvoidHeading(p, pRecord);
-                p->mUnknown512.mUnknown14 = result;
+                p->mUnknown512.mUnknown14 = 1;
                 p->mUnknown512.mUnknown8 = direction;
                 p->mUnknown512.mUnknown4 = direction;
                 p->mUnknown512.mUnknown0 = pRecord->mUnknown12;
@@ -6532,7 +6531,7 @@ extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
                     && ScrmTestPlayFlag(0) == 0 && AssignPlayHasSlots() != 0) {
                     message.mId = 31;
                     if (AssignIsPlayType5() != 0) {
-                        message.mUnknown1[1] = result;
+                        message.mUnknown1[1] = 1;
                         if (ScrmTestPlayFlag(0) == 0) {
                             AssignEngageSetFlags(p, 1);
                         }
@@ -6541,16 +6540,14 @@ extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
                         if (found) {
                             message.mUnknown1[0] = 32;
                             PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
-                        } else {
-                            PlyrStateQueueSet(0, p->mpState, &message, p);
+                            result = 1;
+                            goto done;
                         }
-                    } else {
-                        PlyrStateQueueSet(0, p->mpState, &message, p);
                     }
                 } else {
                     message.mId = 33;
-                    PlyrStateQueueSet(0, p->mpState, &message, p);
                 }
+                PlyrStateQueueSet(0, p->mpState, &message, p);
                 result = 1;
             } else {
                 if (pRecord->mUnknown24 == 0) {
@@ -6599,19 +6596,18 @@ extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
                     if (found) {
                         message.mUnknown1[0] = 32;
                         PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
-                    } else {
-                        PlyrStateQueueSet(0, p->mpState, &message, p);
+                        result = 1;
+                        goto done;
                     }
-                } else {
-                    PlyrStateQueueSet(0, p->mpState, &message, p);
                 }
             } else {
                 message.mId = 33;
-                PlyrStateQueueSet(0, p->mpState, &message, p);
             }
+            PlyrStateQueueSet(0, p->mpState, &message, p);
             result = 1;
         }
     }
+done:
     return result;
 }
 
