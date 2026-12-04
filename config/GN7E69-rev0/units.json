@@ -3000,19 +3000,13 @@
     },
     {
       "source": "src/game/PlyrTackle.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x800E3CC0-0x800EAD44 (src/game/PlyrTackle.cpp) and its data rows; linked with holdouts under the owner rulings of 2026-11-19 and 2026-11-20 (any file, after real attempts).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x800E3CC0-0x800EAD44 (src/game/PlyrTackle.cpp) and its data rows; all functions exact and linked (the last holdouts PlyrTurnEnter and PlyrAlignGetCallTarget exact in waves h8 and r8, 2026-12-03).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800E3CC0",
-          "end": "0x800E3DCC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E4120",
           "end": "0x800EAD44"
         },
         {
@@ -3033,16 +3027,7 @@
           "start": "0x803EAD4C",
           "end": "0x803EADB8"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlyrAlignGetCallTarget",
-            "evidence": "evidence.tsv source-form 0x800E3DCC-0x800E4120"
-          }
-        ],
-        "evidence": "comparisons.json partials of src/game/PlyrTackle.cpp: the 3 functions whose compiled bytes differ from the target keep the original bytes (PlyrTackleAimAtCarrier exact and linked since wave k1 lane c, PlyrContactSendHitFrom since the permuter N2 batch, PlyrTurnUpdate since close lane 3 of 2026-12-02, PlyrTackleStart, PlyrTackleStartAnim and PlyrContactHitWall since wave h6 lane h6c, 2026-12-03); each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
-      }
+      ]
     },
     {
       "source": "src/game/PlyrSwitch.cpp",
@@ -14281,18 +14266,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FB314",
-          "end": "0x800FCE58"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FCFC0",
-          "end": "0x80104D98"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801050DC",
           "end": "0x8010BED4"
         },
         {
@@ -14311,12 +14284,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801163B4",
-          "end": "0x80121918"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80121BE8",
           "end": "0x80125F3C"
         },
         {
@@ -14371,14 +14338,6 @@
             "evidence": "evidence.tsv source-form 0x800FAECC-0x800FB314"
           },
           {
-            "function": "PlyrShiftGetFacing",
-            "evidence": "evidence.tsv source-form 0x800FCE58-0x800FCFC0"
-          },
-          {
-            "function": "PitchStartAnim",
-            "evidence": "evidence.tsv source-form 0x80104D98-0x801050DC"
-          },
-          {
             "function": "PlyrSpyEnter",
             "evidence": "evidence.tsv source-form 0x8010BED4-0x8010BF5C"
           },
@@ -14389,10 +14348,6 @@
           {
             "function": "AssignZoneComputeSpot",
             "evidence": "evidence.tsv source-form 0x8011569C-0x801163B4"
-          },
-          {
-            "function": "AssignGapIsReachable",
-            "evidence": "evidence.tsv source-form 0x80121918-0x80121BE8"
           }
         ],
         "evidence": "comparisons.json partials of src/game/Assign.cpp: the 22 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
@@ -27115,18 +27070,12 @@
     {
       "source": "src/game/PlayerCreateDb.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv bounded unit row for src/game/PlayerCreateDb.cpp, the function rows 0x80081CDC-0x800834CC, the exact data rows 0x80292E38-0x80293968, 0x803EA7D8-0x803EA7E4 and 0x8030BC2C-0x8030BC58, the .ctors/.dtors words 0x80289AB0 and 0x80289BF0 and the lifecycle name rows; linked with holdouts (owner ruling of 2026-11-20), the two holdouts keeping their original bytes, and keeping its FchrCursor destructor and vtable for src/game/CreatePlayerMenu.cpp's folded references (kept_locals with holdouts, t1 tool change). Its three .bss file statics are placed one by one by the storage map (owner ruling of 2026-11-20 on #1368, questions 1 and 5: https://github.com/mitsevox/nflstreet2/pull/1368#issuecomment-7048591206), because the target separates them: the constructed gear-colour cursor 0x8030BC2C-0x8030BC58 lies before src/game/PlayerQuery.cpp's cursors 0x8030BC58-0x8030BC88 and the two name cursors 0x8030BC88-0x8030BCA8 after them; exact data rows of all three extents.",
+      "evidence": "evidence.tsv bounded unit row for src/game/PlayerCreateDb.cpp, the function rows 0x80081CDC-0x800834CC, the exact data rows 0x80292E38-0x80293968, 0x803EA7D8-0x803EA7E4 and 0x8030BC2C-0x8030BC58, the .ctors/.dtors words 0x80289AB0 and 0x80289BF0 and the lifecycle name rows; linked with holdouts (owner ruling of 2026-11-20), the remaining holdout keeping its original bytes, and keeping its FchrCursor destructor and vtable for src/game/CreatePlayerMenu.cpp's folded references (kept_locals with holdouts, t1 tool change). Its three .bss file statics are placed one by one by the storage map (owner ruling of 2026-11-20 on #1368, questions 1 and 5: https://github.com/mitsevox/nflstreet2/pull/1368#issuecomment-7048591206), because the target separates them: the constructed gear-colour cursor 0x8030BC2C-0x8030BC58 lies before src/game/PlayerQuery.cpp's cursors 0x8030BC58-0x8030BC88 and the two name cursors 0x8030BC88-0x8030BCA8 after them; exact data rows of all three extents.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80081CDC",
-          "end": "0x80082688"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8008274C",
           "end": "0x800827EC"
         },
         {
@@ -27169,10 +27118,6 @@
       },
       "holdouts": {
         "functions": [
-          {
-            "function": "PlayerUnlockAll",
-            "evidence": "evidence.tsv source-form 0x80082688-0x8008274C"
-          },
           {
             "function": "PlayerIsLocked",
             "evidence": "evidence.tsv source-form 0x800827EC-0x80082864"

@@ -189,15 +189,21 @@ extern "C" int PlyrSyncComparePoseEntries(void *pA, void *pB)
     PlyrSyncPoseEntry_t *p = (PlyrSyncPoseEntry_t *)pA;
     PlyrSyncPoseEntry_t *pOther = (PlyrSyncPoseEntry_t *)pB;
     int result = 0;
+    Vec3_t **ppA = &p->mpUnknown20;
+    int offset = 0;
+    Vec3_t **ppB = &pOther->mpUnknown20;
     for (int i = 0; i < 3; i++) {
         result |= SyncStateCompareBytes(&p[i], &pOther[i], 20);
-        if (p[i].mpUnknown20 && pOther[i].mpUnknown20) {
-            result |= p[i].mpUnknown20->mX != pOther[i].mpUnknown20->mX;
-            result |= p[i].mpUnknown20->mY != pOther[i].mpUnknown20->mY;
-            result |= p[i].mpUnknown20->mZ != pOther[i].mpUnknown20->mZ;
+        if (*ppA && *ppB) {
+            result |= (*ppA)->mX != (*ppB)->mX;
+            result |= (*ppA)->mY != (*ppB)->mY;
+            result |= (*ppA)->mZ != (*ppB)->mZ;
         } else {
-            result |= p[i].mpUnknown20 != pOther[i].mpUnknown20;
+            result |= *(Vec3_t **)((char *)pB + 20 + offset) != *ppA;
         }
+        ppA += 16;
+        offset += 64;
+        ppB += 16;
     }
     return result;
 }

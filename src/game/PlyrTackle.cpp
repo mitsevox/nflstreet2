@@ -662,6 +662,12 @@ void PlyrAlignCheckSpot(PlyrInfo_t *p)
 }
 }
 
+static inline void PlyrAlignCopyPoint(FieldPoint_t *pDst, FieldPoint_t *pSrc)
+{
+    pDst->mX = pSrc->mX;
+    pDst->mY = pSrc->mY;
+}
+
 extern "C" void PlyrAlignGetCallTarget(PlyrInfo_t *p, FieldPoint_t *pOut)
 {
     FieldPoint_t target;
@@ -675,7 +681,6 @@ extern "C" void PlyrAlignGetCallTarget(PlyrInfo_t *p, FieldPoint_t *pOut)
             goal = ScrmGetTeamSetupSpot(p->mIdBytes[2]);
             switch (pMessage->mUnknown1[0]) {
             case 0:
-            case 4:
                 target.mX = goal.mX;
                 target.mY = goal.mY + 8.0f;
                 break;
@@ -691,6 +696,10 @@ extern "C" void PlyrAlignGetCallTarget(PlyrInfo_t *p, FieldPoint_t *pOut)
                 target.mX = goal.mX - 7.0f;
                 target.mY = goal.mY + 8.0f;
                 break;
+            case 4:
+                target.mX = goal.mX;
+                target.mY = goal.mY + 8.0f;
+                break;
             case 5:
                 target.mX = goal.mX + 7.0f;
                 target.mY = goal.mY + 8.0f;
@@ -698,7 +707,7 @@ extern "C" void PlyrAlignGetCallTarget(PlyrInfo_t *p, FieldPoint_t *pOut)
             }
             target.mX = CLAMP(target.mX, 1.0f - ScrmGetSidelineX(), ScrmGetSidelineX() - 1.0f);
             target.mY = CLAMP(target.mY, 1.0f - ScrmGetEndLineY(), ScrmGetEndLineY() - 1.0f);
-            *pOut = target;
+            PlyrAlignCopyPoint(pOut, &target);
         } else if (pMessage->mId == 92) {
             goal = ScrmGetTeamSetupSpot(p->mIdBytes[2]);
             switch (pMessage->mUnknown1[0]) {
@@ -717,7 +726,7 @@ extern "C" void PlyrAlignGetCallTarget(PlyrInfo_t *p, FieldPoint_t *pOut)
             }
             target.mX = CLAMP(target.mX, 1.0f - ScrmGetSidelineX(), ScrmGetSidelineX() - 1.0f);
             target.mY = CLAMP(target.mY, 1.0f - ScrmGetEndLineY(), ScrmGetEndLineY() - 1.0f);
-            *pOut = target;
+            PlyrAlignCopyPoint(pOut, &target);
         }
     }
 }

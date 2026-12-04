@@ -9455,7 +9455,9 @@ extern "C" int PlyrShiftGetFacing(PlyrInfo_t *p, PlyrShiftState_t *pBlock) {
     side = p->mMotion.mPos.mX > target.mX ? 0x800000 : 0;
     t = (p->mMotion.mPos.mY - (ball.mY - 4.5f)) / 3.0f;
     t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    return ((int)(t * (side * 2.1457672e-05f) * 46603.38f) + (int)((1.0f - t) * (up * 2.1457672e-05f) * 46603.38f)) & 0xFFFFFF;
+    side = (int)(t * (side * 2.1457672e-05f) * 46603.38f);
+    up = (int)((1.0f - t) * (up * 2.1457672e-05f) * 46603.38f);
+    return (side + up) & 0xFFFFFF;
 }
 
 extern "C" int PlyrRunLegIsPressured(PlyrInfo_t *p) {
@@ -12736,6 +12738,10 @@ extern "C" void PitchStartAnim(PlyrInfo_t *p)
         float rate;
 
         switch (pRecord->mUnknown4) {
+        case 0:
+        case 1:
+            animation = 116;
+            break;
         case 2:
         case 3:
             animation = 201;
@@ -12748,7 +12754,6 @@ extern "C" void PitchStartAnim(PlyrInfo_t *p)
         case 7:
             animation = 204;
             break;
-        case 0:
         default:
             animation = 116;
             break;
@@ -12782,10 +12787,20 @@ extern "C" void PitchStartAnim(PlyrInfo_t *p)
         }
         angle = MathRLerp(facing, angle, rate);
         p->mUnknown512.mUnknown14 = 6;
+        p->mUnknown512.mUnknown4 = angle;
         p->mUnknown512.mUnknown8 = angle;
         p->mUnknown512.mUnknown0 = 1.0f;
-        p->mUnknown512.mUnknown4 = angle;
         p->mUnknown1008.mUnknown0 = pRecord->mUnknown5;
+        // FAKEMATCH: never-read test of pRecord and a never-read rate selection on byte +4; they change no value but
+        // leave the target's dead lbz/cmplwi 1 after the +1008 store (no cross-jump of that store) and its r0 load.
+        if ((int)pRecord < 0) {
+            pOther = 0;
+        }
+        if (pRecord->mUnknown4 <= 1) {
+            rate = 0.25f;
+        } else {
+            rate = 0.5f;
+        }
     }
     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, animation, 1.0f, p);
     if (pRecord->mUnknown4 == 6 || pRecord->mUnknown4 == 7) {
@@ -25008,6 +25023,7 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
     FieldPoint_t *pPos;
     unsigned char i;
     unsigned char j;
+    AssignGapPoint_t *pCur;
 
     if (pEntry->mpUnknown4->mUnknown40 == pEntry->mpUnknown0->mUnknown40 &&
         pEntry->mpUnknown4->mUnknown44 == pEntry->mpUnknown0->mUnknown44) {
@@ -25024,12 +25040,16 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
     }
     pPos = (FieldPoint_t *)&p->mMotion.mPos;
     if (!AssignGapIsInside(pPos, pEntry->mpUnknown0, pEntry->mpUnknown4)) {
-        AssignGapPoint_t *pNear = pEntry->mUnknown16 > 0x400000 ? pEntry->mpUnknown4 : pEntry->mpUnknown0;
         FieldPoint_t delta;
         int angle;
 
-        delta.mX = pNear->mUnknown8.mX;
-        delta.mY = pNear->mUnknown8.mY;
+        if (pEntry->mUnknown16 > 0x400000) {
+            delta.mX = pEntry->mpUnknown4->mUnknown8.mX;
+            delta.mY = pEntry->mpUnknown4->mUnknown8.mY;
+        } else {
+            delta.mX = pEntry->mpUnknown0->mUnknown8.mX;
+            delta.mY = pEntry->mpUnknown0->mUnknown8.mY;
+        }
         Vec2Sub(&delta, &delta, pPos);
         angle = MathArcTan2(delta.mY, delta.mX) & 0xFFFFFF;
         if (MathAngleDiff(pEntry->mUnknown16, 0x400000) < MathAngleDiff(angle, 0x400000)) {
@@ -25040,7 +25060,7 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
         }
     }
     for (i = 0; i < pPlan->mUnknown1440 - 1; i++) {
-        AssignGapPoint_t *pCur = &pPlan->mUnknown0[i];
+        pCur = &pPlan->mUnknown0[i];
         AssignGapPoint_t *pNext = &pPlan->mUnknown0[i + 1];
 
         if (pCur != pEntry->mpUnknown0 && pNext != pEntry->mpUnknown4 &&
@@ -25052,7 +25072,7 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
         }
     }
     for (i = 1; i < pPlan->mUnknown1440 - 2; i++) {
-        AssignGapPoint_t *pCur = &pPlan->mUnknown0[i];
+        pCur = &pPlan->mUnknown0[i];
 
         for (j = i + 1; j < pPlan->mUnknown1440 - 1; j++) {
             AssignGapPoint_t *pOther = &pPlan->mUnknown0[j];
