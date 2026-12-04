@@ -1048,6 +1048,7 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
     unsigned short j;
     unsigned short n;
     int tag;
+    int name;
     int registered;
     int ok;
     int err;
@@ -1071,11 +1072,12 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 if (err == 0 && DBCACHE_BIT_IS_SET(&tableMask, i)
                     && TDbTblExists(db, _DbCache_aTables[i].mUnknown4) == 0
                     && TDbIdxExists(db, _DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown12) == 13) {
-                    _DbCacheSetIdxCol(&aCols[0], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
-                    n = 1;
+                    n = 0;
+                    _DbCacheSetIdxCol(&aCols[n], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
+                    n++;
                     if (TDbTblColExists(db, _DbCache_aTables[i].mUnknown4, 0x44494750) == 0) {
-                        n = 2;
-                        _DbCacheSetIdxCol(&aCols[1], _DbCache_aTables[i].mUnknown4, 0x44494750, err);
+                        _DbCacheSetIdxCol(&aCols[n], _DbCache_aTables[i].mUnknown4, 0x44494750, err);
+                        n++;
                     }
                     _DbCacheSetIdxCol(&aCols[n], -1, -1, 3);
                     _DbCacheSetValueExpr(&where, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
@@ -1142,6 +1144,8 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 goto cleanup;
             }
             if (colMask != 0) {
+                // FAKEMATCH: (holdout draft) the 'D' and 'T' bytes below are written under the same per-byte test as the digits (identical arms), and through the id copied into an int and truncated per test, which keeps the target's two extra compares and their clrlwi
+                name = pCache->mUnknown0;
                 if (pCache->mUnknown0 < 10) {
                     tag = (pCache->mUnknown0 + '0') << 24;
                 } else {
@@ -1152,13 +1156,12 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 } else {
                     tag |= (unsigned char)(pCache->mUnknown0 / 10 + '0') << 16;
                 }
-                // FAKEMATCH: (holdout draft) the 'D' and 'T' bytes under the same per-byte test as the digits (identical arms) keep the target's two compares
-                if (pCache->mUnknown0 < 10) {
+                if ((unsigned short)name < 10) {
                     tag |= 'D' << 8;
                 } else {
                     tag |= 'D' << 8;
                 }
-                if (pCache->mUnknown0 < 10) {
+                if ((unsigned short)name < 10) {
                     tag |= 'T';
                 } else {
                     tag |= 'T';
@@ -1178,9 +1181,13 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                                     n++;
                                 }
                             }
-                            pCache->mUnknown48[n].mTableId = -1;
-                            pCache->mUnknown48[n].mUnknown0 = 0;
-                            pCache->mUnknown48[n].mId = -1;
+                            {
+                                TDbColLiteral_t *pLit = &pCache->mUnknown48[n];
+
+                                pLit->mUnknown0 = 0;
+                                pLit->mTableId = -1;
+                                pLit->mId = -1;
+                            }
                             err = TDbQryUpdateWithHandler(db, aTables, 0, tag, pCache->mUnknown48, pCache->mUnknown0, 0,
                                                           0);
                             ok = 0;
