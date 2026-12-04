@@ -697,10 +697,6 @@
       "address": "0x802796DC",
       "evidence": "evidence.tsv function and name rows for 0x802796DC (SNDI_validrendermode, srender.c, registered in comparisons.json, original bytes linked); called by SNDPKTPLAY_start (spktplay.c, linked)."
     },
-    "DbTatsCopyAllTables": {
-      "address": "0x8022ED50",
-      "evidence": "evidence.tsv function and name rows for 0x8022ED50 (DbTatsCopyAllTables, a registered holdout of src/engine/dbtatscopy.c, original bytes linked); called by name from src/engine/cu_802297D8.c, src/engine/cu_8022C9A8.c, src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbevas.c, src/engine/dbmanager.c, src/engine/dbniom.c, src/engine/dbocmt.c, src/engine/dboptions.c, src/engine/dbuser.c (n1e naming wave)."
-    },
     "_f_bss": {
       "address": "0x803064C0",
       "evidence": "Linker-defined start of .bss: __start forms it with lis/ori at 0x80003134-0x80003164 and passes the span to memset; no object storage claimed."
@@ -4445,14 +4441,14 @@
     },
     {
       "source": "src/engine/dbtatscopy.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x8022EBF0-0x8022EF14 (src/engine/dbtatscopy.c), its function and name rows and the compiler and source-form rows of the range it was split from; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes. The file compiles no data of its own.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv provisional unit row 0x8022EBF0-0x8022EF14 (src/engine/dbtatscopy.c), its function and name rows and the compiler and source-form rows of the range it was split from; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes. The file compiles no data of its own; all functions now exact and linked (the last holdout DbTatsCopyAllTables exact 2026-12-04, source-form row 0x8022ED50).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8022EBF0",
-          "end": "0x8022ED50"
+          "end": "0x8022EF14"
         },
         {
           "section": ".rodata",
@@ -4466,16 +4462,7 @@
           "start": "0x803EC0B0",
           "end": "0x803EC0BC"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "DbTatsCopyAllTables",
-            "evidence": "evidence.tsv source-form 0x8022ED50-0x8022EF14"
-          }
-        ],
-        "evidence": "x1f merge notes (swarm x1 tracking table): src/engine/dbtatscopy.c holds out DbTatsCopyAllTables (0x8022ED50; fn_8022ED50 before its naming)."
-      }
+      ]
     },
     {
       "source": "src/engine/dbuser.c",
@@ -28152,19 +28139,13 @@
     },
     {
       "source": "src/engine/charik.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/charik.c (0x801C3EFC-0x801C4960) and the data rows of its data sections (.rodata 0x802AF0F0-0x802AF100, .data 0x802F489C-0x802F48B4, .sdata 0x803EBBD8-0x803EBBE8); linked with holdouts (owner ruling of 2026-11-20): 6 of 7 functions exact, the 1 holdout keeps the original bytes.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/charik.c (0x801C3EFC-0x801C4960) and the data rows of its data sections (.rodata 0x802AF0F0-0x802AF100, .data 0x802F489C-0x802F48B4, .sdata 0x803EBBD8-0x803EBBE8); linked whole: all 7 functions exact (the last holdout CharIKSolveCCD exact 2026-12-04, source-form row 0x801C4010).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801C3EFC",
-          "end": "0x801C4010"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801C447C",
           "end": "0x801C4960"
         },
         {
@@ -28185,16 +28166,7 @@
           "start": "0x803EBBD8",
           "end": "0x803EBBE8"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "CharIKSolveCCD",
-            "evidence": "evidence.tsv source-form 0x801C4010-0x801C447C"
-          }
-        ],
-        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/charik.c holds out CharIKSolveCCD."
-      }
+      ]
     },
     {
       "source": "src/engine/splytree.c",
