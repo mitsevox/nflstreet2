@@ -1178,9 +1178,13 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                                     n++;
                                 }
                             }
-                            pCache->mUnknown48[n].mTableId = -1;
-                            pCache->mUnknown48[n].mUnknown0 = 0;
-                            pCache->mUnknown48[n].mId = -1;
+                            {
+                                TDbColLiteral_t *pLit = &pCache->mUnknown48[n];
+
+                                pLit->mUnknown0 = 0;
+                                pLit->mTableId = -1;
+                                pLit->mId = -1;
+                            }
                             err = TDbQryUpdateWithHandler(db, aTables, 0, tag, pCache->mUnknown48, pCache->mUnknown0, 0,
                                                           0);
                             ok = 0;
