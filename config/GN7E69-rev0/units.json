@@ -13311,7 +13311,7 @@
             "evidence": "evidence.tsv source-form 0x800B4A88-0x800B4D7C"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 11 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the functions whose compiled bytes differ from the target (7 since 2026-12-04, listed in holdouts.functions) keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
