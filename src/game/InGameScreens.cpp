@@ -1000,6 +1000,7 @@ void InGamePlayCallOpen(int *pSide, int *pTable, int *pMode, int *pFlag, int *pT
 void InGamePlayCallClose(int value1, int *pPair1, int word1, int test1, int value0, int *pPair0, int word0, int test0)
 {
     int count = ScrmGetConversionKind();
+    int team = 0;
 
     if (InGameIsStopped() == 0) {
         if (PauseIsOpen() == 0 && ReplayIsShowing(gpReplay) == 0) {
@@ -1030,10 +1031,10 @@ void InGamePlayCallClose(int value1, int *pPair1, int word1, int test1, int valu
             } else {
                 if (ScrmGetOffenseTeam() == 0) {
                     PlayBookSetIndices(0, 0, 0,
-                                _InGameScreens_pPlayLists->mpUnknown0[0][0][(unsigned char)SyncRandGetRange(0, _InGameScreens_pPlayLists->mUnknown40[0][0])]);
+                                _InGameScreens_pPlayLists->mpUnknown0[(unsigned char)team][0][(unsigned char)SyncRandGetRange(0, _InGameScreens_pPlayLists->mUnknown40[0][0])]);
                 } else {
                     PlayBookSetIndices(0, 0, 0,
-                                _InGameScreens_pPlayLists->mpUnknown20[0][0][(unsigned char)SyncRandGetRange(0, _InGameScreens_pPlayLists->mUnknown48[0][0])]);
+                                _InGameScreens_pPlayLists->mpUnknown20[(unsigned char)team][0][(unsigned char)SyncRandGetRange(0, _InGameScreens_pPlayLists->mUnknown48[0][0])]);
                 }
                 PlayBookLoadCurrentPlay(0);
                 PlayCallSetTeamPicked(0, 0, 0);

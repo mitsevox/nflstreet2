@@ -25506,12 +25506,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80055584",
-          "end": "0x8005740C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800577DC",
           "end": "0x8005B610"
         },
         {
@@ -25565,10 +25559,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "InGamePlayCallClose",
-            "evidence": "evidence.tsv source-form 0x8005740C-0x800577DC"
-          },
           {
             "function": "InGameRewardFormatLogo",
             "evidence": "evidence.tsv source-form 0x8005B610-0x8005B6AC"
