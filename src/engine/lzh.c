@@ -1023,6 +1023,7 @@ int _LZHMemDecodeInput(void)
     {
         short index = 0;
         short code;
+        short symbol;
         short bits;
         short length;
         unsigned short ubits;
@@ -1051,24 +1052,23 @@ int _LZHMemDecodeInput(void)
         }
         else
         {
-            index = _LZH_LLCodeExtra[code];
-            if (index > 0)
-            {
-                GETBITS(length, index);
-                // FAKEMATCH: (holdout draft) never-read test of code (index is rewritten before its next read) and two
-                // do { } while (0) around the distance add: they only change global-alloc weights (evidence.tsv
-                // _LZHMemDecodeInput holdout draft row)
+            // FAKEMATCH: (holdout draft) two do { } while (0) around the length-extra decode and two around the
+            // distance-extra width read: they run once and only raise loop-depth weights for global-alloc (evidence.tsv
+            // _LZHMemDecodeInput holdout draft row)
+            do {
                 do {
-                    if (code < 0) {
-                        index = 0;
+                    index = _LZH_LLCodeExtra[code];
+                    if (index > 0)
+                    {
+                        GETBITS(length, index);
+                        length += _LZH_LLCodeBase[code];
+                    }
+                    else
+                    {
+                        length = 227;
                     }
                 } while (0);
-                length += _LZH_LLCodeBase[code];
-            }
-            else
-            {
-                length = 227;
-            }
+            } while (0);
         }
         index = 0;
         do
@@ -1076,20 +1076,20 @@ int _LZHMemDecodeInput(void)
             GETBITS(ubits, _LZHMem_PCode_DecodeTable[index].mUnknown02);
             index = _LZHMem_PCode_DecodeTable[index].mUnknown00 + ubits;
         } while (_LZHMem_PCode_DecodeTable[index].mUnknown02 != 0);
-        code = _LZHMem_PCode_DecodeTable[index].mUnknown00;
-        if (code <= 3)
+        symbol = _LZHMem_PCode_DecodeTable[index].mUnknown00;
+        if (symbol <= 3)
         {
-            distance = code + 1;
+            distance = symbol + 1;
         }
         else
         {
-            index = _LZH_PCodeExtra[code];
-            GETBITS(distance, index);
             do {
                 do {
-                    distance += _LZH_PCodeBase[code];
+                    index = _LZH_PCodeExtra[symbol];
                 } while (0);
             } while (0);
+            GETBITS(distance, index);
+            distance += _LZH_PCodeBase[symbol];
         }
         remaining -= length;
         pSrc = pOut - distance;
