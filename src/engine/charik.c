@@ -174,6 +174,10 @@ void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *
                     CharIKClampAngle(pLimit->mRange[2], pRest->z, &rot[2]);
                 }
                 if (_CharIK_bApplyAngles) {
+                    /* FAKEMATCH: x is stored through the row and y/z through the one-use helper _CharIKSetAnglesYZ;
+                       the split only makes memory_address give the helper its own +0x480 pseudo, so combine forms no
+                       stwu (three plain stores 86.79%, one int *pDst 86.84%, one 3-store helper 99.35%). Same values,
+                       same 0-1-2 order. */
                     *angles[bone] = rot[0];
                     _CharIKSetAnglesYZ(angles[bone], rot);
                 }

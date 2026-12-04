@@ -4438,7 +4438,7 @@
     {
       "source": "src/engine/dbtatscopy.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x8022EBF0-0x8022EF14 (src/engine/dbtatscopy.c), its function and name rows and the compiler and source-form rows of the range it was split from; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes. The file compiles no data of its own; all functions now exact and linked (the last holdout DbTatsCopyAllTables exact 2026-12-04, source-form row 0x8022ED50).",
+      "evidence": "evidence.tsv provisional unit row 0x8022EBF0-0x8022EF14 (src/engine/dbtatscopy.c), its function and name rows and the compiler and source-form rows of the range it was split from; linked whole from source: every function exact (the last, DbTatsCopyAllTables, exact 2026-12-04, source-form row 0x8022ED50). The file compiles no data of its own.",
       "sections": [
         {
           "section": ".text",
@@ -4586,13 +4586,13 @@
           "_DbOccpUpdateTeamHandler",
           "_DbOccpUpdatePasserRatings"
         ],
-        "evidence": "evidence.tsv linker rows 0x802B6048-0x802B6058 and 0x802B6D08-0x802B6DC4: file-static functions SN's linker discarded; only their pools and literals remain"
+        "evidence": "evidence.tsv linker rows 0x802B6048-0x802B6058 and 0x802B6D08-0x802B6DC4: file-static functions SN's linker discarded; only their pools and literals remain. The symbols are the file's 13 kept functions (its unit and function rows, 0x802311C8-0x802328A8), the retention roots a whole-linked unit that discards functions must list; while the file was linked with holdouts (until 2026-12-04) its run markers were the roots and link_roots listed no symbols."
       }
     },
     {
       "source": "src/engine/dbcache.c",
       "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x8022F80C-0x802311C8 (src/engine/dbcache.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_8022F428.c); linked with holdouts (owner ruling of 2026-11-20): every function exact except the three holdouts, whose ranges keep the original bytes. The file's .data 0x802FB310-0x802FB368 (the three table tag records and the two cached-column records) and .sdata 0x803EC0E0-0x803EC0E4 (the cache list head) link from this file.",
+      "evidence": "evidence.tsv provisional unit row 0x8022F80C-0x802311C8 (src/engine/dbcache.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_8022F428.c); linked with holdouts (owner ruling of 2026-11-20): every function exact except DbCacheDeleteRows, whose range keeps the original bytes. The file's .data 0x802FB310-0x802FB368 (the three table tag records and the two cached-column records) and .sdata 0x803EC0E0-0x803EC0E4 (the cache list head) link from this file.",
       "sections": [
         {
           "section": ".text",
@@ -4620,7 +4620,7 @@
             "evidence": "evidence.tsv source-form 0x80230D8C-0x802311C8"
           }
         ],
-        "evidence": "e2c merge notes (PR #1468 holdouts table): src/engine/dbcache.c holds out DbCacheCopyRows (0x80230400) and DbCacheDeleteRows (0x80230D8C) (r5 lane 4, 2026-11-27: DbCacheCreateScratchTable exact and linked; wave r10, 2026-12-03: DbCacheUpdateHandler exact and linked)."
+        "evidence": "e2c merge notes (PR #1468 holdouts table), updated: src/engine/dbcache.c holds out DbCacheDeleteRows (0x80230D8C) (r5 lane 4, 2026-11-27: DbCacheCreateScratchTable exact and linked; wave r10, 2026-12-03: DbCacheUpdateHandler exact and linked; deep lane dpi, 2026-12-04: DbCacheCopyRows exact and linked)."
       }
     },
     {
@@ -8433,7 +8433,7 @@
     {
       "source": "src/game/MsgFrontEnd.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8000F870-0x8001701C (src/game/MsgFrontEnd.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes; all functions now exact and linked (the last holdout MsgTeamSelectScroll exact 2026-12-03, source-form row 0x80012D50).",
+      "evidence": "evidence.tsv unit row 0x8000F870-0x8001701C (src/game/MsgFrontEnd.cpp), its exact function extents and data rows; linked whole from source: every function exact (the last, MsgTeamSelectScroll, exact 2026-12-04, source-form row 0x80012D50).",
       "sections": [
         {
           "section": ".text",
@@ -11150,7 +11150,7 @@
     {
       "source": "src/game/MsgEATrax.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8001F56C-0x8001FFE4 (src/game/MsgEATrax.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout MsgEATraxLoadPlaylist keeping its original bytes (two before round 6 lane 2, 2026-11-27); all functions now exact and linked (the last holdout MsgEATraxLoadPlaylist exact 2026-12-04, source-form row 0x8001F56C).",
+      "evidence": "evidence.tsv unit row 0x8001F56C-0x8001FFE4 (src/game/MsgEATrax.cpp), its exact function extents and data rows; linked whole from source: every function exact (the last, MsgEATraxLoadPlaylist, exact 2026-12-04, source-form row 0x8001F56C).",
       "sections": [
         {
           "section": ".text",
@@ -19686,7 +19686,7 @@
     {
       "source": "src/game/PlaDynClutOps.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80044F20-0x80046004 (src/game/PlaDynClutOps.cpp) and the exact .rodata data row 0x8028D568-0x8028D588; linked with holdouts (owner ruling of 2026-11-20): 12 of 13 functions exact, the scale handler PlaDynClutScaleRange keeps the original bytes; all functions now exact and linked (the last holdout PlaDynClutScaleRange exact 2026-12-03, source-form row 0x80045D5C).",
+      "evidence": "evidence.tsv unit row 0x80044F20-0x80046004 (src/game/PlaDynClutOps.cpp) and the exact .rodata data row 0x8028D568-0x8028D588; linked whole from source: all 13 functions exact (the last, PlaDynClutScaleRange, exact 2026-12-04, source-form row 0x80045D5C).",
       "sections": [
         {
           "section": ".text",
@@ -21658,7 +21658,7 @@
     {
       "source": "src/engine/maddec.cpp",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801DA52C-0x801DB058 (src/engine/maddec.cpp), its function, name and data rows. Linked with holdouts (da1c; owner ruling of 2026-11-20, config README Holdouts): madinit__Fv 0x801DA52C-0x801DA7E8 (the table initializer) is the holdout; it keeps its original bytes and stays a comparison. Its draft is compiled with the file, so .text 0x801DA7E8-0x801DB058 and all of the file's data link, including the two VLC code tables 0x802B0060-0x802B0E50 that only madinit reads, as part of the whole .rodata 0x802B0060-0x802B0F50; all functions now exact and linked (the last holdout madinit__Fv exact 2026-12-04, source-form row 0x801DA52C).",
+      "evidence": "evidence.tsv unit row 0x801DA52C-0x801DB058 (src/engine/maddec.cpp), its function, name and data rows. Linked whole from source: every function exact (the last, the table initializer madinit__Fv 0x801DA52C-0x801DA7E8, exact 2026-12-04, source-form row 0x801DA52C), so .text 0x801DA52C-0x801DB058 and all of the file's data link, including the two VLC code tables 0x802B0060-0x802B0E50 that only madinit reads, as part of the whole .rodata 0x802B0060-0x802B0F50.",
       "sections": [
         {
           "section": ".text",
@@ -21932,7 +21932,7 @@
     {
       "source": "src/game/FormationLineupEdit.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional unit row 0x800857D0-0x80085D7C, exact function extents and data rows. Both code runs and the whole native literal pool link; the one documented holdout keeps original code; all functions now exact and linked (the last holdout FormationLineupSwapAllUser exact 2026-12-03, source-form row 0x8008593C).",
+      "evidence": "evidence.tsv provisional unit row 0x800857D0-0x80085D7C, exact function extents and data rows. The whole code range and the whole native literal pool link from source: every function exact (the last, FormationLineupSwapAllUser, exact 2026-12-04, source-form row 0x8008593C).",
       "sections": [
         {
           "section": ".text",
@@ -25217,7 +25217,7 @@
     {
       "source": "src/game/PlayerActionStates.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800DF6EC-0x800E2FE4 (src/game/PlayerActionStates.cpp), its function extents and the exact .rodata row 0x8029D9F0-0x8029DB28; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes; all functions now exact and linked (the last holdout PlayerActionCharAnimUpdateAttachments exact 2026-12-04, source-form row 0x800DF7CC).",
+      "evidence": "evidence.tsv unit row 0x800DF6EC-0x800E2FE4 (src/game/PlayerActionStates.cpp), its function extents and the exact .rodata row 0x8029D9F0-0x8029DB28; linked whole from source: every function exact (the last, PlayerActionCharAnimUpdateAttachments, exact 2026-12-04, source-form row 0x800DF7CC).",
       "sections": [
         {
           "section": ".text",
@@ -25319,7 +25319,7 @@
     {
       "source": "src/game/InGameScreens.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80055584-0x8005D60C (src/game/InGameScreens.cpp), its function extents, the exact data rows 0x8028E008-0x8028ED08 (.rodata), 0x802D4B14-0x802D4D40 (.data), 0x803EA588-0x803EA5B8 (.sdata), the .bss/.sbss rows and the .ctors/.dtors words 0x80289A88/0x80289BC8; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes; keeping its Record_8005CE10 destructor and vtable for src/game/MiniGames.cpp's folded references (kept_locals, owner ruling of 2026-11-26); all functions now exact and linked (the last holdout InGameRewardFormatLogo exact 2026-12-04, source-form row 0x8005B610).",
+      "evidence": "evidence.tsv unit row 0x80055584-0x8005D60C (src/game/InGameScreens.cpp), its function extents, the exact data rows 0x8028E008-0x8028ED08 (.rodata), 0x802D4B14-0x802D4D40 (.data), 0x803EA588-0x803EA5B8 (.sdata), the .bss/.sbss rows and the .ctors/.dtors words 0x80289A88/0x80289BC8; linked whole from source, keeping its Record_8005CE10 destructor and vtable for src/game/MiniGames.cpp's folded references (kept_locals, owner ruling of 2026-11-26); every function exact (the last, InGameRewardFormatLogo, exact 2026-12-04, source-form row 0x8005B610).",
       "sections": [
         {
           "section": ".text",
@@ -25663,7 +25663,7 @@
     {
       "source": "src/game/PlyrObjs.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8003BA00-0x8003E214 (src/game/PlyrObjs.cpp), projected geometry and resource group rows and the .rodata row; linked with holdouts (owner ruling of 2026-11-20), the holdout PlyrObjsClipShadowQuad keeping its original bytes (PlyrObjsBuildShadow exact and linked in wave h6 lane h6c, 2026-12-03); all functions now exact and linked (the last holdout PlyrObjsClipShadowQuad exact 2026-12-03, source-form row 0x8003BFCC).",
+      "evidence": "evidence.tsv unit row 0x8003BA00-0x8003E214 (src/game/PlyrObjs.cpp), projected geometry and resource group rows and the .rodata row; linked whole from source: every function exact (PlyrObjsBuildShadow in wave h6 lane h6c, 2026-12-03; the last, PlyrObjsClipShadowQuad, exact 2026-12-04, source-form row 0x8003BFCC).",
       "sections": [
         {
           "section": ".text",
@@ -27920,7 +27920,7 @@
     {
       "source": "src/game/GlowRender.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row of src/game/GlowRender.cpp (0x8019723C-0x801981D8) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 6 of 8 functions exact, the 2 holdouts keep the original bytes.",
+      "evidence": "evidence.tsv unit row of src/game/GlowRender.cpp (0x8019723C-0x801981D8) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 7 of 8 functions exact, the holdout GlowRender keeps the original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -27948,7 +27948,7 @@
             "evidence": "evidence.tsv source-form 0x80197680-0x80197D08"
           }
         ],
-        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/game/GlowRender.cpp holds out fn_8019723C, fn_80197680, fn_80197D08 (round 5 lane 2 merge notes, 2026-11-27: ParticleTrailDraw made exact)."
+        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table), updated: src/game/GlowRender.cpp holds out GlowRender (fn_80197680) (round 5 lane 2 merge notes, 2026-11-27: ParticleTrailDraw (fn_8019723C) made exact; r13 lane r13e, 2026-12-04: GlowProject (fn_80197D08) exact and linked)."
       }
     },
     {

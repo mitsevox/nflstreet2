@@ -355,7 +355,11 @@ void madinit(void)
         }
     }
     /* Motion-delta codes: 32 one-bit codes, then the +1..+16 and -16..-1 delta pairs, filled with
-       stepped byte offsets and code words. */
+       stepped byte offsets and code words.
+       FAKEMATCH: the int table is written through a char *pTable at byte offsets stepped beside i, with the code
+       words stepped the same way and a code local for the constant 1; this only gives the base-first stwx and the
+       target's register choice and instruction order (plain indexed fills 94.65%, int pointer walks 92.57%).
+       Same stored values. */
     {
         char *pTable = (char *)madvlctbl4;
         int offset;

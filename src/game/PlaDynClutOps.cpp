@@ -302,6 +302,9 @@ void PlaDynClutScaleRange(ColorEntry *pEntry, PlaDynClutTable_t *pState, PlaDynC
     for (int i = pEntry->mFrom; i <= pEntry->mTo; i++) {
         color.r = ScaleChannel(color.r, scale.r);
         color.g = ScaleChannel(color.g, scale.g);
+        // FAKEMATCH: only blue goes through the one-use alias pB, so cse does not merge it with the other
+        // &color uses and the blue load keeps its own register (color.b = ScaleChannel(color.b, scale.b) gives
+        // 95.96%). Same storage and logic.
         PaletteColor *pB = &color;
         pB->b = ScaleChannel(pB->b, scale.b);
         PackColor(pData, i, &color, format);
