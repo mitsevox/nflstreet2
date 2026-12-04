@@ -25761,19 +25761,13 @@
     },
     {
       "source": "src/game/PlyrObjs.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8003BA00-0x8003E214 (src/game/PlyrObjs.cpp), projected geometry and resource group rows and the .rodata row; linked with holdouts (owner ruling of 2026-11-20), the holdout PlyrObjsClipShadowQuad keeping its original bytes (PlyrObjsBuildShadow exact and linked in wave h6 lane h6c, 2026-12-03).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8003BA00-0x8003E214 (src/game/PlyrObjs.cpp), projected geometry and resource group rows and the .rodata row; linked with holdouts (owner ruling of 2026-11-20), the holdout PlyrObjsClipShadowQuad keeping its original bytes (PlyrObjsBuildShadow exact and linked in wave h6 lane h6c, 2026-12-03); all functions now exact and linked (the last holdout PlyrObjsClipShadowQuad exact 2026-12-03, source-form row 0x8003BFCC).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8003BA00",
-          "end": "0x8003BFCC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8003C8C8",
           "end": "0x8003E214"
         },
         {
@@ -25794,16 +25788,7 @@
           "start": "0x803EA410",
           "end": "0x803EA43C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlyrObjsClipShadowQuad",
-            "evidence": "evidence.tsv source-form 0x8003BFCC-0x8003C8C8"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      }
+      ]
     },
     {
       "source": "src/engine/Resource.c",
