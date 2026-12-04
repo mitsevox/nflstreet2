@@ -14299,12 +14299,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F3838",
-          "end": "0x800F6370"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F6790",
           "end": "0x800FAECC"
         },
         {
@@ -14391,10 +14385,6 @@
           {
             "function": "JumpBallChaseDecidePlayBall",
             "evidence": "evidence.tsv source-form 0x800F3344-0x800F3838"
-          },
-          {
-            "function": "PlyrMoveToSpotUpdate",
-            "evidence": "evidence.tsv source-form 0x800F6370-0x800F6790"
           },
           {
             "function": "AssignCoverAssignSlots",
