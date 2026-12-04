@@ -818,7 +818,7 @@ extern "C" int CatchAnimSearchReach(PlyrInfo_t *p, Vec3_t *pPos, int facing, uns
                            Ball_t *pBall, int first, int last, int filter, unsigned char loose, int kind, int side)
 {
     float best = -15.0f;
-    int bestHandle = 0x1FFFFFFF;
+    int bestHandle;
     Vec3_t velocity;
     Vec3_t ballPos;
     Vec3_t landing;
@@ -835,8 +835,9 @@ extern "C" int CatchAnimSearchReach(PlyrInfo_t *p, Vec3_t *pPos, int facing, uns
     float heightLimit;
     float heightScale;
 
-    BallGetPosition(pBall, &ballPos);
     mirror = 0;
+    bestHandle = 0x1FFFFFFF;
+    BallGetPosition(pBall, &ballPos);
     BallGetVelocity(pBall, &velocity);
     heading = (MathArcTan2(velocity.mY, velocity.mX) + 0x800000) & 0xFFFFFF;
     if (filter != 3) {
