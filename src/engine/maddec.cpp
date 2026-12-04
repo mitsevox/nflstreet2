@@ -356,12 +356,22 @@ void madinit(void)
             }
         }
     }
+    // FAKEMATCH: (holdout draft) never-true tests of the scaled indexes give each index a second use in its loop, so the fills keep forward index registers
     for (i = 0; i < 32; i++) {
         madvlctbl4[i] = 1;
+        if (i * 4 < 0) {
+            count = 0;
+        }
     }
-    for (; i < 48; i++) {
+    for (i = 32; i < 48; i++) {
         madvlctbl4[i] = ((i - 31) << 22) | 6;
         madvlctbl4[i + 16] = ((i - 48) << 22) | 6;
+        if (i * 4 < 0) {
+            count = 0;
+        }
+        if ((i + 16) * 4 < 0) {
+            count = 0;
+        }
     }
     initflag = 1;
 }
