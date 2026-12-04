@@ -17850,7 +17850,7 @@
     {
       "source": "src/engine/memorycard.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv compiler row 0x801D3C68-0x801D5D30 (src/engine/memorycard.c), its function rows and the exact .rodata data row 0x802AFCC8-0x802AFCF8. Draft comparisons only; original assembly remains linked. The file's strings are literals (.rodata 0x802AFCC8-0x802AFEC8, data row 0x802AFCF8), and MemCAsyncPoll 0x801D5840, a 99.67% partial under engine_c, is exact under the file's engine_c_fastmath profile (m2 wave) and linked; MemCAsyncGetDir and _MemCAsyncWrite remain partials (their HOLDOUT rows).",
+      "evidence": "evidence.tsv compiler row 0x801D3C68-0x801D5D30 (src/engine/memorycard.c), its function rows and the exact .rodata data row 0x802AFCC8-0x802AFCF8. Draft comparisons only; original assembly remains linked. The file's strings are literals (.rodata 0x802AFCC8-0x802AFEC8, data row 0x802AFCF8), and MemCAsyncPoll 0x801D5840, a 99.67% partial under engine_c, is exact under the file's engine_c_fastmath profile (m2 wave) and linked; _MemCAsyncWrite is exact and linked (r9 wave); MemCAsyncGetDir remains a partial (its HOLDOUT row).",
       "sections": [
         {
           "section": ".text",
