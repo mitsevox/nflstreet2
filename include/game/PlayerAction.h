@@ -429,7 +429,7 @@ struct PlayerActionCharView_t {
     char mUnknown24[92]; Ball_t *mpBall[1];
 };
 extern "C" {
-float AnimSequencerGetTicksPerSecond(PlyrInfo_t *);
+float AnimSequencerGetTicksPerSecond(void);
 AnmsSceneAttachment_t *AnmsGetSceneAttachments(unsigned short);
 int AnmsIsScenePaused(unsigned short);
 void AnmsStopCamShot(unsigned short);

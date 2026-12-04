@@ -25248,19 +25248,13 @@
     },
     {
       "source": "src/game/PlayerActionStates.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x800DF6EC-0x800E2FE4 (src/game/PlayerActionStates.cpp), its function extents and the exact .rodata row 0x8029D9F0-0x8029DB28; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x800DF6EC-0x800E2FE4 (src/game/PlayerActionStates.cpp), its function extents and the exact .rodata row 0x8029D9F0-0x8029DB28; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes; all functions now exact and linked (the last holdout PlayerActionCharAnimUpdateAttachments exact 2026-12-04, source-form row 0x800DF7CC).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800DF6EC",
-          "end": "0x800DF7CC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800DF9FC",
           "end": "0x800E2FE4"
         },
         {
@@ -25269,16 +25263,7 @@
           "start": "0x8029D9F0",
           "end": "0x8029DB28"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlayerActionCharAnimUpdateAttachments",
-            "evidence": "evidence.tsv source-form 0x800DF7CC-0x800DF9FC"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      }
+      ]
     },
     {
       "source": "src/game/PlayerActionAnim.cpp",

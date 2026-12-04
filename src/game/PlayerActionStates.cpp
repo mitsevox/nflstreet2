@@ -34,11 +34,11 @@ extern "C" void PlayerActionMoveBall(Ball_t *pBall, Vec3_t *pPos, int *pAngles)
 
 extern "C" void PlayerActionCharAnimUpdateAttachments(PlyrInfo_t *p, AnmsCharacter_t *pCharacter, AnmsSceneAttachment_t *pAttachments, AnmsSeqPlayer_t *pFrame, int index, unsigned int frame)
 {
-    float time = (float)frame / AnimSequencerGetTicksPerSecond(p);
+    float time = (float)frame / AnimSequencerGetTicksPerSecond();
     PlayerActionCharView_t *pView = (PlayerActionCharView_t *)pCharacter;
     AnmsGetScript(pView->mUnknown0, pView->mUnknown4);
-    QuatEulerAngles_t angles;
     Vec3_t position;
+    QuatEulerAngles_t angles;
     Ball_t *pBall;
     if (pFrame->mUnknown20 && pFrame->mUnknown20 != 0x4E4F4E45) {
         ObjModel_t *pInfo = p->mpUnknown4;
@@ -48,7 +48,10 @@ extern "C" void PlayerActionCharAnimUpdateAttachments(PlyrInfo_t *p, AnmsCharact
             pAttachments[index].mPos.mX = position.mX;
             pAttachments[index].mPos.mY = position.mY;
             pAttachments[index].mPos.mZ = position.mZ;
-            pAttachments[index].mAngles = angles;
+            QuatEulerAngles_t *pDst = &pAttachments[index].mAngles;
+            pDst->mUnknown0 = angles.mUnknown0;
+            pDst->mUnknown4 = angles.mUnknown4;
+            pDst->mUnknown8 = angles.mUnknown8;
             pAttachments[index].mFrame = frame;
         } else {
             *(int *)(pInfo->mUnknown24 + 8) = 0;
