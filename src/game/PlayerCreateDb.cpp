@@ -342,14 +342,28 @@ void PlayerUnlockClear(int db)
 
 int PlayerIsLocked(int id, unsigned int value)
 {
-    int i;
+    // FAKEMATCH: the bit of the found index is OR-ed into a zero-initialised mask (the way PlayerUnlockAll
+    // above builds its mask) where a plain value & (1 << i) test gives lwzx r0,r9,r10 for the first table
+    // load (98.00%). The zero of mask is read by the |=, so nothing here is a dead store, and the logic is
+    // unchanged. cse writes the zero register with the latest last use (mask, read after i's last use) into
+    // the first load's address; gcse then folds mask's zero into that address and into the OR (x | 0), cse2
+    // drops the OR, and the target's lwz r0,0(r9) results while li r10,0 stays for the loop
+    // (evidence.tsv source-form row 0x800827EC).
+    int mask = 0;
+    int i = 0;
     int result = 1;
 
-    for (i = 0; _PlayerCreateDb_aUnlockPlayerIds[i] != id && _PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF; i++) {
+    while (_PlayerCreateDb_aUnlockPlayerIds[i] != id && _PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF) {
+        i++;
     }
     if (_PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF) {
-        if (i > 9 || (value & (1 << i))) {
+        if (i > 9) {
             result = 0;
+        } else {
+            mask |= 1 << i;
+            if (value & mask) {
+                result = 0;
+            }
         }
     }
     return result;
