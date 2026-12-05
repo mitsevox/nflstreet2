@@ -46,6 +46,9 @@ void DbFnigSetAwayDefPlaybook(int a);
 int DbFileTblLoad(int a, int tag);
 int DbFileTblDestroy(int a, int tag);
 int SyncRandGetIntRange(int stream, int low, int high);
+
+extern const int gPlayerBodyTypePflt[];
+const int gPlayerBodyTypePflt[] = { 10, 8, 2, 4 };
 }
 
 static int _TeamDb_aPlaylistSortKeys[8] = { 0x54534C50, 0x44494E53, 0, 0, -1, -1, 3, 0 };
@@ -314,6 +317,50 @@ void TeamDbOpenByTmur(DbCursor *pObject, void *pColumns, int tag, unsigned char 
     leftRight.SetUnknown32(6, 0x4D41455450595454LL, 3, 0x10006);
     _FilterSetValue(&leftRight, value);
     DbCursorOpen(pObject, 0x4D414554, 0x44494754, pColumns, &root, tag);
+}
+
+void TeamDbDeleteTeam(int id, unsigned char bPlayers)
+{
+    if (bPlayers) {
+        TDbCompilePerformOp(0, "use 'TATS' delete from 'YALP' where 'DIGT' = \x82\n", id);
+    }
+    TDbCompilePerformOp(0, "use 'TATS' delete from 'MAET' where 'DIGT' = \x82\n", id);
+}
+
+int TeamDbGetPlayerIds(int id, int *pIds, int *pPositions, int max)
+{
+    QueryCursor cursor;
+    int player;
+    int position;
+    int count = 0;
+    int result;
+
+    cursor.mUnknown0 = 0;
+    cursor.mUnknown4 = 0;
+    cursor.mUnknown8 = -1;
+    cursor.mUnknown12 = 0;
+    if (TDbCompilePerformOp(0,
+                            "use 'TATS' declare \x8a fastcursor for select 'DIGP' into \x85 and 'DIOP' into \x85 "
+                            "from 'YALP' where 'DIGT' = \x85\n",
+                            &cursor, &player, &position, id) == 0) {
+        while (count < max) {
+            result = TDbCompilePerformOp(0, "fetch from \x8a\n", &cursor);
+            if (result != 0 && result != 0x17 && result != 0x14) {
+                break;
+            }
+            if (pIds) {
+                pIds[count] = player;
+            }
+            if (pPositions) {
+                pPositions[count] = position;
+            }
+            count++;
+        }
+    }
+    if (cursor.mUnknown0) {
+        TDbSQLDestroyCursor(&cursor);
+    }
+    return count;
 }
 
 void TeamDbSetPlayersTgti(int id)
