@@ -150,8 +150,8 @@ class CompilerChecks(unittest.TestCase):
         absolute = self.work / "absolute.o"
         result = self.compile(source_dir / "named.c", absolute)
         self.assertEqual(result.returncode, 0, result.stderr)
-        # Absolute sources keep their previous resolved spelling.
-        self.assertIn(b"/Source/Lib/named.c\0", absolute.read_bytes())
+        # An absolute source reaches CPP drive-qualified, so its __FILE__ reads Z:/... (the tool docstring).
+        self.assertIn(b"Z:" + str(source_dir / "named.c").encode() + bytes([0]), absolute.read_bytes())
         self.assertNotIn(relative.encode(), absolute.read_bytes())
 
     def test_timeout_stops_descendant_writes(self):

@@ -108,8 +108,9 @@ def drive_path(text):
     diagnostic helper whose stack buffer is one byte short when the name's length is 2 mod 4; the
     NUL lands on a saved register and the include-chain printer segfaults on any warning raised
     inside an #included file (GamePhase.cpp's `MIN' redefinition). Passing the drive-qualified
-    name skips that code; the preprocessed output is byte-identical (CPP writes the same spelling
-    into line markers and __FILE__)."""
+    name skips that code. Line markers are unchanged; __FILE__ of an absolute source, or of a header
+    found through an absolute -I path, now reads "Z:/..." instead of "/...". No ProDG unit is affected:
+    the units that expand __FILE__ compile from relative paths, which are passed through unchanged."""
     return "Z:" + text if text.startswith("/") else text
 
 
