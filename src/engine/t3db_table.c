@@ -35,7 +35,9 @@ static void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
        cprop turns into li -1 without folding the add, so loop.c hoists the -1 and the add keeps the register
        (add. r12,r11,r25) instead of subic. r12,r11,1. Measured: the same four stores written in place 91.13%
        (432 B); a helper taking the source column pointer 94.56-95.40%; this helper with a plain -1 and
-       j = i - 1 99.16%; none passed by value 97.34%; this helper with the address-taken none, exact. */
+       j = i - 1 99.16%; none passed by value 97.34%; &none kept but j = i - 1 99.16%; a separate address-taken -1 for the helper with j
+       still adding none 99.16%; exact needs all three levers together: the helper, the address-taken -1, and that
+       same local reused as j's addend. */
     int none = -1;
 
     for (i = 0; i < numFields; i++) {
