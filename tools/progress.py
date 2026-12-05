@@ -32,7 +32,7 @@ def linked_extents(unit):
     (source_build.padding_extents, owner ruling of 2026-12-03). Storage extents carry their
     `symbol` and padding extents the compiled section they precede (`before`), and neither a
     compiled section name. The zero fill that ends at the 8-byte boundary where one of its data
-    ranges starts (source_build.fill_extents, proposed for an owner ruling) is listed the same way."""
+    ranges starts (source_build.fill_extents, owner ruling of 2026-12-05) is listed the same way."""
     return unit["sections"] + list(unit.get("storage_extents", [])) + list(unit.get("padding_extents", [])) \
         + list(unit.get("fill_extents", []))
 

@@ -2517,8 +2517,8 @@ def fill_extents(sections, units, known=()):
     unit's range, a storage extent or a holdout pool (the objects padding_extents uses), ending
     less than 8 bytes before the range; the gap's target bytes are zero; it is not linker padding
     (padding_extents); and no bounded evidence.tsv `data` row overlaps it, so a recorded object is
-    never counted as fill. Proposed with the r18d2 data lane for an owner ruling (it extends the
-    2026-12-03 padding rule to the target's 8-byte section alignment)."""
+    never counted as fill. Owner ruling of 2026-12-05 (it extends the 2026-12-03 padding rule to the
+    target's 8-byte section alignment)."""
     padding = padding_extents(sections, units, known)
     objects = []
     for unit in units:
