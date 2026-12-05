@@ -7,6 +7,7 @@
 #include "engine/SysCriticalSection.h"
 #include "engine/MemAlloc.h"
 #include "engine/lzh.h"
+#include "engine/GCmp.h"
 
 typedef struct LZHStage_t
 {
@@ -1556,3 +1557,11 @@ LZHHeapNode_t _LZHHeapPop(void)
     _LZH_Heap[i] = _LZH_Heap[_LZH_HeapSize + 1];
     return top;
 }
+
+/* The LZH codec record that GCmpInit registers as compression type 5. */
+GCmpCodec_t GCmpTypeLZH = {
+    'LZH1', 3,
+    (GCmpCodecInitFunc_t)_LZHCoStart, (GCmpCodecRunFunc_t)_LZHProcess, (GCmpCodecEndFunc_t)_LZHCoStop,
+    (GCmpCodecInitFunc_t)_LZHDecStart, (GCmpCodecRunFunc_t)_LZHProcess, (GCmpCodecEndFunc_t)_LZHDecStop,
+    _LZHInit, _LZHShutdown
+};

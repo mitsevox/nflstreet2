@@ -52,7 +52,7 @@ void TMTextureClutNew(void *, void *, int, int, int);
 void TMTextureTexDelete(void *);
 void TMTextureClutDelete(void *);
 float GlowProject(float *, Vec3_t *);
-extern float _GlowRender_ScreenCenter[2];
+static float _GlowRender_ScreenCenter[2] = {0.0f, 0.0f};
 extern ParticleTrailColor_t gParticleTrail_aPointColors[];
 }
 

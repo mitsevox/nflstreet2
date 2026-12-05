@@ -94,7 +94,7 @@ void Vec2Sub(void *out, void *a, void *b);
 int SyncRandBitPoolNew(int a, int b);
 int SyncRandBitPoolDraw(int handle);
 void SyncRandBitPoolDelete(int handle);
-extern unsigned char _SndgEvent_auGroupVariant[];
+static unsigned char _SndgEvent_auGroupVariant[11] = {0};
 static const unsigned char _SndgEvent_aSfxGroups[][2] = {
     {0x44, 4}, {0x66, 2}, {0x4C, 2}, {0x48, 4}, {0x50, 4}, {0x54, 4},
     {0x58, 4}, {0x5C, 4}, {0x60, 4}, {0x64, 2}, {0x4E, 2},

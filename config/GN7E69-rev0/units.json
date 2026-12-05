@@ -549,42 +549,6 @@
     }
   },
   "externals": {
-    "_PlayerAction_iCatchDropRange": {
-      "address": "0x803EAD28",
-      "evidence": "evidence.tsv data and name rows for 0x803EAD28 (int 1000; src/game/PlayerActionStates.cpp reads it through an extern; its .sdata bytes stay original)."
-    },
-    "_PlayerAction_uCatchRatingScale": {
-      "address": "0x803EAD2C",
-      "evidence": "evidence.tsv data and name rows for 0x803EAD2C (unsigned int 10; src/game/PlayerActionStates.cpp reads it through an extern; its .sdata bytes stay original)."
-    },
-    "_PlayerAction_fCatchDropSplit": {
-      "address": "0x803EAD30",
-      "evidence": "evidence.tsv data and name rows for 0x803EAD30 (float 0.5; src/game/PlayerActionStates.cpp reads it through an extern; its .sdata bytes stay original)."
-    },
-    "_PlayerAction_uCatchSureRating": {
-      "address": "0x803EAD34",
-      "evidence": "evidence.tsv data and name rows for 0x803EAD34 (unsigned char 100; src/game/PlayerActionStates.cpp reads it through an extern; its .sdata bytes stay original)."
-    },
-    "_GlowRender_ScreenCenter": {
-      "address": "0x803EB758",
-      "evidence": "evidence.tsv data and name rows for 0x803EB758 (float[2] {0.0, 0.0}; src/game/GlowRender.cpp reads it through an extern; its .sdata bytes stay original)."
-    },
-    "_PlayerActionAnim_fPitchMaxTargetCost": {
-      "address": "0x803EAD14",
-      "evidence": "evidence.tsv data and name rows for 0x803EAD14 (the .sdata float that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
-    },
-    "_PlayerActionAnim_uMaxFailedPitches": {
-      "address": "0x803EAD18",
-      "evidence": "evidence.tsv data and name rows for 0x803EAD18 (the .sdata byte that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
-    },
-    "_PlayerActionAnim_uFailedPitchFlipChance": {
-      "address": "0x803EAD19",
-      "evidence": "evidence.tsv data and name rows for 0x803EAD19 (the .sdata byte that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
-    },
-    "_PlayerActionAnim_fAlignStepScale": {
-      "address": "0x803EAD20",
-      "evidence": "evidence.tsv data and name rows for 0x803EAD20 (the .sdata float that src/game/PlayerActionAnim.cpp reads through an extern in include/game/PlayerAction.h; its bytes stay original)."
-    },
     "_PlayerCreateDb_aGearColorColumns": {
       "address": "0x802D6850",
       "evidence": "evidence.tsv data and name rows for 0x802D6850 (the gear colour column tags that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
@@ -596,14 +560,6 @@
     "_PlayerCreateDb_aUnlockPlayerIds": {
       "address": "0x802D6AD8",
       "evidence": "evidence.tsv data and name rows for 0x802D6AD8 (the unlockable player id list that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
-    },
-    "TMRender_State": {
-      "address": "0x803E96E8",
-      "evidence": "evidence.tsv data and name rows for 0x803E96E8 (the render-state record that tmrender.c, tmrendergeom.c and llmodelobj.c reference through an extern; its .bss stays original)."
-    },
-    "GCmpTypeLZH": {
-      "address": "0x80301968",
-      "evidence": "evidence.tsv data and name rows for 0x80301968 (the LZH codec record that src/engine/GCmp.c registers through an extern; its bytes stay original)."
     },
     "FontLLUploadPalettes": {
       "address": "0x801CDE98",
@@ -724,38 +680,6 @@
     "_LLModel_fOne": {
       "address": "0x802B7170",
       "evidence": "evidence.tsv data row for 0x802B7170 (_LLModel_fOne, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_auLodBudget": {
-      "address": "0x802FB3F8",
-      "evidence": "evidence.tsv data row for 0x802FB3F8 (_LLModel_auLodBudget, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_ScreenBox": {
-      "address": "0x802FB418",
-      "evidence": "evidence.tsv data row for 0x802FB418 (_LLModel_ScreenBox, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_auLodCount": {
-      "address": "0x803A2628",
-      "evidence": "evidence.tsv data row for 0x803A2628 (_LLModel_auLodCount, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_apLodInstances": {
-      "address": "0x803A2648",
-      "evidence": "evidence.tsv data row for 0x803A2648 (_LLModel_apLodInstances, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_nLodInstances": {
-      "address": "0x803EC0F0",
-      "evidence": "evidence.tsv data row for 0x803EC0F0 (_LLModel_nLodInstances, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_pMaterialLib": {
-      "address": "0x803EC0F4",
-      "evidence": "evidence.tsv data row for 0x803EC0F4 (_LLModel_pMaterialLib, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_iOnePassShader": {
-      "address": "0x803ED020",
-      "evidence": "evidence.tsv data row for 0x803ED020 (_LLModel_iOnePassShader, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_iTwoPassShader": {
-      "address": "0x803ED024",
-      "evidence": "evidence.tsv data row for 0x803ED024 (_LLModel_iTwoPassShader, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
     },
     "_3Snd.gMaxFxBuses": {
       "address": "0x8030002C",
@@ -937,10 +861,6 @@
       "address": "0x803EA6FB",
       "evidence": "evidence.tsv data and name rows for 0x803EA6FB (_SndgEvent_bCrowdBankToggle): Selects which of the two crowd banks SndgEventCycleCrowdBanks reloads next (channel 3 when set, channel 4 otherwise). Original bytes stay linked; the source references it through an extern."
     },
-    "_SndgEvent_auGroupVariant": {
-      "address": "0x802D63D0",
-      "evidence": "evidence.tsv data and name rows for 0x802D63D0 (_SndgEvent_auGroupVariant): Per-group sound variant counters: SndgEventPlayGroup and SndgEventPlayGroupVolume advance entry [group] and wrap it at the group size from _SndgEvent_aSfxGroups, then play the group base sound plus it. Original bytes stay linked; the source references it through an extern."
-    },
     "gGamebreakerLevel1Frac": {
       "address": "0x803ED6A4",
       "evidence": "evidence.tsv data and name rows for 0x803ED6A4 (gGamebreakerLevel1Frac): Gamebreaker meter fraction of the first level: InGameScreens.cpp gives a team meter mode 1 at this fraction and sets the meter to it when a challenge grants the level, and HudSetGameBreakerMeter splits the bar at it; 0.5. Original bytes stay linked; the source references it through an extern."
@@ -964,10 +884,6 @@
     "_PlayerDbText_iFitChars": {
       "address": "0x803EB4C8",
       "evidence": "evidence.tsv data and name rows for 0x803EB4C8 (_PlayerDbText_iFitChars): Character count PlayerDbTextFitText pads a fitted text to, and whose x 6 gives its pixel width (75 characters). Original bytes stay linked; the source references it through an extern."
-    },
-    "PerDriver_JoyDriver": {
-      "address": "0x802F94D0",
-      "evidence": "evidence.tsv data and name rows for 0x802F94D0 (PerDriver_JoyDriver): NASCAR 2005 DOL-GN4E-USA symbols.tsv `PerDriver_JoyDriver` (0x802b0058, 20 bytes, next to PerDriver_LGWheelDriver), the PerDriver_t of the joystick driver; here the 20 bytes hold the five _PerJoyDriver entry points (Init, Shutdown, Poll, GetData, SendData), which agrees. Original bytes stay linked; the source references it through an extern."
     },
     "_MemCardMsg_bSaveAllWarning": {
       "address": "0x803EB720",
@@ -1137,7 +1053,7 @@
     {
       "source": "src/game/SndgEvents.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row of src/game/SndgEvents.cpp (0x8006F810-0x80071C3C) and the data row 0x80290B58-0x80290BC8 of its whole .rodata (pools and the two constant tables); the whole file linked (its last holdout SndgEventGetSurfaceSfx exact since wave g1, 2026-12-01). Its .bss _SndgEvent_DelayedPos 0x8030AA7C-0x8030AA88 and .sbss (nine pool handles 0x803EC820-0x803EC844) are linked from the compiled object (data rows).",
+      "evidence": "evidence.tsv unit row of src/game/SndgEvents.cpp (0x8006F810-0x80071C3C) and the data row 0x80290B58-0x80290BC8 of its whole .rodata (pools and the two constant tables); the whole file linked (its last holdout SndgEventGetSurfaceSfx exact since wave g1, 2026-12-01). Its .data _SndgEvent_auGroupVariant 0x802D63D0-0x802D63DC (r18v, 2026-12-05), .bss _SndgEvent_DelayedPos 0x8030AA7C-0x8030AA88 and .sbss (nine pool handles 0x803EC820-0x803EC844) are linked from the compiled object (data rows).",
       "sections": [
         {
           "section": ".text",
@@ -1150,6 +1066,12 @@
           "placement": ".data3",
           "start": "0x80290B58",
           "end": "0x80290BC8"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802D63D0",
+          "end": "0x802D63DC"
         },
         {
           "section": ".bss",
@@ -4615,7 +4537,7 @@
     {
       "source": "src/engine/llmodel.c",
       "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdout, whose range keeps the original bytes. Its other literals, strings, statics and tables are referenced through named externals (units.json externals, their evidence.tsv data rows) and keep their original bytes.",
+      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdout, whose range keeps the original bytes. Its .data (_LLModel_auLodBudget, _LLModel_ScreenBox) 0x802FB3F8-0x802FB438, .sdata 0x803EC0F0-0x803EC0F8, .bss 0x803A2628-0x803A2868 and .sbss 0x803ED020-0x803ED028 are defined in the file and linked from the compiled object (r18v, 2026-12-05; their data rows). Its other .rodata literals and strings are referenced through named externals (units.json externals, their evidence.tsv data rows) and keep their original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -4634,6 +4556,30 @@
           "placement": ".data3",
           "start": "0x802B7120",
           "end": "0x802B7128"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802FB3F8",
+          "end": "0x802FB438"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EC0F0",
+          "end": "0x803EC0F8"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803A2628",
+          "end": "0x803A2868"
+        },
+        {
+          "section": ".sbss",
+          "placement": ".sbss",
+          "start": "0x803ED020",
+          "end": "0x803ED028"
         }
       ],
       "holdouts": {
@@ -15433,6 +15379,13 @@
           "start": "0x8039B4B0",
           "end": "0x8039B52C"
         }
+      ],
+      "storage": [
+        {
+          "symbol": "TMRender_State",
+          "start": "0x803E96E8",
+          "end": "0x803E977C"
+        }
       ]
     },
     {
@@ -25118,13 +25071,19 @@
           "placement": ".data3",
           "start": "0x8029D9F0",
           "end": "0x8029DB28"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EAD28",
+          "end": "0x803EAD38"
         }
       ]
     },
     {
       "source": "src/game/PlayerActionAnim.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800DAEE4-0x800DF6EC (src/game/PlayerActionAnim.cpp), its function extents and the exact data rows 0x8029D8A8-0x8029D9F0 (.rodata) and 0x803EAD1C-0x803EAD20 (.sdata); the whole file linked (its last holdout PlayerActionAnimFindTurnEntry exact since wave h8, 2026-12-03).",
+      "evidence": "evidence.tsv unit row 0x800DAEE4-0x800DF6EC (src/game/PlayerActionAnim.cpp), its function extents and the exact data rows 0x8029D8A8-0x8029D9F0 (.rodata) and 0x803EAD14-0x803EAD24 (.sdata, its five objects; r18v, 2026-12-05); the whole file linked (its last holdout PlayerActionAnimFindTurnEntry exact since wave h8, 2026-12-03).",
       "sections": [
         {
           "section": ".text",
@@ -25141,8 +25100,8 @@
         {
           "section": ".sdata",
           "placement": ".data5",
-          "start": "0x803EAD1C",
-          "end": "0x803EAD20"
+          "start": "0x803EAD14",
+          "end": "0x803EAD24"
         }
       ],
       "link_roots": {
@@ -27791,6 +27750,12 @@
           "placement": ".data3",
           "start": "0x802ADA80",
           "end": "0x802ADB10"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EB758",
+          "end": "0x803EB760"
         }
       ]
     },
@@ -27882,6 +27847,12 @@
           "placement": ".data3",
           "start": "0x802B11C0",
           "end": "0x802B1200"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F94D0",
+          "end": "0x802F94E4"
         },
         {
           "section": ".bss",
@@ -28102,6 +28073,12 @@
           "placement": ".data3",
           "start": "0x802C2848",
           "end": "0x802C292C"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x80301968",
+          "end": "0x80301990"
         },
         {
           "section": ".bss",

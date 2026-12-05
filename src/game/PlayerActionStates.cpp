@@ -3,6 +3,11 @@
    pursuit helpers that they and the play code call. */
 #include "game/PlayerAction.h"
 
+int _PlayerAction_iCatchDropRange = 1000;
+unsigned int _PlayerAction_uCatchRatingScale = 10;
+float _PlayerAction_fCatchDropSplit = 0.5f;
+unsigned char _PlayerAction_uCatchSureRating = 100;
+
 extern "C" int PlayerActionTakeFlag1000(PlyrInfo_t *p)
 {
     int result = 0;
