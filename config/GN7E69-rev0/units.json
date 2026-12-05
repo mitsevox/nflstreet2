@@ -3725,19 +3725,13 @@
     },
     {
       "source": "src/game/InGameGroup.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x800325E8-0x80032EE8 and native data rows. Both exact code runs, the .ctors/.dtors words and all module and stage storage are placed. The generated initializer keeps its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x800325E8-0x80032EE8 and native data rows. Every function exact and linked, the static initializer included (lane r14h: module tables built from the inline module accessors); the .ctors/.dtors words and all module and stage storage are placed.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800325E8",
-          "end": "0x80032790"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80032E70",
           "end": "0x80032EE8"
         },
         {
@@ -3776,16 +3770,7 @@
           "start": "0x80289B9C",
           "end": "0x80289BA0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "__static_initialization_and_destruction_0",
-            "evidence": "evidence.tsv source-form 0x80032790-0x80032E70"
-          }
-        ],
-        "evidence": "merge notes of the pull request linking the exact InGameGroup.cpp functions"
-      }
+      ]
     },
     {
       "source": "src/game/StoreDb.cpp",
@@ -28456,26 +28441,20 @@
     },
     {
       "source": "src/game/InGameModules.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x8003450C-0x80038194 (src/game/InGameModules.cpp), its game_cpp compiler rows, the name rows of its 367 functions and the exact data rows of its .rodata, .sdata, .ctors and .dtors words; linked with holdouts (owner ruling of 2026-11-20): every function but the static initializer exact and linked with the whole .sdata, .bss, .sbss, .ctors and .dtors and the .rodata up to the static initializer's constant pool. The holdout __static_initialization_and_destruction_0 keeps the original bytes of its code and of its pool words 0x8028CEE0-0x8028CF24 (holdout pool, config README Holdouts).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional unit row 0x8003450C-0x80038194 (src/game/InGameModules.cpp), its game_cpp compiler rows, the name rows of its 367 functions and the exact data rows of its .rodata, .sdata, .ctors and .dtors words; every function exact and linked, the static initializer included (lane r14h: module tables built from the inline module accessors, ModuleDependency a plain struct).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8003450C",
-          "end": "0x800360F8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800375FC",
           "end": "0x80038194"
         },
         {
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x8028B3F0",
-          "end": "0x8028CEE0"
+          "end": "0x8028CF28"
         },
         {
           "section": ".sdata",
@@ -28507,21 +28486,7 @@
           "start": "0x80289BB4",
           "end": "0x80289BB8"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "__static_initialization_and_destruction_0",
-            "evidence": "evidence.tsv source-form 0x800360F8-0x800375FC",
-            "pool": {
-              "section": ".rodata",
-              "start": "0x8028CEE0",
-              "end": "0x8028CF24"
-            }
-          }
-        ],
-        "evidence": "r1b merge notes (wave r1 lane r1b, PR #1494): src/game/InGameModules.cpp holds out its static initializer and that function's .rodata constant pool."
-      }
+      ]
     },
     {
       "source": "src/game/StoryTeamList.cpp",
