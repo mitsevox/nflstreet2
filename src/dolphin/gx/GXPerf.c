@@ -180,7 +180,7 @@ void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1) {
     __GXData->bpSentNot = 0;
 }
 
-#if defined(DECOMP_COMPARE)
+#pragma scheduling off
 void GXReadGPMetric(u32* cnt0, u32* cnt1) {
     u32 cpCtr0, cpCtr1, cpCtr2, cpCtr3;
 
@@ -284,6 +284,7 @@ void GXReadGPMetric(u32* cnt0, u32* cnt1) {
         break;
     }
 }
+#pragma scheduling reset
 
 void GXClearGPMetric(void) {
     u32 reg;
@@ -291,7 +292,6 @@ void GXClearGPMetric(void) {
     reg = 4;
     GX_SET_CP_REG(2, reg);
 }
-#endif
 
 u32 GXReadGP0Metric(void) {
     u32 cnt0, cnt1;

@@ -2300,7 +2300,7 @@
       "name": "src/dolphin/gx/GXPerf.c",
       "source": "src/dolphin/gx/GXPerf.c",
       "library": "GX",
-      "evidence": "evidence.tsv full pinned SDK source, target function and complete pool evidence; original archive edges provisional. The file is linked only up to its documented holdout GXReadGPMetric (units.json: GXSetGPMetric 0x8025295C-0x802531A4 and its tables 0x802FEEA0-0x802FEF8C); tools/progress.py (partial_sdk_units) credits those linked ranges and shows the rest of these extents, GXReadGPMetric, GXClearGPMetric and GXReadGPMetric's table, as the file's candidate range, so the file stays partly linked.",
+      "evidence": "evidence.tsv full pinned SDK source, target function and complete pool evidence; original archive edges provisional. The file is linked whole since 2026-12-05 (units.json: .text 0x8025295C-0x8025335C and .data 0x802FEEA0-0x802FEFE8), with GXReadGPMetric between the original SDK source's #pragma scheduling off/reset pair (evidence.tsv source-form 0x802531A4-0x8025334C).",
       "sections": [
         {
           "section": ".text",
