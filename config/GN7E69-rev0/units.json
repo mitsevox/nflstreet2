@@ -26979,31 +26979,16 @@
     },
     {
       "source": "src/engine/reswrite.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv whole provisional reswrite.c unit and HOLDOUT source-form row; fourteen exact functions link in two runs, the directory writer keeps original code. The unit emits no owned data.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv whole provisional reswrite.c unit and HOLDOUT source-form row; fourteen exact functions link in two runs, the directory writer keeps original code. The unit emits no owned data; all functions now exact and linked (the last holdout _ProcPatchDirBlock exact 2026-12-04, source-form row 0x801F1F30).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801F17E0",
-          "end": "0x801F1F30"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F201C",
           "end": "0x801F2310"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_ProcPatchDirBlock",
-            "evidence": "evidence.tsv source-form 0x801F1F30-0x801F201C"
-          }
-        ],
-        "evidence": "Complete 236-byte directory writer is measured partial after natural branch/assert forms and ProDG RTL investigation; remaining fourteen bodies exact."
-      }
+      ]
     },
     {
       "source": "src/engine/Speech.cpp",
@@ -28153,25 +28138,13 @@
     },
     {
       "source": "src/engine/lzh.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/lzh.c (0x802821E8-0x802856D8); linked with holdouts (owner ruling of 2026-11-20): 34 of 37 functions exact, the 3 holdouts keep the original bytes. Its data sections are linked from the compiled object (da2 wave, lane da2b): .rodata 0x802C2848-0x802C292C (the four code sets and the length/position tables), .bss 0x803B53FC-0x803BA580 (its last object _LZH_UnusedTail 0x803B7ED4-0x803BA580 placed under #1528 ruling 5), .sdata 0x803EC584-0x803EC588 and .sbss 0x803ED420-0x803ED4B8 (their data rows; NASCAR 2005 names and sizes).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/lzh.c (0x802821E8-0x802856D8); linked with holdouts (owner ruling of 2026-11-20): 34 of 37 functions exact, the 3 holdouts keep the original bytes. Its data sections are linked from the compiled object (da2 wave, lane da2b): .rodata 0x802C2848-0x802C292C (the four code sets and the length/position tables), .bss 0x803B53FC-0x803BA580 (its last object _LZH_UnusedTail 0x803B7ED4-0x803BA580 placed under #1528 ruling 5), .sdata 0x803EC584-0x803EC588 and .sbss 0x803ED420-0x803ED4B8 (their data rows; NASCAR 2005 names and sizes); all functions now exact and linked (the last holdout _LZHMemDecodeInput exact 2026-12-04, source-form row 0x8028410C).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x802821E8",
-          "end": "0x80283660"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80283E48",
-          "end": "0x8028410C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80284700",
           "end": "0x802856D8"
         },
         {
@@ -28198,20 +28171,7 @@
           "start": "0x803ED420",
           "end": "0x803ED4B8"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_LZHDecodeInputFull",
-            "evidence": "evidence.tsv source-form 0x80283660-0x80283E48"
-          },
-          {
-            "function": "_LZHMemDecodeInput",
-            "evidence": "evidence.tsv source-form 0x8028410C-0x80284700"
-          }
-        ],
-        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/lzh.c holds out _LZHCoStart, _LZHDecStart, _LZHEncodeInput, _LZHEncodeCodeBufferStart, _LZHDecodeInputFull, _LZHMemDecodeInput, _LZHHuffDecodeBuildTree, _LZHHuffDecodeBuildTableR, _LZHHeapPop (lane 8 merge notes, 2026-11-27: _LZHMemProcess, _LZHEncodeCodeBuffer, _LZHDecodeNewBlock, _LZHDecodeInput, _LZHReadBits and _LZHMemDecodeNewBlock made exact; lane 8 follow-up: _LZHProcess; round 6 lane 5 merge notes, 2026-11-27: _LZHHeapPop, _LZHCoStart, _LZHDecStart and _LZHEncodeCodeBufferStart made exact; wave g1 lane g1e, 2026-12-01: _LZHHuffDecodeBuildTableR made exact; wave g1 lane g1i, 2026-12-01: _LZHHuffDecodeBuildTree made exact)."
-      }
+      ]
     },
     {
       "source": "src/engine/spchpick.c",
