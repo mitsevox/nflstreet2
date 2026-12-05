@@ -870,7 +870,7 @@ void Vec2Rotate(void *pOut, void *pIn, int angle);
 }
 
 extern "C" {
-int AssignGetPursuitHeading(Motion_t *pA, Motion_t *pB, float *pVelocity, float speedA, float speedB,
+int AssignGetPursuitHeading(Motion_t *pA, float speedA, Motion_t *pB, float *pVelocity, float speedB,
                 int angle, float distance);
 }
 

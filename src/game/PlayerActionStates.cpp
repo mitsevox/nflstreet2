@@ -641,7 +641,7 @@ extern "C" int PlayerActionGetInterceptHeading(PlyrInfo_t *p, PlyrInfo_t *pOther
 {
     int result = 0;
     if (p && pOther) {
-        result = AssignGetPursuitHeading(&p->mMotion, &pOther->mMotion, &pOther->mMotion.mUnknown40, 0.2f,
+        result = AssignGetPursuitHeading(&p->mMotion, 0.2f, &pOther->mMotion, &pOther->mMotion.mUnknown40,
                              pOther->mMotion.mUnknown28, pOther->mMotion.mUnknown32,
                              Vec2Distance(&pOther->mMotion, &p->mMotion));
     }

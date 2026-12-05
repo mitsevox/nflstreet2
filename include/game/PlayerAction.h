@@ -236,7 +236,7 @@ int PlyrTackleContest(PlyrInfo_t *p, int *pValue);
 void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 void PlyrStateQueueReplaceHead(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 unsigned int AssignEngageSysGetFrames(void);
-int AssignGetPursuitHeading(Motion_t *pA, Motion_t *pB, float *pC, float e, float f, int d, float g);
+int AssignGetPursuitHeading(Motion_t *pA, float e, Motion_t *pB, float *pC, float f, int d, float g);
 int MiniGameGetType(void);
 PlayBookFormation_t *PlayBookGetFormation(int team);
 void PossReleaseBall(PlyrInfo_t *p);
