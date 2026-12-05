@@ -12932,12 +12932,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8008E978",
-          "end": "0x80094C4C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80094D94",
           "end": "0x8009817C"
         },
         {
@@ -12998,10 +12992,6 @@
       "holdouts": {
         "functions": [
           {
-            "function": "AnimSeqQueueEntryStart",
-            "evidence": "evidence.tsv source-form 0x80094C4C-0x80094D94"
-          },
-          {
             "function": "CatchAnimSearch",
             "evidence": "evidence.tsv source-form 0x8009817C-0x80098EAC"
           },
@@ -13014,7 +13004,7 @@
             "evidence": "evidence.tsv source-form 0x800B4A88-0x800B4D7C"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the functions whose compiled bytes differ from the target (5 since 2026-12-05, listed in holdouts.functions) keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the functions whose compiled bytes differ from the target (3 since 2026-12-05: CatchAnimSearch, CatchAnimSearchReach, PlyrAnimInstallGameHandlers; listed in holdouts.functions) keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
