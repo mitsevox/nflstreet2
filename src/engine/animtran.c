@@ -49,6 +49,9 @@ void _AnimTranSetTransOutWgt(AnimStInfo_t *p, unsigned short key, int frames)
 void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, unsigned short key,
                  unsigned short previous, int state, void *pOwner)
 {
+    // FAKEMATCH: the table is read through the alias pTable except the per-slot state test, which reads
+    // AnimTran_TransListArray directly (the alias there reserves r11 in the prologue); one function-scope frames is
+    // shared by the case 1 frame count and the case 3 duration, which keeps the duration in f31 as in the target.
     AnimStateTransList_t *pTable = &AnimTran_TransListArray;
     int fallback = 1;
     int i;

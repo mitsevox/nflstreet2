@@ -13276,7 +13276,7 @@
             "evidence": "evidence.tsv source-form 0x800B4A88-0x800B4D7C"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the functions whose compiled bytes differ from the target (7 since 2026-12-04, listed in holdouts.functions) keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the functions whose compiled bytes differ from the target (5 since 2026-12-05, listed in holdouts.functions) keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
@@ -14128,7 +14128,7 @@
             "evidence": "evidence.tsv source-form 0x8011569C-0x801163B4"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/Assign.cpp: the 22 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/Assign.cpp: the one function whose compiled bytes differ from the target (AssignZoneComputeSpot, since 2026-12-05) keeps the original bytes; it names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
@@ -14940,7 +14940,7 @@
     {
       "source": "src/engine/madidct.cpp",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801DB21C-0x801DB7D4 (src/engine/madidct.cpp), its compiler row and the two HOLDOUT source-form rows. idctcompute links exact; IdctColumn and IdctRow keep the original code. It owns and links its .bss block work 0x8039AC10-0x8039AD10 (evidence.tsv data row); all functions now exact and linked (the last holdout IdctRow exact 2026-12-05, source-form row 0x801DB490).",
+      "evidence": "evidence.tsv unit row 0x801DB21C-0x801DB7D4 (src/engine/madidct.cpp), its compiler row and the exact-form source-form rows of IdctColumn and IdctRow. Every function is exact and linked. It owns and links its .bss block work 0x8039AC10-0x8039AD10 (evidence.tsv data row). Linked whole since 2026-12-05 (IdctColumn and IdctRow exact, r16 lane r16g, source-form rows 0x801DB21C and 0x801DB490).",
       "sections": [
         {
           "section": ".text",
@@ -14978,7 +14978,7 @@
     {
       "source": "src/engine/yuvconv.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x801DB900-0x801DC9C8 (src/engine/yuvconv.c), its function and name rows, the engine_c compiler row and the exact luty/lutcb/lutcr data rows; linked with holdouts (owner ruling of 2026-11-20): YUV_convert_RGBA, YUV_convert and YUV_convert_noscale exact and linked with the file's whole .data 0x802F7CA0-0x802F94A0; the holdouts yuvtoRGB32_C, yuvtoA32_C and yuvtoRGBA32_C keep the original bytes; all functions now exact and linked (the last holdout yuvtoA32_C exact 2026-12-04, source-form row 0x801DC42C).",
+      "evidence": "evidence.tsv provisional unit row 0x801DB900-0x801DC9C8 (src/engine/yuvconv.c), its function and name rows, the engine_c compiler row and the exact luty/lutcb/lutcr data rows; every function exact and linked with the file's whole .data 0x802F7CA0-0x802F94A0 (the last holdouts yuvtoRGB32_C, yuvtoA32_C and yuvtoRGBA32_C exact 2026-12-04, r15 lane r15e, their exact-form source-form rows).",
       "sections": [
         {
           "section": ".text",
@@ -25454,7 +25454,7 @@
     {
       "source": "src/game/TeamDb.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800834CC-0x800850E8 (src/game/TeamDb.cpp), its exact function extents and its .rodata/.data/.sdata/.sbss data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout TeamDbOpenByTmur keeping its original bytes (three before round 5 lane 1, 2026-11-27); all functions now exact and linked (the last holdout TeamDbOpenByTmur exact 2026-12-05, source-form row 0x80083C98).",
+      "evidence": "evidence.tsv unit row 0x800834CC-0x800850E8 (src/game/TeamDb.cpp), its exact function extents and its .rodata/.data/.sdata/.sbss data rows; every function exact and linked (the last holdout TeamDbOpenByTmur exact 2026-12-05, r16 lane r16b, source-form rows 0x80083C98).",
       "sections": [
         {
           "section": ".text",
@@ -26932,7 +26932,7 @@
     {
       "source": "src/engine/reswrite.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv whole provisional reswrite.c unit and HOLDOUT source-form row; fourteen exact functions link in two runs, the directory writer keeps original code. The unit emits no owned data; all functions now exact and linked (the last holdout _ProcPatchDirBlock exact 2026-12-04, source-form row 0x801F1F30).",
+      "evidence": "evidence.tsv whole provisional reswrite.c unit and the _ProcPatchDirBlock source-form rows; all fifteen functions exact and linked (the directory writer _ProcPatchDirBlock last, 2026-12-04, r15 lane r15l, source-form rows 0x801F1F30). The unit emits no owned data.",
       "sections": [
         {
           "section": ".text",
@@ -27789,7 +27789,7 @@
     {
       "source": "src/game/GlowRender.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row of src/game/GlowRender.cpp (0x8019723C-0x801981D8) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 7 of 8 functions exact, the holdout GlowRender keeps the original bytes; all functions now exact and linked (the last holdout GlowRender exact 2026-12-04, source-form row 0x80197680).",
+      "evidence": "evidence.tsv unit row of src/game/GlowRender.cpp (0x8019723C-0x801981D8) and the data rows of its whole data sections; all 8 functions exact and linked (the last holdout GlowRender exact 2026-12-04, r14 lane r14e, source-form rows 0x80197680).",
       "sections": [
         {
           "section": ".text",
@@ -28100,7 +28100,7 @@
     {
       "source": "src/engine/lzh.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row of src/engine/lzh.c (0x802821E8-0x802856D8); linked with holdouts (owner ruling of 2026-11-20): 34 of 37 functions exact, the 3 holdouts keep the original bytes. Its data sections are linked from the compiled object (da2 wave, lane da2b): .rodata 0x802C2848-0x802C292C (the four code sets and the length/position tables), .bss 0x803B53FC-0x803BA580 (its last object _LZH_UnusedTail 0x803B7ED4-0x803BA580 placed under #1528 ruling 5), .sdata 0x803EC584-0x803EC588 and .sbss 0x803ED420-0x803ED4B8 (their data rows; NASCAR 2005 names and sizes); all functions now exact and linked (the last holdout _LZHMemDecodeInput exact 2026-12-04, source-form row 0x8028410C).",
+      "evidence": "evidence.tsv unit row of src/engine/lzh.c (0x802821E8-0x802856D8); all 37 functions exact and linked (the last holdouts _LZHEncodeInput, _LZHDecodeInputFull and _LZHMemDecodeInput exact 2026-12-04, r14 lane r14a and r15 lane r15a, their exact-form source-form rows). Its data sections are linked from the compiled object (da2 wave, lane da2b): .rodata 0x802C2848-0x802C292C (the four code sets and the length/position tables), .bss 0x803B53FC-0x803BA580 (its last object _LZH_UnusedTail 0x803B7ED4-0x803BA580 placed under #1528 ruling 5), .sdata 0x803EC584-0x803EC588 and .sbss 0x803ED420-0x803ED4B8 (their data rows; NASCAR 2005 names and sizes).",
       "sections": [
         {
           "section": ".text",
@@ -28137,7 +28137,7 @@
     {
       "source": "src/engine/spchpick.c",
       "profile": "speech_cxx",
-      "evidence": "evidence.tsv provisional spchpick.c unit 0x801AF75C-0x801B1A3C; all67 functions and all32 initialized/1280 BSS bytes reconstructed. One documented holdout (iSPCH_MakeSampleRequests) retains original code (iSPCH_ChooseSamples is exact since wave m1 lane m1d, 2026-11-28); all other code links through the existing owner-approved named profile; all functions now exact and linked (the last holdout iSPCH_MakeSampleRequests exact 2026-12-05, source-form row 0x801B0EA4).",
+      "evidence": "evidence.tsv provisional spchpick.c unit 0x801AF75C-0x801B1A3C; all 67 functions and all 32 initialized/1280 BSS bytes reconstructed; every function exact and linked through the existing owner-approved named profile (the last holdout iSPCH_MakeSampleRequests exact 2026-12-05, r16 lane r16m, source-form rows 0x801B0EA4).",
       "sections": [
         {
           "section": ".text",

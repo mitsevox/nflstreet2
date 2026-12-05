@@ -191,7 +191,7 @@ static inline void _FilterSetNodes(DbFilter *pFilter, int kind, DbFilter *pLeft,
     pFilter->mUnknown16.mValue.mNode = pRight;
 }
 
-/* Sets the integer value of a filter's right operand; the value is taken by reference like SetFilter's key. */
+/* Sets the integer value of a filter's right operand. */
 static inline void _FilterSetValue(DbFilter *pFilter, const int &value)
 {
     pFilter->mUnknown16.mValue.mInt = value;
@@ -296,8 +296,10 @@ void TeamDbOpenByTmur(DbCursor *pObject, void *pColumns, int tag, unsigned char 
 
     root.Set(11, &left, &right);
     left.Set(11, &leftLeft, &leftRight);
-    // FAKEMATCH: one shared local carries the three node values; the 0/1 is chosen by if/else and stored once after the
-    // join through _FilterSetValue (const int & parameter)
+    // FAKEMATCH: one form with three levers: the values are stored through the const int & setter _FilterSetValue;
+    // one shared local value carries the three node values (17, the 0/1, 2), with value = 17 and value = 2 assigned
+    // before their nodes' SetUnknown32 calls; the 0/1 is an if/else stored once after the join (the Xbox build stores
+    // flag == 0 directly).
     value = 17;
     right.SetUnknown32(6, 0x4D41455450595454LL, 3, 0x10006);
     _FilterSetValue(&right, value);

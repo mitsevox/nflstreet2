@@ -17210,6 +17210,8 @@ extern "C" int PlyrStateSetFlagEnter(PlyrInfo_t *p)
 extern "C" void CarrierSpinStartAnim(PlyrInfo_t *p)
 {
     unsigned char side;
+    // FAKEMATCH: the animation kind 4 is a local set at entry instead of the literal; with no li in the use block
+    // at sched1, the store/copy scheduling tie breaks as in the target.
     unsigned char kind = 4;
 
     GamebreakerOnEvent(1, p->mIdBytes[2], p);

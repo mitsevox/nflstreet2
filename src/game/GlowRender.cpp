@@ -164,6 +164,8 @@ void GlowRender(Glow_t *p)
         float alpha = p->mUnknown0->mUnknown14 * (angle * 0.95f + 0.050000011920928955f) * visibility * p->mUnknown14;
         alpha = alpha < 0.0f ? 0.0f : (alpha > 1.0f ? 1.0f : alpha);
         int previous = -1;
+        // FAKEMATCH: the ghost byte offset is a hand-stepped cursor recomputed in the for-step instead of
+        // &p->mUnknown3C[i]; loop strength reduction then reduces only the for-step copy, as in the target.
         unsigned int ghostOffset = offsetof(Glow_t, mUnknown3C);
         for (unsigned int i = 0; i <= p->mUnknown36; ++i, ghostOffset = i * sizeof(GlowGhost_t) + offsetof(Glow_t, mUnknown3C)) {
             GlowElement_t *record;
@@ -174,7 +176,7 @@ void GlowRender(Glow_t *p)
                 GlowGhost_t *ghost = reinterpret_cast<GlowGhost_t *>((char *)p + ghostOffset);
                 // FAKEMATCH: the record is read through the integer sum offset + p instead of ghost->mUnknown0; it only sets
                 // the operand order of the indexed load.
-                record = *reinterpret_cast<GlowElement_t **>(ghostOffset + (unsigned int)p);
+                record = *reinterpret_cast<GlowElement_t **>(ghostOffset + (unsigned long)p);
                 Vec2Lerp(center, screen, _GlowRender_ScreenCenter, ghost->mUnknown4);
             }
             GlowTexImage_t *image = &GlowGetTexture(record->mUnknown0)->mUnknown10;

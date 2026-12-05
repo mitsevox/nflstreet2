@@ -15,6 +15,9 @@ static int work[64];
 
 void IdctColumn(int *pIn, int *pOut)
 {
+    // FAKEMATCH: the load, statement and store order came from a search (hill climb with the permuter oracle), and
+    // the variable reuse is grouped by the target's registers: values the target keeps in one register share one
+    // local (d53, d17, s17, zs).
     int x0, x1, x2, x3, x4, x5, x6, x7;
     int s26, d53, s53, s17, z26, d17, zs, m53, ms, zz, a0, m26, mz, a2, a4;
 
@@ -74,6 +77,9 @@ void IdctColumn(int *pIn, int *pOut)
 
 void IdctRow(int *pIn, int *pOut)
 {
+    // FAKEMATCH: the load, statement and store order came from a search (hill climb with the permuter oracle), and
+    // the variable reuse is grouped by the target's registers: values the target keeps in one register share one
+    // local (x5, d53, d17, s17, zs, s26).
     int x0, x1, x2, x3, x4, x5, x6, x7;
     int d53, s17, d17, zz, zs, mz, m53, ms, z26, a0, s26, m26, a4;
 

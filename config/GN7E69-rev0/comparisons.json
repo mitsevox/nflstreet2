@@ -3472,8 +3472,6 @@
       ]
     },
     
-    
-    
     {
       "source": "src/game/PlayArtRender.cpp",
       "profile": "game_cpp",
@@ -13800,7 +13798,6 @@
         }
       ]
     },
-    
     {
       "source": "src/engine/animtran.c",
       "profile": "engine_c_fastmath",
@@ -13847,7 +13844,6 @@
         }
       ]
     },
-    
     {
       "source": "src/engine/lzm.c",
       "profile": "engine_c",
@@ -14023,8 +14019,6 @@
         }
       ]
     },
-    
-    
     
     
     
@@ -14241,7 +14235,6 @@
         }
       ]
     },
-    
     
     
     {

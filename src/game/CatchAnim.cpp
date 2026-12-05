@@ -1469,7 +1469,7 @@ extern "C" void CatchAnimUnpackHandle(unsigned char high, unsigned char low, voi
     value = (high << 8) | low;
     *(unsigned char *)pKind = 0;
     *pHandle = 0;
-    *(unsigned char *)pKind = (value >> 14) & 3;
+    *(unsigned char *)pKind = value >> 14;
     *pHandle = value & 0x7FF;
     if (value & 0x2000) {
         *pHandle |= 0x80000000;

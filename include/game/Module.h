@@ -61,8 +61,7 @@ struct ModuleDependency {
     void *mpTarget;
 };
 
-/* Declares a module object and its inline accessor. The module tables name their modules
-   through the accessors, so the static initializers fill the tables in at run time. */
+/* Declares a module object and its inline accessor, which the module tables use to name it. */
 #define MODULE_OBJECT(Name) \
     extern Name g##Name; \
     inline Name *Get##Name() { return &g##Name; }
