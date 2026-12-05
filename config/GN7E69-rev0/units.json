@@ -12936,12 +12936,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800994E0",
-          "end": "0x800B4A88"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B4D7C",
           "end": "0x800CF84C"
         },
         {
@@ -12996,13 +12990,9 @@
           {
             "function": "CatchAnimSearchReach",
             "evidence": "evidence.tsv source-form 0x80098EAC-0x800994E0"
-          },
-          {
-            "function": "PlyrAnimInstallGameHandlers",
-            "evidence": "evidence.tsv source-form 0x800B4A88-0x800B4D7C"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the functions whose compiled bytes differ from the target (3 since 2026-12-05: CatchAnimSearch, CatchAnimSearchReach, PlyrAnimInstallGameHandlers; listed in holdouts.functions) keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the functions whose compiled bytes differ from the target (2 since 2026-12-05: CatchAnimSearch and CatchAnimSearchReach, listed in holdouts.functions; PlyrAnimInstallGameHandlers exact since wave r18, lane r18gc8, its source-form row 0x800B4A88-0x800B4D7C) keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
