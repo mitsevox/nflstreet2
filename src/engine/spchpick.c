@@ -1,6 +1,7 @@
 /* Commentary selection: choose sentences and recorded samples for speech events
    using event parameters, selection weights and recent playback history. */
 
+#include <stddef.h>
 #include "engine/spchlib.h"
 
 extern "C" {
@@ -776,17 +777,17 @@ int iSPCH_MakeSampleRequests(VoxEvent_t *event, unsigned char *sentence, SpchEve
         int i;
         SpchChosenSample_t *pick;
         // FAKEMATCH: k and t are hand-stepped scratch: k is i * 12 and then the bank index << 3, t the bank
-        // table address (as a long) in the resolve loop and the sample start in the request loop; the target
+        // table address (as a size_t) in the resolve loop and the sample start in the request loop; the target
         // keeps these value pairs in r9 and r11. Natural indexing 98.31%.
         int k;
-        long t;
+        size_t t;
         for (i = 0; i < count; i++) {
             k = i * sizeof(SpchChosenSample_t);
             pick = (SpchChosenSample_t *)((char *)gEventChoice[channel].mEntries + k);
             int handle = pick->mHandle;
             k = pick->mBankIndex;
             k <<= 3;
-            t = (long)gVoxBanks;
+            t = (size_t)gVoxBanks;
             if (((VoxBankSlot_t *)(k + t))->mUnknown0 != handle) {
                 int index = iSPCH_FindBankIndexFromHandle(handle);
                 pick->mBankIndex = index;

@@ -176,7 +176,7 @@ void GlowRender(Glow_t *p)
                 GlowGhost_t *ghost = reinterpret_cast<GlowGhost_t *>((char *)p + ghostOffset);
                 // FAKEMATCH: the record is read through the integer sum offset + p instead of ghost->mUnknown0; it only sets
                 // the operand order of the indexed load.
-                record = *reinterpret_cast<GlowElement_t **>(ghostOffset + (unsigned long)p);
+                record = *reinterpret_cast<GlowElement_t **>(ghostOffset + (size_t)p);
                 Vec2Lerp(center, screen, _GlowRender_ScreenCenter, ghost->mUnknown4);
             }
             GlowTexImage_t *image = &GlowGetTexture(record->mUnknown0)->mUnknown10;
