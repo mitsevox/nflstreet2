@@ -411,17 +411,16 @@ void PlaModelLoadHair(int index, int load)
     ModelLod_t *pLods;
     unsigned int count;
     unsigned int k;
-    unsigned int id0;
-    unsigned int id1;
+    unsigned int ids[2];
 
     pLods = _PlaModel_apHairLods[index];
-    id0 = pLods[0].mId;
-    id1 = pLods[1].mId;
+    ids[0] = pLods[0].mId;
+    ids[1] = pLods[1].mId;
     switch (_PlaModel_iLodMode) {
     case 0:
         pLods[1].mId = NO_MODEL;
         count = 1;
-        id1 = NO_MODEL;
+        ids[1] = NO_MODEL;
         break;
     case 1:
         count = 2;
@@ -435,25 +434,25 @@ void PlaModelLoadHair(int index, int load)
         if (_PlaModel_bSyncLoads) {
             GlibSyncFrame();
         }
-        ResCopyToBuffer(HairArchive(id0), HairId(_PlaModel_apHairLods[index][0].mId), _PlaModel_apHairData[index][0]);
-        ResCopyToBuffer(HairArchive(id1), HairId(_PlaModel_apHairLods[index][1].mId), _PlaModel_apHairData[index][1]);
-        ModelLodLoad(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(id0),
+        ResCopyToBuffer(HairArchive(ids[0]), HairId(_PlaModel_apHairLods[index][0].mId), _PlaModel_apHairData[index][0]);
+        ResCopyToBuffer(HairArchive(ids[1]), HairId(_PlaModel_apHairLods[index][1].mId), _PlaModel_apHairData[index][1]);
+        ModelLodLoad(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(ids[0]),
                     _PlaModel_pHairSkeleton, _PlaModel_apHairData[index], 0);
         if (_PlaModel_bSyncLoads) {
             ResSync(0);
         }
     } else {
-        ModelLodLoad(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(id0),
+        ModelLodLoad(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(ids[0]),
                     _PlaModel_pHairSkeleton, _PlaModel_apHairData[index], 0);
     }
 
-    _PlaModel_apHairLods[index][0].mId = id0 > ROSTER_ID_BASE ? id0 - ROSTER_ID_BASE : id0;
-    _PlaModel_apHairLods[index][1].mId = id1 > ROSTER_ID_BASE ? id1 - ROSTER_ID_BASE : id1;
+    _PlaModel_apHairLods[index][0].mId = ids[0] > ROSTER_ID_BASE ? ids[0] - ROSTER_ID_BASE : ids[0];
+    _PlaModel_apHairLods[index][1].mId = ids[1] > ROSTER_ID_BASE ? ids[1] - ROSTER_ID_BASE : ids[1];
     for (k = 0; k < count; k++) {
         PlyrModelLodBindSkeleton(&_PlaModel_apHairLods[index][k], _PlaModel_pHairSkeleton);
     }
-    _PlaModel_apHairLods[index][0].mId = id0;
-    _PlaModel_apHairLods[index][1].mId = id1;
+    _PlaModel_apHairLods[index][0].mId = ids[0];
+    _PlaModel_apHairLods[index][1].mId = ids[1];
 }
 
 void PlaModelLoadHat(int index, int load)

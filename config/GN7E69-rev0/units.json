@@ -1082,18 +1082,12 @@
     {
       "source": "src/game/PlaModel.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8015D3EC-0x8015FFA8 (src/game/PlaModel.cpp), its function rows and the data rows 0x802A3F10-0x802A4010, 0x802DF180-0x802E32B0, 0x803EB330-0x803EB364; linked with holdouts (owner ruling of 2026-11-20), the two holdouts keeping their original bytes; every data section linked whole.",
+      "evidence": "evidence.tsv unit row 0x8015D3EC-0x8015FFA8 (src/game/PlaModel.cpp), its function rows and the data rows 0x802A3F10-0x802A4010, 0x802DF180-0x802E32B0, 0x803EB330-0x803EB364; linked with holdouts (owner ruling of 2026-11-20), the holdout PlaModelQueuePart keeping its original bytes (PlaModelLoadHair exact since wave r18, lane r18m2); every data section linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8015D3EC",
-          "end": "0x8015DA80"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8015DD3C",
           "end": "0x8015E0B8"
         },
         {
@@ -1135,10 +1129,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "PlaModelLoadHair",
-            "evidence": "evidence.tsv source-form 0x8015DA80-0x8015DD3C"
-          },
           {
             "function": "PlaModelQueuePart",
             "evidence": "evidence.tsv source-form 0x8015E0B8-0x8015E1F0"
