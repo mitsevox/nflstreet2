@@ -30,8 +30,16 @@ def verify(root, site, decomp, source_units, comparison_site=None, *, authentica
         for key in ("sections", "files", "measures", "functions", "comparison"):
             if site.get(key) != comparison_site.get(key):
                 raise ValueError("Public map differs from validated source comparisons")
-    sdk_units = sdk_map.load(root)
-    candidates = game_map.load(root, site['sections'], sdk_units + source_units)
+    import progress
+    # A partly linked SDK unit's unlinked extents are its candidate range (progress.partial_sdk_units).
+    owned = progress.partial_sdk_units(sdk_map.load(root), source_units, root)
+    sdk_units = [unit for unit in owned if not unit.get("candidate")]
+    candidates = game_map.load(root, site['sections'], owned + source_units)
+    for unit in owned:
+        if unit.get("candidate"):
+            candidates.append(dict(unit, sections=[dict(extent, kind=next(
+                s["kind"] for s in site["sections"] if int(s["address"], 16) <= int(extent["start"], 16)
+                < int(extent["end"], 16) <= int(s["address"], 16) + s["size"])) for extent in unit["sections"]]))
     expected = {u['name']: sum(int(e['end'], 16) - int(e['start'], 16)
                               for e in u['sections']) for u in candidates}
     expected_extents = {(u["name"], kind): sorted((e["start"], e["end"])

@@ -288,6 +288,49 @@ def source_map(sections, source_report, functions):
         section["children"] = children + remainder(section, children)
 
 
+def partial_sdk_units(ownership, units, root=ROOT):
+    """Split a partly linked SDK unit's sdk.json extents at its linked ranges.
+
+    sdk.json keeps an SDK file's whole extents (AGENTS.md:32: a unit is complete only when all of
+    it is linked). When the file is linked only up to a documented holdout (it has comparisons.json
+    entries, such as src/dolphin/gx/GXPerf.c), its linked ranges stay its own, as a ProDG holdouts
+    unit's do, and the rest of its extents is shown as the file's candidate range
+    ("Candidate / <source>"), which counts no linked or complete bytes. Other SDK units are unchanged."""
+    path = Path(root) / "config/GN7E69-rev0/comparisons.json"
+    registered = {entry["source"] for entry in json.loads(path.read_text())["units"]} if path.exists() else set()
+    linked = {}
+    for unit in units:
+        for extent in unit["sections"]:
+            linked.setdefault(unit["source"], []).append((int(extent["start"], 16), int(extent["end"], 16)))
+    result = []
+    for unit in ownership:
+        spans = sorted(linked.get(unit.get("source")) or [])
+        if not spans or unit.get("source") not in registered:
+            result.append(unit)
+            continue
+        kept, rest = [], []
+        for extent in unit["sections"]:
+            start, end = int(extent["start"], 16), int(extent["end"], 16)
+            cursor = start
+            for left, right in spans:
+                left, right = max(left, start), min(right, end)
+                if left >= right:
+                    continue
+                if cursor < left:
+                    rest.append({"start": f"0x{cursor:08X}", "end": f"0x{left:08X}"})
+                kept.append(dict(extent, start=f"0x{left:08X}", end=f"0x{right:08X}"))
+                cursor = right
+            if cursor < end:
+                rest.append({"start": f"0x{cursor:08X}", "end": f"0x{end:08X}"})
+        if not rest:
+            result.append(unit)
+            continue
+        if kept:
+            result.append(dict(unit, sections=kept))
+        result.append({"name": "Candidate / " + unit["name"], "candidate": True, "sections": rest})
+    return result
+
+
 def file_map(sections, source_report, functions, ownership=()):
     """Partition mapped ownership while crediting only verified compiled-source ranges."""
     units = measured_units(source_report)
@@ -533,6 +576,7 @@ def report(binary, revision, source_report=None, analysis_dir=None, comparison_r
         raise ValueError("Function candidates fall outside executable sections")
     ownership = sdk_map.load(ROOT, source_build.target_sections(binary, target, {})) \
         if (ROOT / sdk_map.MAP_PATH).exists() else []
+    ownership = partial_sdk_units(ownership, measured_units(source_report))
     ownership += game_map.load(ROOT, sections, ownership + measured_units(source_report))
     data = {"schema": 1, "revision": revision,
             "built_at": datetime.now(timezone.utc).isoformat(),
