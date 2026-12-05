@@ -272,7 +272,6 @@ extern int MPEGuse_MMX;
 
 namespace Snd {
 extern int gMaxFxBuses;
-extern float gSpeakerPositions[5];
 extern unsigned char gTotalOutputChannels;
 extern int gFoldDownTarget;
 }
