@@ -46,42 +46,13 @@ void _AnimTranSetTransOutWgt(AnimStInfo_t *p, unsigned short key, int frames)
     }
 }
 
-static inline int _AnimTranPlayTransitionAnim(AnimStInfo_t *p, int i, AnimHeader_t *pObject, AnimChannel_t *pRecords,
-                                              unsigned short key, AnimTranInfo_t *pTransition, void *pOwner)
-{
-    int file;
-    int index;
-    int result;
-
-    p->mUnknown4[i].mUnknown6 = AnimFileGetTransitionStateFromObjType(pObject->mUnknown2);
-    file = AnimFileGetSlotFromFileNum(pObject->mUnknown2, pTransition->mUnknownC);
-    if (file != 0xFFFFFF &&
-        (index = AnimChanStartAnimPerState(pObject, pRecords, (unsigned short)file, pTransition->mUnknownE, 1.0f, 0xFFFF,
-                                           pOwner, p->mUnknown4[i].mUnknown6)) != -1) {
-        float duration = AnimSeqGetLife(pRecords[index].mUnknown4C.mpUnknown0);
-        unsigned int fade = duration * (1.0f - pTransition->mUnknown8) * 0.5f;
-        unsigned int hold = (unsigned int)duration - fade * 2;
-
-        AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, -1.0f, 0.0f, fade);
-        AnimWgtSetLinearInAndOut(&p->mUnknown4[i + 1].mUnknown4C, fade, hold, -1.0f, 1.0f);
-        AnimWgtSetLinear(&p->mUnknown4[i + 2].mUnknown4C, 0.0f, p->mUnknown4[i + 2].mUnknown4C.mUnknown4, fade);
-        duration = (float)hold;
-        duration += (float)fade;
-        AnimStSetStateDelay(p, key, duration);
-        AnimChanSetDelayByState(pObject, pRecords, key, duration);
-        result = 0;
-    } else {
-        result = 1;
-    }
-    return result;
-}
-
 void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, unsigned short key,
                  unsigned short previous, int state, void *pOwner)
 {
     AnimStateTransList_t *pTable = &AnimTran_TransListArray;
     int fallback = 1;
     int i;
+    float frames;
 
     for (i = 0; i < 4; i++) {
         if (p->mUnknown4[i].mUnknown0 == 0xFFFF) {
@@ -92,7 +63,7 @@ void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t
             continue;
         }
         p->mUnknown4[i].mUnknown2 = 1;
-        if (pTable->mState != previous) {
+        if (AnimTran_TransListArray.mState != previous) {
             _AnimTranGetStateTransitions(pObject->mUnknown2, previous);
         }
         if (pTable->mCount != 0) {
@@ -125,9 +96,9 @@ void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t
                         fallback = 0;
                         break;
                     case 1: {
-                        float frames = pTransition->mUnknown6 * pRecords[from].mUnknown4C.mUnknown4 *
-                                           (1.0f - pTransition->mUnknown8) +
-                                       pTransition->mUnknown6 * pRecords[to].mUnknown4C.mUnknown4 * pTransition->mUnknown8;
+                        frames = pTransition->mUnknown6 * pRecords[from].mUnknown4C.mUnknown4 *
+                                     (1.0f - pTransition->mUnknown8) +
+                                 pTransition->mUnknown6 * pRecords[to].mUnknown4C.mUnknown4 * pTransition->mUnknown8;
 
                         _AnimTranSetTransOutWgt(p, slotKey, (unsigned int)frames);
                         AnimWgtSetLinear(&p->mUnknown4[i + 2].mUnknown4C, 0.0f,
@@ -139,9 +110,37 @@ void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t
                         AnimWgtSet(&p->mUnknown4[i].mUnknown4C, 0.0f, 0.0f, 0, 0);
                         fallback = 0;
                         break;
-                    case 3:
-                        fallback = _AnimTranPlayTransitionAnim(p, i, pObject, pRecords, key, pTransition, pOwner);
+                    case 3: {
+                        int file;
+                        int index;
+                        int result;
+
+                        p->mUnknown4[i].mUnknown6 = AnimFileGetTransitionStateFromObjType(pObject->mUnknown2);
+                        file = AnimFileGetSlotFromFileNum(pObject->mUnknown2, pTransition->mUnknownC);
+                        if (file != 0xFFFFFF &&
+                            (index = AnimChanStartAnimPerState(pObject, pRecords, (unsigned short)file, pTransition->mUnknownE,
+                                                               1.0f, 0xFFFF, pOwner, p->mUnknown4[i].mUnknown6)) != -1) {
+                            unsigned int fade;
+                            unsigned int hold;
+                            float delay;
+
+                            frames = AnimSeqGetLife(pRecords[index].mUnknown4C.mpUnknown0);
+                            fade = frames * (1.0f - pTransition->mUnknown8) * 0.5f;
+                            hold = (unsigned int)frames - fade * 2;
+                            AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, -1.0f, 0.0f, fade);
+                            AnimWgtSetLinearInAndOut(&p->mUnknown4[i + 1].mUnknown4C, fade, hold, -1.0f, 1.0f);
+                            AnimWgtSetLinear(&p->mUnknown4[i + 2].mUnknown4C, 0.0f, p->mUnknown4[i + 2].mUnknown4C.mUnknown4, fade);
+                            delay = (float)hold;
+                            delay += (float)fade;
+                            AnimStSetStateDelay(p, key, delay);
+                            AnimChanSetDelayByState(pObject, pRecords, key, delay);
+                            result = 0;
+                        } else {
+                            result = 1;
+                        }
+                        fallback = result;
                         break;
+                    }
                     }
                 }
             }
