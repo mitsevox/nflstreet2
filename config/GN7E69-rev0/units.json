@@ -673,10 +673,6 @@
       "address": "0x803EADE8",
       "evidence": "evidence.tsv data and name rows for 0x803EADE8 (original .sdata used by TurnToPlayPickDirection; storage is unclaimed)."
     },
-    "T3DB_Lexer_Number": {
-      "address": "0x80200DD4",
-      "evidence": "evidence.tsv function/name rows at0x80200DD4; complete measured comparison in its original file; original target code remains linked."
-    },
     "calcFIRCoeffs": {
       "address": "0x80279E74",
       "evidence": "evidence.tsv function and name rows for 0x80279E74 (calcFIRCoeffs, sfir.c, registered in comparisons.json, original bytes linked); referenced by the linked src/engine/sfhpffir8.c (SFILTER_modifyHPFFIR8)."
@@ -20664,19 +20660,13 @@
     },
     {
       "source": "src/engine/T3DB_Lexer.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/T3DB_Lexer.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/T3DB_Lexer.c and its function, name, compiler and source-form rows; linked whole from source: every function exact (T3DB_Lexer_Number exact since lane r18b, 2026-12-05, with one labeled form, source-form row 0x80200DD4); the .rodata conversion bias links from this file.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x802009B0",
-          "end": "0x80200DD4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80201030",
           "end": "0x80201D94"
         },
         {
@@ -20685,16 +20675,7 @@
           "start": "0x802B1AF0",
           "end": "0x802B1AF8"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "T3DB_Lexer_Number",
-            "evidence": "evidence.tsv source-form 0x80200DD4-0x80201030"
-          }
-        ],
-        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/T3DB_Lexer.c holds out T3DB_Lexer_Number (T3DB_Lexer_StringLiteral is exact and linked)."
-      }
+      ]
     },
     {
       "source": "src/engine/vfprintf.c",

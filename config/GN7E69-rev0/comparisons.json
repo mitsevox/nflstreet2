@@ -13973,47 +13973,6 @@
       ]
     },
     
-    {
-      "source": "src/engine/T3DB_Lexer.c",
-      "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv whole-file unit, function, data, type and source-form rows; complete bodies compared at full original extents under the unchanged engine_c_fastmath profile. Remaining partials stay measured and their original bytes linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x802009B0",
-          "end": "0x80201D94"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B1AF0",
-          "end": "0x802B1AF8"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "T3DB_Lexer_GetTokens",
-          "start": "0x802009B0",
-          "end": "0x80200DD4"
-        },
-        {
-          "symbol": "T3DB_Lexer_Number",
-          "start": "0x80200DD4",
-          "end": "0x80201030"
-        },
-        {
-          "symbol": "T3DB_Lexer_Identifier",
-          "start": "0x80201030",
-          "end": "0x80201C70"
-        },
-        {
-          "symbol": "T3DB_Lexer_StringLiteral",
-          "start": "0x80201C70",
-          "end": "0x80201D94"
-        }
-      ]
-    },
     
     
     
