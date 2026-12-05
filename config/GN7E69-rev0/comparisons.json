@@ -14062,37 +14062,7 @@
     
     
     
-    {
-      "source": "src/engine/madidct.cpp",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv compiler row 0x801DB21C-0x801DB7D4 (src/engine/madidct.cpp), its function rows and the HOLDOUT source-form rows of IdctColumn and IdctRow, which keep the original code while idctcompute and the work block link.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801DB21C",
-          "end": "0x801DB7D4"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8039AC10",
-          "end": "0x8039AD10"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "IdctColumn",
-          "start": "0x801DB21C",
-          "end": "0x801DB490"
-        },
-        {
-          "symbol": "IdctRow",
-          "start": "0x801DB490",
-          "end": "0x801DB670"
-        }
-      ]
-    },
+    
     
     
     {
