@@ -8528,6 +8528,7 @@ extern "C" void AssignCoverAssignSlots(void) {
     PlayBookFormation_t *pTeam;
     unsigned char count;
     unsigned int n;
+    unsigned char i;
 
     pRecord = AssignPlayInfoGetCover();
     forward = AssignCoverGetStrongSide();
@@ -8535,7 +8536,7 @@ extern "C" void AssignCoverAssignSlots(void) {
     if (pRecord->mUnknown5 == 0) {
         AssignCoverRankReceivers();
     }
-    for (unsigned char i = 0; i < 7; i++) {
+    for (i = 0; i < 7; i++) {
         pRecord->mUnknown32[i] = 0xFF;
         taken[i] = 0;
     }
@@ -8544,7 +8545,7 @@ extern "C" void AssignCoverAssignSlots(void) {
     pInfoTeam = PlayBookGetPlay(team);
     pTeam = PlayBookGetFormation(team);
     DefCoverGetLinebackerSet();
-    for (unsigned char i = 0; i < 8; i++) {
+    for (i = 0; i < 8; i++) {
         pRecord->mUnknown40[i] = 0xFF;
     }
     if (pTeam->mUnknown8.mUnknownF == 1 && (pTeam->mUnknown8.mUnknown14 & 1) && (pInfoTeam->mUnknown18 & 1)) {
@@ -8600,18 +8601,15 @@ extern "C" void AssignCoverAssignSlots(void) {
             taken[pReceiver->mIdBytes[1]] = 1;
         }
     }
-    unsigned char i;
-    int next;
-
-    // FAKEMATCH: (holdout draft) the loop is written with a label and a bottom goto so the allowSingle
-    // compare stays inside it (see the AssignCoverAssignSlots holdout row).
-    i = 0;
-    if (i < count) {
+    for (i = 0; i < count; i++) {
         unsigned char k;
-loop:
+        unsigned short next;
 
         if (forward) {
             k = i;
+            // FAKEMATCH: next is not read on this arm (kept from the earlier i = next loop); its
+            // unsigned short truncation keeps the slot loop above loop.c move_movables threshold so
+            // the forward/allowSingle compares stay in the loop as in the target. Without it 99.14%.
             next = k + 1;
         } else {
             next = i + 1;
@@ -8634,10 +8632,6 @@ loop:
                     }
                 }
             }
-        }
-        i = next;
-        if (i < count) {
-            goto loop;
         }
     }
 }
@@ -15596,6 +15590,10 @@ extern "C" int PlyrSpyEnter(PlyrInfo_t *p)
     pState->mUnknown0 = p->mMotion.mPos.mX - ball.mX;
     pState->mUnknown52 = 0;
     pState->mUnknown56 = p->mpState->mUnknown2;
+    // FAKEMATCH: dead store, overwritten by the next line. Its int->float conversion
+    // lives through local-alloc (the fpmem area gives the target 0x30 frame, its FP
+    // operands push the margin to f10) and flow2 deletes it after reload. Without it 99.53%.
+    pState->mUnknown16 = _Assign_fSpyCrossScale * (float)pState->mUnknown56 / _Assign_fSpyDeepMargin;
     pState->mUnknown16 = _Assign_fSpyCrossMargin;
     return 0;
 }

@@ -14144,7 +14144,52 @@
       ]
     },
     
-    
+    {
+      "source": "src/engine/animtran.c",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row 0x801BE82C-0x801BF090 (src/engine/animtran.c, animtran.c), function rows, data row 0x802AEE68-0x802AEEA8 and compiler row engine_c_fastmath. Comparison only; original bytes stay linked.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x801BE82C",
+          "end": "0x801BF090"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AEE68",
+          "end": "0x802AEEA8"
+        }
+      ],
+      "functions": [
+        {
+          "symbol": "_AnimTranGetStateTransitions",
+          "start": "0x801BE82C",
+          "end": "0x801BE860"
+        },
+        {
+          "symbol": "_AnimTranFindBestChannel",
+          "start": "0x801BE860",
+          "end": "0x801BE910"
+        },
+        {
+          "symbol": "_AnimTranSetTransOutWgt",
+          "start": "0x801BE910",
+          "end": "0x801BE99C"
+        },
+        {
+          "symbol": "_AnimTranDoTransition",
+          "start": "0x801BE99C",
+          "end": "0x801BEFA4"
+        },
+        {
+          "symbol": "_AnimTranGetBestTransition",
+          "start": "0x801BEFA4",
+          "end": "0x801BF090"
+        }
+      ]
+    },
     {
       "source": "src/engine/spchpick.c",
       "profile": "speech_cxx",
