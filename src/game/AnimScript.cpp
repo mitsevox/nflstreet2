@@ -723,9 +723,6 @@ extern "C" void AnimSeqReleaseTaggedBalls(int index)
 
     for (; i < pActor->mUnknown4; i++) {
         switch (AnimSeqncrGetPlayerPtr(pActor, i)->mUnknown20) {
-        case 0x434F494E:
-        case 0x48454C4D:
-            break;
         case 0x42414C4C:
             if (BallsExist()) {
                 if (pCharacter->mUnknown74[i] != 0) {
@@ -734,6 +731,13 @@ extern "C" void AnimSeqReleaseTaggedBalls(int index)
             } else if (pCharacter->mUnknown14[0] != 0) {
                 pCharacter->mUnknown14[0]->mFlags &= ~0x40000;
             }
+            break;
+        case 0:
+        case 0x434C4950:
+        case 0x434F494E:
+        case 0x48454C4D:
+        case 0x4E4F4E45:
+        case 0x54504859:
             break;
         }
     }
