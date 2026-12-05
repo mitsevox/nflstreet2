@@ -13223,12 +13223,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8009A63C",
-          "end": "0x800A46D8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800A4790",
           "end": "0x800B4A88"
         },
         {
@@ -13301,10 +13295,6 @@
           {
             "function": "CatchAnimUnpackHandle",
             "evidence": "evidence.tsv source-form 0x8009A5DC-0x8009A63C"
-          },
-          {
-            "function": "DefReactGetInterceptAngle",
-            "evidence": "evidence.tsv source-form 0x800A46D8-0x800A4790"
           },
           {
             "function": "PlyrAnimInstallGameHandlers",
