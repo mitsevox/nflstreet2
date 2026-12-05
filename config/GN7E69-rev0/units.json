@@ -14113,12 +14113,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8010BF5C",
-          "end": "0x801100E8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801101DC",
           "end": "0x8011569C"
         },
         {
@@ -14173,10 +14167,6 @@
           {
             "function": "PlyrSpyEnter",
             "evidence": "evidence.tsv source-form 0x8010BED4-0x8010BF5C"
-          },
-          {
-            "function": "CarrierSpinStartAnim",
-            "evidence": "evidence.tsv source-form 0x801100E8-0x801101DC"
           },
           {
             "function": "AssignZoneComputeSpot",
@@ -27909,19 +27899,13 @@
     },
     {
       "source": "src/game/GlowRender.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row of src/game/GlowRender.cpp (0x8019723C-0x801981D8) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 7 of 8 functions exact, the holdout GlowRender keeps the original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row of src/game/GlowRender.cpp (0x8019723C-0x801981D8) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 7 of 8 functions exact, the holdout GlowRender keeps the original bytes; all functions now exact and linked (the last holdout GlowRender exact 2026-12-04, source-form row 0x80197680).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8019723C",
-          "end": "0x80197680"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80197D08",
           "end": "0x801981D8"
         },
         {
@@ -27930,16 +27914,7 @@
           "start": "0x802ADA80",
           "end": "0x802ADB10"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "GlowRender",
-            "evidence": "evidence.tsv source-form 0x80197680-0x80197D08"
-          }
-        ],
-        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table), updated: src/game/GlowRender.cpp holds out GlowRender (fn_80197680) (round 5 lane 2 merge notes, 2026-11-27: ParticleTrailDraw (fn_8019723C) made exact; r13 lane r13e, 2026-12-04: GlowProject (fn_80197D08) exact and linked)."
-      }
+      ]
     },
     {
       "source": "src/engine/animst.c",
