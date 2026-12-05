@@ -673,34 +673,6 @@
       "address": "0x802B7170",
       "evidence": "evidence.tsv data row for 0x802B7170 (_LLModel_fOne, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
     },
-    "_3Snd.gMaxFxBuses": {
-      "address": "0x8030002C",
-      "evidence": "evidence.tsv data and related name rows at 0x8030002C (_3Snd.gMaxFxBuses, Snd::gMaxFxBuses): linked-only original bytes that the sound files reference by name."
-    },
-    "_3Snd.gMasterVol": {
-      "address": "0x80300028",
-      "evidence": "evidence.tsv data and related name rows at 0x80300028 (_3Snd.gMasterVol, Snd::gMasterVol): linked-only original bytes that the sound files reference by name."
-    },
-    "_3Snd.gFoldDownTarget": {
-      "address": "0x803A772C",
-      "evidence": "evidence.tsv data and related name rows at 0x803A772C (_3Snd.gFoldDownTarget, Snd::gFoldDownTarget): linked-only original bytes that the sound files reference by name."
-    },
-    "_3Snd.gAzimuthFoldDownLut": {
-      "address": "0x802C1F68",
-      "evidence": "evidence.tsv data and related name rows at 0x802C1F68 (_3Snd.gAzimuthFoldDownLut, Snd::gAzimuthFoldDownLut): linked-only original bytes that the sound files reference by name."
-    },
-    "_3Snd.gAzimuthSpacingsLut": {
-      "address": "0x802C1FF8",
-      "evidence": "evidence.tsv data and related name rows at 0x802C1FF8 (_3Snd.gAzimuthSpacingsLut, Snd::gAzimuthSpacingsLut): linked-only original bytes that the sound files reference by name."
-    },
-    "_3Snd.gTotalOutputChannels": {
-      "address": "0x803A7728",
-      "evidence": "evidence.tsv data and related name rows at 0x803A7728 (_3Snd.gTotalOutputChannels, Snd::gTotalOutputChannels): linked-only original bytes that the sound files reference by name."
-    },
-    "_3Snd.gSpeakerPositions": {
-      "address": "0x803A7714",
-      "evidence": "evidence.tsv data and related name rows at 0x803A7714 (_3Snd.gSpeakerPositions, Snd::gSpeakerPositions): linked-only original bytes that the sound files reference by name."
-    },
     "gPlyrMoveMinSpeedFrac": {
       "address": "0x803ED6CC",
       "evidence": "evidence.tsv data and name rows at 0x803ED6CC (gPlyrMoveMinSpeedFrac): the 0.62 float that DefPred.cpp, Assign.cpp and GamePhase.cpp read, linked-only original bytes."
@@ -13578,7 +13550,7 @@
     {
       "source": "src/game/UISModel.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80163674-0x80163D9C (src/game/UISModel.cpp), its function rows and data rows 0x802A45E0-0x802A460C and 0x803EB3A4-0x803EB3A8.",
+      "evidence": "evidence.tsv unit row 0x80163674-0x80163D9C (src/game/UISModel.cpp), its function rows and data rows 0x802A45D4-0x802A45E0, 0x802A45E0-0x802A460C, 0x803EB3A0-0x803EB3A4 and 0x803EB3A4-0x803EB3A8.",
       "sections": [
         {
           "section": ".text",
@@ -13589,13 +13561,13 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802A45E0",
+          "start": "0x802A45D4",
           "end": "0x802A460C"
         },
         {
           "section": ".sdata",
           "placement": ".data5",
-          "start": "0x803EB3A4",
+          "start": "0x803EB3A0",
           "end": "0x803EB3A8"
         }
       ]
@@ -23310,8 +23282,14 @@
         {
           "section": ".data",
           "placement": ".data4",
-          "start": "0x80300030",
+          "start": "0x80300028",
           "end": "0x80300038"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803A7714",
+          "end": "0x803A7730"
         }
       ]
     },
@@ -24471,6 +24449,12 @@
           "placement": ".text",
           "start": "0x80278000",
           "end": "0x80278070"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C1F68",
+          "end": "0x802C201C"
         }
       ]
     },
