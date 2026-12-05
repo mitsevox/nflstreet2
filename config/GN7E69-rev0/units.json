@@ -565,10 +565,6 @@
       "address": "0x801CDE98",
       "evidence": "evidence.tsv function/name and holdout rows at 0x801CDE98. Font.c calls the original-byte FontLLUploadPalettes provider."
     },
-    "gModelObjEyePos": {
-      "address": "0x802FB458",
-      "evidence": "evidence.tsv data and name rows for 0x802FB458: the eye-position vector modelobj.c writes and llmodelobj.c reads; unlinked .data whose owner is open, original bytes."
-    },
     "__OSBusClock": {
       "address": "0x800000F8",
       "evidence": "evidence.tsv external row for 0x800000F8 (__OSBusClock)."
@@ -580,14 +576,6 @@
     "_stack_end": {
       "address": "0x803EE4C0",
       "evidence": "doldecomp/dolsdk2004 revision2328b4164b1a98422a2255d83ce9a5a7548990cc src/os/OSThread.c related declaration and repeated actual retained operands; exactly the end of .sdata2, so the linked source build resolves it as the end of the last original piece there; no object storage claimed."
-    },
-    "__CARDPermMask": {
-      "address": "0x803EC2C2",
-      "evidence": "CARDOpen actual original complete retained native relocation operand proof and current canonical API signature; related SDK identity."
-    },
-    "__CARDVendorID": {
-      "address": "0x803EC2C0",
-      "evidence": "Complete BFBB CARDMount native retained operand resolved against original target; source name corroborated by pinned donor declaration and actual call/access context."
     },
     "__ArenaLo": {
       "address": "0x803FE4E0",
@@ -696,10 +684,6 @@
     "_PlayerDbText_iFitChars": {
       "address": "0x803EB4C8",
       "evidence": "evidence.tsv data and name rows for 0x803EB4C8 (_PlayerDbText_iFitChars): Character count PlayerDbTextFitText pads a fitted text to, and whose x 6 gives its pixel width (75 characters). Original bytes stay linked; the source references it through an extern."
-    },
-    "_MemCardMsg_bSaveAllWarning": {
-      "address": "0x803EB720",
-      "evidence": "evidence.tsv external and name rows for 0x803EB720 (_MemCardMsg_bSaveAllWarning): the .sdata byte (initial 1) that src/game/MemCardMsg.cpp reads to add the unsaved-files warning to message 63. Original bytes stay linked; the source references it through an extern."
     }
   },
   "units": [
@@ -4416,6 +4400,12 @@
           "placement": ".data3",
           "start": "0x802B7188",
           "end": "0x802B7198"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802FB458",
+          "end": "0x802FB464"
         }
       ]
     },
@@ -12721,7 +12711,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EC2B8",
-          "end": "0x803EC2BC"
+          "end": "0x803EC2C3"
         },
         {
           "section": ".bss",
@@ -18559,6 +18549,12 @@
           "placement": ".data3",
           "start": "0x802ABD94",
           "end": "0x802AD7E8"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EB720",
+          "end": "0x803EB724"
         }
       ]
     },

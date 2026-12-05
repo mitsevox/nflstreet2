@@ -2347,11 +2347,11 @@
         {
           "section": ".data5",
           "start": "0x803EC2B8",
-          "end": "0x803EC2BC",
+          "end": "0x803EC2C3",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true,
-          "evidence": "Complete native allocation corroborated by original operands: 544-byte control array, 32-byte fallback disk ID, 72-byte version string plus 16-byte reset descriptor, four-byte version pointer and two-byte encoding value. No invented padding."
+          "evidence": "Complete native allocation corroborated by original operands: 544-byte control array, 32-byte fallback disk ID, 72-byte version string plus 16-byte reset descriptor, four-byte version pointer and two-byte encoding value. No invented padding. Since r18d2 (2026-12-05) the .sdata also holds __CARDFreq, __CARDVendorID and __CARDPermMask (11 bytes, evidence.tsv data row 0x803EC2B8-0x803EC2C3)."
         },
         {
           "section": ".bss",
