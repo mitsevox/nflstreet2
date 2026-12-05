@@ -580,35 +580,27 @@ void PlaModelQueuePart(int type, int index, ModelLod_t *pLods, void **ppData)
         PlaModelQueueEntry_t entry;
 
         entry.mId = pLods[i].mId;
-        if (entry.mId == NO_MODEL) {
-            goto done;
-        }
-        if (entry.mId != 0) {
-            entry.mpData = ppData[i];
-            if (entry.mpData != 0) {
-                j++;
-            }
-            j = queued - 1;
-            queued++;
-            goto test;
-        next:
-            j--;
-        test:
-            // FAKEMATCH: (holdout draft) empty do-while(0) around the shift test raises its loop-depth weight (see the holdout row)
-            do {
-                if (j >= 0 && pQueue[j].mId > entry.mId) {
-                    CopyEntry(&pQueue[j + 1], &pQueue[j]);
-                    goto next;
+        if (entry.mId != NO_MODEL) {
+            if (entry.mId != 0) {
+                entry.mpData = ppData[i];
+                for (j = queued - 1;; j--) {
+                    if (j >= 0 && pQueue[j].mId > entry.mId) {
+                        CopyEntry(&pQueue[j + 1], &pQueue[j]);
+                    } else {
+                        break;
+                    }
                 }
-            } while (0);
-            PlaModelQueueEntry_t *pEntry = &entry;
-            unsigned int id = pEntry->mId;
-            void *pData = pEntry->mpData;
-            pQueue[j + 1].mId = id;
-            pQueue[j + 1].mpData = pData;
+                PlaModelQueueEntry_t *pEntry = &entry;
+                unsigned int id = pEntry->mId;
+                void *pData = pEntry->mpData;
+                pQueue[j + 1].mId = id;
+                pQueue[j + 1].mpData = pData;
+                queued++;
+            }
+        } else {
+            break;
         }
     }
-done:
     _PlaModel_aiLoadQueueCounts[type] = queued;
     _PlaModel_auLoadQueuedPlayers[type] |= 1 << index;
 }

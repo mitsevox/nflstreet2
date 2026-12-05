@@ -1037,19 +1037,13 @@
     },
     {
       "source": "src/game/PlaModel.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8015D3EC-0x8015FFA8 (src/game/PlaModel.cpp), its function rows and the data rows 0x802A3F10-0x802A4010, 0x802DF180-0x802E32B0, 0x803EB330-0x803EB364; linked with holdouts (owner ruling of 2026-11-20), the holdout PlaModelQueuePart keeping its original bytes (PlaModelLoadHair exact since wave r18, lane r18m2); every data section linked whole.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8015D3EC-0x8015FFA8 (src/game/PlaModel.cpp), its function rows and the data rows 0x802A3F10-0x802A4010, 0x802DF180-0x802E32B0, 0x803EB330-0x803EB364; the whole file linked (its last holdout PlaModelQueuePart exact in wave r18, lane r18gc5, its source-form row 0x8015E0B8-0x8015E1F0; PlaModelLoadHair exact since lane r18m2; linked with holdouts from close files round 2, lane 5); every data section linked whole; link_roots keep the 60 functions and name the discarded file-static _PlayerHeadFindCapModel (linker row PlaModel discarded cap head model lookup).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8015D3EC",
-          "end": "0x8015E0B8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8015E1F0",
           "end": "0x8015FFA8"
         },
         {
@@ -1083,16 +1077,8 @@
           "end": "0x803ECAE8"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlaModelQueuePart",
-            "evidence": "evidence.tsv source-form 0x8015E0B8-0x8015E1F0"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (close files round 2, lane 5, holdouts table)"
-      },
       "link_roots": {
+        "symbols": ["PlaModelLoadBodies", "PlaModelFreeBodies", "PlaModelLoadHands", "PlaModelFreeHands", "PlaModelLoadBaseHead", "PlaModelFreeBaseHead", "PlaModelAllocPlayerBuffers", "PlaModelFreePlayerBuffers", "PlaModelPostInit", "PlaModelLoadHair", "PlaModelLoadHat", "PlaModelLoadGlasses", "PlaModelLoadJewel", "PlaModelQueuePart", "PlaModelFaceReadDone", "PlaModelHairReadDone", "PlaModelHatReadDone", "PlaModelGlassesReadDone", "PlaModelJewelReadDone", "PlaModelLoadMorphHead", "PlaModelGetPartLod", "PlaModelGetPart", "PlaModelOpenArchives", "PlaModelInit", "PlaModelSetLodMode", "PlaModelShutdown", "PlaModelLoadSharedModels", "PlaModelInitPlayerModels", "PlaModelResetPlayerModels", "PlaModelFreeSharedModels", "PlaModelLoadFace", "PlaModelFreeFace", "PlaModelInitMorphHead", "PlaModelFreeMorphHead", "PlaModelSetHair", "PlaModelClearHair", "PlaModelSetHat", "PlaModelClearHat", "PlaModelSetGlasses", "PlaModelClearGlasses", "PlaModelSetJewel", "PlaModelQueueBegin", "PlaModelQueueRead", "PlaModelQueueHair", "PlaModelQueueHat", "PlaModelQueueGlasses", "PlaModelQueueJewel", "PlaModelBeginFaceCache", "PlaModelEndFaceCache", "PlaModelResetFace", "PlaModelSetSkeletons", "PlaModelFindFace", "PlaModelGetHairStyleModels", "PlayerHeadGetHairModels", "PlaModelLoadFaceAsync", "PlaModelLoadHairAsync", "PlaModelLoadHatAsync", "PlaModelLoadGlassesAsync", "PlaModelLoadJewelAsync", "PlaModelFinishAsyncLoads"],
         "discarded": [
           "_PlayerHeadFindCapModel"
         ],
