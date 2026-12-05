@@ -677,10 +677,6 @@
       "address": "0x80200DD4",
       "evidence": "evidence.tsv function/name rows at0x80200DD4; complete measured comparison in its original file; original target code remains linked."
     },
-    "_TDbTblFillColHeader": {
-      "address": "0x8020B564",
-      "evidence": "evidence.tsv function/name/source-form rows for 0x8020B564; the documented holdout at the start of src/engine/t3db_table.c keeps its original bytes until its draft in comparisons.json is linked; _TDbTblCreate calls it (bl at 0x8020BCD4)."
-    },
     "calcFIRCoeffs": {
       "address": "0x80279E74",
       "evidence": "evidence.tsv function and name rows for 0x80279E74 (calcFIRCoeffs, sfir.c, registered in comparisons.json, original bytes linked); referenced by the linked src/engine/sfhpffir8.c (SFILTER_modifyHPFFIR8)."
@@ -21453,12 +21449,12 @@
     {
       "source": "src/engine/t3db_table.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv unit row 0x8020B564-0x8020CCBC (src/engine/t3db_table.c), its compiler and source-form rows and the function and name rows; 0x8020B710-0x8020CCBC is linked (eleven exact functions, no data of its own); the documented holdout _TDbTblFillColHeader 0x8020B564-0x8020B710 at the start of .text keeps its original bytes and stays a comparison.",
+      "evidence": "evidence.tsv unit row 0x8020B564-0x8020CCBC (src/engine/t3db_table.c), its compiler and source-form rows and the function and name rows; all twelve functions are linked and exact (no data of its own); _TDbTblFillColHeader carries one labeled FAKEMATCH (source-form row 0x8020B564).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x8020B710",
+          "start": "0x8020B564",
           "end": "0x8020CCBC"
         }
       ]
