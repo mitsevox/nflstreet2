@@ -15035,19 +15035,13 @@
     },
     {
       "source": "src/engine/yuvconv.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x801DB900-0x801DC9C8 (src/engine/yuvconv.c), its function and name rows, the engine_c compiler row and the exact luty/lutcb/lutcr data rows; linked with holdouts (owner ruling of 2026-11-20): YUV_convert_RGBA, YUV_convert and YUV_convert_noscale exact and linked with the file's whole .data 0x802F7CA0-0x802F94A0; the holdouts yuvtoRGB32_C, yuvtoA32_C and yuvtoRGBA32_C keep the original bytes.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv provisional unit row 0x801DB900-0x801DC9C8 (src/engine/yuvconv.c), its function and name rows, the engine_c compiler row and the exact luty/lutcb/lutcr data rows; linked with holdouts (owner ruling of 2026-11-20): YUV_convert_RGBA, YUV_convert and YUV_convert_noscale exact and linked with the file's whole .data 0x802F7CA0-0x802F94A0; the holdouts yuvtoRGB32_C, yuvtoA32_C and yuvtoRGBA32_C keep the original bytes; all functions now exact and linked (the last holdout yuvtoA32_C exact 2026-12-04, source-form row 0x801DC42C).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801DB900",
-          "end": "0x801DC1C4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801DC86C",
           "end": "0x801DC9C8"
         },
         {
@@ -15056,24 +15050,7 @@
           "start": "0x802F7CA0",
           "end": "0x802F94A0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "yuvtoRGB32_C",
-            "evidence": "evidence.tsv source-form 0x801DC1C4-0x801DC42C"
-          },
-          {
-            "function": "yuvtoA32_C",
-            "evidence": "evidence.tsv source-form 0x801DC42C-0x801DC584"
-          },
-          {
-            "function": "yuvtoRGBA32_C",
-            "evidence": "evidence.tsv source-form 0x801DC584-0x801DC86C"
-          }
-        ],
-        "evidence": "e2b merge notes (PR body holdout table, wave e2 lane e2b): src/engine/yuvconv.c holds out YUV_convert, yuvtoRGB32_C, yuvtoA32_C and yuvtoRGBA32_C."
-      }
+      ]
     },
     {
       "source": "src/engine/memcardmgr.c",
