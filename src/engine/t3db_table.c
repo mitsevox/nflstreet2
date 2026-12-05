@@ -7,11 +7,11 @@
 
 int _TDbTblRowTruncate(TDbTable_t *pTable);
 int _TDbTblRowGrow(TDbTable_t *pTable, int count);
-void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields);
+static void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields);
 
 /* Fills one column of the header: the key, type and width come from the field definition; the bit
-   offset is read through pOffset. */
-static inline void _TDbColInit(TDbColumn_t *pDst, unsigned int key, TDbType_t type, unsigned int bits, const int *pOffset)
+   offset is read through pOffset. Part of _TDbTblFillColHeader's labeled form (FAKEMATCH there). */
+static inline void _TDbTblColInit(TDbColumn_t *pDst, unsigned int key, TDbType_t type, unsigned int bits, const int *pOffset)
 {
     pDst->mUnknown8 = key;
     pDst->mType = type;
@@ -19,7 +19,7 @@ static inline void _TDbColInit(TDbColumn_t *pDst, unsigned int key, TDbType_t ty
     pDst->mBitOffset = *pOffset;
 }
 
-void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
+static void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
 {
     unsigned int i;
     unsigned int numFields = pTable->mColumnCount;
@@ -27,11 +27,15 @@ void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
     int byteOffset = 0;
     int halfOffset = 0;
     int wordOffset = 0;
-    /* FAKEMATCH: none (-1) is both the "no offset yet" value and j's addend (j = i + none for i - 1; the target
-       keeps one hoisted -1 register for both), and it reaches _TDbColInit by address. The address keeps none an
-       ADDRESSOF through cse1; purge_addressof then reads it through a fresh copy set in the loop block, which gcse
+    /* FAKEMATCH: two parts. (a) After the struct copy, the column's key, type and width are set again through the
+       inline helper _TDbTblColInit, which takes them as scalars and the bit offset by address. (b) none (-1) is
+       both the "no offset yet" value and j's addend (j = i + none for i - 1; the target keeps one hoisted -1
+       register for both), and it reaches _TDbTblColInit by address. The address keeps none an ADDRESSOF through
+       cse1; purge_addressof then reads it through a fresh copy set in the loop block, which gcse
        cprop turns into li -1 without folding the add, so loop.c hoists the -1 and the add keeps the register
-       (add. r12,r11,r25) instead of subic. r12,r11,1. With j = i - 1 and offset passed by value: 99.16%. */
+       (add. r12,r11,r25) instead of subic. r12,r11,1. Measured: the same four stores written in place 91.13%
+       (432 B); a helper taking the source column pointer 94.56-95.40%; this helper with a plain -1 and
+       j = i - 1 99.16%; none passed by value 97.34%; this helper with the address-taken none, exact. */
     int none = -1;
 
     for (i = 0; i < numFields; i++) {
@@ -47,7 +51,7 @@ void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
             } while (--j >= 0);
         }
         pTable->mColumns[j + 1] = pFields[i];
-        _TDbColInit(pTable->mColumns + j + 1, pFields[i].mUnknown8, pFields[i].mType, pFields[i].mBitCount, &none);
+        _TDbTblColInit(pTable->mColumns + j + 1, pFields[i].mUnknown8, pFields[i].mType, pFields[i].mBitCount, &none);
         if (pFields[i].mBitCount == 32) {
             halfOffset += 32;
             byteOffset += 32;

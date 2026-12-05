@@ -2305,7 +2305,7 @@
       "name": "src/dolphin/gx/GXPerf.c",
       "source": "src/dolphin/gx/GXPerf.c",
       "library": "GX",
-      "evidence": "evidence.tsv full pinned SDK source, target function and complete pool evidence; original archive edges provisional. The extents are the linked part of the file (GXSetGPMetric and its two jump tables). The rest of the file, the documented holdout GXReadGPMetric 0x802531A4-0x8025334C and GXClearGPMetric 0x8025334C-0x8025335C behind DECOMP_COMPARE, is shown through its evidence.tsv unit row 0x8025295C-0x8025335C as the file's candidate range, as for src/engine/t3db_table.c, and is left out of the .text coverage; GXReadGPMetric's jump table 0x802FEF8C-0x802FEFE8 stays unassigned until the holdout links.",
+      "evidence": "evidence.tsv full pinned SDK source, target function and complete pool evidence; original archive edges provisional. The extents are the linked part of the file (GXSetGPMetric and its two jump tables). The rest of the file, the documented holdout GXReadGPMetric 0x802531A4-0x8025334C and GXClearGPMetric 0x8025334C-0x8025335C behind DECOMP_COMPARE, is shown through its evidence.tsv unit row 0x8025295C-0x8025335C as the file's candidate range, kept behind the guard under AGENTS.md:31 (in a file that already contributes linked source, draft bodies stay behind #if defined(DECOMP_COMPARE)), and is left out of the .text coverage; GXReadGPMetric's jump table 0x802FEF8C-0x802FEFE8 stays unassigned until the holdout links. The extents return to 0x8025335C and 0x802FEFE8 when the holdout links.",
       "sections": [
         {
           "section": ".text",
