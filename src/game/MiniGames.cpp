@@ -4426,26 +4426,15 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
 {
     unsigned char i;
     Ball_t *pBall;
-    // FAKEMATCH: both ball loops are while loops whose early-out paths each repeat the i++ (and the first-throw path
-    // repeats the SetBallThrown call); jump2 cross-jumps the repeated tails back into one, so the bytes do not change,
-    // but the extra pre-allocation references raise i's global-alloc priority (41 refs / 202 insns = 1.015) over prev
-    // (1.0) and pPlayer, so i takes r30 and pPlayer/prev r29 as in the target (without the repeated call: 0.93, i r29)
-    i = 0;
-    while (i < BallsGetCount()) {
-        if (BallStateGet(BallGet(i), 0) != 4) {
-            i++;
-            continue;
-        }
-        if (!mUnknown8) {
-            mUnknown8 = 1;
-            ClockRuleSetFlags(0x800);
-            ClockRuleSnap();
+    for (i = 0; i < BallsGetCount(); i++) {
+        if (BallStateGet(BallGet(i), 0) == 4) {
+            if (!mUnknown8) {
+                mUnknown8 = 1;
+                ClockRuleSetFlags(0x800);
+                ClockRuleSnap();
+            }
             MiniGameJumpBallSetBallThrown(&gMiniGameJumpBall, i, 1);
-            i++;
-            continue;
         }
-        MiniGameJumpBallSetBallThrown(&gMiniGameJumpBall, i, 1);
-        i++;
     }
     if (gMiniGameJumpBall.mUnknown36) {
         int time = GameClockGetTimerValue(1);
@@ -4478,28 +4467,30 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
     Vec3_t *pTarget = &MiniGameJumpBallGetTable()->mUnknown80;
     i = 0;
     pTarget->mY = minX;
-    while (i < count) {
+    for (; i < count;) {
         pBall = BallGet(i);
-        if (!BallIsVisible(pBall)) {
+        if (BallIsVisible(pBall)) {
+            int prev = BallStateGetPrev(pBall, 0);
+            int state = BallStateGet(pBall, 0);
+            if (state != 5 && !(prev == 4 && state == 1)) {
+                BallGetPosition(pBall, &pos);
+                noneFree = 0;
+                if (pos.mX < minX) {
+                    minX = pos.mX;
+                }
+                if (pos.mX > maxX) {
+                    maxX = pos.mX;
+                }
+            }
+            if (pos.mY < pTarget->mY) {
+                *pTarget = pos;
+            }
+        }
+        // FAKEMATCH: (holdout draft) one run-once do-while(0) around the increment raises its loop-depth weight in
+        // global-alloc (compiled-out assert shape); the draft keeps it, the linked bytes are the original
+        do {
             i++;
-            continue;
-        }
-        int prev = BallStateGetPrev(pBall, 0);
-        int state = BallStateGet(pBall, 0);
-        if (state != 5 && !(prev == 4 && state == 1)) {
-            BallGetPosition(pBall, &pos);
-            noneFree = 0;
-            if (pos.mX < minX) {
-                minX = pos.mX;
-            }
-            if (pos.mX > maxX) {
-                maxX = pos.mX;
-            }
-        }
-        if (pos.mY < pTarget->mY) {
-            *pTarget = pos;
-        }
-        i++;
+        } while (0);
     }
     if (!noneFree) {
         pTarget->mX = (maxX - minX) * 0.5f + minX;
