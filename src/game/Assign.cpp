@@ -19757,6 +19757,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
     AssignZoneSpotState_t *pState = (AssignZoneSpotState_t *)&p->mUnknown336;
     signed char side;
     int count;
+    int ahead;
 
     bonus = 0.0f;
     zone.mY = 0.0f;
@@ -19905,9 +19906,11 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
                     dx = 0.0f;
                 }
                 dx *= 0.75f;
-                int ahead = AssignZoneIsOutpaced(p, pOther, &bonus);
+                ahead = AssignZoneIsOutpaced(p, pOther, &bonus);
                 dx += bonus;
-                target.mY = _Assign_fZoneLeadTime * pOther->mMotion.mUnknown44 * 60.0f + spot.mY + kMargin + dx;
+                /* FAKEMATCH: this lead-block text (shared by both arms) was chosen from a 28-form sweep; see the source-form row 0x8011569C */
+                float lead = pOther->mMotion.mUnknown44 * 60.0f;
+                target.mY = lead * _Assign_fZoneLeadTime + spot.mY + kMargin + dx;
                 if (target.mY < p->mMotion.mPos.mY
                     && MathAngleDiff(pOther->mMotion.mUnknown32, 0x400000) <= 0x155554
                     && spot.mY > p->mMotion.mPos.mY - _Assign_fZoneCushionDepth) {
@@ -19946,12 +19949,12 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
                 pState->mUnknown12 = kCruise;
             }
         } else {
-            PlyrInfo_t *pOther = 0;
+            PlyrInfo_t *pLeader = 0;
             unsigned int i;
             float maxX = -1000.0f;
             float minX = 1000.0f;
 
-            for (i = 0; count > i; i++) {
+            for (i = 0; i < count; i++) {
                 FieldPoint_t pos;
                 weights[i] = AssignZoneScoreReceiver(p, DefCoverGetZoneReceiverByDepth(i, &pos), count);
                 xs[i] = pos.mX;
@@ -19966,16 +19969,17 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
                 total += weights[i];
             }
             for (i = 0; i < count; i++) {
-                pOther = DefCoverGetZoneReceiverByDepth(i, &spot);
+                pLeader = DefCoverGetZoneReceiverByDepth(i, &spot);
                 if (weights[i] / total < kCruise || weights[i] < 500.0f) {
-                    pOther = 0;
+                    pLeader = 0;
                 } else {
                     break;
                 }
             }
-            PlyrInfo_t *pLeader = pOther;
-            if (pOther == 0) {
+            if (pLeader == 0) {
                 pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
+            } else {
+                pOther = pLeader;
             }
             if (pLeader == 0) {
                 float halfSpread = (maxX - minX) * 0.5f;
@@ -19992,9 +19996,10 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
                 dx = 0.0f;
             }
             dx *= 0.75f;
-            int ahead = AssignZoneIsOutpaced(p, pOther, &bonus);
+            ahead = AssignZoneIsOutpaced(p, pOther, &bonus);
             dx += bonus;
-            target.mY = pOther->mMotion.mUnknown44 * 60.0f * _Assign_fZoneLeadTime + spot.mY + kMargin + dx;
+            float lead = pOther->mMotion.mUnknown44 * 60.0f;
+            target.mY = lead * _Assign_fZoneLeadTime + spot.mY + kMargin + dx;
             int angle = MathAngleDiff(pOther->mMotion.mUnknown32, 0x400000);
             if (target.mY < p->mMotion.mPos.mY && angle <= 0x155554
                 && spot.mY > p->mMotion.mPos.mY - _Assign_fZoneCushionDepth) {
