@@ -13202,12 +13202,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800994E0",
-          "end": "0x8009A5DC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8009A63C",
           "end": "0x800B4A88"
         },
         {
@@ -13276,10 +13270,6 @@
           {
             "function": "CatchAnimSearchReach",
             "evidence": "evidence.tsv source-form 0x80098EAC-0x800994E0"
-          },
-          {
-            "function": "CatchAnimUnpackHandle",
-            "evidence": "evidence.tsv source-form 0x8009A5DC-0x8009A63C"
           },
           {
             "function": "PlyrAnimInstallGameHandlers",

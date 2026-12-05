@@ -368,7 +368,7 @@ extern "C" {
 Item_800E0694 *CatchAnimGetRecord(int handle);
 void CatchStartAnim(PlyrInfo_t *p, int handle, int index);
 void PlayResultSetEventBit(int a);
-void CatchAnimUnpackHandle(int a, int b, void *pKind, int *pHandle);
+void CatchAnimUnpackHandle(unsigned char a, unsigned char b, void *pKind, int *pHandle);
 float CatchAnimGetTime(int handle);
 int CatchAnimGetType(int handle);
 void PlyrOverlayAnimNotify(PlyrInfo_t *p, int a, int b);
