@@ -540,14 +540,14 @@ void PlaModelLoadJewel(int index, int load)
     }
 }
 
-static inline void CopyEntry(PlaModelQueueEntry_t *pDest, PlaModelQueueEntry_t *pSource)
-{
-    unsigned int id = pSource->mId;
-    void *pData = pSource->mpData;
-
-    pDest->mId = id;
-    pDest->mpData = pData;
-}
+#define COPY_ENTRY(pDest, pSource)                  \
+    {                                               \
+        PlaModelQueueEntry_t *pS = (pSource);       \
+        unsigned int id = pS->mId;                  \
+        void *pData = pS->mpData;                   \
+        (pDest)->mId = id;                          \
+        (pDest)->mpData = pData;                    \
+    }
 
 /* Queues the models of one player part for PlaModelQueueRead, keeping each
    queue sorted by id so that equal models are read only once. */
@@ -585,16 +585,12 @@ void PlaModelQueuePart(int type, int index, ModelLod_t *pLods, void **ppData)
                 entry.mpData = ppData[i];
                 for (j = queued - 1;; j--) {
                     if (j >= 0 && pQueue[j].mId > entry.mId) {
-                        CopyEntry(&pQueue[j + 1], &pQueue[j]);
+                        COPY_ENTRY(&pQueue[j + 1], &pQueue[j]);
                     } else {
                         break;
                     }
                 }
-                PlaModelQueueEntry_t *pEntry = &entry;
-                unsigned int id = pEntry->mId;
-                void *pData = pEntry->mpData;
-                pQueue[j + 1].mId = id;
-                pQueue[j + 1].mpData = pData;
+                COPY_ENTRY(&pQueue[j + 1], &entry);
                 queued++;
             }
         } else {
