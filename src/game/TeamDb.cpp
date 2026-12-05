@@ -191,6 +191,12 @@ static inline void _FilterSetNodes(DbFilter *pFilter, int kind, DbFilter *pLeft,
     pFilter->mUnknown16.mValue.mNode = pRight;
 }
 
+/* Sets the integer value of a filter's right operand; the value is taken by reference like SetFilter's key. */
+static inline void _FilterSetValue(DbFilter *pFilter, const int &value)
+{
+    pFilter->mUnknown16.mValue.mInt = value;
+}
+
 void PlaylistDbDeleteRow(DbCursor *pObject)
 {
     int info[4];
@@ -290,21 +296,21 @@ void TeamDbOpenByTmur(DbCursor *pObject, void *pColumns, int tag, unsigned char 
 
     root.Set(11, &left, &right);
     left.Set(11, &leftLeft, &leftRight);
-    right.SetUnknown32(6, 0x4D41455450595454LL, 3, 0x10006);
-    // FAKEMATCH: one shared local carries the three node values, each stored inside its arm; same stores
+    // FAKEMATCH: one shared local carries the three node values; the 0/1 is chosen by if/else and stored once after the
+    // join through _FilterSetValue (const int & parameter)
     value = 17;
-    right.mUnknown16.mValue.mInt = value;
+    right.SetUnknown32(6, 0x4D41455450595454LL, 3, 0x10006);
+    _FilterSetValue(&right, value);
     if (!flag) {
         value = 1;
-        leftLeft.mUnknown16.mValue.mInt = value;
     } else {
         value = 0;
-        leftLeft.mUnknown16.mValue.mInt = value;
     }
     leftLeft.SetUnknown32(6, 0x4D41455452554D54LL, 3, 0x10006);
-    leftRight.SetUnknown32(6, 0x4D41455450595454LL, 3, 0x10006);
+    _FilterSetValue(&leftLeft, value);
     value = 2;
-    leftRight.mUnknown16.mValue.mInt = value;
+    leftRight.SetUnknown32(6, 0x4D41455450595454LL, 3, 0x10006);
+    _FilterSetValue(&leftRight, value);
     DbCursorOpen(pObject, 0x4D414554, 0x44494754, pColumns, &root, tag);
 }
 
