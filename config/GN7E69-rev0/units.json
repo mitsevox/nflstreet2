@@ -4564,14 +4564,14 @@
     },
     {
       "source": "src/engine/dbcache.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x8022F80C-0x802311C8 (src/engine/dbcache.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_8022F428.c); linked with holdouts (owner ruling of 2026-11-20): every function exact except DbCacheDeleteRows, whose range keeps the original bytes. The file's .data 0x802FB310-0x802FB368 (the three table tag records and the two cached-column records) and .sdata 0x803EC0E0-0x803EC0E4 (the cache list head) link from this file.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv provisional unit row 0x8022F80C-0x802311C8 (src/engine/dbcache.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_8022F428.c); every function exact and linked (DbCacheDeleteRows since lane r18t, 2026-12-05, with one labeled FAKEMATCH: evidence.tsv source-form 0x80230D8C-0x802311C8; the file held it out until then). The file's .data 0x802FB310-0x802FB368 (the three table tag records and the two cached-column records) and .sdata 0x803EC0E0-0x803EC0E4 (the cache list head) link from this file.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8022F80C",
-          "end": "0x80230D8C"
+          "end": "0x802311C8"
         },
         {
           "section": ".data",
@@ -4585,16 +4585,7 @@
           "start": "0x803EC0E0",
           "end": "0x803EC0E4"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "DbCacheDeleteRows",
-            "evidence": "evidence.tsv source-form 0x80230D8C-0x802311C8"
-          }
-        ],
-        "evidence": "e2c merge notes (PR #1468 holdouts table), updated: src/engine/dbcache.c holds out DbCacheDeleteRows (0x80230D8C) (r5 lane 4, 2026-11-27: DbCacheCreateScratchTable exact and linked; wave r10, 2026-12-03: DbCacheUpdateHandler exact and linked; deep lane dpi, 2026-12-04: DbCacheCopyRows exact and linked)."
-      }
+      ]
     },
     {
       "source": "src/engine/dbmanager.c",
