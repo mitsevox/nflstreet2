@@ -25305,19 +25305,13 @@
     },
     {
       "source": "src/game/PlayArtRender.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional/provisional membership, target function/data extents (.rodata 0x802AE01C-0x802AE094, .data 0x802F2734-0x802F2934, .sdata 0x803EB7D8-0x803EB7E8, .bss 0x8036550C-0x80365574) and instruction-supported shared state/source-form records; linked with holdouts (owner ruling of 2026-11-20), the two holdouts keeping their original bytes; every data section linked whole.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional/provisional membership, target function/data extents (.rodata 0x802AE01C-0x802AE094, .data 0x802F2734-0x802F2934, .sdata 0x803EB7D8-0x803EB7E8, .bss 0x8036550C-0x80365574) and instruction-supported shared state/source-form records; linked whole (PlayArtRenderPlayerIcons and PlayArtRenderPlayerLetters, the two earlier holdouts, exact since wave r18, lane r18gc8, 2026-12-05: their point pair source-form rows 0x801A09B0-0x801A0B1C and 0x801A0B1C-0x801A0CA0); every data section linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801A0088",
-          "end": "0x801A09B0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801A0CA0",
           "end": "0x801A1338"
         },
         {
@@ -25344,20 +25338,7 @@
           "start": "0x803EB7D8",
           "end": "0x803EB7E8"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlayArtRenderPlayerIcons",
-            "evidence": "evidence.tsv source-form 0x801A09B0-0x801A0B1C"
-          },
-          {
-            "function": "PlayArtRenderPlayerLetters",
-            "evidence": "evidence.tsv source-form 0x801A0B1C-0x801A0CA0"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      }
+      ]
     },
     {
       "source": "src/game/PlyrObjs.cpp",
