@@ -36,6 +36,11 @@
     {
       "section": ".text",
       "start": "0x8023873C",
+      "end": "0x802531A4"
+    },
+    {
+      "section": ".text",
+      "start": "0x8025335C",
       "end": "0x8025D6A0"
     },
     {
@@ -2300,23 +2305,23 @@
       "name": "src/dolphin/gx/GXPerf.c",
       "source": "src/dolphin/gx/GXPerf.c",
       "library": "GX",
-      "evidence": "evidence.tsv full pinned SDK source, target function and complete pool evidence; original archive edges provisional.",
+      "evidence": "evidence.tsv full pinned SDK source, target function and complete pool evidence; original archive edges provisional. The extents are the linked part of the file (GXSetGPMetric and its two jump tables). The rest of the file, the documented holdout GXReadGPMetric 0x802531A4-0x8025334C and GXClearGPMetric 0x8025334C-0x8025335C behind DECOMP_COMPARE, is shown through its evidence.tsv unit row 0x8025295C-0x8025335C as the file's candidate range, as for src/engine/t3db_table.c, and is left out of the .text coverage; GXReadGPMetric's jump table 0x802FEF8C-0x802FEFE8 stays unassigned until the holdout links.",
       "sections": [
         {
           "section": ".text",
           "start": "0x8025295C",
-          "end": "0x8025335C",
+          "end": "0x802531A4",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
-          "evidence": "Complete native extent and actual resolved operands support ownership; original archive boundaries provisional. Full genuine donor source preserved, ordinary fixed-profile measurements determine credit."
+          "evidence": "GXSetGPMetric, the linked run before the documented holdout GXReadGPMetric (0x802531A4); actual resolved operands support ownership; original archive start provisional. Full genuine donor source preserved, ordinary fixed-profile measurements determine credit."
         },
         {
           "section": ".data4",
           "start": "0x802FEEA0",
-          "end": "0x802FEFE8",
+          "end": "0x802FEF8C",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
-          "evidence": "Complete native extent and actual resolved operands support ownership; original archive boundaries provisional. Full genuine donor source preserved, ordinary fixed-profile measurements determine credit.",
+          "evidence": "GXSetGPMetric's two jump tables (@413, @412), the linked first 236 bytes of the file's complete native 328-byte .data allocation; GXReadGPMetric's table 0x802FEF8C-0x802FEFE8 after them keeps its original bytes with the holdout. Original archive start provisional.",
           "object_seed": false
         }
       ]

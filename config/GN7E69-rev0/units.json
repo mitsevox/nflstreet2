@@ -645,10 +645,6 @@
       "address": "0x81780000",
       "evidence": "Actual original OSInit instructions form fallback arena addresses and access32-bit external DVD/PAD words; no storage definition/source implementation claimed."
     },
-    "GXSetGPMetric": {
-      "address": "0x8025295C",
-      "evidence": "Whole original GXInit call graph independently frozen before named source; C argument setup and complete callee behavior agree; native full-body call ordinal/destination proof packet."
-    },
     "GXClearGPMetric": {
       "address": "0x8025334C",
       "evidence": "Whole original GXInit call graph independently frozen before named source; C argument setup and complete callee behavior agree; native full-body call ordinal/destination proof packet."
@@ -5412,6 +5408,31 @@
           "placement": ".data6",
           "start": "0x803ED9B0",
           "end": "0x803ED9C0"
+        }
+      ]
+    },
+    {
+      "source": "src/dolphin/gx/GXPerf.c",
+      "profile": "dolphin_release",
+      "evidence": "sdk.json unit src/dolphin/gx/GXPerf.c and its evidence.tsv unit, function and data rows; 0x8025295C-0x802531A4 (GXSetGPMetric, exact) and its jump tables .data 0x802FEEA0-0x802FEF8C are linked. The documented holdout GXReadGPMetric 0x802531A4-0x8025334C (evidence.tsv source-form 0x802531A4-0x8025334C) and the exact GXClearGPMetric after it (0x8025334C-0x8025335C) are compiled with DECOMP_COMPARE for comparison only and keep their original bytes, as do GXReadGPMetric's jump table 0x802FEF8C-0x802FEFE8: the holdouts mechanism needs a ProDG -ffunction-sections profile and CodeWarrior compiles the file into one .text section, so only the run before the holdout can be placed.",
+      "link_roots": {
+        "symbols": [
+          "GXSetGPMetric"
+        ],
+        "evidence": "The target keeps GXSetGPMetric at the placed range; it is the root. The file's other functions outside the comparison guard (GXReadGP0Metric, GXReadGP1Metric, GXReadMemMetric, GXClearMemMetric, GXReadPixMetric, GXClearPixMetric, GXSetVCacheMetric, GXReadVCacheMetric, GXClearVCacheMetric, GXInitXfRasMetric, GXReadXfRasMetric, GXReadClksPerVtx, __GXSetBWDials) have no code anywhere in the target's .init/.text (the comparisons.json discarded list), so the linker drops them as the original link did."
+      },
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x8025295C",
+          "end": "0x802531A4"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802FEEA0",
+          "end": "0x802FEF8C"
         }
       ]
     },
