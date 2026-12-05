@@ -2538,6 +2538,11 @@ class CodelessUnits(Fixture):
         bad["units"][0]["sections"] = self.manifest["units"][0]["sections"]
         with self.assertRaisesRegex(ValueError, "link_roots need"):
             self.load(bad)
+        # Folding needs a kept body to drop; a codeless SDK unit cannot fold either.
+        bad = copy.deepcopy(manifest)
+        bad["units"][0]["folded"] = {"symbols": {"x": "0x80003130"}, "evidence": "x"}
+        with self.assertRaisesRegex(ValueError, "link_roots need"):
+            self.load(bad)
 
     def test_the_retention_link_keeps_only_the_static_sections(self):
         compilers = toolchain.recorded("compilers")
