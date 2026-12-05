@@ -369,10 +369,9 @@ int _LZHEncodeInput(void)
                 break;
             }
         }
-        pos = _LZH_WindowBuffer;
-        a = _LZH_pWindow[pos];
-        b = _LZH_pWindow[(pos + 1) & 0x7FFF];
-        c = _LZH_pWindow[(pos + 2) & 0x7FFF];
+        a = _LZH_pWindow[_LZH_WindowBuffer];
+        b = _LZH_pWindow[(_LZH_WindowBuffer + 1) & 0x7FFF];
+        c = _LZH_pWindow[(_LZH_WindowBuffer + 2) & 0x7FFF];
         hash = ((a << 16) | (b << 8) | c) % 16381U;
         head = _LZH_pHashTable[hash];
         best = 0;
@@ -380,12 +379,12 @@ int _LZHEncodeInput(void)
         while (_LZH_pHashValue[head] == hash && search <= 15) {
             length = 0;
             scan = head;
-            if (_LZH_pWindow[head] == _LZH_pWindow[pos & 0x7FFF] &&
-                (pos & 0x7FFF) != _LZH_WindowEnd) {
+            if (_LZH_pWindow[head] == _LZH_pWindow[_LZH_WindowBuffer & 0x7FFF] &&
+                (_LZH_WindowBuffer & 0x7FFF) != _LZH_WindowEnd) {
                 do {
                     length++;
                     scan = (scan + 1) & 0x7FFF;
-                    next = (pos + length) & 0x7FFF;
+                    next = (_LZH_WindowBuffer + length) & 0x7FFF;
                 } while (_LZH_pWindow[scan] == _LZH_pWindow[next] && next != _LZH_WindowEnd);
             }
             if (length > best) {
@@ -399,32 +398,31 @@ int _LZHEncodeInput(void)
             head = _LZH_pHashLink[head];
             search++;
         }
-        bestPos = (pos - bestPos - 0x8000) & 0x7FFF;
+        bestPos = (_LZH_WindowBuffer - bestPos - 0x8000) & 0x7FFF;
         if (best > 3 || (best == 3 && bestPos <= 4096)) {
             _LZH_pLLCodeBuffer[_LZH_CodeBufferSize] = best;
             _LZH_pPCodeBuffer[_LZH_CodeBufferSize++] = bestPos;
-            next = _LZH_WindowBuffer;
+            pos = _LZH_WindowBuffer;
             _LZH_WindowBuffer = (_LZH_WindowBuffer + best) & 0x7FFF;
             do {
-                _LZH_pHashValue[next] = hash;
-                _LZH_pHashLink[next] = _LZH_pHashTable[hash];
-                _LZH_pHashTable[hash] = next;
-                next = (next + 1) & 0x7FFF;
-                if (next == _LZH_WindowBuffer) {
+                _LZH_pHashValue[pos] = hash;
+                _LZH_pHashLink[pos] = _LZH_pHashTable[hash];
+                _LZH_pHashTable[hash] = pos++;
+                pos &= 0x7FFF;
+                if (pos == _LZH_WindowBuffer) {
                     break;
                 }
                 a = b;
                 b = c;
-                c = _LZH_pWindow[(next + 2) & 0x7FFF];
+                c = _LZH_pWindow[(pos + 2) & 0x7FFF];
                 hash = ((a << 16) | (b << 8) | c) % 16381U;
             } while (1);
             _LZH_WindowBufferSize -= best;
         } else {
-            _LZH_pHashValue[pos] = hash;
-            _LZH_pHashLink[pos] = _LZH_pHashTable[hash];
-            _LZH_pHashTable[hash] = pos;
-            _LZH_WindowBuffer = pos + 1;
-            _LZH_pLLCodeBuffer[_LZH_CodeBufferSize] = _LZH_pWindow[pos];
+            _LZH_pHashValue[_LZH_WindowBuffer] = hash;
+            _LZH_pHashLink[_LZH_WindowBuffer] = _LZH_pHashTable[hash];
+            _LZH_pHashTable[hash] = _LZH_WindowBuffer;
+            _LZH_pLLCodeBuffer[_LZH_CodeBufferSize] = _LZH_pWindow[_LZH_WindowBuffer++];
             _LZH_pPCodeBuffer[_LZH_CodeBufferSize++] = 0;
             _LZH_WindowBuffer &= 0x7FFF;
             _LZH_WindowBufferSize--;
