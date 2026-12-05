@@ -174,15 +174,7 @@ AnimTranInfo_t *_AnimTranGetBestTransition(AnimStateTransList_t *pTable, AnimHea
                 pGroup->mEntries[j].mUnknown2 == toAnim && pGroup->mEntries[j].mUnknown4 == fromAnim &&
                 (fromAnim == 0xFFFF ||
                  (fromReadPos >= pGroup->mEntries[j].mUnknown6 && fromReadPos <= pGroup->mEntries[j].mUnknown8))) {
-                // FAKEMATCH: the store nested in three empty do { } while (0) loops only raises pResult's loop-weighted
-                // reference count (5 -> 8) so global allocation ranks it above pTable and gives it r3 (the return register).
-                do {
-                    do {
-                        do {
-                            pResult = pGroup->mEntries[j].mpUnknownC;
-                        } while (0);
-                    } while (0);
-                } while (0);
+                pResult = pGroup->mEntries[j].mpUnknownC;
             }
         }
     }
