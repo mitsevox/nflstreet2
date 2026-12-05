@@ -28136,19 +28136,13 @@
     },
     {
       "source": "src/engine/spchpick.c",
-      "profile": "speech_cxx_holdouts",
-      "evidence": "evidence.tsv provisional spchpick.c unit 0x801AF75C-0x801B1A3C; all67 functions and all32 initialized/1280 BSS bytes reconstructed. One documented holdout (iSPCH_MakeSampleRequests) retains original code (iSPCH_ChooseSamples is exact since wave m1 lane m1d, 2026-11-28); all other code links through the existing owner-approved named profile.",
+      "profile": "speech_cxx",
+      "evidence": "evidence.tsv provisional spchpick.c unit 0x801AF75C-0x801B1A3C; all67 functions and all32 initialized/1280 BSS bytes reconstructed. One documented holdout (iSPCH_MakeSampleRequests) retains original code (iSPCH_ChooseSamples is exact since wave m1 lane m1d, 2026-11-28); all other code links through the existing owner-approved named profile; all functions now exact and linked (the last holdout iSPCH_MakeSampleRequests exact 2026-12-05, source-form row 0x801B0EA4).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801AF75C",
-          "end": "0x801B0EA4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801B10AC",
           "end": "0x801B1A3C"
         },
         {
@@ -28163,16 +28157,7 @@
           "start": "0x8037E294",
           "end": "0x8037E794"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "iSPCH_MakeSampleRequests",
-            "evidence": "evidence.tsv source-form 0x801B0EA4-0x801B10AC"
-          }
-        ],
-        "evidence": "PR1447 merge notes list all12 full measured partials; existing owner holdouts ruling2026-11-20. Entire native data sections kept. iSPCH_ChooseSamples is exact since wave m1 lane m1d (2026-11-28); iSPCH_MakeSampleRequests remains."
-      }
+      ]
     },
     {
       "source": "src/engine/physbroadphase.cpp",

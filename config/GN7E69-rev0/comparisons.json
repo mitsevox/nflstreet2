@@ -13847,43 +13847,7 @@
         }
       ]
     },
-    {
-      "source": "src/engine/spchpick.c",
-      "profile": "speech_cxx",
-      "evidence": "Complete spchpick.c reconstructed and named. One full partial body (iSPCH_MakeSampleRequests) keeps its original provider in the linked file and remains measured with the existing speech_cxx profile; units.json links every exact function and whole native data through speech_cxx_holdouts. The partial has a HOLDOUT source-form row.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801AF75C",
-          "end": "0x801B1A3C"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802F475C",
-          "end": "0x802F477C"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8037E294",
-          "end": "0x8037E794"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "iSPCH_ChooseSamples",
-          "start": "0x801B0050",
-          "end": "0x801B01E8"
-        },
-        {
-          "symbol": "iSPCH_MakeSampleRequests",
-          "start": "0x801B0EA4",
-          "end": "0x801B10AC"
-        }
-      ]
-    },
+    
     {
       "source": "src/engine/lzm.c",
       "profile": "engine_c",
