@@ -1459,7 +1459,7 @@ extern "C" int CatchAnimIsSpecialRecord(int handle)
     return 0;
 }
 
-extern "C" void CatchAnimUnpackHandle(int high, int low, void *pKind, int *pHandle)
+extern "C" void CatchAnimUnpackHandle(unsigned char high, unsigned char low, void *pKind, int *pHandle)
 {
     unsigned short value;
 
@@ -1474,7 +1474,7 @@ extern "C" void CatchAnimUnpackHandle(int high, int low, void *pKind, int *pHand
     if (value & 0x2000) {
         *pHandle |= 0x80000000;
     }
-    *pHandle |= ((value >> 11) & 3) << 29;
+    *pHandle |= (value & 0x1800) << 18;
 }
 
 extern "C" CatchAnimEntry_t *CatchAnimGetRecord(int ref)
