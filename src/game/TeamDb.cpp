@@ -46,9 +46,6 @@ void DbFnigSetAwayDefPlaybook(int a);
 int DbFileTblLoad(int a, int tag);
 int DbFileTblDestroy(int a, int tag);
 int SyncRandGetIntRange(int stream, int low, int high);
-
-extern const int gPlayerBodyTypePflt[];
-const int gPlayerBodyTypePflt[] = { 10, 8, 2, 4 };
 }
 
 static int _TeamDb_aPlaylistSortKeys[8] = { 0x54534C50, 0x44494E53, 0, 0, -1, -1, 3, 0 };
@@ -343,11 +340,8 @@ int TeamDbGetPlayerIds(int id, int *pIds, int *pPositions, int max)
                             "use 'TATS' declare \x8a fastcursor for select 'DIGP' into \x85 and 'DIOP' into \x85 "
                             "from 'YALP' where 'DIGT' = \x85\n",
                             &cursor, &player, &position, id) == 0) {
-        while (count < max) {
-            result = TDbCompilePerformOp(0, "fetch from \x8a\n", &cursor);
-            if (result != 0 && result != 0x17 && result != 0x14) {
-                break;
-            }
+        result = TDbCompilePerformOp(0, "fetch from \x8a\n", &cursor);
+        while ((result == 0 || result == 0x17 || result == 0x14) && count < max) {
             if (pIds) {
                 pIds[count] = player;
             }
@@ -355,6 +349,7 @@ int TeamDbGetPlayerIds(int id, int *pIds, int *pPositions, int max)
                 pPositions[count] = position;
             }
             count++;
+            result = TDbCompilePerformOp(0, "fetch from \x8a\n", &cursor);
         }
     }
     if (cursor.mUnknown0) {
