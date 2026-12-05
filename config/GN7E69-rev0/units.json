@@ -28248,12 +28248,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x802821E8",
-          "end": "0x8028291C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80282D70",
           "end": "0x80283660"
         },
         {
@@ -28295,10 +28289,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "_LZHEncodeInput",
-            "evidence": "evidence.tsv source-form 0x8028291C-0x80282D70"
-          },
           {
             "function": "_LZHDecodeInputFull",
             "evidence": "evidence.tsv source-form 0x80283660-0x80283E48"
