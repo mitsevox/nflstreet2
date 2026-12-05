@@ -232,7 +232,7 @@ extern "C" int PlayArtRenderPlayerLetters(int a,PlayArtState_t *s,int mirror)
             if (mirror) {lo.mX=120.0f-s->mUnknown2178[i][2];hi.mX=120.0f-s->mUnknown2178[i][0];}
             else {lo.mX=s->mUnknown2178[i][0];hi.mX=s->mUnknown2178[i][2];}
             int texture;switch(kind){case 0:texture=0;break;case 1:texture=1;break;case 2:texture=2;break;case 3:texture=3;break;default:texture=4;break;}
-            /* FAKEMATCH: the statement order of the two mY lines (lo.mY first) and of the eight quad stores below (a perimeter walk) was chosen from a 96-order grid (1 exact; its mirror walk 99.85%); see the source-form row */
+            /* FAKEMATCH: the statement order of the two mY lines (lo.mY first) and of the eight quad stores below (a perimeter walk) was chosen from a 96-order grid (1 exact; its mirror walk 99.86%); see the source-form row */
             lo.mY = s->mUnknown2178[i][1]; hi.mY = s->mUnknown2178[i][3];
             p[0].mX = lo.mX; p[0].mY = lo.mY;
             p[1].mX = lo.mX; p[1].mY = hi.mY;
