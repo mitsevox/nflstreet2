@@ -19789,8 +19789,8 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
     if (count == 0) {
         unsigned char i;
         for (i = 0; i < 3; i++) {
-            // FAKEMATCH: never-read clamp (kept from the h7a draft); its loop-weighted pState
-            // reference gives the target's p r27 / pState r28 (addi r28,r27,0x150); without it 99.66%.
+            // FAKEMATCH: (holdout draft) never-read clamp; its loop-weighted pState
+            // reference gives the target's pState r27 / p r28.
             {
                 float t = pState->mUnknown12;
 
