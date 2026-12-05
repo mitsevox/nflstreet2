@@ -342,28 +342,14 @@ void PlayerUnlockClear(int db)
 
 int PlayerIsLocked(int id, unsigned int value)
 {
-    // FAKEMATCH: the = 0 initialiser of bit is never read (a dead declaration initialiser; bit is assigned
-    // before its only use). It is needed for the first table load: cse writes the zero register with the
-    // latest last use into that address, with i alone that is i (lwzx r0,r9,r10, 98.00%); bit is a second
-    // zero that is dead there, so combine folds it and the target's lwz r0,0(r9) results while li r10,0
-    // stays for the loop. The analogue is the exact PlyrStarFindFreePulse 0x8016216C (item = 0 before its
-    // index). Precedent in this file: PlayerUnlockAll 0x80082688 above is exact only with int mask = 0;
-    // int i = 0; ahead of for (i = 0; ...), unlabeled (evidence.tsv source-form rows of both functions).
-    unsigned int bit = 0;
-    int i = 0;
+    int i;
     int result = 1;
 
-    while (_PlayerCreateDb_aUnlockPlayerIds[i] != id && _PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF) {
-        i++;
+    for (i = 0; _PlayerCreateDb_aUnlockPlayerIds[i] != id && _PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF; i++) {
     }
     if (_PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF) {
-        if (i > 9) {
+        if (i > 9 || (value & (1 << i))) {
             result = 0;
-        } else {
-            bit = 1 << i;
-            if (value & bit) {
-                result = 0;
-            }
         }
     }
     return result;
