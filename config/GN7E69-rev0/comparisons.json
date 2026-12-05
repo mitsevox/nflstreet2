@@ -16031,67 +16031,7 @@
         }
       ]
     },
-    {
-      "source": "src/game/GlowRender.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional unit 0x8019723C-0x801981D8 and source-form/shared type/external/compiler rows. Eight complete functions and the 144-byte readonly interval 0x802ADA80-0x802ADB10 measured; all partials retained. Original bytes remain linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8019723C",
-          "end": "0x801981D8"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802ADA80",
-          "end": "0x802ADB10"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "ParticleTrailDraw",
-          "start": "0x8019723C",
-          "end": "0x80197680"
-        },
-        {
-          "symbol": "GlowRender",
-          "start": "0x80197680",
-          "end": "0x80197D08"
-        },
-        {
-          "symbol": "GlowProject",
-          "start": "0x80197D08",
-          "end": "0x80197E64"
-        },
-        {
-          "symbol": "GlowRenderInit",
-          "start": "0x80197E64",
-          "end": "0x80197E68"
-        },
-        {
-          "symbol": "GlowRenderShutdown",
-          "start": "0x80197E68",
-          "end": "0x80197E6C"
-        },
-        {
-          "symbol": "GlowTextureLoad",
-          "start": "0x80197E6C",
-          "end": "0x80197F84"
-        },
-        {
-          "symbol": "GlowTextureUnload",
-          "start": "0x80197F84",
-          "end": "0x80197FDC"
-        },
-        {
-          "symbol": "GlowDraw",
-          "start": "0x80197FDC",
-          "end": "0x801981D8"
-        }
-      ]
-    },
+    
     
     {
       "source": "src/engine/spchpick.c",

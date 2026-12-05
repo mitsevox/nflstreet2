@@ -17212,6 +17212,7 @@ extern "C" int PlyrStateSetFlagEnter(PlyrInfo_t *p)
 extern "C" void CarrierSpinStartAnim(PlyrInfo_t *p)
 {
     unsigned char side;
+    unsigned char kind = 4;
 
     GamebreakerOnEvent(1, p->mIdBytes[2], p);
     PlyrResetAnimKeys(p);
@@ -17234,7 +17235,7 @@ extern "C" void CarrierSpinStartAnim(PlyrInfo_t *p)
             side = 6;
         }
     }
-    p->mUnknown1008.mUnknown0 = 4;
+    p->mUnknown1008.mUnknown0 = kind;
     p->mUnknown1008.mUnknown1 = side;
     if (PlayerMoveGetKind(p)) {
         p->mUnknown1008.mUnknown2 = 1;
