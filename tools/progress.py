@@ -31,8 +31,10 @@ def linked_extents(unit):
     ruling of 2026-11-23), then the linker's alignment padding before its data ranges
     (source_build.padding_extents, owner ruling of 2026-12-03). Storage extents carry their
     `symbol` and padding extents the compiled section they precede (`before`), and neither a
-    compiled section name."""
-    return unit["sections"] + list(unit.get("storage_extents", [])) + list(unit.get("padding_extents", []))
+    compiled section name. The zero fill that ends at the 8-byte boundary where one of its data
+    ranges starts (source_build.fill_extents, proposed for an owner ruling) is listed the same way."""
+    return unit["sections"] + list(unit.get("storage_extents", [])) + list(unit.get("padding_extents", [])) \
+        + list(unit.get("fill_extents", []))
 
 
 def measured_units(source_report):
@@ -94,6 +96,15 @@ def source_ranges(target, source_report):
                     or pad.get("kind") != "data" or kinds.get((pad["placement"], end)) != "data" \
                     or not isinstance(align, int) or align <= 1 or end % align or not 0 < end - start < align:
                 raise ValueError(f"Source unit {unit['source']} has an invalid padding extent")
+        # Fill extents (source_build.fill_extents) end at an 8-byte boundary where one of the unit's own
+        # data ranges starts, are shorter than 8 bytes, and are data before data.
+        for fill in unit.get("fill_extents", []):
+            start, end = int(fill["start"], 16), int(fill["end"], 16)
+            ranged = starts.get((fill["placement"], end))
+            if ranged is None or ranged["section"] != fill.get("before") or ranged.get("follows") is not None \
+                    or fill.get("kind") != "data" or kinds.get((fill["placement"], end)) != "data" \
+                    or fill.get("align") != 8 or end % 8 or not 0 < end - start < 8:
+                raise ValueError(f"Source unit {unit['source']} has an invalid fill extent")
         for path, expected in [(unit["source"], unit["source_sha256"])] + sorted(unit["dependencies"].items()):
             if not (ROOT / path).is_file() or digest(ROOT / path) != expected:
                 raise ValueError(f"Measured source-build report is stale for {path}")

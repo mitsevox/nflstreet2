@@ -2499,9 +2499,62 @@ def padding_extents(sections, units, known=()):
     return found
 
 
+# The 8-byte boundary that the zero fill before many data ranges ends on (fill_extents).
+FILL_ALIGNMENT = 8
+
+
+def fill_extents(sections, units, known=()):
+    """Zero fill before a unit's data range that ends at an 8-byte boundary: {(source, start): (start, end)}.
+
+    Most of the target's small zero gaps between two linked units' data end exactly where 8-byte
+    alignment of the next unit's range would put it, although that range compiles with alignment 4
+    (r18v, 2026-12-05: 177 of the 196 zero gaps between linked units; NASCAR 2005's symbol table
+    shows the same holes before its 8-aligned small data). The pinned linker does not reproduce
+    that alignment from the compiled objects, so plan() keeps the gap as original bytes; this
+    function only reports it, for the unit whose range it precedes. A gap qualifies when the
+    range is initialized or uninitialized data (not data that follows its own code), compiles
+    with an alignment below 8 and starts at a multiple of 8; the object just before it is another
+    unit's range, a storage extent or a holdout pool (the objects padding_extents uses), ending
+    less than 8 bytes before the range; the gap's target bytes are zero; it is not linker padding
+    (padding_extents); and no bounded evidence.tsv `data` row overlaps it, so a recorded object is
+    never counted as fill. Proposed with the r18d2 data lane for an owner ruling (it extends the
+    2026-12-03 padding rule to the target's 8-byte section alignment)."""
+    padding = padding_extents(sections, units, known)
+    objects = []
+    for unit in units:
+        objects += [(entry["start"], entry["end"], entry["placement"]) for entry in unit["sections"]]
+        for start, end in (unit.get("storage") or {}).values():
+            holder = next(s for s in sections if s["start"] <= start < end <= s["end"])
+            objects.append((start, end, holder["name"]))
+        for row in unit.get("holdouts") or ():
+            if "pool" in row:
+                holder = next(s for s in sections if s["start"] <= row["pool"]["start"] < row["pool"]["end"] <= s["end"])
+                objects.append((row["pool"]["start"], row["pool"]["end"], holder["name"]))
+    found = {}
+    for unit in units:
+        for entry in unit["sections"]:
+            if entry["kind"] == "code" or entry.get("follows") is not None \
+                    or (unit["source"], entry["start"]) in padding:
+                continue
+            before = max((end for start, end, placement in objects
+                          if placement == entry["placement"] and end <= entry["start"]), default=None)
+            if before is None or entry.get("align", 1) >= FILL_ALIGNMENT or entry["start"] % FILL_ALIGNMENT \
+                    or not 0 < entry["start"] - before < FILL_ALIGNMENT:
+                continue
+            section = next(s for s in sections if s["name"] == entry["placement"])
+            if section["kind"] != "bss" and any(section["contents"][before - section["start"]:
+                                                                    entry["start"] - section["start"]]):
+                continue
+            if any(left < entry["start"] and before < right for left, right in known):
+                continue
+            found[(unit["source"], entry["start"])] = (before, entry["start"])
+    return found
+
+
 def measure(target, sections, units, manifest_bytes, result, identical, resolved, objects):
     totals = {kind: {"linked": 0, "matched": 0} for kind in ("code", "data")}
     padding = padding_extents(sections, units, padding_known(ROOT))
+    fill = fill_extents(sections, units, padding_known(ROOT))
     measured = []
     lock = json.loads((ROOT / "tools/compiler-tools.json").read_text())
     compilers, profile_compilers = {}, {}
@@ -2562,6 +2615,20 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                            "start": f"0x{start:08X}", "end": f"0x{end:08X}", "align": align,
                            "linked": size, "matched": size if identical else 0,
                            "status": "matched" if identical else "unverified"})
+        # Zero fill that ends at the 8-byte boundary where the unit's data range starts (fill_extents)
+        # is reported as data of that unit; it stays original bytes, and the executable is verified.
+        filled = []
+        for entry in unit["sections"]:
+            if (unit["source"], entry["start"]) not in fill:
+                continue
+            start, end = fill[(unit["source"], entry["start"])]
+            size = end - start
+            totals["data"]["linked"] += size
+            totals["data"]["matched"] += size if identical else 0
+            filled.append({"before": entry["section"], "placement": entry["placement"], "kind": "data",
+                           "start": f"0x{start:08X}", "end": f"0x{end:08X}", "align": FILL_ALIGNMENT,
+                           "linked": size, "matched": size if identical else 0,
+                           "status": "matched" if identical else "unverified"})
         measured.append({"source": unit["source"], "compile_path": unit["compile_path"],
                          "source_sha256": sha256(unit["path"]),
                          "profile": unit["profile"], "flags": unit["flags"],
@@ -2596,6 +2663,7 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                          "status": "matched" if identical else "unverified", "sections": entries,
                          "storage_extents": stored,
                          "padding_extents": padded,
+                         "fill_extents": filled,
                          "assets": [{"symbol": row["symbol"], "start": f"0x{row['start']:08X}",
                                      "end": f"0x{row['end']:08X}", "file": row["file"]}
                                     for row in unit["assets"]] if unit.get("assets") else None,

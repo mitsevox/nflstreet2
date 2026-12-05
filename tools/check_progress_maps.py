@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def add_sdk_padding(expected_extents, sdk_units, source_units, sections):
     """Add each SDK unit's credited padding extents to its expected (name, kind) extents, only for a
     kind the map already lists for that unit."""
-    padding = {unit.get("source"): unit.get("padding_extents", []) for unit in source_units}
+    padding = {unit.get("source"): unit.get("padding_extents", []) + unit.get("fill_extents", [])
+               for unit in source_units}
     for unit in sdk_units:
         for extent in padding.get(unit.get("source")) or ():
             start, end = int(extent["start"], 16), int(extent["end"], 16)

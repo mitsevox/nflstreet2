@@ -2652,5 +2652,82 @@ class LinkerPadding(unittest.TestCase):
                          {("b.c", 0x1010): (0x100C, 0x1010, 16), ("b.c", 0x2010): (0x2004, 0x2010, 16)})
 
 
+class AlignmentFill(unittest.TestCase):
+    """Zero fill that ends at the 8-byte boundary where a 4-aligned data range starts is reported
+    for that range's unit (fill_extents), apart from linker padding."""
+
+    setUp = LinkerPadding.setUp
+    unit = LinkerPadding.unit
+
+    def test_zero_gaps_ending_at_an_8_byte_boundary_are_fill(self):
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4},
+                                   {"section": ".bss", "placement": ".bss", "start": 0x2000, "end": 0x2001,
+                                    "align": 1}]),
+                 self.unit("b.c", [{"section": ".data", "placement": ".data", "start": 0x1008, "end": 0x100C,
+                                    "align": 4},
+                                   {"section": ".bss", "placement": ".bss", "start": 0x2008, "end": 0x2010,
+                                    "align": 4}])]
+        self.assertEqual(sb.fill_extents(self.sections, units),
+                         {("b.c", 0x1008): (0x1004, 0x1008), ("b.c", 0x2008): (0x2001, 0x2008)})
+        self.assertEqual(sb.padding_extents(self.sections, units), {})
+
+    def test_other_gaps_are_not_fill(self):
+        cases = (
+            # Not at an 8-byte boundary.
+            ({"start": 0x1000, "end": 0x1004, "align": 4}, {"start": 0x100C, "end": 0x1010, "align": 4}),
+            # Eight bytes or more.
+            ({"start": 0x1000, "end": 0x1004, "align": 4}, {"start": 0x1010, "end": 0x1014, "align": 4}),
+            # Non-zero target bytes.
+            ({"start": 0x1030, "end": 0x1042, "align": 4}, {"start": 0x1048, "end": 0x1050, "align": 4}),
+            # The range's own alignment produces it: linker padding, not fill.
+            ({"start": 0x1000, "end": 0x1004, "align": 4}, {"start": 0x1008, "end": 0x100C, "align": 8}),
+            # No gap.
+            ({"start": 0x1000, "end": 0x1008, "align": 4}, {"start": 0x1008, "end": 0x100C, "align": 4}),
+        )
+        for left, right in cases:
+            with self.subTest(left=left, right=right):
+                units = [self.unit("a.c", [dict(left, section=".data", placement=".data")]),
+                         self.unit("b.c", [dict(right, section=".data", placement=".data")])]
+                self.assertEqual(sb.fill_extents(self.sections, units), {})
+        # Nothing placed before the range, and data that follows its own code.
+        units = [self.unit("b.c", [{"section": ".data", "placement": ".data", "start": 0x1008, "end": 0x1010,
+                                    "align": 4}])]
+        self.assertEqual(sb.fill_extents(self.sections, units), {})
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4}]),
+                 self.unit("b.c", [{"section": ".rodata", "placement": ".data", "start": 0x1008, "end": 0x1010,
+                                    "align": 4, "follows": ".text"}])]
+        self.assertEqual(sb.fill_extents(self.sections, units), {})
+
+    def test_a_gap_holding_a_recorded_object_is_not_fill(self):
+        units = [self.unit("a.c", [{"section": ".bss", "placement": ".bss", "start": 0x2000, "end": 0x2004,
+                                    "align": 4}]),
+                 self.unit("b.c", [{"section": ".bss", "placement": ".bss", "start": 0x2008, "end": 0x2010,
+                                    "align": 4}])]
+        self.assertEqual(sb.fill_extents(self.sections, units, [(0x1FF0, 0x2000)]),
+                         {("b.c", 0x2008): (0x2004, 0x2008)})
+        self.assertEqual(sb.fill_extents(self.sections, units, [(0x2004, 0x2008)]), {})
+
+    def test_measure_reports_fill(self):
+        unit = {"source": "src/b.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
+                "compiler": "ngcc", "dependencies": {}, "folded": {},
+                "sections": [{"section": ".bss", "placement": ".bss", "kind": "bss", "follows": None,
+                              "start": 0x2008, "end": 0x2010, "align": 4, "compiled": 8}]}
+        before = {"source": "src/a.c", "sections": [{"section": ".bss", "placement": ".bss", "kind": "bss",
+                                                     "follows": None, "start": 0x2000, "end": 0x2004, "align": 4}]}
+        with patch.object(sb, "compiled_functions", return_value=[]), \
+                patch.object(sb, "padding_known", return_value=[]):
+            fill = sb.fill_extents(self.sections, [before, unit])
+            with patch.object(sb, "fill_extents", return_value=fill):
+                report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", b"", True, {}, {"src/b.c": None})
+        measured = report["units"][0]
+        self.assertEqual(measured["fill_extents"], [
+            {"before": ".bss", "placement": ".bss", "kind": "data", "start": "0x00002004", "end": "0x00002008",
+             "align": 8, "linked": 4, "matched": 4, "status": "matched"}])
+        self.assertEqual(measured["padding_extents"], [])
+        self.assertEqual(report["totals"]["data"], {"linked": 12, "matched": 12})
+
+
 if __name__ == "__main__":
     unittest.main()
