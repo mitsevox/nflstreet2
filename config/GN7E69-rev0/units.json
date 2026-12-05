@@ -25466,19 +25466,13 @@
     },
     {
       "source": "src/game/TeamDb.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x800834CC-0x800850E8 (src/game/TeamDb.cpp), its exact function extents and its .rodata/.data/.sdata/.sbss data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout TeamDbOpenByTmur keeping its original bytes (three before round 5 lane 1, 2026-11-27).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x800834CC-0x800850E8 (src/game/TeamDb.cpp), its exact function extents and its .rodata/.data/.sdata/.sbss data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout TeamDbOpenByTmur keeping its original bytes (three before round 5 lane 1, 2026-11-27); all functions now exact and linked (the last holdout TeamDbOpenByTmur exact 2026-12-05, source-form row 0x80083C98).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800834CC",
-          "end": "0x80083C98"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80083DE4",
           "end": "0x800850E8"
         },
         {
@@ -25505,16 +25499,7 @@
           "start": "0x803EC86C",
           "end": "0x803EC870"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "TeamDbOpenByTmur",
-            "evidence": "evidence.tsv source-form 0x80083C98-0x80083DE4"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      }
+      ]
     },
     {
       "source": "src/game/PlayArtRender.cpp",
