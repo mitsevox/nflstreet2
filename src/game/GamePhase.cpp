@@ -3690,7 +3690,7 @@ float ScrmGetDistanceToBounds(Vec3_t *pPoint);
 }
 
 extern "C" {
-float Vec2InvMagnitude(void *pVec);
+void Vec2InvMagnitude(void *pVec);
 }
 
 extern "C" {

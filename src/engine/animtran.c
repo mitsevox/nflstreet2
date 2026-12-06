@@ -154,19 +154,6 @@ void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t
     }
 }
 
-/* Entry j of a rule group against the search: its transition if the rule matches, else the best one so far. */
-static inline AnimTranInfo_t *_AnimTranCheckEntry(AnimFileStateTrans_t *pGroup, int j, unsigned short key, unsigned short toAnim,
-                                                  unsigned short fromAnim, unsigned short fromReadPos, AnimTranInfo_t *pBest)
-{
-    if ((pGroup->mEntries[j].mUnknown0 == key || (key == 0xFFFF && !(pGroup->mEntries[j].mUnknown0 & 0x8000))) &&
-        pGroup->mEntries[j].mUnknown2 == toAnim && pGroup->mEntries[j].mUnknown4 == fromAnim &&
-        (fromAnim == 0xFFFF ||
-         (fromReadPos >= pGroup->mEntries[j].mUnknown6 && fromReadPos <= pGroup->mEntries[j].mUnknown8))) {
-        pBest = pGroup->mEntries[j].mpUnknownC;
-    }
-    return pBest;
-}
-
 AnimTranInfo_t *_AnimTranGetBestTransition(AnimStateTransList_t *pTable, AnimHeader_t *pObject, AnimChannel_t *pRecords,
                                  unsigned short fromAnim, unsigned short fromFileNum, unsigned short fromReadPos,
                                  unsigned short state, unsigned short toAnim, unsigned short toFileNum)
@@ -186,7 +173,12 @@ AnimTranInfo_t *_AnimTranGetBestTransition(AnimStateTransList_t *pTable, AnimHea
         int j;
 
         for (j = 0; j < pGroup->mCount; j++) {
-            pResult = _AnimTranCheckEntry(pGroup, j, key, toAnim, fromAnim, fromReadPos, pResult);
+            if ((pGroup->mEntries[j].mUnknown0 == key || (key == 0xFFFF && !(pGroup->mEntries[j].mUnknown0 & 0x8000))) &&
+                pGroup->mEntries[j].mUnknown2 == toAnim && pGroup->mEntries[j].mUnknown4 == fromAnim &&
+                (fromAnim == 0xFFFF ||
+                 (fromReadPos >= pGroup->mEntries[j].mUnknown6 && fromReadPos <= pGroup->mEntries[j].mUnknown8))) {
+                pResult = pGroup->mEntries[j].mpUnknownC;
+            }
         }
     }
     return pResult;
