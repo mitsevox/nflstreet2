@@ -27714,14 +27714,14 @@
     },
     {
       "source": "src/engine/animtran.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/animtran.c (0x801BE82C-0x801BF090) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 4 of 5 functions exact (_AnimTranDoTransition exact 2026-12-04, source-form row 0x801BE99C); the holdout _AnimTranGetBestTransition keeps the original bytes (its three-level do-while wrapper form was removed under the owner ruling of 2026-12-05 that bans wrapper depth as a register dial).",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/animtran.c (0x801BE82C-0x801BF090) and the data rows of its whole data sections; all five functions exact and linked (_AnimTranDoTransition exact 2026-12-04, source-form row 0x801BE99C; the last holdout _AnimTranGetBestTransition exact 2026-12-05, source-form row 0x801BEFA4).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801BE82C",
-          "end": "0x801BEFA4"
+          "end": "0x801BF090"
         },
         {
           "section": ".rodata",
@@ -27736,16 +27736,7 @@
           "start": "0x803D4F50",
           "end": "0x803D4F98"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_AnimTranGetBestTransition",
-            "evidence": "evidence.tsv source-form 0x801BEFA4-0x801BF090"
-          }
-        ],
-        "evidence": "owner ruling of 2026-12-05 (wrapper depth used as a register dial is banned at any depth): src/engine/animtran.c holds out fn_801BEFA4 (_AnimTranGetBestTransition) at 92.54% with the natural store; _AnimTranDoTransition exact since 2026-12-04."
-      }
+      ]
     },
     {
       "source": "src/engine/PJoyDrvr.c",
