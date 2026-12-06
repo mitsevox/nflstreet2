@@ -20460,14 +20460,14 @@
     },
     {
       "source": "src/engine/vfprintf.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv provisional whole-file grouping and exact function rows; native first-three-function prefix plus complete digit alphabet, scratch allocations and staging state. Linked with holdouts (da1c; owner ruling of 2026-11-20, config README Holdouts): all eight bodies compile with the file; strround, strrev, itoa, fftoa, _vfwrite, vfprintf and _vfprintf_r are exact and link as the run 0x8026247C-0x80264424 (_vfprintf_r since the da1 fix round: source-form row _vfprintf_r expstr local; fftoa since close lane 6 of 2026-12-02: its source-form row); add_separators keeps its original bytes (its HOLDOUT: row); the whole .rodata 0x802B7538-0x802B7608 links. No whole-file closure.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv whole-file unit row 0x8026247C-0x802645AC and exact function rows. Wholly linked: all eight functions (strround, strrev, itoa, fftoa, _vfwrite, vfprintf, _vfprintf_r, add_separators) are exact and link as the run 0x8026247C-0x802645AC with the whole .rodata 0x802B7538-0x802B7608; add_separators is exact since wave r18 lane r18fc, 2026-12-05 (its source-form row add_separators scan record), which ended the linked-with-holdouts state (da1c).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8026247C",
-          "end": "0x80264424"
+          "end": "0x802645AC"
         },
         {
           "section": ".rodata",
@@ -20493,16 +20493,7 @@
           "start": "0x803A6A28",
           "end": "0x803A6B4C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "add_separators",
-            "evidence": "evidence.tsv source-form 0x80264424-0x802645AC"
-          }
-        ],
-        "evidence": "da1c merge notes (swarm o1/da1/da1c report) and the da1 fix round (PR #1376): src/engine/vfprintf.c holds out add_separators (its HOLDOUT: row); _vfprintf_r matched in the fix round and fftoa in close lane 6 (2026-12-02), both link. Linked with holdouts so its .rodata 0x802B7538-0x802B7608 and the exact _vfwrite, vfprintf and _vfprintf_r link."
-      }
+      ]
     },
     {
       "source": "src/engine/kf_cos.c",

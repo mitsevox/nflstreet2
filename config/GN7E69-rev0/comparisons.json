@@ -3212,8 +3212,6 @@
         "_StrippedScaleTenPlusFive"
       ]
     },
-    
-    
     {
       "source": "src/game/PlayerCreateDb.cpp",
       "profile": "game_cpp",
@@ -3471,8 +3469,6 @@
         }
       ]
     },
-    
-    
     {
       "source": "src/engine/llmodel.c",
       "profile": "engine_c_fastmath",
@@ -3859,85 +3855,6 @@
       ]
     },
     {
-      "source": "src/engine/vfprintf.c",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv provisional whole-file unit row 0x8026247C-0x802645AC, complete function rows, unchanged engine_c compiler profile and full readonly constant pool. Every original body is measured at its full extent.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8026247C",
-          "end": "0x802645AC"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B7538",
-          "end": "0x802B7608"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802FF4B0",
-          "end": "0x802FF4D8"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EC548",
-          "end": "0x803EC550"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x803A6A28",
-          "end": "0x803A6B4C"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "strround",
-          "start": "0x8026247C",
-          "end": "0x802624D8"
-        },
-        {
-          "symbol": "strrev",
-          "start": "0x802624D8",
-          "end": "0x80262524"
-        },
-        {
-          "symbol": "itoa",
-          "start": "0x80262524",
-          "end": "0x802625A0"
-        },
-        {
-          "symbol": "fftoa",
-          "start": "0x802625A0",
-          "end": "0x80262A88"
-        },
-        {
-          "symbol": "_vfwrite",
-          "start": "0x80262A88",
-          "end": "0x80262B5C"
-        },
-        {
-          "symbol": "vfprintf",
-          "start": "0x80262B5C",
-          "end": "0x80262C34"
-        },
-        {
-          "symbol": "_vfprintf_r",
-          "start": "0x80262C34",
-          "end": "0x80264424"
-        },
-        {
-          "symbol": "add_separators",
-          "start": "0x80264424",
-          "end": "0x802645AC"
-        }
-      ]
-    },
-    {
       "source": "src/engine/lzm.c",
       "profile": "engine_c",
       "evidence": "evidence.tsv complete 20-function lzm.c recovery, related names, provisional whole-file edges and unchanged engine_c profile; every original function is compared over its full extent. Native prefix/storage are linked separately; documented partials retain original executable bytes.",
@@ -4070,11 +3987,6 @@
         }
       ]
     },
-    
-    
-    
-    
-    
     {
       "source": "src/engine/LLFont.c",
       "profile": "engine_c",
@@ -4150,7 +4062,6 @@
         "_FontLLTexelToUV"
       ]
     },
-    
     {
       "source": "src/game/camreplay.cpp",
       "profile": "game_cpp",
@@ -4267,8 +4178,6 @@
         }
       ]
     },
-    
-    
     {
       "source": "src/engine/sfir.c",
       "profile": "sound_cxx",
