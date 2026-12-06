@@ -15696,13 +15696,19 @@
     {
       "source": "src/engine/TmInstance.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x80215C14-0x80215DA4 (src/engine/TmInstance.c) and its data rows; every function exact, promoted from comparison-only.",
+      "evidence": "evidence.tsv unit row 0x80215C14-0x80215DA4 (src/engine/TmInstance.c) and its data rows; every function exact, promoted from comparison-only. The .sdata word 0x803EBF20 is _TMInstance_pSelect (data row 0x803EBF20-0x803EBF24).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80215C14",
           "end": "0x80215DA4"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBF20",
+          "end": "0x803EBF24"
         }
       ]
     },
@@ -17255,7 +17261,7 @@
     {
       "source": "src/engine/sn_malloc.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x80262440-0x8026247C (src/engine/sn_malloc.c), its function, name, source-form and data rows and the linker row 0x802B73BC-0x802B7538; the one kept function and its .rodata 0x802B733C-0x802B7538 are exact, including the three strings of the discarded free, realloc and calloc stubs.",
+      "evidence": "evidence.tsv unit row 0x80262440-0x8026247C (src/engine/sn_malloc.c), its function, name, source-form and data rows and the linker row 0x802B73BC-0x802B7538; the one kept function and its .rodata 0x802B733C-0x802B7538 are exact, including the three strings of the discarded free, realloc and calloc stubs. The .sdata 0x803EC540-0x803EC548 holds the two allocator hooks (data row 0x803EC540-0x803EC548).",
       "link_roots": {
         "symbols": [
           "malloc"
@@ -17279,6 +17285,12 @@
           "placement": ".data3",
           "start": "0x802B733C",
           "end": "0x802B7538"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EC540",
+          "end": "0x803EC548"
         }
       ]
     },
@@ -21437,7 +21449,7 @@
     {
       "source": "src/engine/filemc.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x801CB5D4-0x801CBC1C (src/engine/filemc.c), its compiler, type, function, name, data and source-form rows; all eleven functions and the 0x2090-byte file record in .bss match the target under unchanged engine_c, promoted from comparison-only. The public CARD work area is an uninitialized definition the original linker allocated as COMMON; the file defines it and the unit's storage map places it at its exact data row.",
+      "evidence": "evidence.tsv provisional unit row 0x801CB5D4-0x801CBC1C (src/engine/filemc.c), its compiler, type, function, name, data and source-form rows; all eleven functions and the 0x2090-byte file record in .bss match the target under unchanged engine_c, promoted from comparison-only. The public CARD work area is an uninitialized definition the original linker allocated as COMMON; the file defines it and the unit's storage map places it at its exact data row. The .sdata word 0x803EBC48 is _FileMC_SyncCB (data row 0x803EBC48-0x803EBC4C).",
       "sections": [
         {
           "section": ".text",
@@ -21450,6 +21462,12 @@
           "placement": ".bss",
           "start": "0x80381C40",
           "end": "0x80383CD0"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBC48",
+          "end": "0x803EBC4C"
         }
       ],
       "storage": [
