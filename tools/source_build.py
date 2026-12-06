@@ -1470,11 +1470,24 @@ def plan(sections, units, objects, externals, known=()):
             # inside a code section; everything else keeps the section-kind rule.
             read_only_after_code = entry["kind"] == "code" and entry.get("follows") is not None \
                 and not executable and not section["flags"] & SHF_WRITE
-            if section["type"] != expected or (executable != (entry["kind"] == "code")
-                                               and not read_only_after_code) \
+            # A unit's own uninitialized .bss may sit inside an initialized-data section, as the
+            # original link placed some objects' .bss between their neighbours' .data (r18bs: SN's
+            # FSasync.o and sndvd.o). The linker allocates it there as zero bytes, so the target
+            # range must hold only zeros; the complete executable is verified as for any range.
+            bss_in_data = entry["kind"] == "data" and section["type"] == SHT_NOBITS \
+                and (section["name"] == ".bss" or section["name"].startswith(".bss.")) \
+                and not executable and bool(section["flags"] & SHF_WRITE) and entry.get("follows") is None
+            if (section["type"] != expected and not bss_in_data) or (executable != (entry["kind"] == "code")
+                                                                      and not read_only_after_code) \
                     or (entry.get("follows") is not None and not read_only_after_code):
                 raise ValueError(f"{unit['source']}: {section['name']} cannot be placed in "
                                  f"{entry['kind']} section {entry['placement']}")
+            if bss_in_data:
+                holder = next(s for s in sections if s["name"] == entry["placement"])
+                if any(holder["contents"][entry["start"] - holder["start"]:entry["end"] - holder["start"]]):
+                    raise ValueError(f"{unit['source']}: {section['name']} placed in {entry['placement']} needs "
+                                     f"zero target bytes at 0x{entry['start']:08X}-0x{entry['end']:08X}")
+                entry["uninitialized"] = True
             if section["size"] != entry["end"] - entry["start"]:
                 raise ValueError(f"{unit['source']}: compiled {section['name']} is {section['size']:#x} "
                                  f"bytes; configured range 0x{entry['start']:08X}-0x{entry['end']:08X} "

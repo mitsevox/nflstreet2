@@ -455,16 +455,16 @@
       ],
       "evidence": "evidence.tsv compiler row 0x801F5760-0x801F5D84; speech_frontend_cpp plus the established named function-sections holdout mechanism. No per-function compiler option."
     },
-    "sndvd_native_c": {
+    "libsn_c": {
       "flags": [
         "-O2",
         "-G0",
-        "-fdata-sections"
+        "-fno-common"
       ],
       "include_dirs": [
         "include/libc"
       ],
-      "evidence": "evidence.tsv sndvd.c native data sections/compiler row. Whole-file existing -O2 -G0 plus -fdata-sections emits each explicitly zero-initialized state object as its ordinary separate native data section, matching nine evidenced original addresses without a derived-object COMMON map or padding. Original initializer spelling/flags are not recovered. All 12 code bodies compile exact."
+      "evidence": "evidence.tsv compiler row 0x801AD57C-0x801AE3E4 (libsn_c): the SN runtime files src/engine/FSasync.c and src/engine/sndvd.c, ProDG 3.9.3 cc1 -O2 -G0 -fno-common. The FIFA Soccer 2005 and UEFA Champions League 2004-05 linker maps (references/*/symbols/fifa_z.map) list libsn.a(FSasync.o) .bss 0x40 and libsn.a(sndvd.o) .bss 0x60, both Align 0x20: each object has its own native .bss section, which a C definition without an initializer only gets with -fno-common (otherwise COMMON). Compiled, both files' .bss sections have exactly those sizes and alignments, and every function stays exact."
     },
     "proview_native_c": {
       "flags": [
@@ -21264,8 +21264,8 @@
     },
     {
       "source": "src/engine/FSasync.c",
-      "profile": "engine_cpp_nosda",
-      "evidence": "evidence.tsv unit row 0x801AD57C-0x801ADDB4 (src/engine/FSasync.c), its function, name, data, compiler and source-form rows; every function exact, promoted from comparison-only. The .data range 0x802CC580-0x802CC590 holds the four initialized state words; the zero-filled storage 0x802CC5A0-0x802CC5CC is the file's eight uninitialized (COMMON) globals, which the storage map places at the extents of their exact data rows.",
+      "profile": "libsn_c",
+      "evidence": "evidence.tsv unit row 0x801AD57C-0x801ADDB4 (src/engine/FSasync.c), its function, name, data, compiler and source-form rows; every function exact, promoted from comparison-only. The .data range 0x802CC580-0x802CC590 holds the four initialized state words; the file's native .bss (its eight uninitialized globals under libsn_c's -fno-common, g_FsResult on a 32-byte boundary) is 0x40 bytes with alignment 32, as the FIFA 2005 and UEFA maps record for libsn.a(FSasync.o), and the original link placed it at 0x802CC5A0-0x802CC5E0 inside .data, after the linker's alignment padding 0x802CC590-0x802CC5A0.",
       "sections": [
         {
           "section": ".text",
@@ -21278,48 +21278,12 @@
           "placement": ".data4",
           "start": "0x802CC580",
           "end": "0x802CC590"
-        }
-      ],
-      "storage": [
+        },
         {
-          "symbol": "g_hHandle",
+          "section": ".bss",
+          "placement": ".data4",
           "start": "0x802CC5A0",
-          "end": "0x802CC5A4"
-        },
-        {
-          "symbol": "g_pBuffer",
-          "start": "0x802CC5A4",
-          "end": "0x802CC5A8"
-        },
-        {
-          "symbol": "g_nBlockCnt",
-          "start": "0x802CC5A8",
-          "end": "0x802CC5AC"
-        },
-        {
-          "symbol": "g_nRemainderCnt",
-          "start": "0x802CC5AC",
-          "end": "0x802CC5B0"
-        },
-        {
-          "symbol": "g_nTotalBytesRemaining",
-          "start": "0x802CC5B0",
-          "end": "0x802CC5B4"
-        },
-        {
-          "symbol": "g_bDoFSACK",
-          "start": "0x802CC5B4",
-          "end": "0x802CC5B8"
-        },
-        {
-          "symbol": "g_nFSLastError",
-          "start": "0x802CC5B8",
-          "end": "0x802CC5BC"
-        },
-        {
-          "symbol": "g_FsResult",
-          "start": "0x802CC5C0",
-          "end": "0x802CC5CC"
+          "end": "0x802CC5E0"
         }
       ]
     },
@@ -26874,8 +26838,8 @@
     },
     {
       "source": "src/engine/sndvd.c",
-      "profile": "sndvd_native_c",
-      "evidence": "evidence.tsv sndvd.c whole unit, native data sections and DSIHandler source forms. All twelve functions (1584 bytes) are exact and link in one run with the complete 82 native data bytes. All 9 state objects use ordinary -fdata-sections, so every native section maps whole, with no COMMON/storage map, data omission or fake padding.",
+      "profile": "libsn_c",
+      "evidence": "evidence.tsv sndvd.c whole unit, native data sections and DSIHandler source forms. All twelve functions (1584 bytes) are exact. The file's one initialized object g_hDVD is its .data (0x802CC5E0); its eight uninitialized globals are its native .bss under libsn_c's -fno-common, 0x60 bytes with alignment 32 (g_aBuffer, the DI DMA buffer, on a 32-byte boundary), as the FIFA 2005 and UEFA maps record for libsn.a(sndvd.o), and the original link placed it at 0x802CC600-0x802CC660 inside .data, after the linker's alignment padding 0x802CC5E4-0x802CC600. No COMMON/storage map.",
       "sections": [
         {
           "section": ".text",
@@ -26890,58 +26854,16 @@
           "end": "0x802AEA18"
         },
         {
-          "section": ".data.g_hDVD",
+          "section": ".data",
           "placement": ".data4",
           "start": "0x802CC5E0",
           "end": "0x802CC5E4"
         },
         {
-          "section": ".data.g_nDvdAudioCfg",
+          "section": ".bss",
           "placement": ".data4",
           "start": "0x802CC600",
-          "end": "0x802CC604"
-        },
-        {
-          "section": ".data.g_aBuffer",
-          "placement": ".data4",
-          "start": "0x802CC620",
-          "end": "0x802CC640"
-        },
-        {
-          "section": ".data.g_nDvdError",
-          "placement": ".data4",
-          "start": "0x802CC640",
-          "end": "0x802CC644"
-        },
-        {
-          "section": ".data.g_nDvdCurrOffset",
-          "placement": ".data4",
-          "start": "0x802CC644",
-          "end": "0x802CC648"
-        },
-        {
-          "section": ".data.g_nDvdReadLength",
-          "placement": ".data4",
-          "start": "0x802CC648",
-          "end": "0x802CC64C"
-        },
-        {
-          "section": ".data.g_nBaseOffset",
-          "placement": ".data4",
-          "start": "0x802CC64C",
-          "end": "0x802CC650"
-        },
-        {
-          "section": ".data.g_nEmuState",
-          "placement": ".data4",
-          "start": "0x802CC650",
-          "end": "0x802CC651"
-        },
-        {
-          "section": ".data.g_nLidState",
-          "placement": ".data4",
-          "start": "0x802CC651",
-          "end": "0x802CC652"
+          "end": "0x802CC660"
         }
       ]
     },

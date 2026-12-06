@@ -270,6 +270,42 @@ class Placement(Fixture):
         with self.assertRaisesRegex(ValueError, "alignment"):
             self.plan({"src/unit.c": compiled([text(8, align=32), rodata(4)], [])})
 
+    def test_bss_inside_initialized_data_needs_zero_target_bytes(self):
+        # A unit's own .bss placed in an initialized-data section: the linker allocates it there as
+        # zero bytes, so it is accepted only over zero target bytes, and placed as the unit's piece.
+        manifest = copy.deepcopy(self.manifest)
+        manifest["units"][0]["sections"].append(
+            {"section": ".bss", "placement": ".data2", "start": "0x80004010", "end": "0x80004018"})
+        objects = {"src/unit.c": compiled([text(8), rodata(4), bss(8, 8)], [])}
+        with self.assertRaisesRegex(ValueError, "needs zero target bytes"):
+            self.plan(objects, manifest)
+        binary = bytearray(self.binary)
+        binary[0x150:0x158] = bytes(8)  # .data2 0x80004010-0x80004018
+        self.sections = sb.target_sections(bytes(binary), TARGET, {})
+        pieces, _, _ = self.plan(objects, manifest)
+        self.assertEqual([(hex(p["start"]), hex(p["end"]), p.get("unit")) for p in pieces[".data2"]],
+                         [("0x80004000", "0x80004008", None), ("0x80004008", "0x8000400c", "src/unit.c"),
+                          ("0x8000400c", "0x80004010", None), ("0x80004010", "0x80004018", "src/unit.c"),
+                          ("0x80004018", "0x80004020", None)])
+        self.assertTrue(pieces[".data2"][3]["entry"]["uninitialized"])
+        # Only an uninitialized .bss (or .bss.<name>) qualifies, never small data or code.
+        for section in (bss(8, 8, ".sbss"), dict(bss(8, 8), flags=sb.SHF_ALLOC)):
+            renamed = copy.deepcopy(manifest)
+            renamed["units"][0]["sections"][-1]["section"] = section["name"]
+            with self.subTest(section=section), self.assertRaisesRegex(ValueError, "cannot be placed"):
+                self.plan({"src/unit.c": compiled([text(8), rodata(4), section], [])}, renamed)
+        named = copy.deepcopy(manifest)
+        named["units"][0]["sections"][-1]["section"] = ".bss.gState"
+        self.plan({"src/unit.c": compiled([text(8), rodata(4), bss(8, 8, ".bss.gState")], [])}, named)
+        # Initialized data still cannot go to an uninitialized section.
+        data = {"name": ".data", "type": sb.SHT_PROGBITS, "flags": sb.SHF_ALLOC | sb.SHF_WRITE,
+                "size": 8, "align": 8, "data": bytes(8)}
+        placed = copy.deepcopy(self.manifest)
+        placed["units"][0]["sections"].append(
+            {"section": ".data", "placement": ".bss", "start": "0x80005010", "end": "0x80005018"})
+        with self.assertRaisesRegex(ValueError, "cannot be placed"):
+            self.plan({"src/unit.c": compiled([text(8), rodata(4), data], [])}, placed)
+
     def test_symbols_must_resolve_explicitly(self):
         with self.assertRaisesRegex(ValueError, "unresolved symbol Helper"):
             self.plan(self.objects(symbols=[{"name": "Helper", "value": 0, "shndx": 0}]))
