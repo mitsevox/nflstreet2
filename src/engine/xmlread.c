@@ -3,6 +3,27 @@
 #include "cmath.h"
 #include "engine/tmlib.h"
 
+/* The high nibble of each hexadecimal digit (the digit value shifted left by four), read only by
+   XmlGetHexData below, which SN's linker discarded. */
+static unsigned char _Xml_aHexHigh[256] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90, 0, 0, 0, 0, 0, 0,
+    0, 0xA0, 0xB0, 0xC0, 0xD0, 0xE0, 0xF0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0xA0, 0xB0, 0xC0, 0xD0, 0xE0, 0xF0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+};
+
 static unsigned char _Xml_aHexValue[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -643,4 +664,51 @@ int XmlGetAttrFloats(const unsigned char *p, const unsigned char *pName, float *
         pOut[i] = sign * value;
     }
     return 1;
+}
+
+/* Reads the hexadecimal text content of the element that starts at p (two digits per byte) into pOut,
+   at most maxLen bytes, and returns the number of bytes; with pOut 0 it only counts them. No GameCube
+   code: nothing calls it and SN's linker discarded it, leaving _Xml_aHexHigh without a reader.
+   Counterpart: the NFL Street 2 Xbox prototype keeps it at 0x2B8DB0, right after this file's attribute
+   readers, as the only reader of its copy of _Xml_aHexHigh (0x4F9E08, followed by _Xml_aHexValue
+   0x4F9F08): it finds the end of the start tag (none for an empty element "<.../>"), skips white
+   space and combines the two tables per digit pair. The name is descriptive. */
+int XmlGetHexData(const unsigned char *p, unsigned char *pOut, int maxLen)
+{
+    int n;
+
+    if (p == 0 || *p != '<') {
+        return 0;
+    }
+    while (*p != '>') {
+        if (*++p == 0) {
+            break;
+        }
+    }
+    if (*p != 0) {
+        if (p[-1] == '/') {
+            return 0;
+        }
+        p++;
+    }
+    while (*p != 0 && *p <= ' ') {
+        p++;
+    }
+    if (pOut == 0) {
+        for (n = 0; p[0] >= '0' && p[1] >= '0'; p += 2) {
+            n++;
+        }
+        return n;
+    }
+    if (maxLen < 0) {
+        return -1;
+    }
+    for (n = 0; n < maxLen; n++) {
+        if (p[0] < '0' || p[1] < '0') {
+            break;
+        }
+        pOut[n] = _Xml_aHexHigh[p[0]] | _Xml_aHexValue[p[1]];
+        p += 2;
+    }
+    return n;
 }
