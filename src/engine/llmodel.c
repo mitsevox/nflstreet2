@@ -393,25 +393,23 @@ void ModelClusterBuildMatricesSlerp(ModelClusterModel_t *pModel, ModelClusterObj
     }
 }
 
-/* Builds the local matrix of one bone from its angle triple and position and
+/* Builds the local matrix of one bone from its three angles and position and
    concatenates it with the parent's matrix (as in src/engine/tmclusterobj.c). */
-static inline void _ModelBuildBoneMatrix(ModelPoseBone_t *pBone, short *pRot, Mtx44 *pParent, Mtx44 *pOut)
+static inline void _ModelBuildBoneMatrix(Mtx44 *pParent, Mtx44 *pOut, int rx, int ry, int rz,
+                                         float *pPos)
 {
     float sx, cx, sy, cy, sz, cz;
     float sxsy, cxsy;
     Mtx44 mtx;
-    int rz = pRot[2];
-    int ry = pRot[1];
-    int rx = pRot[0];
 
     _MathSinCos16(rx, _Math_Taylor, &sx, &cx);
     _MathSinCos16(ry, _Math_Taylor, &sy, &cy);
     _MathSinCos16(rz, _Math_Taylor, &sz, &cz);
     cxsy = cx * sy;
     sxsy = sx * sy;
-    mtx[0][3] = pBone->mPos[0];
-    mtx[1][3] = pBone->mPos[1];
-    mtx[2][3] = pBone->mPos[2];
+    mtx[0][3] = pPos[0];
+    mtx[1][3] = pPos[1];
+    mtx[2][3] = pPos[2];
     mtx[0][0] = cz * cy;
     mtx[1][0] = sz * cy;
     mtx[2][0] = -sy;
@@ -430,7 +428,6 @@ void ModelPoseBuildMatrices(ModelPose_t *pPose, ModelPoseSkeleton_t *pSkeleton, 
 {
     Mtx44 *pMatrices = pCache;
     short *pAngles;
-    short *pRot;
     ModelPoseBone_t *pBone;
     Mtx44 root;
     unsigned int i;
@@ -447,12 +444,14 @@ void ModelPoseBuildMatrices(ModelPose_t *pPose, ModelPoseSkeleton_t *pSkeleton, 
     }
     MatStore(root);
     pBone = pSkeleton->mBones;
-    pRot = pAngles;
-    _ModelBuildBoneMatrix(pBone, pRot, &root, &pMatrices[0]);
+    _ModelBuildBoneMatrix(&root, &pMatrices[0], pAngles[0], pAngles[1], pAngles[2], pBone->mPos);
     for (i = 1; i < pSkeleton->mNumBones; i++) {
+        int rz, ry, rx;
         pBone = &pSkeleton->mBones[i];
-        pRot = &pAngles[i * 3];
-        _ModelBuildBoneMatrix(pBone, pRot, &pMatrices[pBone->mParent], &pMatrices[i]);
+        rz = pAngles[i * 3 + 2];
+        ry = pAngles[i * 3 + 1];
+        rx = pAngles[i * 3];
+        _ModelBuildBoneMatrix(&pMatrices[pBone->mParent], &pMatrices[i], rx, ry, rz, pBone->mPos);
     }
     if (pCache != 0) {
         DCFlushRange(pPose->mpMatrices, i * sizeof(Mtx44));
