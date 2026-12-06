@@ -1,6 +1,6 @@
 /* Player rendering defaults: body-part tags and their indices and values,
-   followed by colour and scalar presets, and a zero-initialized block of one
-   word per player and body-part texture. */
+   followed by colour and scalar presets, and an unreferenced zero-initialized
+   block. */
 
 struct PlayerRenderPartDefault {
     const char *mpName;
