@@ -1,5 +1,6 @@
 /* Player rendering defaults: body-part tags and their indices and values,
-   followed by colour and scalar presets. */
+   followed by colour and scalar presets, and a zero-initialized block of one
+   word per player and body-part texture. */
 
 struct PlayerRenderPartDefault {
     const char *mpName;
@@ -51,3 +52,5 @@ static PlayerRenderColorDefault _PlayerRenderDefaults_aColors[] = {
 static int _PlayerRenderDefaults_aiValues[] = { 5, 5, 5, 5, 6, 6, 6, 6 };
 
 extern const float _PlayerRenderDefaults_afValues[4] = { 1.0f, 0.5f, 0.0f, 1.0f };
+
+static unsigned int _PlayerRenderDefaults_auPlayerParts[14][32];

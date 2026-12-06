@@ -28248,7 +28248,7 @@
     {
       "source": "src/game/PlayerRenderDefaults.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional PlayerRenderDefaults.cpp data-only unit and initialized-data schema rows. Whole native .rodata 228 bytes and .data 380 bytes occupy complete previously unassigned slots between linked neighboring files under the standing data-only slot rule; original filename, nominal types, object grouping and linkage are inferred, not recovered. No retained code or BSS is attributed to this file.",
+      "evidence": "evidence.tsv provisional PlayerRenderDefaults.cpp data-only unit and initialized-data schema rows. Whole native .rodata 228 bytes and .data 380 bytes occupy complete previously unassigned slots between linked neighboring files under the standing data-only slot rule; original filename, nominal types, object grouping and linkage are inferred, not recovered. No retained code is attributed to this file. Its .bss 0x80365DC0-0x803664C0 is the unreferenced block of the same slot (data row 0x80365DC0-0x803664C0).",
       "sections": [
         {
           "section": ".rodata",
@@ -28261,6 +28261,12 @@
           "placement": ".data4",
           "start": "0x802F37D0",
           "end": "0x802F394C"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x80365DC0",
+          "end": "0x803664C0"
         }
       ]
     }
