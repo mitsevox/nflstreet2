@@ -596,10 +596,6 @@
       "address": "0x80279E74",
       "evidence": "evidence.tsv function and name rows for 0x80279E74 (calcFIRCoeffs, sfir.c, registered in comparisons.json, original bytes linked); referenced by the linked src/engine/sfhpffir8.c (SFILTER_modifyHPFFIR8)."
     },
-    "SNDI_validrendermode": {
-      "address": "0x802796DC",
-      "evidence": "evidence.tsv function and name rows for 0x802796DC (SNDI_validrendermode, srender.c, registered in comparisons.json, original bytes linked); called by SNDPKTPLAY_start (spktplay.c, linked)."
-    },
     "_f_bss": {
       "address": "0x803064C0",
       "evidence": "Linker-defined start of .bss: __start forms it with lis/ori at 0x80003134-0x80003164 and passes the span to memset; no object storage claimed."
@@ -23756,6 +23752,19 @@
           "placement": ".text",
           "start": "0x80279648",
           "end": "0x802796DC"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/srender.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802796DC-0x80279798 (src/engine/srender.c), its function, name and source-form rows, and the sound_cxx compiler row 0x802714A8-0x8027CF9C; every function exact, promoted from comparison-only.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x802796DC",
+          "end": "0x80279798"
         }
       ]
     },

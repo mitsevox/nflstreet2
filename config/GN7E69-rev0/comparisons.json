@@ -4316,26 +4316,6 @@
     
     
     {
-      "source": "src/engine/srender.c",
-      "profile": "sound_cxx",
-      "evidence": "evidence.tsv provisional unit row 0x802796DC-0x80279798 (src/engine/srender.c), the sound_cxx compiler rows and the function, name and source-form rows of SNDI_validrendermode. The comparison now emits 97.45% objdiff at the target's 188 bytes (89.21% and 192 bytes before 2026-12-03); only the condition register of the first request-mask test differs (cr7 against the target's cr0 at 0x8027971C-0x80279720). The original code stays linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x802796DC",
-          "end": "0x80279798"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SNDI_validrendermode",
-          "start": "0x802796DC",
-          "end": "0x80279798"
-        }
-      ]
-    },
-    {
       "source": "src/engine/sfir.c",
       "profile": "sound_cxx",
       "evidence": "evidence.tsv provisional unit row 0x80279E74-0x8027A21C (src/engine/sfir.c), the sound_cxx compiler rows, the function, name and source-form rows of calcFIRCoeffs, and the data row of its .rodata 0x802C21C0-0x802C21F0. The sinc loops, window and center update match. The final normalization uses a direct center load where the target indexes the coefficient array. The executable uses the original bytes.",
