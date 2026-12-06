@@ -13358,6 +13358,68 @@
       ]
     },
     {
+      "source": "src/game/UISImageObj.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x802AE7A8-0x802AE808 (src/game/UISImageObj.cpp), its linker row and its .rodata, .data, .sdata and .sbss data rows: a code-less UI Studio image-object file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03).",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AE7A8",
+          "end": "0x802AE808"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F3A3C",
+          "end": "0x802F3A7C"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EB844",
+          "end": "0x803EB850"
+        },
+        {
+          "section": ".sbss",
+          "placement": ".sbss",
+          "start": "0x803ECC20",
+          "end": "0x803ECC28"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "_UISImageObjTexCompare__FPvN20",
+          "_UISImageObjFindTex__FUsUs",
+          "_UISImageObjBindTex__FiP13UISImageTex_t",
+          "_UISImageObjRoundToPowerOf2__FUi",
+          "UISImageObjUpdate",
+          "_UISImageObjGetTex__FPP13UISImageTex_tUsUsi",
+          "_UISImageObjIsTexLoaded__FPP13UISImageTex_tUsUsi",
+          "_UISImageObjAddTex__FPP13UISImageTex_tiUsUs",
+          "_UISImageObjCreate__FP13UISImageObj_t",
+          "UISImageObjFlush",
+          "UISImageObjDefaultColor",
+          "_UISImageObjSendTextured__FP13UISImageObj_t",
+          "_UISImageObjSendColored__FP13UISImageObj_t",
+          "_UISImageObjRender__FP13UISImageObj_t",
+          "_UISImageObjReleaseTex__FP13UISImageObj_tUsUs",
+          "_UISImageObjDestroy__FP13UISImageObj_t",
+          "UISImageObjInit",
+          "UISImageObjShutdown",
+          "UISImageObjLoadItem",
+          "UISImageObjLoadLibrary",
+          "UISImageObjOpenLibrary",
+          "UISImageObjCloseLibrary",
+          "UISImageObjUnloadItem",
+          "UISImageObjCloseAll",
+          "UISImageObjAction"
+        ],
+        "evidence": "evidence.tsv linker row 0x802AE7A8-0x802AE808: no GameCube code or data refers to any of the file's storage; its constant pools, texture matrix and small statics remain."
+      }
+    },
+    {
       "source": "src/game/BmFont.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x8019B644-0x8019BECC (src/game/BmFont.cpp) and its compiler, source-form and type rows.",
