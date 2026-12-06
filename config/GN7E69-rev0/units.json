@@ -522,19 +522,6 @@
       ],
       "evidence": "evidence.tsv compiler 0x8007FA48-0x800808F8: PlayerQuery.cpp uses the established game_cpp options plus file-wide -fdata-sections to place its three initialized arrays without taking the intervening PlayerRatings.cpp table."
     },
-    "player_query_cpp_data_holdouts": {
-      "flags": [
-        "-O2",
-        "-fno-weak",
-        "-ffast-math",
-        "-fdata-sections",
-        "-ffunction-sections"
-      ],
-      "include_dirs": [
-        "include/libc"
-      ],
-      "evidence": "evidence.tsv compiler 0x8007FA48-0x800808F8; same whole-file options as player_query_cpp_data plus the existing holdouts function-section mechanism."
-    },
     "player_move_cpp_data": {
       "flags": [
         "-O2",
@@ -19083,13 +19070,13 @@
     },
     {
       "source": "src/game/PlayerQuery.cpp",
-      "profile": "player_query_cpp_data_holdouts",
-      "evidence": "evidence.tsv PlayerQuery.cpp provisional unit, three exact initialized-array data rows and PlayerRecordFindFreeIds HOLDOUT row. Fifteen functions remain linked; the complete 552-byte free-ID scan remains measured at its original address. All three column/sort arrays and all existing query strings/cursor storage link.",
+      "profile": "player_query_cpp_data",
+      "evidence": "evidence.tsv PlayerQuery.cpp provisional unit, three exact initialized-array data rows and the PlayerRecordFindFreeIds source-form row 0x8007FA48-0x8007FC70; wholly linked. All three column/sort arrays and all existing query strings/cursor storage link.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x8007FC70",
+          "start": "0x8007FA48",
           "end": "0x800808F8"
         },
         {
@@ -19122,16 +19109,7 @@
           "start": "0x802D6990",
           "end": "0x802D69E0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlayerRecordFindFreeIds",
-            "evidence": "evidence.tsv source-form 0x8007FA48-0x8007FC70"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (round 2 lane 2 holdout table)"
-      }
+      ]
     },
     {
       "source": "src/game/PlyrNameTag.cpp",
