@@ -187,6 +187,9 @@ extern const float _LLModel_fZero[];
 extern const float _LLModel_fOne[];
 static unsigned int _LLModel_auLodBudget[8] = {6, 14, 100, 100, 100, 100, 0, 0};
 static ModelScreenBox_t _LLModel_ScreenBox = {-1.0f, -1.0f, 0.0f, {0}, 1.0f, 1.0f, {0}};
+/* A second box, -1 and 1 in all four lanes. No code of this build reads it; NFL Street's GameCube
+   build has the same 32 bytes right after its copy of _LLModel_ScreenBox, unreferenced there too. */
+static float _LLModel_afUnusedBox[2][4] = {{-1.0f, -1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, 1.0f, 1.0f}};
 static unsigned int _LLModel_auLodCount[8];
 static void *_LLModel_apLodInstances[136];
 static int _LLModel_nLodInstances = 0;

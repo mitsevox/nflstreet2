@@ -4294,7 +4294,7 @@
     {
       "source": "src/engine/llmodel.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; every function exact and linked (the last holdout ModelPoseBuildMatrices exact 2026-12-06, source-form row 0x802338D4). Its .data (_LLModel_auLodBudget, _LLModel_ScreenBox) 0x802FB3F8-0x802FB438, .sdata 0x803EC0F0-0x803EC0F8, .bss 0x803A2628-0x803A2868 and .sbss 0x803ED020-0x803ED028 are defined in the file and linked from the compiled object (r18v, 2026-12-05; their data rows). Its other .rodata literals and strings are referenced through named externals (units.json externals, their evidence.tsv data rows) and keep their original bytes.",
+      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; every function exact and linked (the last holdout ModelPoseBuildMatrices exact 2026-12-06, source-form row 0x802338D4). Its .data (_LLModel_auLodBudget, _LLModel_ScreenBox, _LLModel_afUnusedBox) 0x802FB3F8-0x802FB458, .sdata 0x803EC0F0-0x803EC0F8, .bss 0x803A2628-0x803A2868 and .sbss 0x803ED020-0x803ED028 are defined in the file and linked from the compiled object (r18v, 2026-12-05; their data rows). Its other .rodata literals and strings are referenced through named externals (units.json externals, their evidence.tsv data rows) and keep their original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -4312,7 +4312,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x802FB3F8",
-          "end": "0x802FB438"
+          "end": "0x802FB458"
         },
         {
           "section": ".sdata",
@@ -27984,7 +27984,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x80301968",
-          "end": "0x80301990"
+          "end": "0x8030199C"
         },
         {
           "section": ".bss",
