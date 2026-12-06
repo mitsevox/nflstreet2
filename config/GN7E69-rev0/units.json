@@ -584,10 +584,6 @@
       "address": "0x802CC670",
       "evidence": "evidence.tsv external row 0x802CC670: destructor table formed by lis/addi at 0x8023E8BC/0x8023E8C0 in exit; needed to relocate the src/dolphin/os/__ppc_eabi_init.c comparison bodies."
     },
-    "calcFIRCoeffs": {
-      "address": "0x80279E74",
-      "evidence": "evidence.tsv function and name rows for 0x80279E74 (calcFIRCoeffs, sfir.c, registered in comparisons.json, original bytes linked); referenced by the linked src/engine/sfhpffir8.c (SFILTER_modifyHPFFIR8)."
-    },
     "_f_bss": {
       "address": "0x803064C0",
       "evidence": "Linker-defined start of .bss: __start forms it with lis/ori at 0x80003134-0x80003164 and passes the span to memset; no object storage claimed."
@@ -23813,6 +23809,25 @@
           "placement": ".text",
           "start": "0x80279D90",
           "end": "0x80279E74"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/sfir.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x80279E74-0x8027A21C (src/engine/sfir.c), the function and name rows of calcFIRCoeffs, its source-form rows (calcFIRCoeffs filter order test, and the earlier forms), the data row of its .rodata 0x802C21C0-0x802C21F0, and the sound_cxx compiler row 0x802714A8-0x8027CF9C; its one function is exact since wave r19 lane r19fir (2026-12-06), promoted from comparison-only.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x80279E74",
+          "end": "0x8027A21C"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C21C0",
+          "end": "0x802C21F0"
         }
       ]
     },
