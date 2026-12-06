@@ -3515,7 +3515,7 @@
     {
       "source": "src/game/PlyrAnimTurn.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800D760C-0x800D8140 (src/game/PlyrAnimTurn.cpp), its function, name and data rows and the linker rows of its four discarded file-static functions; the whole file linked (its last holdout PlyrAnimTurnPhase (0x800D7E9C) exact since the close lanes of 2026-12-02). Its .bss gPlyrAnimReplayStates/gPlyrAnimReplayAnims 0x803192BC-0x803192F4 is linked from the compiled object (data row), as are its .data level-cap table 0x802DA87C-0x802DA888 and its .sdata floats 0x803EAD00-0x803EAD14 (data rows of the close lane 3 PR).",
+      "evidence": "evidence.tsv unit row 0x800D760C-0x800D8140 (src/game/PlyrAnimTurn.cpp), its function, name and data rows and the linker rows of its four discarded file-static functions; the whole file linked (its last holdout PlyrAnimTurnPhase (0x800D7E9C) exact since the close lanes of 2026-12-02). Its .bss gPlyrAnimReplayStates/gPlyrAnimReplayAnims 0x803192BC-0x803192F4 is linked from the compiled object (data row), as are its .data level-cap table 0x802DA87C-0x802DA888 and its .sdata floats 0x803EAD00-0x803EAD14 (data rows of the close lane 3 PR), after the four unreferenced .sdata tables 0x803EACE0-0x803EAD00 placed by their Xbox prototype counterpart (data row).",
       "sections": [
         {
           "section": ".text",
@@ -3538,7 +3538,7 @@
         {
           "section": ".sdata",
           "placement": ".data5",
-          "start": "0x803EAD00",
+          "start": "0x803EACE0",
           "end": "0x803EAD14"
         },
         {
@@ -6430,7 +6430,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x802D6424",
-          "end": "0x802D6504"
+          "end": "0x802D6518"
         },
         {
           "section": ".sdata",
@@ -7470,7 +7470,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x802DCF9C",
-          "end": "0x802DCFCC"
+          "end": "0x802DCFF8"
         }
       ]
     },
@@ -10243,7 +10243,7 @@
         {
           "section": ".data",
           "placement": ".data4",
-          "start": "0x802F4614",
+          "start": "0x802F45FC",
           "end": "0x802F462C"
         },
         {
@@ -27793,7 +27793,7 @@
     {
       "source": "src/engine/charik.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row of src/engine/charik.c (0x801C3EFC-0x801C4960) and the data rows of its data sections (.rodata 0x802AF0F0-0x802AF100, .data 0x802F489C-0x802F48B4, .sdata 0x803EBBD8-0x803EBBE8); linked whole: all 7 functions exact (the last holdout CharIKSolveCCD exact 2026-12-04, source-form row 0x801C4010).",
+      "evidence": "evidence.tsv unit row of src/engine/charik.c (0x801C3EFC-0x801C4960) and the data rows of its data sections (.rodata 0x802AF0F0-0x802AF100, .data 0x802F489C-0x802F48C0 with the unreferenced _CharIK_asUnused placed by its Xbox prototype counterpart, .sdata 0x803EBBD8-0x803EBBE8); linked whole: all 7 functions exact (the last holdout CharIKSolveCCD exact 2026-12-04, source-form row 0x801C4010).",
       "sections": [
         {
           "section": ".text",
@@ -27811,7 +27811,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x802F489C",
-          "end": "0x802F48B4"
+          "end": "0x802F48C0"
         },
         {
           "section": ".sdata",
