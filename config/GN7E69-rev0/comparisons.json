@@ -10933,6 +10933,52 @@
       ]
     },
     {
+      "source": "src/engine/animtran.c",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row 0x801BE82C-0x801BF090 (src/engine/animtran.c, animtran.c), function rows, data row 0x802AEE68-0x802AEEA8 and compiler row engine_c_fastmath. Comparison only; original bytes stay linked.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x801BE82C",
+          "end": "0x801BF090"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AEE68",
+          "end": "0x802AEEA8"
+        }
+      ],
+      "functions": [
+        {
+          "symbol": "_AnimTranGetStateTransitions",
+          "start": "0x801BE82C",
+          "end": "0x801BE860"
+        },
+        {
+          "symbol": "_AnimTranFindBestChannel",
+          "start": "0x801BE860",
+          "end": "0x801BE910"
+        },
+        {
+          "symbol": "_AnimTranSetTransOutWgt",
+          "start": "0x801BE910",
+          "end": "0x801BE99C"
+        },
+        {
+          "symbol": "_AnimTranDoTransition",
+          "start": "0x801BE99C",
+          "end": "0x801BEFA4"
+        },
+        {
+          "symbol": "_AnimTranGetBestTransition",
+          "start": "0x801BEFA4",
+          "end": "0x801BF090"
+        }
+      ]
+    },
+    {
       "source": "src/engine/lzm.c",
       "profile": "engine_c",
       "evidence": "evidence.tsv complete 20-function lzm.c recovery, related names, provisional whole-file edges and unchanged engine_c profile; every original function is compared over its full extent. Native prefix/storage are linked separately; documented partials retain original executable bytes.",
@@ -11279,52 +11325,6 @@
           "symbol": "calcFIRCoeffs",
           "start": "0x80279E74",
           "end": "0x8027A21C"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/animtran.c",
-      "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv unit row 0x801BE82C-0x801BF090 (src/engine/animtran.c, animtran.c), function rows, data row 0x802AEE68-0x802AEEA8 and compiler row engine_c_fastmath. Comparison only; original bytes stay linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801BE82C",
-          "end": "0x801BF090"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802AEE68",
-          "end": "0x802AEEA8"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_AnimTranGetStateTransitions",
-          "start": "0x801BE82C",
-          "end": "0x801BE860"
-        },
-        {
-          "symbol": "_AnimTranFindBestChannel",
-          "start": "0x801BE860",
-          "end": "0x801BE910"
-        },
-        {
-          "symbol": "_AnimTranSetTransOutWgt",
-          "start": "0x801BE910",
-          "end": "0x801BE99C"
-        },
-        {
-          "symbol": "_AnimTranDoTransition",
-          "start": "0x801BE99C",
-          "end": "0x801BEFA4"
-        },
-        {
-          "symbol": "_AnimTranGetBestTransition",
-          "start": "0x801BEFA4",
-          "end": "0x801BF090"
         }
       ]
     }
