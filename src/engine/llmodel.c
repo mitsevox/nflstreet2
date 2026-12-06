@@ -425,7 +425,6 @@ void ModelPoseBuildMatrices(ModelPose_t *pPose, ModelPoseSkeleton_t *pSkeleton, 
 {
     Mtx44 *pMatrices = pCache;
     short *pAngles;
-    short *pRot;
     ModelPoseBone_t *pBone;
     Mtx44 root;
     unsigned int i;
@@ -442,15 +441,13 @@ void ModelPoseBuildMatrices(ModelPose_t *pPose, ModelPoseSkeleton_t *pSkeleton, 
     }
     MatStore(root);
     pBone = pSkeleton->mBones;
-    pRot = pAngles;
-    _ModelBuildBoneMatrix(&root, &pMatrices[0], pRot[0], pRot[1], pRot[2], pBone->mPos);
+    _ModelBuildBoneMatrix(&root, &pMatrices[0], pAngles[0], pAngles[1], pAngles[2], pBone->mPos);
     for (i = 1; i < pSkeleton->mNumBones; i++) {
         int rz, ry, rx;
         pBone = &pSkeleton->mBones[i];
-        pRot = &pAngles[i * 3];
-        rz = pRot[2];
-        ry = pRot[1];
-        rx = pRot[0];
+        rz = pAngles[i * 3 + 2];
+        ry = pAngles[i * 3 + 1];
+        rx = pAngles[i * 3];
         _ModelBuildBoneMatrix(&pMatrices[pBone->mParent], &pMatrices[i], rx, ry, rz, pBone->mPos);
     }
     if (pCache != 0) {
