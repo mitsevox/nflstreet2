@@ -7321,7 +7321,12 @@
     {
       "source": "src/game/GameEventFlags.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8017F264-0x8017F3C8 (src/game/GameEventFlags.cpp) and its data rows.",
+      "evidence": "evidence.tsv unit row 0x8017F264-0x8017F3C8 (src/game/GameEventFlags.cpp), its data rows and the linker row 0x802A5824-0x802A5858.",
+            "link_roots": {
+        "symbols": ["GameEventFlagsInit", "GameEventFlagsShutdown", "GameEventFlagsReset", "GameEventFlagsSetFlag0", "GameEventFlagsSetFlag1", "GameEventFlagsSetFlag2", "GameEventFlagsSetFlag3", "GameEventFlagsSetFlag4", "GameEventFlagsSetFlag5", "GameEventFlagsPollFlag2Hold"],
+        "discarded": ["GameEventFlagsClearPlayClock", "GameEventFlagsStartPlayClock", "GameEventFlagsStopPlayClock", "GameEventFlagsGetPlayClock"],
+        "evidence": "evidence.tsv linker row 0x802A5824-0x802A5858: the four play-clock functions have no GameCube code and no caller; their constant pools remain after the file's 0.0f in .rodata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -7333,7 +7338,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802A5820",
-          "end": "0x802A5824"
+          "end": "0x802A5858"
         },
         {
           "section": ".sdata",
@@ -10565,6 +10570,11 @@
       "source": "src/game/PortraitRender.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x80198C54-0x80199C94 (src/game/PortraitRender.cpp), its function, data and source-form rows. The whole .text range and every data placement are linked from source.",
+            "link_roots": {
+        "symbols": ["PortraitRenderClearPartValues", "PortraitRenderAllocCapture", "PortraitRenderFreeCapture", "PortraitRenderInitPoses", "PortraitRenderFreePoses", "PortraitRenderBindMaterials", "PortraitRenderFreeMaterials", "PortraitRenderInitDrawObjects", "PortraitRenderFreeDrawObjects", "PortraitRenderPoseModels", "PortraitRenderCapture", "PortraitRenderBegin2D", "PortraitRenderEnd2D", "PortraitRenderClearBackground", "PortraitRenderAfterCapture", "PortraitRenderSetCamera", "PortraitRenderDrawModels", "PortraitRenderInit", "PortraitRenderShutdown", "PortraitRenderDraw", "PortraitRenderGetColor", "PortraitRenderPackColors", "PortraitRenderPackPalette", "PortraitRenderQuantize"],
+        "discarded": ["PortraitRenderDrawCapture"],
+        "evidence": "evidence.tsv linker row 0x802ADB94-0x802ADBB0: PortraitRenderDrawCapture has no GameCube code and no caller; its constant pool remains at the end of the file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -10576,7 +10586,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802ADB40",
-          "end": "0x802ADB94"
+          "end": "0x802ADBB0"
         },
         {
           "section": ".data",
