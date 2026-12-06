@@ -21422,13 +21422,19 @@
     {
       "source": "src/engine/filemc.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x801CB5D4-0x801CBC1C (src/engine/filemc.c), its compiler, type, function, name, data and source-form rows; all eleven functions and the 0x2090-byte file record in .bss match the target under unchanged engine_c, promoted from comparison-only. The public CARD work area is an uninitialized definition the original linker allocated as COMMON; the file defines it and the unit's storage map places it at its exact data row. The .sdata word 0x803EBC48 is _FileMC_SyncCB (data row 0x803EBC48-0x803EBC4C).",
+      "evidence": "evidence.tsv provisional unit row 0x801CB5D4-0x801CBC1C (src/engine/filemc.c), its compiler, type, function, name, data and source-form rows; all eleven functions and the 0x2090-byte file record in .bss match the target under unchanged engine_c, promoted from comparison-only. The public CARD work area is an uninitialized definition the original linker allocated as COMMON; the file defines it and the unit's storage map places it at its exact data row. The .sdata word 0x803EBC48 is _FileMC_SyncCB (data row 0x803EBC48-0x803EBC4C). The .rodata 0x802AF358-0x802AF388 is the constant pool of the discarded file-static _FileMCConvertFileTime (linker row 0x802AF358-0x802AF388).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801CB5D4",
           "end": "0x801CBC1C"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AF358",
+          "end": "0x802AF388"
         },
         {
           "section": ".bss",
@@ -21449,7 +21455,12 @@
           "start": "0x803DD600",
           "end": "0x803E7600"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": ["FileMCInit", "FileMCShutdown", "FileMCGetPort", "FileMCGetSlot", "FileMCOpen", "FileMCClose", "FileMCSeek", "FileMCRead", "FileMCWrite", "FileMCFlush"],
+        "discarded": ["_FileMCConvertFileTime"],
+        "evidence": "evidence.tsv linker row 0x802AF358-0x802AF388: _FileMCConvertFileTime has no GameCube code and no caller; its constant pool is the file's whole .rodata."
+      }
     },
     {
       "source": "src/engine/tdbiomem.c",
