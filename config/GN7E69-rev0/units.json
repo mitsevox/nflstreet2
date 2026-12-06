@@ -4426,19 +4426,13 @@
     },
     {
       "source": "src/engine/lllight.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x80235DD8-0x80236DD8 (src/engine/lllight.c, split from the former cu_802355E4 chunk in s1), its function, name and source-form rows and the data rows of its whole .rodata 0x802B71B0-0x802B7220, .sdata 0x803EC100-0x803EC110, .sbss 0x803ED028-0x803ED02C and .bss 0x803A2868-0x803A39FC (_LLLight_State); linked with holdouts (owner ruling of 2026-11-20): 22 of 23 functions exact, the holdout fn_802365E8 keeps the original bytes.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv provisional unit row 0x80235DD8-0x80236DD8 (src/engine/lllight.c, split from the former cu_802355E4 chunk in s1), its function, name and source-form rows and the data rows of its whole .rodata 0x802B71B0-0x802B7220, .sdata 0x803EC100-0x803EC110, .sbss 0x803ED028-0x803ED02C and .bss 0x803A2868-0x803A39FC (_LLLight_State); the whole file linked: all 23 functions exact (its last holdout _LLLightLoadSetScaled exact in wave r18, lane r18gc9, with one labeled form, its source-form rows 0x802365E8-0x802368D0; linked with holdouts before, owner ruling of 2026-11-20).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80235DD8",
-          "end": "0x802365E8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x802368D0",
           "end": "0x80236DD8"
         },
         {
@@ -4465,16 +4459,7 @@
           "start": "0x803A2868",
           "end": "0x803A39FC"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_LLLightLoadSetScaled",
-            "evidence": "evidence.tsv source-form 0x802365E8-0x802368D0"
-          }
-        ],
-        "evidence": "x1f merge notes (swarm x1 tracking table): src/engine/lllight.c holds out fn_802365E8 (fn_80236C10 matched in the x2 fix round)."
-      }
+      ]
     },
     {
       "source": "src/engine/llfog.c",
