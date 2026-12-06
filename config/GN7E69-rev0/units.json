@@ -23529,6 +23529,26 @@
       ]
     },
     {
+      "source": "src/engine/soutputmap.cpp",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x80300FDC-0x80301000 (src/engine/soutputmap.cpp), its data, name and linker rows: a code-less sound-library file holding the output map table ChannelToOutput, whose only function, Snd::mapChannelToOutput, SN's linker discarded (#1528 ruling 1 slot between src/engine/sclcptch.c and src/engine/setmemcpy.cpp, both linked).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x80300FDC",
+          "end": "0x80301000"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "mapChannelToOutput__3Sndi"
+        ],
+        "evidence": "evidence.tsv linker row 0x80300FDC-0x80301000: Snd::mapChannelToOutput has no code in the executable and no caller; the table it reads remains."
+      }
+    },
+    {
       "source": "src/engine/sctlfilt.c",
       "profile": "sound_cxx",
       "evidence": "evidence.tsv unit row 0x80277F98-0x80278000 (src/engine/sctlfilt.c), its function and name row; no owned data, and the sound_cxx compiler rows 0x802714A8-0x8027CF9C; every function exact, split from the former comparison files src/engine/cu_802753F0.cpp / cu_80276DE4.cpp and promoted.",
@@ -24584,9 +24604,9 @@
       ]
     },
     {
-      "source": "src/engine/soutputmap.cpp",
+      "source": "src/engine/sndfxbus.cpp",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x8026C39C-0x8026C3BC (src/engine/soutputmap.cpp), its function and name rows and the sound_cxx compiler row 0x8026A664-0x8026D200; the one function is exact; owns no data.",
+      "evidence": "evidence.tsv unit row 0x8026C39C-0x8026C3BC (src/engine/sndfxbus.cpp), its function and name rows and the sound_cxx compiler row 0x8026A664-0x8026D200; the one function, Snd::GlobalFxProcessor::SetMaxBuses, is exact; owns no data.",
       "sections": [
         {
           "section": ".text",
