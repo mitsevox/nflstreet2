@@ -30,45 +30,6 @@ struct SndgEventRecord_t {
 
 extern "C" {
 
-int _SndgEvent_iPatchHandle = 2147483647;
-unsigned char _SndgEvent_uCrowdBankA = 0;
-unsigned char _SndgEvent_uCrowdBankB = 1;
-unsigned char _SndgEvent_uCrowdExtraBank = 0;
-unsigned char _SndgEvent_uBank77Step = 0;
-unsigned char _SndgEvent_uLevelBankStep = 0;
-unsigned char _SndgEvent_uBank145StepA = 0;
-unsigned char _SndgEvent_uBank145StepB = 0;
-// FAKEMATCH: the initialization flag starts on a word boundary in the native state allocation.
-unsigned char _SndgEvent_bInit __attribute__((aligned(4))) = 0;
-unsigned char _SndgEvent_bPostRecords = 1;
-unsigned char _SndgEvent_bCrowdCycle = 1;
-unsigned char _SndgEvent_uLightHitVariant = 0;
-unsigned char _SndgEvent_uHeavyHitVariant = 0;
-unsigned char _SndgEvent_uFootstepVariant = 0;
-unsigned char _SndgEvent_uTackleHeavyVariant = 0;
-unsigned char _SndgEvent_uTackleMediumVariant = 0;
-unsigned char _SndgEvent_uTackleLightVariant = 0;
-unsigned char _SndgEvent_uUnusedVariant = 0;
-unsigned char _SndgEvent_uSfx18Variant = 0;
-unsigned char _SndgEvent_uSfx24Variant = 0;
-unsigned char _SndgEvent_uDelayedSfxVariant = 0;
-unsigned char _SndgEvent_uSfx34Variant = 0;
-unsigned char _SndgEvent_uSfx35Variant = 0;
-unsigned char _SndgEvent_uSfx66Variant = 0;
-unsigned char _SndgEvent_uTeamBankVariant = 0;
-unsigned int _SndgEvent_uCrowdEventStep = 0;
-unsigned char _SndgEvent_bEvent117 = 1;
-unsigned char _SndgEvent_uBankCycleStep = 0;
-int _SndgEvent_iDelayedTime = -1;
-unsigned char _SndgEvent_bFullVolume = 0;
-unsigned int _SndgEvent_uReplaySfxStep = 0;
-int _SndgEvent_iCrowdReloadMode = 3;
-unsigned char _SndgEvent_bMusicMode7 = 0;
-unsigned char _SndgEvent_bMusicHold = 0;
-unsigned char _SndgEvent_bBankCycling = 1;
-unsigned char _SndgEvent_bCrowdBankToggle = 1;
-
-
 int GameOptionsGet(int id);
 int GamebreakerIsActive(int index);
 void SndgSetVolumeOption(unsigned int index, unsigned int value);
@@ -92,6 +53,44 @@ int PlayAlignHasSlots(PlayBookPlay_t *pRecord);
 int ScrmGetSnapOffense(void);
 static const unsigned int _SndgEvent_aCrowdEvents[4] = {5, 10, 12, 15};
 extern float gPlyrMoveFwdSpeed;
+static int _SndgEvent_iPatchHandle = 0x7FFFFFFF;
+static unsigned char _SndgEvent_uCrowdBankA = 0;
+static unsigned char _SndgEvent_uCrowdBankB = 1;
+static unsigned char _SndgEvent_uCrowdExtraBank = 0;
+static unsigned char _SndgEvent_uBank77Step = 0;
+static unsigned char _SndgEvent_uLevelBankStep = 0;
+static unsigned char _SndgEvent_uBank145StepA = 0;
+static unsigned char _SndgEvent_uBank145StepB = 0;
+// FAKEMATCH: the target has this zero byte in the file's .sdata (0x803EA6CB) but no code reads or writes it
+static unsigned char _SndgEvent_uUnusedBankStep = 0;
+static unsigned char _SndgEvent_bInit = 0;
+static unsigned char _SndgEvent_bPostRecords = 1;
+static unsigned char _SndgEvent_bCrowdCycle = 1;
+static unsigned char _SndgEvent_uLightHitVariant = 0;
+static unsigned char _SndgEvent_uHeavyHitVariant = 0;
+static unsigned char _SndgEvent_uFootstepVariant = 0;
+static unsigned char _SndgEvent_uTackleHeavyVariant = 0;
+static unsigned char _SndgEvent_uTackleMediumVariant = 0;
+static unsigned char _SndgEvent_uTackleLightVariant = 0;
+static unsigned char _SndgEvent_uUnusedVariant = 0;
+static unsigned char _SndgEvent_uSfx18Variant = 0;
+static unsigned char _SndgEvent_uSfx24Variant = 0;
+static unsigned char _SndgEvent_uDelayedSfxVariant = 0;
+static unsigned char _SndgEvent_uSfx34Variant = 0;
+static unsigned char _SndgEvent_uSfx35Variant = 0;
+static unsigned char _SndgEvent_uSfx66Variant = 0;
+static unsigned char _SndgEvent_uTeamBankVariant = 0;
+static unsigned int _SndgEvent_uCrowdEventStep = 0;
+static unsigned char _SndgEvent_bEvent117 = 1;
+static unsigned char _SndgEvent_uBankCycleStep = 0;
+static int _SndgEvent_iDelayedTime = -1;
+static unsigned char _SndgEvent_bFullVolume = 0;
+static unsigned int _SndgEvent_uReplaySfxStep = 0;
+static int _SndgEvent_iCrowdReloadMode = 3;
+static unsigned char _SndgEvent_bMusicMode7 = 0;
+static unsigned char _SndgEvent_bMusicHold = 0;
+static unsigned char _SndgEvent_bBankCycling = 1;
+static unsigned char _SndgEvent_bCrowdBankToggle = 1;
 void SndgEventCycleCrowdBanks(void);
 void SndgEventCycleBanks145(void);
 void SndgEventLoadFormationBank(void);
@@ -130,7 +129,7 @@ void Vec2Sub(void *out, void *a, void *b);
 int SyncRandBitPoolNew(int a, int b);
 int SyncRandBitPoolDraw(int handle);
 void SyncRandBitPoolDelete(int handle);
-unsigned char _SndgEvent_auGroupVariant[11] = {0};
+static unsigned char _SndgEvent_auGroupVariant[11] = {0};
 static const unsigned char _SndgEvent_aSfxGroups[][2] = {
     {0x44, 4}, {0x66, 2}, {0x4C, 2}, {0x48, 4}, {0x50, 4}, {0x54, 4},
     {0x58, 4}, {0x5C, 4}, {0x60, 4}, {0x64, 2}, {0x4E, 2},
