@@ -548,10 +548,6 @@
       "address": "0x802D6AD8",
       "evidence": "evidence.tsv data and name rows for 0x802D6AD8 (the unlockable player id list that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
     },
-    "FontLLUploadPalettes": {
-      "address": "0x801CDE98",
-      "evidence": "evidence.tsv function/name and holdout rows at 0x801CDE98. Font.c calls the original-byte FontLLUploadPalettes provider."
-    },
     "__OSBusClock": {
       "address": "0x800000F8",
       "evidence": "evidence.tsv external row for 0x800000F8 (__OSBusClock)."
@@ -26604,19 +26600,13 @@
     },
     {
       "source": "src/engine/LLFont.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv LLFont.c unit, names, types, data and compiler rows. All eight exact functions and the entire .rodata and .bss link with the existing holdouts mechanism. FontLLUploadPalettes stays a measured comparison and its original bytes remain linked.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv LLFont.c unit, names, types, data, compiler and source-form rows. All nine functions are exact and the whole .text, .rodata and .bss link from source (the last holdout FontLLUploadPalettes exact 2026-12-05, source-form row 0x801CDE98).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801CD79C",
-          "end": "0x801CDE98"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801CDFE4",
           "end": "0x801CE138"
         },
         {
@@ -26633,19 +26623,11 @@
         }
       ],
       "link_roots": {
+        "symbols": ["FontLLRenderText", "FontLLRenderBegin", "FontLLUploadPalettes", "FontLLReleasePalettes", "FontLLUploadTextures", "FontLLReleaseTextures", "FontLLCreateFont"],
         "discarded": [
           "_FontLLTexelToUV"
         ],
         "evidence": "evidence.tsv linker and FAKEMATCH source-form rows at 0x802AF4B0-0x802AF4B8. The discarded helper retains the unused unsigned-conversion constant at its native offset."
-      },
-      "holdouts": {
-        "functions": [
-          {
-            "function": "FontLLUploadPalettes",
-            "evidence": "evidence.tsv source-form 0x801CDE98-0x801CDFE4"
-          }
-        ],
-        "evidence": "LLFont.c holdout covering FontLLUploadPalettes. The complete body remains under the unchanged engine_c comparison profile."
       },
       "storage": [
         {
