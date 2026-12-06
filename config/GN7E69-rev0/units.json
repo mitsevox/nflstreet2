@@ -24494,6 +24494,96 @@
       ]
     },
     {
+      "source": "src/engine/sfamplf.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C2180-0x802C2198 (src/engine/sfamplf.c), its linker row and its .rodata data row: a sound-filter file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03); only its constants remain.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2180",
+          "end": "0x802C2198"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": ["SFILTER_amplf", "SFILTER_createAMPLF", "SFILTER_modifyAMPLF"],
+        "evidence": "evidence.tsv linker row 0x802C2180-0x802C2198"
+      }
+    },
+    {
+      "source": "src/engine/sfbpffir8.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C2198-0x802C21A0 (src/engine/sfbpffir8.c), its linker row and its .rodata data row: a sound-filter file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03); only its constants remain.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2198",
+          "end": "0x802C21A0"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": ["SFILTER_bpfFIR8", "SFILTER_createBPFFIR8", "SFILTER_modifyBPFFIR8"],
+        "evidence": "evidence.tsv linker row 0x802C2198-0x802C21A0"
+      }
+    },
+    {
+      "source": "src/engine/sfecho.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C21A0-0x802C21B8 (src/engine/sfecho.c), its linker row and its .rodata data row: a sound-filter file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03); only its constants remain.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C21A0",
+          "end": "0x802C21B8"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": ["SFILTER_echo", "SFILTER_echorestore", "SFILTER_createECHO", "SFILTER_modifyECHO"],
+        "evidence": "evidence.tsv linker row 0x802C21A0-0x802C21B8"
+      }
+    },
+    {
+      "source": "src/engine/sflpffir8.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C2210-0x802C2218 (src/engine/sflpffir8.c), its linker row and its .rodata data row: a sound-filter file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03); only its constants remain.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2210",
+          "end": "0x802C2218"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": ["SFILTER_lpfFIR8", "SFILTER_createLPFFIR8", "SFILTER_modifyLPFFIR8"],
+        "evidence": "evidence.tsv linker row 0x802C2210-0x802C2218"
+      }
+    },
+    {
+      "source": "src/engine/sfreson.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C2218-0x802C2248 (src/engine/sfreson.c), its linker row and its .rodata data row: a sound-filter file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03); only its constants remain.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2218",
+          "end": "0x802C2248"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": ["resonx87", "SFILTER_reson", "SFILTER_createRESON", "SFILTER_modifyRESON"],
+        "evidence": "evidence.tsv linker row 0x802C2218-0x802C2248"
+      }
+    },
+    {
       "source": "src/engine/sflpf.c",
       "profile": "sound_cxx",
       "evidence": "evidence.tsv unit row 0x8027A308-0x8027A4C0 (src/engine/sflpf.c), its three function and name rows, the data row of its .rodata 0x802C21F8-0x802C2210, the SndLpfState_t and SndRcState_t type rows, and the sound_cxx compiler rows 0x802714A8-0x8027CF9C; every function exact, completed in the c17 wave and linked.",
