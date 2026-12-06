@@ -705,7 +705,7 @@ int _LZMCoProcess(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst, void *pState)
     len = 0;
     match = 0;
     literals = 0;
-    // FAKEMATCH: reconstructed removed conditional (target evidence, HELD): the target computes literals == 0 once at the
+    // FAKEMATCH: reconstructed removed conditional (target evidence; the 2026-12-05 target-proof principle): the target computes literals == 0 once at the
     // end of this init (cmpwi cr4,r26,0 at 0x802819D8, PRE) and tests mode == 3 on literals' zero register, which needs a
     // block boundary here at gcse time that is gone by cse2 and leaves no code; only a test whose body cse1 finds
     // redundant gives that. The tests are a reconstruction (evidence.tsv source-form row).
