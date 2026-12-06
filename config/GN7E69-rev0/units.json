@@ -21634,19 +21634,13 @@
     },
     {
       "source": "src/engine/lzm.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/lzm.c and its function, name and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the one holdout _LZMCoProcess (sFlushMatch exact since wave g1, 2026-12-01; sFlushBuffer exact since wave r18, 2026-12-05), whose range keeps the original bytes and stays a registered partial in comparisons.json; every data section the file compiles is linked whole (.sdata 0x803EC578, .sbss 0x803ED414, .data 0x80301940 GCmpTypeLZM).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/lzm.c and its function, name and source-form rows; the whole file linked: all 20 functions exact (sFlushMatch since wave g1, 2026-12-01; sFlushBuffer since wave r18, 2026-12-05; its last holdout _LZMCoProcess exact in wave r18, lane r18te, with two labeled forms, its source-form rows 0x80281940-0x80281C68; linked with holdouts before, owner ruling of 2026-11-20); every data section the file compiles is linked whole (.sdata 0x803EC578, .sbss 0x803ED414, .data 0x80301940 GCmpTypeLZM).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x802805C4",
-          "end": "0x80281940"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80281C68",
           "end": "0x802821E8"
         },
         {
@@ -21667,16 +21661,7 @@
           "start": "0x803ED414",
           "end": "0x803ED420"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_LZMCoProcess",
-            "evidence": "evidence.tsv source-form 0x80281940-0x80281C68"
-          }
-        ],
-        "evidence": "merge notes of the wave p1 lane p1g pull request: src/engine/lzm.c holds out sFlushBuffer, sFlushMatch, _LZMCoProcess (lane 8 merge notes, 2026-11-27: _LZMDecProcess made exact; wave g1, 2026-12-01: sFlushMatch made exact; wave r18 lane r18gc3, 2026-12-05: sFlushBuffer made exact, _LZMCoProcess is the remaining holdout)."
-      }
+      ]
     },
     {
       "source": "src/engine/MemExtern.c",
