@@ -6554,11 +6554,11 @@
     {
       "source": "src/game/ReplayScreen.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80054D34-0x80054EDC (src/game/ReplayScreen.cpp), its data rows and the linker row 0x8028DEC8-0x8028DEF0.",
+      "evidence": "evidence.tsv unit row 0x80054D34-0x80054EDC (src/game/ReplayScreen.cpp), its data rows and the linker rows 0x8028DEC8-0x8028DEF0 and 0x80309E6C-0x80309F98.",
       "link_roots": {
         "symbols": ["ReplayScreenEnter", "ReplayScreenGetPosition", "ReplayScreenExit", "ReplayScreenGetLength", "ReplayScreenNotify", "ReplayScreenHandleMessage"],
-        "discarded": ["ReplayScreenPickScriptMsg"],
-        "evidence": "evidence.tsv linker row 0x8028DEC8-0x8028DEF0: ReplayScreenPickScriptMsg has no GameCube code and no caller; its five literals remain as this file's .rodata and its selection word as the last word of its .sdata."
+        "discarded": ["ReplayScreenPickScriptMsg", "ReplayScreenListClear", "ReplayScreenListAdd", "ReplayScreenListSetCallback", "ReplayScreenListMsg"],
+        "evidence": "evidence.tsv linker row 0x8028DEC8-0x8028DEF0: ReplayScreenPickScriptMsg has no GameCube code and no caller; its five literals remain as this file's .rodata and its selection word in its .sdata. Linker row 0x80309E6C-0x80309F98: the four debug pick list functions have no GameCube code and no caller either; their name array remains as this file's .bss and their count and callback in the tail of its .sdata."
       },
       "sections": [
         {
@@ -6577,7 +6577,13 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EA568",
-          "end": "0x803EA574"
+          "end": "0x803EA588"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x80309E6C",
+          "end": "0x80309F98"
         }
       ]
     },
