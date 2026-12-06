@@ -10568,7 +10568,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x802FB3F8",
-          "end": "0x802FB438"
+          "end": "0x802FB458"
         },
         {
           "section": ".sdata",
