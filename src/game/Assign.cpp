@@ -19899,8 +19899,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
                 dx *= 0.75f;
                 ahead = AssignZoneIsOutpaced(p, pOther, &bonus);
                 dx += bonus;
-                float lead = pOther->mMotion.mUnknown44 * 60.0f;
-                target.mY = lead * _Assign_fZoneLeadTime + spot.mY + kMargin + dx;
+                target.mY = pOther->mMotion.mUnknown44 * (_Assign_fZoneLeadTime * 60.0f) + spot.mY + kMargin + dx;
                 if (target.mY < p->mMotion.mPos.mY
                     && MathAngleDiff(pOther->mMotion.mUnknown32, 0x400000) <= 0x155554
                     && spot.mY > p->mMotion.mPos.mY - _Assign_fZoneCushionDepth) {
@@ -19992,8 +19991,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
             dx *= 0.75f;
             ahead = AssignZoneIsOutpaced(p, pOther, &bonus);
             dx += bonus;
-            float lead = pOther->mMotion.mUnknown44 * 60.0f;
-            target.mY = lead * _Assign_fZoneLeadTime + spot.mY + kMargin + dx;
+            target.mY = pOther->mMotion.mUnknown44 * (_Assign_fZoneLeadTime * 60.0f) + spot.mY + kMargin + dx;
             int angle = MathAngleDiff(pOther->mMotion.mUnknown32, 0x400000);
             if (target.mY < p->mMotion.mPos.mY && angle <= 0x155554
                 && spot.mY > p->mMotion.mPos.mY - _Assign_fZoneCushionDepth) {
