@@ -139,10 +139,10 @@ extern "C" void PlyrRegisterRatingsChannel(void)
 extern "C" void PlyrAnimInstallGameHandlers(void)
 {
     PlayerAnimStateFillDefaults(_PlyrAnim_apHandlers, 248);
-    // FAKEMATCH: statement order only. Within each run the stores follow the Xbox build's counterpart
-    // (NFLBig.xbe 0x63F10: 43,44,165,193 / 160,159,157 / 69,178,236 / ...); a few handlers are split into
-    // several runs here (CatchAnimStateUpdate's 225, PlyrAnimPairAlignHandler's 235, two Generic runs, three
-    // TurnInPlace runs), and the order of the runs is not the Xbox one. The target fixes which statements precede the 34th, 68th and 102nd store
+    // FAKEMATCH: statement order only. The source keeps the runs of the Xbox build's counterpart (NFLBig.xbe
+    // 0x63F10: 43,44,165,193 / 160,159,157 / 69,178,236 / ...) and the order inside each run; it differs only
+    // in the order of the runs and in splitting the Xbox build's one TurnInPlace run of eight into three
+    // (100,47 / 116,201,82,153 / 217,239). The target fixes which statements precede the 34th, 68th and 102nd store
     // (153, 196, 63) and the allocation rank of the handler addresses; of the 1,848 run orders that fit
     // those facts six compile to the target and this is one of them, picked by compiling (r18gc8). The
     // stores are independent, so every order fills the table identically
