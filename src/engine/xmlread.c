@@ -3,6 +3,15 @@
 #include "cmath.h"
 #include "engine/tmlib.h"
 
+/* Month lengths, leap year first. No code of this build reads them. The Xbox prototype's copy of this
+   file (NFLBig.xbe, which starts with this file's date helpers at 0x2B8040, before _XmlDecodeEntity
+   0x2B8240) turns seconds since 1970 into a calendar date with the same table (0x484670, read at
+   0x2B8188), for its date attribute readers. */
+static const int _Xml_aiMonthDays[2][12] = {
+    {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31},
+    {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+};
+
 static unsigned char _Xml_aHexValue[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

@@ -25167,7 +25167,7 @@
     {
       "source": "src/engine/xmlread.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x8021625C-0x802176E8 (src/engine/xmlread.c), its compiler rows and the data rows of its data sections; all twelve functions exact and linked (_XmlSkipElement exact in the single-holdout round of 2026-12-03, its source-form FAKEMATCH row at 0x802166F0).",
+      "evidence": "evidence.tsv unit row 0x8021625C-0x802176E8 (src/engine/xmlread.c), its compiler rows and the data rows of its data sections (.rodata 0x802B1CB0-0x802B1D40 with the unreferenced month table _Xml_aiMonthDays placed by its Xbox prototype counterpart); all twelve functions exact and linked (_XmlSkipElement exact in the single-holdout round of 2026-12-03, its source-form FAKEMATCH row at 0x802166F0).",
       "sections": [
         {
           "section": ".text",
@@ -25178,7 +25178,7 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802B1D10",
+          "start": "0x802B1CB0",
           "end": "0x802B1D40"
         },
         {
