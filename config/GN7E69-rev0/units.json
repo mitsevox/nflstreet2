@@ -5096,7 +5096,7 @@
           "section": ".sdata2",
           "placement": ".data6",
           "start": "0x803ED9B0",
-          "end": "0x803ED9C0"
+          "end": "0x803ED9C4"
         }
       ]
     },
@@ -5154,8 +5154,8 @@
         {
           "section": ".sdata2",
           "placement": ".data6",
-          "start": "0x803ED778",
-          "end": "0x803ED780"
+          "start": "0x803ED758",
+          "end": "0x803ED798"
         }
       ]
     },
@@ -5811,6 +5811,12 @@
           "placement": ".text",
           "start": "0x8024AAE4",
           "end": "0x8024AB8C"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803ED798",
+          "end": "0x803ED7B8"
         }
       ]
     },
@@ -5841,10 +5847,51 @@
         {
           "section": ".sdata2",
           "placement": ".data6",
-          "start": "0x803ED7D8",
+          "start": "0x803ED7B8",
           "end": "0x803ED7F4"
         }
       ]
+    },
+    {
+      "source": "src/dolphin/mtx/vec.c",
+      "profile": "dolphin_release",
+      "evidence": "evidence.tsv unit row 0x803ED7F8-0x803ED840 (src/dolphin/mtx/vec.c), its linker row and its .sdata2 data row.",
+      "sections": [
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803ED7F8",
+          "end": "0x803ED840"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "C_VECAdd",
+          "PSVECAdd",
+          "C_VECSubtract",
+          "PSVECSubtract",
+          "C_VECScale",
+          "PSVECScale",
+          "C_VECNormalize",
+          "PSVECNormalize",
+          "C_VECSquareMag",
+          "PSVECSquareMag",
+          "C_VECMag",
+          "PSVECMag",
+          "C_VECDotProduct",
+          "PSVECDotProduct",
+          "C_VECCrossProduct",
+          "PSVECCrossProduct",
+          "C_VECHalfAngle",
+          "C_VECReflect",
+          "C_VECSquareDistance",
+          "PSVECSquareDistance",
+          "C_VECDistance",
+          "PSVECDistance"
+        ],
+        "evidence": "evidence.tsv linker row 0x803ED7F8-0x803ED840: SN kept no vec.c function; only its constant pool is in the target (units without kept code, owner ruling of 2026-12-03)."
+      }
     },
     {
       "source": "src/dolphin/gx/GXGeometry.c",
@@ -5978,7 +6025,7 @@
         {
           "section": ".sdata2",
           "placement": ".data6",
-          "start": "0x803ED718",
+          "start": "0x803ED6F8",
           "end": "0x803ED738"
         }
       ]
@@ -6881,7 +6928,7 @@
         {
           "section": ".sdata2",
           "placement": ".data6",
-          "start": "0x803ED898",
+          "start": "0x803ED878",
           "end": "0x803ED8DC"
         }
       ]
@@ -12047,6 +12094,23 @@
       "source": "src/dolphin/gx/GXPixel.c",
       "profile": "dolphin_release",
       "evidence": "evidence.tsv GXPixel unit/function/data/source-form rows; BFBB8fb1c23212functions, complete native p2f32 and constantpool56 match target under existing profile.",
+      "link_roots": {
+        "symbols": [
+          "GXSetFog",
+          "GXSetFogRangeAdj",
+          "GXSetBlendMode",
+          "GXSetColorUpdate",
+          "GXSetAlphaUpdate",
+          "GXSetZMode",
+          "GXSetZCompLoc",
+          "GXSetPixelFmt",
+          "GXSetDither",
+          "GXSetDstAlpha",
+          "GXSetFieldMask",
+          "GXSetFieldMode"
+        ],
+        "evidence": "evidence.tsv GXPixel linker row 0x80251CEC-0x80252334: the twelve retained functions are the roots; GXInitFogAdjTable is discarded, its constants stay in .sdata2."
+      },
       "sections": [
         {
           "section": ".text",
@@ -12063,8 +12127,8 @@
         {
           "section": ".sdata2",
           "placement": ".data6",
-          "start": "0x803ED950",
-          "end": "0x803ED988"
+          "start": "0x803ED930",
+          "end": "0x803ED9B0"
         }
       ]
     },
@@ -12435,6 +12499,12 @@
           "placement": ".sbss",
           "start": "0x803ED2B8",
           "end": "0x803ED2D8"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803ED738",
+          "end": "0x803ED758"
         }
       ]
     },
@@ -12818,7 +12888,7 @@
     {
       "source": "src/dolphin/ax/AXComp.c",
       "profile": "dolphin_release",
-      "evidence": "Genuine pinned complete donor initializer source, authenticated Git blob and native compiled data equality. Actual AXCL/AXOut target references support extent; data-only source-file attribution remains provisional. No CPUinstruction/function credit. https://github.com/doldecomp/dolsdk2004 revision 2328b4164b1a98422a2255d83ce9a5a7548990cc path src/ax/AXComp.c blob bc0eb97c877c88f4aa1b998362ef2eb661e8423e.",
+      "evidence": "Genuine pinned complete donor initializer source, authenticated Git blob and native compiled data equality. Actual AXCL/AXOut target references support extent; data-only source-file attribution remains provisional. No CPUinstruction/function credit. https://github.com/doldecomp/dolsdk2004 revision 2328b4164b1a98422a2255d83ce9a5a7548990cc path src/ax/AXComp.c blob bc0eb97c877c88f4aa1b998362ef2eb661e8423e. The one change to the donor is ATTRIBUTE_ALIGN(32) on the table (evidence.tsv source-form 0x803027C0-0x80304200: the original ax.a(AXComp.o) .data is 32-byte aligned), so ngcld pads 0x803027A4-0x803027C0 before it.",
       "sections": [
         {
           "section": ".data",

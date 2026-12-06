@@ -280,6 +280,38 @@ class Placement(Fixture):
         self.assertEqual(resolved, {"Helper": 0x80004004})
         self.assertEqual(pieces[".data2"][0]["symbols"], [{"name": "Helper", "value": 4}])
 
+    def test_weak_inline_statics_may_repeat_across_units(self):
+        # CodeWarrior emits a weak copy of an extern inline function's local static in every
+        # including object; each copy stays in its own unit's data and takes no checked address.
+        manifest = copy.deepcopy(self.manifest)
+        manifest["units"].append({"source": "src/other.c", "profile": "library", "evidence": "unit locator",
+                                  "sections": [{"section": ".rodata", "placement": ".data2",
+                                                "start": "0x80004010", "end": "0x80004018"}]})
+        name = "_half$localstatic0$sqrtf__Ff"
+
+        def weak(shndx, size=4, bind=sb.STB_WEAK):
+            return {"name": name, "value": 0, "size": size, "shndx": shndx, "type": 1, "bind": bind}
+        own = [{"name": "Unit_Function", "value": 0, "shndx": 1, "type": 2}]
+        objects = {"src/unit.c": compiled([text(8), rodata(4)], own + [weak(2)]),
+                   "src/other.c": compiled([rodata(8)], [weak(1)])}
+        _, defined, _ = self.plan(objects, manifest)
+        self.assertEqual(defined, {"Unit_Function": (0x80003110, "src/unit.c")})
+        cases = [({"src/other.c": compiled([rodata(8)], [weak(1, size=8)])}, "copies of different sizes"),
+                 ({"src/other.c": compiled([rodata(8)], [weak(1, bind=sb.STB_GLOBAL)])}, "also defined elsewhere"),
+                 ({"src/unit.c": compiled([text(8), rodata(4)], own + [dict(weak(0), size=0, type=0)])},
+                  "references weak inline static"),
+                 ({"src/unit.c": compiled([text(8), rodata(4)], own + [weak(2, bind=sb.STB_GLOBAL)]),
+                   "src/other.c": compiled([rodata(8)], [weak(1, bind=sb.STB_GLOBAL)])}, "already defined elsewhere")]
+        for change, message in cases:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                self.plan(dict(objects, **change), manifest)
+        # Only CodeWarrior's local-static names qualify: another weak object still has one address.
+        other = "gSharedTable"
+        objects = {"src/unit.c": compiled([text(8), rodata(4)], own + [dict(weak(2), name=other)]),
+                   "src/other.c": compiled([rodata(8)], [dict(weak(1), name=other)])}
+        with self.assertRaisesRegex(ValueError, "already defined elsewhere"):
+            self.plan(objects, manifest)
+
     def test_references_cannot_bypass_a_source_unit(self):
         with self.assertRaisesRegex(ValueError, "inside source unit"):
             self.plan(self.objects(symbols=[{"name": "fn_80003114", "value": 0, "shndx": 0}]))
@@ -2515,6 +2547,19 @@ class CodelessUnits(Fixture):
         # A unit with a code range keeps at least one function.
         with self.assertRaisesRegex(ValueError, "link_roots need"):
             self.load(self.codeless_manifest(sections=self.manifest["units"][0]["sections"]))
+        # An SDK (CodeWarrior) unit without kept code names its discarded functions too; with a
+        # code range it lists only its roots, as before.
+        sdk = self.codeless_manifest()
+        sdk["profiles"]["library"] = {"compiler": "mwcc", "flags": ["-O4,p"], "evidence": "x"}
+        units, _, _ = self.load(sdk)
+        self.assertEqual(sb.retention_roots(units[0]), [])
+        sdk["units"][0]["link_roots"] = {"symbols": [], "evidence": "x"}
+        with self.assertRaisesRegex(ValueError, "link_roots need"):
+            self.load(sdk)
+        sdk["units"][0]["sections"] = self.manifest["units"][0]["sections"]
+        sdk["units"][0]["link_roots"] = {"symbols": ["a"], "discarded": ["b"], "evidence": "x"}
+        with self.assertRaisesRegex(ValueError, "link_roots need"):
+            self.load(sdk)
         # Folding needs a kept body to drop; a codeless unit cannot fold.
         manifest = self.codeless_manifest()
         manifest["units"][0]["folded"] = {"symbols": {"x": "0x80003130"}, "evidence": "x"}

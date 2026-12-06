@@ -27,6 +27,9 @@ BUILD = ROOT / "build" / "source"
 NEUTRAL = re.compile(r"(?:fn|lbl)_([0-9A-F]{8})")
 SAFE_PATH = re.compile(r"[A-Za-z0-9_./+-]+")
 LINKER_SYMBOLS = {"__start", "_SDA_BASE_", "_SDA2_BASE_"}
+# CodeWarrior's name for a function-local static of an `extern inline` function, which it emits as
+# a weak object in every object that includes the function's header (plan(), weak inline statics).
+WEAK_INLINE_STATIC = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\$localstatic[0-9]+\$[A-Za-z_][A-Za-z0-9_]*")
 # SN's ngcld defines _f_<section> at the start of each output section and _e_<section> one past
 # its last object; start-up code that clears .bss and .sbss names them. A configured external of
 # that form is given to the linker as an absolute symbol, like the out-of-image addresses, and owns
@@ -271,8 +274,9 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
             # SDK libraries discard unknown library code; any other unit names each function
             # the linker discards, and retained_layout checks that list exactly. A unit whose
             # roots exist only so the linker drops its folded functions may discard nothing else.
+            # An SDK unit without kept code names its discarded functions too (units without kept code).
             keys = {"symbols", "evidence"}
-            if profiles[unit["profile"]].get("compiler", "prodg") != "mwcc":
+            if profiles[unit["profile"]].get("compiler", "prodg") != "mwcc" or codeless:
                 keys = keys | {"discarded"}
             names = link_root_names
             if not isinstance(roots, dict) or set(roots) != keys \
@@ -1439,6 +1443,7 @@ def repository_path(text):
 def plan(sections, units, objects, externals, known=()):
     """Resolve placements and symbols. `objects` maps unit source to (sections, symbols)."""
     defined = {}
+    weak_statics = {}
     for unit in units:
         elf_sections, symbols = objects[unit["source"]]
         # A unit with holdouts links each code run from its own section of the derived object.
@@ -1525,6 +1530,14 @@ def plan(sections, units, objects, externals, known=()):
                 raise ValueError(f"{unit['source']}: {symbol['name']} is defined outside a placed section")
             final = by_index[symbol["shndx"]]["start"] + symbol["value"]
             name = symbol["name"]
+            # A weak inline static: every including object keeps its own copy in its own data
+            # section, and the linker resolves the name to one of them. The copies are collected
+            # and checked below; each one's bytes are its unit's section bytes, which the complete
+            # output verifies.
+            if symbol["bind"] == STB_WEAK and WEAK_INLINE_STATIC.fullmatch(name) \
+                    and by_index[symbol["shndx"]]["kind"] != "code":
+                weak_statics.setdefault(name, []).append((final, unit["source"], symbol["size"]))
+                continue
             if name in defined or name in externals or (name in LINKER_SYMBOLS and name != ENTRY_SYMBOL):
                 raise ValueError(f"{unit['source']}: symbol {name} is already defined elsewhere")
             match = NEUTRAL.fullmatch(name)
@@ -1534,6 +1547,18 @@ def plan(sections, units, objects, externals, known=()):
         for name, value in (unit.get("kept_locals") or {}).items():
             if defined.get(name) != (value, unit["source"]):
                 raise ValueError(f"{unit['source']}: kept local {name} is not placed at 0x{value:08X}")
+    # Weak inline statics take no checked address: no other definition, external or linker symbol
+    # may share the name, every copy has one size, and no unit may reference the name without
+    # defining it. A defining unit's own reference resolves wherever the linker puts the name, and
+    # the complete-output comparison verifies the bytes that reference produces.
+    for name, copies in weak_statics.items():
+        if name in defined or name in externals or name in LINKER_SYMBOLS:
+            raise ValueError(f"{copies[0][1]}: weak inline static {name} is also defined elsewhere")
+        if len({size for _, _, size in copies}) != 1:
+            raise ValueError(f"{copies[0][1]}: weak inline static {name} has copies of different sizes")
+        for unit in units:
+            if any(s["name"] == name and s["shndx"] == SHN_UNDEF for s in objects[unit["source"]][1]):
+                raise ValueError(f"{unit['source']}: references weak inline static {name} it does not define")
     ranges = sorted((entry["start"], entry["end"], unit["source"], entry)
                     for unit in units for entry in unit["sections"])
     pieces = {section["name"]: [] for section in sections}
@@ -2081,6 +2106,12 @@ def retained_layout(unit, compiler, wrapper):
     used_symbols = [symbol for symbol in linked_symbols if symbol["name"] not in generated
                     and (symbol["shndx"] in mapped_indices or symbol["shndx"] == SHN_COMMON
                          or (symbol["shndx"] == SHN_UNDEF and symbol["name"] in referenced))]
+    # The relocatable layout link turns weak definitions global; the final link consumes the
+    # native object, where a weak inline static (plan()) stays weak.
+    native_weak = {symbol["name"] for symbol in symbols
+                   if symbol["bind"] == STB_WEAK and WEAK_INLINE_STATIC.fullmatch(symbol["name"])}
+    used_symbols = [dict(symbol, bind=STB_WEAK) if symbol["name"] in native_weak and symbol["shndx"] != SHN_UNDEF
+                    else symbol for symbol in used_symbols]
     unit["native_object_sha256"] = before
     return mapped, used_symbols
 
