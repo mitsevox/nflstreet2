@@ -24933,13 +24933,19 @@
     },
     {
       "source": "src/game/PlayerActionStates.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800DF6EC-0x800E2FE4 (src/game/PlayerActionStates.cpp), its function extents and the exact .rodata row 0x8029D9F0-0x8029DB28; linked whole from source: every function exact (the last, PlayerActionCharAnimUpdateAttachments, exact 2026-12-04, source-form row 0x800DF7CC).",
+      "profile": "game_cpp_holdouts",
+      "evidence": "evidence.tsv unit row 0x800DF6EC-0x800E2FE4 (src/game/PlayerActionStates.cpp), its function extents and the exact .rodata row 0x8029D9F0-0x8029DB28; linked with holdouts (owner ruling of 2026-11-20): every function exact except PlayerActionDropBallGetSpeed, which keeps the original bytes (its two-level do-while wrapper form was removed under the owner ruling of 2026-12-05; source-form row 0x800E02D0).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800DF6EC",
+          "end": "0x800E02D0"
+        },
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x800E034C",
           "end": "0x800E2FE4"
         },
         {
@@ -24954,7 +24960,16 @@
           "start": "0x803EAD28",
           "end": "0x803EAD38"
         }
-      ]
+      ],
+      "holdouts": {
+        "functions": [
+          {
+            "function": "PlayerActionDropBallGetSpeed",
+            "evidence": "evidence.tsv source-form 0x800E02D0-0x800E034C"
+          }
+        ],
+        "evidence": "owner ruling of 2026-12-05 (do-while(0) wrappers used as a register dial are banned at any depth): src/game/PlayerActionStates.cpp holds out fn_800E02D0 (PlayerActionDropBallGetSpeed) at 98.87% with the plain early-return form; every other function exact."
+      }
     },
     {
       "source": "src/game/PlayerActionAnim.cpp",
