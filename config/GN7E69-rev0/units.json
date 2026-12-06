@@ -13354,7 +13354,7 @@
     {
       "source": "src/game/EnvRender.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x801A5478-0x801A60D8 (src/game/EnvRender.cpp), its data, type and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x801A5478-0x801A60D8 (src/game/EnvRender.cpp), its data, type and source-form rows; .sbss data row 0x803ECC1C-0x803ECC20 (_EnvRender_iSkyHandle, a file-scope word with no users in this build, placed by the Xbox prototype counterpart, #1528 ruling 3).",
       "sections": [
         {
           "section": ".text",
@@ -13379,6 +13379,12 @@
           "placement": ".data5",
           "start": "0x803EB840",
           "end": "0x803EB844"
+        },
+        {
+          "section": ".sbss",
+          "placement": ".sbss",
+          "start": "0x803ECC1C",
+          "end": "0x803ECC20"
         }
       ]
     },
@@ -13462,7 +13468,7 @@
     {
       "source": "src/game/PlayAlign.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80164568-0x80166110 (src/game/PlayAlign.cpp), its function rows and data rows 0x802A4610-0x802A4624, 0x802A4624-0x802A4850, 0x803EB3B0-0x803EB3B8 and 0x8031D2B8-0x8031D370; the whole file linked (its last holdout PlayAlignIssuePlayerRoute exact in close lane 3, 2026-12-02; linked with holdouts from close files round 2, lane 5).",
+      "evidence": "evidence.tsv unit row 0x80164568-0x80166110 (src/game/PlayAlign.cpp), its function rows and data rows 0x802A4610-0x802A4624, 0x802A4624-0x802A4850, 0x803EB3B0-0x803EB3B8 and 0x8031D2B8-0x8031D38C (the last 28 bytes _PlayAlign_auUnused, placed by the Xbox prototype counterpart, #1528 ruling 3); the whole file linked (its last holdout PlayAlignIssuePlayerRoute exact in close lane 3, 2026-12-02; linked with holdouts from close files round 2, lane 5).",
       "sections": [
         {
           "section": ".text",
@@ -13486,7 +13492,7 @@
           "section": ".bss",
           "placement": ".bss",
           "start": "0x8031D2B8",
-          "end": "0x8031D370"
+          "end": "0x8031D38C"
         }
       ]
     },
