@@ -19106,19 +19106,13 @@
     },
     {
       "source": "src/game/GameOptions.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8007F12C-0x8007FA48 (src/game/GameOptions.cpp), its function, name and data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout GameOptionsWriteRecord keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8007F12C-0x8007FA48 (src/game/GameOptions.cpp), its function, name, data and source-form rows; every function exact, wholly linked (the former holdout GameOptionsWriteRecord is exact since 2026-12-05, source-form row 0x8007F19C-0x8007F298).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8007F12C",
-          "end": "0x8007F19C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8007F298",
           "end": "0x8007FA48"
         },
         {
@@ -19157,16 +19151,7 @@
           "start": "0x80289BEC",
           "end": "0x80289BF0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "GameOptionsWriteRecord",
-            "evidence": "evidence.tsv source-form 0x8007F19C-0x8007F298"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (round 2 lane 2 holdout table)"
-      }
+      ]
     },
     {
       "source": "src/game/PlayerQuery.cpp",
