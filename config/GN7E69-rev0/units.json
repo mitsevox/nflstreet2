@@ -11618,6 +11618,19 @@
       ]
     },
     {
+      "source": "src/game/ColorBars.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x802EDD14-0x802EDD74 (src/game/ColorBars.cpp) and its data row: the code-less file of the SMPTE 75% colour bars in YCbCr (#1528 ruling 1, slot proof in the unit row).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802EDD14",
+          "end": "0x802EDD74"
+        }
+      ]
+    },
+    {
       "source": "src/game/ParticleRender.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x801962CC-0x80196AF0 (src/game/ParticleRender.cpp) and its .rodata, .data, .sdata and .bss rows.",
