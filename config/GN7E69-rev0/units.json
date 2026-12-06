@@ -584,14 +584,6 @@
       "address": "0x802CC670",
       "evidence": "evidence.tsv external row 0x802CC670: destructor table formed by lis/addi at 0x8023E8BC/0x8023E8C0 in exit; needed to relocate the src/dolphin/os/__ppc_eabi_init.c comparison bodies."
     },
-    "CamInterpUpdateEaseInOut": {
-      "address": "0x8013CC7C",
-      "evidence": "evidence.tsv source-form 0x8013CC7C-0x8013CD58; original code stays in place and its literal pool now links with src/game/camreplay.cpp."
-    },
-    "calcFIRCoeffs": {
-      "address": "0x80279E74",
-      "evidence": "evidence.tsv function and name rows for 0x80279E74 (calcFIRCoeffs, sfir.c, registered in comparisons.json, original bytes linked); referenced by the linked src/engine/sfhpffir8.c (SFILTER_modifyHPFFIR8)."
-    },
     "_f_bss": {
       "address": "0x803064C0",
       "evidence": "Linker-defined start of .bss: __start forms it with lis/ori at 0x80003134-0x80003164 and passes the span to memset; no object storage claimed."
@@ -4298,7 +4290,7 @@
     {
       "source": "src/engine/llmodel.c",
       "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdout, whose range keeps the original bytes. Its .data (_LLModel_auLodBudget, _LLModel_ScreenBox) 0x802FB3F8-0x802FB438, .sdata 0x803EC0F0-0x803EC0F8, .bss 0x803A2628-0x803A2868 and .sbss 0x803ED020-0x803ED028 are defined in the file and linked from the compiled object (r18v, 2026-12-05; their data rows). Its other .rodata literals and strings are referenced through named externals (units.json externals, their evidence.tsv data rows) and keep their original bytes.",
+      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdout, whose range keeps the original bytes. Its .data (_LLModel_auLodBudget, _LLModel_ScreenBox, _LLModel_afUnusedBox) 0x802FB3F8-0x802FB458, .sdata 0x803EC0F0-0x803EC0F8, .bss 0x803A2628-0x803A2868 and .sbss 0x803ED020-0x803ED028 are defined in the file and linked from the compiled object (r18v, 2026-12-05; their data rows). Its other .rodata literals and strings are referenced through named externals (units.json externals, their evidence.tsv data rows) and keep their original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -4322,7 +4314,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x802FB3F8",
-          "end": "0x802FB438"
+          "end": "0x802FB458"
         },
         {
           "section": ".sdata",
@@ -6554,11 +6546,11 @@
     {
       "source": "src/game/ReplayScreen.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80054D34-0x80054EDC (src/game/ReplayScreen.cpp), its data rows and the linker row 0x8028DEC8-0x8028DEF0.",
+      "evidence": "evidence.tsv unit row 0x80054D34-0x80054EDC (src/game/ReplayScreen.cpp), its data rows and the linker rows 0x8028DEC8-0x8028DEF0 and 0x80309E6C-0x80309F98.",
       "link_roots": {
         "symbols": ["ReplayScreenEnter", "ReplayScreenGetPosition", "ReplayScreenExit", "ReplayScreenGetLength", "ReplayScreenNotify", "ReplayScreenHandleMessage"],
-        "discarded": ["ReplayScreenPickScriptMsg"],
-        "evidence": "evidence.tsv linker row 0x8028DEC8-0x8028DEF0: ReplayScreenPickScriptMsg has no GameCube code and no caller; its five literals remain as this file's .rodata and its selection word as the last word of its .sdata."
+        "discarded": ["ReplayScreenPickScriptMsg", "ReplayScreenListClear", "ReplayScreenListAdd", "ReplayScreenListSetCallback", "ReplayScreenListMsg"],
+        "evidence": "evidence.tsv linker row 0x8028DEC8-0x8028DEF0: ReplayScreenPickScriptMsg has no GameCube code and no caller; its five literals remain as this file's .rodata and its selection word in its .sdata. Linker row 0x80309E6C-0x80309F98: the four debug pick list functions have no GameCube code and no caller either; their name array remains as this file's .bss and their count and callback in the tail of its .sdata."
       },
       "sections": [
         {
@@ -6577,7 +6569,13 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EA568",
-          "end": "0x803EA574"
+          "end": "0x803EA588"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x80309E6C",
+          "end": "0x80309F98"
         }
       ]
     },
@@ -18688,13 +18686,13 @@
     },
     {
       "source": "src/game/camreplay.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8013CC7C-0x8013E514 and full .rodata data row 0x802A00F8-0x802A01C0. The linked text suffix starts at 0x8013CD58; CamInterpUpdateEaseInOut remains the measured prefix holdout.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8013CC7C-0x8013E514 and full .rodata data row 0x802A00F8-0x802A01C0. Wholly linked: CamInterpUpdateEaseInOut is exact since 2026-12-06 (evidence.tsv source-form 0x8013CC7C-0x8013CD58).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x8013CD58",
+          "start": "0x8013CC7C",
           "end": "0x8013E514"
         },
         {
@@ -18727,16 +18725,7 @@
           "start": "0x8031B6A0",
           "end": "0x8031B6AC"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "CamInterpUpdateEaseInOut",
-            "evidence": "evidence.tsv source-form 0x8013CC7C-0x8013CD58"
-          }
-        ],
-        "evidence": "evidence.tsv source-form 0x8013CC7C-0x8013CD58 records the fixed split calculation and remaining code discrepancies."
-      }
+      ]
     },
     {
       "source": "src/game/camshot.cpp",
@@ -21464,13 +21453,19 @@
     {
       "source": "src/engine/filemc.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x801CB5D4-0x801CBC1C (src/engine/filemc.c), its compiler, type, function, name, data and source-form rows; all eleven functions and the 0x2090-byte file record in .bss match the target under unchanged engine_c, promoted from comparison-only. The public CARD work area is an uninitialized definition the original linker allocated as COMMON; the file defines it and the unit's storage map places it at its exact data row. The .sdata word 0x803EBC48 is _FileMC_SyncCB (data row 0x803EBC48-0x803EBC4C).",
+      "evidence": "evidence.tsv provisional unit row 0x801CB5D4-0x801CBC1C (src/engine/filemc.c), its compiler, type, function, name, data and source-form rows; all eleven functions and the 0x2090-byte file record in .bss match the target under unchanged engine_c, promoted from comparison-only. The public CARD work area is an uninitialized definition the original linker allocated as COMMON; the file defines it and the unit's storage map places it at its exact data row. The .sdata word 0x803EBC48 is _FileMC_SyncCB (data row 0x803EBC48-0x803EBC4C). The .rodata 0x802AF358-0x802AF388 is the constant pool of the discarded file-static _FileMCConvertFileTime (linker row 0x802AF358-0x802AF388).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801CB5D4",
           "end": "0x801CBC1C"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AF358",
+          "end": "0x802AF388"
         },
         {
           "section": ".bss",
@@ -21491,7 +21486,12 @@
           "start": "0x803DD600",
           "end": "0x803E7600"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": ["FileMCInit", "FileMCShutdown", "FileMCGetPort", "FileMCGetSlot", "FileMCOpen", "FileMCClose", "FileMCSeek", "FileMCRead", "FileMCWrite", "FileMCFlush"],
+        "discarded": ["_FileMCConvertFileTime"],
+        "evidence": "evidence.tsv linker row 0x802AF358-0x802AF388: _FileMCConvertFileTime has no GameCube code and no caller; its constant pool is the file's whole .rodata."
+      }
     },
     {
       "source": "src/engine/tdbiomem.c",
@@ -21739,19 +21739,13 @@
     },
     {
       "source": "src/engine/lzm.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/lzm.c and its function, name and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the one holdout _LZMCoProcess (sFlushMatch exact since wave g1, 2026-12-01; sFlushBuffer exact since wave r18, 2026-12-05), whose range keeps the original bytes and stays a registered partial in comparisons.json; every data section the file compiles is linked whole (.sdata 0x803EC578, .sbss 0x803ED414, .data 0x80301940 GCmpTypeLZM).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/lzm.c and its function, name and source-form rows; the whole file is linked: all 20 functions exact (sFlushMatch since wave g1, 2026-12-01; sFlushBuffer since wave r18, 2026-12-05; _LZMCoProcess since wave r19, 2026-12-06, source-form row 0x80281940); every data section the file compiles is linked whole (.sdata 0x803EC578, .sbss 0x803ED414, .data 0x80301940 GCmpTypeLZM).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x802805C4",
-          "end": "0x80281940"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80281C68",
           "end": "0x802821E8"
         },
         {
@@ -21772,16 +21766,7 @@
           "start": "0x803ED414",
           "end": "0x803ED420"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_LZMCoProcess",
-            "evidence": "evidence.tsv source-form 0x80281940-0x80281C68"
-          }
-        ],
-        "evidence": "merge notes of the wave p1 lane p1g pull request: src/engine/lzm.c holds out sFlushBuffer, sFlushMatch, _LZMCoProcess (lane 8 merge notes, 2026-11-27: _LZMDecProcess made exact; wave g1, 2026-12-01: sFlushMatch made exact; wave r18 lane r18gc3, 2026-12-05: sFlushBuffer made exact, _LZMCoProcess is the remaining holdout)."
-      }
+      ]
     },
     {
       "source": "src/engine/MemExtern.c",
@@ -23857,6 +23842,25 @@
       ]
     },
     {
+      "source": "src/engine/sfir.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x80279E74-0x8027A21C (src/engine/sfir.c), the function and name rows of calcFIRCoeffs, its source-form rows (calcFIRCoeffs filter order test, and the earlier forms), the data row of its .rodata 0x802C21C0-0x802C21F0, and the sound_cxx compiler row 0x802714A8-0x8027CF9C; its one function is exact since wave r19 lane r19fir (2026-12-06), promoted from comparison-only.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x80279E74",
+          "end": "0x8027A21C"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C21C0",
+          "end": "0x802C21F0"
+        }
+      ]
+    },
+    {
       "source": "src/engine/sfir8.c",
       "profile": "sound_cxx",
       "evidence": "evidence.tsv unit row 0x8027A21C-0x8027A308 (src/engine/sfir8.c), its function and name rows, the data rows of its .rodata 0x802C21F0-0x802C21F4, and the sound_cxx compiler row 0x802714A8-0x8027CF9C; every function exact, promoted from comparison-only.",
@@ -24538,6 +24542,96 @@
           "end": "0x802C21C0"
         }
       ]
+    },
+    {
+      "source": "src/engine/sfamplf.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C2180-0x802C2198 (src/engine/sfamplf.c), its linker row and its .rodata data row: a sound-filter file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03); only its constants remain.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2180",
+          "end": "0x802C2198"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": ["SFILTER_amplf", "SFILTER_createAMPLF", "SFILTER_modifyAMPLF"],
+        "evidence": "evidence.tsv linker row 0x802C2180-0x802C2198"
+      }
+    },
+    {
+      "source": "src/engine/sfbpffir8.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C2198-0x802C21A0 (src/engine/sfbpffir8.c), its linker row and its .rodata data row: a sound-filter file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03); only its constants remain.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2198",
+          "end": "0x802C21A0"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": ["SFILTER_bpfFIR8", "SFILTER_createBPFFIR8", "SFILTER_modifyBPFFIR8"],
+        "evidence": "evidence.tsv linker row 0x802C2198-0x802C21A0"
+      }
+    },
+    {
+      "source": "src/engine/sfecho.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C21A0-0x802C21B8 (src/engine/sfecho.c), its linker row and its .rodata data row: a sound-filter file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03); only its constants remain.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C21A0",
+          "end": "0x802C21B8"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": ["SFILTER_echo", "SFILTER_echorestore", "SFILTER_createECHO", "SFILTER_modifyECHO"],
+        "evidence": "evidence.tsv linker row 0x802C21A0-0x802C21B8"
+      }
+    },
+    {
+      "source": "src/engine/sflpffir8.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C2210-0x802C2218 (src/engine/sflpffir8.c), its linker row and its .rodata data row: a sound-filter file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03); only its constants remain.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2210",
+          "end": "0x802C2218"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": ["SFILTER_lpfFIR8", "SFILTER_createLPFFIR8", "SFILTER_modifyLPFFIR8"],
+        "evidence": "evidence.tsv linker row 0x802C2210-0x802C2218"
+      }
+    },
+    {
+      "source": "src/engine/sfreson.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C2218-0x802C2248 (src/engine/sfreson.c), its linker row and its .rodata data row: a sound-filter file whose every function SN's linker discarded (units without kept code, owner ruling of 2026-12-03); only its constants remain.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2218",
+          "end": "0x802C2248"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": ["resonx87", "SFILTER_reson", "SFILTER_createRESON", "SFILTER_modifyRESON"],
+        "evidence": "evidence.tsv linker row 0x802C2218-0x802C2248"
+      }
     },
     {
       "source": "src/engine/sflpf.c",
@@ -27669,14 +27763,14 @@
     },
     {
       "source": "src/engine/animtran.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/animtran.c (0x801BE82C-0x801BF090) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 4 of 5 functions exact (_AnimTranDoTransition exact 2026-12-04, source-form row 0x801BE99C); the holdout _AnimTranGetBestTransition keeps the original bytes (its three-level do-while wrapper form was removed under the owner ruling of 2026-12-05 that bans wrapper depth as a register dial).",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/animtran.c (0x801BE82C-0x801BF090) and the data rows of its whole data sections; all five functions exact and linked (_AnimTranDoTransition exact 2026-12-04, source-form row 0x801BE99C; the last holdout _AnimTranGetBestTransition exact 2026-12-06, source-form row 0x801BEFA4).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801BE82C",
-          "end": "0x801BEFA4"
+          "end": "0x801BF090"
         },
         {
           "section": ".rodata",
@@ -27691,16 +27785,7 @@
           "start": "0x803D4F50",
           "end": "0x803D4F98"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_AnimTranGetBestTransition",
-            "evidence": "evidence.tsv source-form 0x801BEFA4-0x801BF090"
-          }
-        ],
-        "evidence": "owner ruling of 2026-12-05 (wrapper depth used as a register dial is banned at any depth): src/engine/animtran.c holds out fn_801BEFA4 (_AnimTranGetBestTransition) at 92.54% with the natural store; _AnimTranDoTransition exact since 2026-12-04."
-      }
+      ]
     },
     {
       "source": "src/engine/PJoyDrvr.c",
@@ -27949,7 +28034,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x80301968",
-          "end": "0x80301990"
+          "end": "0x8030199C"
         },
         {
           "section": ".bss",
