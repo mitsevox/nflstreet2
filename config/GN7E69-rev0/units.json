@@ -584,10 +584,6 @@
       "address": "0x802CC670",
       "evidence": "evidence.tsv external row 0x802CC670: destructor table formed by lis/addi at 0x8023E8BC/0x8023E8C0 in exit; needed to relocate the src/dolphin/os/__ppc_eabi_init.c comparison bodies."
     },
-    "CamInterpUpdateEaseInOut": {
-      "address": "0x8013CC7C",
-      "evidence": "evidence.tsv source-form 0x8013CC7C-0x8013CD58; original code stays in place and its literal pool now links with src/game/camreplay.cpp."
-    },
     "calcFIRCoeffs": {
       "address": "0x80279E74",
       "evidence": "evidence.tsv function and name rows for 0x80279E74 (calcFIRCoeffs, sfir.c, registered in comparisons.json, original bytes linked); referenced by the linked src/engine/sfhpffir8.c (SFILTER_modifyHPFFIR8)."
@@ -18688,13 +18684,13 @@
     },
     {
       "source": "src/game/camreplay.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8013CC7C-0x8013E514 and full .rodata data row 0x802A00F8-0x802A01C0. The linked text suffix starts at 0x8013CD58; CamInterpUpdateEaseInOut remains the measured prefix holdout.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8013CC7C-0x8013E514 and full .rodata data row 0x802A00F8-0x802A01C0. Wholly linked: CamInterpUpdateEaseInOut is exact since 2026-12-06 (evidence.tsv source-form 0x8013CC7C-0x8013CD58).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x8013CD58",
+          "start": "0x8013CC7C",
           "end": "0x8013E514"
         },
         {
@@ -18727,16 +18723,7 @@
           "start": "0x8031B6A0",
           "end": "0x8031B6AC"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "CamInterpUpdateEaseInOut",
-            "evidence": "evidence.tsv source-form 0x8013CC7C-0x8013CD58"
-          }
-        ],
-        "evidence": "evidence.tsv source-form 0x8013CC7C-0x8013CD58 records the fixed split calculation and remaining code discrepancies."
-      }
+      ]
     },
     {
       "source": "src/game/camshot.cpp",
