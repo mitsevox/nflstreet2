@@ -4289,19 +4289,13 @@
     },
     {
       "source": "src/engine/llmodel.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdout, whose range keeps the original bytes. Its .data (_LLModel_auLodBudget, _LLModel_ScreenBox, _LLModel_afUnusedBox) 0x802FB3F8-0x802FB458, .sdata 0x803EC0F0-0x803EC0F8, .bss 0x803A2628-0x803A2868 and .sbss 0x803ED020-0x803ED028 are defined in the file and linked from the compiled object (r18v, 2026-12-05; their data rows). Its other .rodata literals and strings are referenced through named externals (units.json externals, their evidence.tsv data rows) and keep their original bytes.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; every function exact and linked (the last holdout ModelPoseBuildMatrices exact 2026-12-06, source-form row 0x802338D4). Its .data (_LLModel_auLodBudget, _LLModel_ScreenBox, _LLModel_afUnusedBox) 0x802FB3F8-0x802FB458, .sdata 0x803EC0F0-0x803EC0F8, .bss 0x803A2628-0x803A2868 and .sbss 0x803ED020-0x803ED028 are defined in the file and linked from the compiled object (r18v, 2026-12-05; their data rows). Its other .rodata literals and strings are referenced through named externals (units.json externals, their evidence.tsv data rows) and keep their original bytes.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x802336C4",
-          "end": "0x802338D4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80233BB8",
           "end": "0x80235010"
         },
         {
@@ -4334,16 +4328,7 @@
           "start": "0x803ED020",
           "end": "0x803ED028"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "ModelPoseBuildMatrices",
-            "evidence": "evidence.tsv source-form 0x802338D4-0x80233BB8"
-          }
-        ],
-        "evidence": "r1a merge notes (PR #1496 holdouts table): src/engine/llmodel.c (then cu_802336C4.c) holds out ModelPoseBuildMatrices (0x802338D4, then fn_802338D4); ModelBlendUpdate (0x80233760, then fn_80233760) is exact and linked since r5 lane 4, 2026-11-27. Its source-form HOLDOUT row 0x802338D4-0x80233BB8 gives the current state."
-      }
+      ]
     },
     {
       "source": "src/engine/llmodelobj.c",
