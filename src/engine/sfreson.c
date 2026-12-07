@@ -4,7 +4,7 @@
    only their constants remain (.rodata 0x802C2218-0x802C2248). The bodies follow NFL Street's GameCube
    build, which keeps them (resonx87 0x8022F758, 0x8022F888, 0x8022F908, 0x8022F950; Medal of Honor:
    European Assault lists resonx87 (304 bytes) and SFILTER_reson (128) in sfreson.c with the same sizes).
-   The square-root helper 0x80230B8C has no copy in this build; its name here is descriptive. */
+   The square-root helper SNDI_rootof1plusx (SNDI_root1x.c) is discarded with them. */
 
 #include "engine/sndsys.h"
 
@@ -23,7 +23,7 @@ typedef struct RESONSTATE {
     float mY2;
 } RESONSTATE;
 
-float SNDI_sqrt1(float x);
+float SNDI_rootof1plusx(float x);
 
 void resonx87(RESONSTATE *s, int count, float *a, float *b)
 {
@@ -92,7 +92,7 @@ void SFILTER_modifyRESON(RESONSTATE *s, int *params)
     w = s->mFreq * 6.2831855f / rate;
     r2 = r * r;
     s->mA1 = (r + r) / (r2 + 1.0f) * SNDI_cos(w);
-    s->mGain = (1.0f - r2) * gain * SNDI_sqrt1(-s->mA1 * s->mA1);
+    s->mGain = (1.0f - r2) * gain * SNDI_rootof1plusx(-s->mA1 * s->mA1);
 }
 
 }
