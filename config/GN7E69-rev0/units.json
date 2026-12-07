@@ -17427,7 +17427,7 @@
     },
     {
       "source": "src/engine/sf_ceil.c",
-      "profile": "engine_c",
+      "profile": "engine_libm_c",
       "evidence": "evidence.tsv provisional whole-file row 0x80260E24-0x80260EE8, exact function and small-data placements, and engine_c compiler row at 0x80260E24. The placement includes both four-byte probe operands at 0x803EC454-0x803EC45C.",
       "sections": [
         {
@@ -17441,6 +17441,12 @@
           "placement": ".data5",
           "start": "0x803EC454",
           "end": "0x803EC45C"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803EDF38",
+          "end": "0x803EDF3C"
         }
       ]
     },
@@ -17566,7 +17572,7 @@
     },
     {
       "source": "src/engine/sf_floor.c",
-      "profile": "engine_c",
+      "profile": "engine_libm_c",
       "evidence": "evidence.tsv provisional unit row 0x80260FE8-0x802610B0, exact function and .sdata extents, names, word-access type, source and compiler.",
       "sections": [
         {
@@ -17580,6 +17586,12 @@
           "placement": ".data5",
           "start": "0x803EC460",
           "end": "0x803EC468"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803EDF40",
+          "end": "0x803EDF44"
         }
       ]
     },
@@ -18516,7 +18528,7 @@
     },
     {
       "source": "src/engine/sf_scalbn.c",
-      "profile": "engine_c",
+      "profile": "engine_libm_c",
       "evidence": "evidence.tsv unit/function/name/type/field/data/compiler/source-form rows for sf_scalbn.c; complete native284-byte function and16-byte scalar pool match target under unchanged engine_c.",
       "sections": [
         {
@@ -18530,6 +18542,12 @@
           "placement": ".data5",
           "start": "0x803EC470",
           "end": "0x803EC480"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803EDF44",
+          "end": "0x803EDF54"
         }
       ]
     },
@@ -20388,7 +20406,7 @@
     },
     {
       "source": "src/engine/kf_sin.c",
-      "profile": "engine_c",
+      "profile": "engine_libm_c",
       "evidence": "evidence.tsv unit/function/name/type/field/data/compiler/source-form rows for kf_sin.c; complete sine kernel and observed scalar factors.",
       "sections": [
         {
@@ -20402,6 +20420,12 @@
           "placement": ".data5",
           "start": "0x803EC4A4",
           "end": "0x803EC4C0"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803EDF70",
+          "end": "0x803EDF8C"
         }
       ]
     },
@@ -20507,7 +20531,7 @@
     },
     {
       "source": "src/engine/kf_cos.c",
-      "profile": "engine_c",
+      "profile": "engine_libm_c",
       "evidence": "evidence.tsv unit/function/name/type/field/data/compiler/source-form rows for kf_cos.c; complete cosine kernel and observed scalar factors.",
       "sections": [
         {
@@ -20521,6 +20545,12 @@
           "placement": ".data5",
           "start": "0x803EC480",
           "end": "0x803EC4A4"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803EDF54",
+          "end": "0x803EDF70"
         }
       ]
     },
