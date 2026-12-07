@@ -21,8 +21,7 @@ typedef union FloatCeilingBits_t {
 #define GET_FLOAT_WORD(i, d) do { FloatCeilingBits_t bits; bits.value = (d); (i) = bits.word; } while (0)
 #define SET_FLOAT_WORD(d, i) do { FloatCeilingBits_t bits; bits.word = (i); (d) = bits.value; } while (0)
 
-static float _Ceilf_fHuge = 1.0e30f;
-static float _Ceilf_fZero = 0.0f;
+static const float huge = 1.0e30;
 
 float ceilf(float x)
 {
@@ -34,7 +33,7 @@ float ceilf(float x)
     if (exponent < 23) {
         if (exponent < 0) {
             /* The addition raises inexact for a nonzero fractional value. */
-            if (x + _Ceilf_fHuge > _Ceilf_fZero) {
+            if (huge + x > (float)0.0) {
                 if (word < 0) {
                     word = 0x80000000;
                 } else if (word != 0) {
@@ -46,7 +45,7 @@ float ceilf(float x)
             if ((word & mask) == 0) {
                 return x;
             }
-            if (x + _Ceilf_fHuge > _Ceilf_fZero) {
+            if (huge + x > (float)0.0) {
                 if (word > 0) {
                     word += 0x00800000 >> exponent;
                 }
