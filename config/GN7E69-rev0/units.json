@@ -5560,6 +5560,26 @@
       }
     },
     {
+      "source": "src/engine/SNDI_root1x.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802C22D4-0x802C22F4 (src/engine/SNDI_root1x.c), its data and linker rows: a code-less sound-library file whose only function, SNDI_rootof1plusx, SN's linker discarded with its only caller (sfreson.c); this game's PlayStation 2 build keeps both.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C22D4",
+          "end": "0x802C22F4"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "SNDI_rootof1plusx"
+        ],
+        "evidence": "evidence.tsv linker row 0x802C22D4-0x802C22F4: SNDI_rootof1plusx has no code in the executable and no caller; its eight constants remain."
+      }
+    },
+    {
       "source": "src/dolphin/os/OSFont.c",
       "profile": "dolphin_release",
       "evidence": "sdk.json unit src/dolphin/os/OSFont.c and its evidence.tsv function/data rows; every function exact, promoted from comparison-only.",
