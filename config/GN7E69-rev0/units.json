@@ -596,10 +596,6 @@
       "address": "0x80289A20",
       "evidence": "evidence.tsv external and name rows at 0x80289A20: the 0xFFFFFFFF-headed .ctors list that libgcc2_main.c's __do_global_ctors walks; the linker-built section keeps its original bytes."
     },
-    "_3Snd.gSpeakerPositions": {
-      "address": "0x803A7714",
-      "evidence": "evidence.tsv data and related name rows at 0x803A7714 (_3Snd.gSpeakerPositions, Snd::gSpeakerPositions): linked-only original bytes that the sound files reference by name."
-    },
     "gPlyrMoveMinSpeedFrac": {
       "address": "0x803ED6CC",
       "evidence": "evidence.tsv data and name rows at 0x803ED6CC (gPlyrMoveMinSpeedFrac): the 0.62 float that DefPred.cpp, Assign.cpp and GamePhase.cpp read, linked-only original bytes."
@@ -5369,7 +5365,7 @@
     {
       "source": "src/engine/stagpat.c",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x80270494-0x80270D6C (src/engine/stagpat.c, NASCAR 2005 stagpat.c), its function and name rows, the data rows of its .rodata literal pool 0x802B7A78-0x802B7A88 and .data 0x80300038-0x8030003C (freekey and padding) and the sound_cxx compiler row 0x8026E4C0-0x80270494; every function exact and linked (SNDBANKI_playtimbre promoted from holdout in the single-holdout round of 2026-12-03); the whole .rodata and .data are linked, and the .bss word Snd::gFoldDownTarget 0x803A772C (data row) is defined here.",
+      "evidence": "evidence.tsv unit row 0x80270494-0x80270D6C (src/engine/stagpat.c, NASCAR 2005 stagpat.c), its function and name rows, the data rows of its .rodata literal pool 0x802B7A78-0x802B7A88 and .data 0x80300038-0x8030003C (freekey and padding) and the sound_cxx compiler row 0x8026E4C0-0x80270494; every function exact and linked (SNDBANKI_playtimbre promoted from holdout in the single-holdout round of 2026-12-03); the whole .rodata and .data are linked. No .bss: Snd::gFoldDownTarget 0x803A772C is defined by src/engine/ssysinit.c (its data row).",
       "sections": [
         {
           "section": ".text",
@@ -5388,12 +5384,6 @@
           "placement": ".data4",
           "start": "0x80300038",
           "end": "0x8030003C"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x803A772C",
-          "end": "0x803A7730"
         }
       ]
     },
@@ -23217,7 +23207,7 @@
     {
       "source": "src/engine/ssysinit.c",
       "profile": "sound_cxx",
-      "evidence": "The evidence.tsv unit row 0x8026FD28-0x802702D8 and its function, name and data rows support the complete range. The SNDSYS_restore source-form row describes the exact shutdown sequence. All five functions and the owned .rodata, .data and .bss (Snd::gTotalOutputChannels) are linked with the sound_cxx profile.",
+      "evidence": "The evidence.tsv unit row 0x8026FD28-0x802702D8 and its function, name and data rows support the complete range. The SNDSYS_restore source-form row describes the exact shutdown sequence. All five functions and the owned .rodata, .data and .bss 0x803A7714-0x803A7730 (Snd::gSpeakerPositions, Snd::gTotalOutputChannels and Snd::gFoldDownTarget, their data rows) are linked with the sound_cxx profile.",
       "sections": [
         {
           "section": ".text",
@@ -23240,8 +23230,8 @@
         {
           "section": ".bss",
           "placement": ".bss",
-          "start": "0x803A7728",
-          "end": "0x803A772C"
+          "start": "0x803A7714",
+          "end": "0x803A7730"
         }
       ]
     },
