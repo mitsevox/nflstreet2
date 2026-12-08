@@ -14335,14 +14335,27 @@
       ]
     },
     {
-      "source": "src/engine/dma.c",
+      "source": "src/engine/dmamem.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x803EBBF8-0x803EBC00 (src/engine/dma.c) and its data and name rows: the code-less file of the DMA module's two .sdata objects (#1528 rulings 1 and 3).",
+      "evidence": "evidence.tsv unit row 0x803EBBF8-0x803EBBFC (src/engine/dmamem.c) and its data and name rows: the code-less file of the DMA memory module, its .sdata _DmaMem_pMemPools (#1528 rulings 1 and 3).",
       "sections": [
         {
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBBF8",
+          "end": "0x803EBBFC"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/dma.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x803EBBFC-0x803EBC00 (src/engine/dma.c) and its data and name rows: the code-less file of the DMA module, its .sdata _Dma_ModuleActive (#1528 rulings 1 and 3).",
+      "sections": [
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBBFC",
           "end": "0x803EBC00"
         }
       ]
@@ -20370,6 +20383,12 @@
           "placement": ".data4",
           "start": "0x802F9548",
           "end": "0x802F9948"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBE98",
+          "end": "0x803EBE9C"
         }
       ]
     },
@@ -21509,7 +21528,7 @@
     {
       "source": "src/engine/string.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801C2EB4-0x801C333C (src/engine/string.c), its compiler, function and name rows; all fourteen functions exact, promoted from comparison-only. Its .sdata 0x803EBBD0-0x803EBBD4 is the static of the unlinked strtok (data and linker rows).",
+      "evidence": "evidence.tsv unit row 0x801C2EB4-0x801C333C (src/engine/string.c), its compiler, function and name rows; all fourteen functions exact, promoted from comparison-only. Its .sdata 0x803EBBD0-0x803EBBD4 is the static holder of strtok, which SN's linker discards (data and linker rows).",
       "link_roots": {
         "symbols": ["strcpy", "strncpy", "strcat", "strncat", "strcmp", "strncmp", "strchr", "strrchr", "strstr", "strlen", "stricmp", "strnicmp", "strnzcpy", "strupr"],
         "discarded": ["strtok"],
@@ -25699,7 +25718,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBE70",
-          "end": "0x803EBE9C"
+          "end": "0x803EBE98"
         }
       ],
       "storage": [
