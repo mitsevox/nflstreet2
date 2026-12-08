@@ -30,7 +30,8 @@ extern "C" void PlayerMoveAnimUpdateTurn(PlyrInfo_t *p)
         next->mUnknown14=current->mUnknown14;
         next->mUnknown4=current->mUnknown4;
     } else {
-        // FAKEMATCH: the do-while(0) block weights these pointer uses by loop depth so the next pointer outranks current in register allocation.
+        // FAKEMATCH: owner ruling 2026-12-08 (PR #1640), listed in #1639: a register-steering do { } while (0) with no source
+        // evidence; its loop depth weights these next-> uses so the next pointer outranks current in register allocation (next r30, current r29).
         do {
             next->mUnknown14=1;
             next->mUnknown4=current->mUnknown4;
