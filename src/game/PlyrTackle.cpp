@@ -2588,26 +2588,19 @@ extern "C" int PlyrTurnEnter(PlyrInfo_t *p) {
         p->mUnknown512.mUnknown0 = 0.0f;
         state->mUnknown8 = 0;
     } else {
-        if (state->mUnknown9)
+        if (state->mUnknown9) {
             p->mUnknown512.mUnknown14 = 6;
-        else
-            p->mUnknown512.mUnknown14 = 7;
-        p->mUnknown512.mUnknown4 = state->mUnknown0;
-        // FAKEMATCH: the do/while (0) around the second copy raises its loop-depth weight, so local-alloc takes its value first (r0) and the first copy's r9, as in the target; it runs once.
-        do {
+            p->mUnknown512.mUnknown4 = state->mUnknown0;
             p->mUnknown512.mUnknown8 = state->mUnknown0;
-        } while (0);
-        p->mUnknown512.mUnknown0 = state->mUnknown4;
-        // FAKEMATCH: a never-read clamp of a copy of the move rate; it keeps state->mUnknown4 live past the
-        // move-command copies so local-alloc and sched1 order them as in the target, and emits no code.
-        float dead = state->mUnknown4;
-        if (dead > 0)
-            dead = 0;
-        unsigned int flags = p->mFlags;
-        float rate;
-        rate = 1.0f;
-        p->mFlags = flags & ~4;
-        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, rate, p);
+            p->mUnknown512.mUnknown0 = state->mUnknown4;
+        } else {
+            p->mUnknown512.mUnknown14 = 7;
+            p->mUnknown512.mUnknown4 = state->mUnknown0;
+            p->mUnknown512.mUnknown8 = state->mUnknown0;
+            p->mUnknown512.mUnknown0 = state->mUnknown4;
+        }
+        p->mFlags &= ~4;
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, 1.0f, p);
         state->mUnknown8 = 1;
     }
     p->mFlags &= ~0x40000;
