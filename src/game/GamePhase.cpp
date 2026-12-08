@@ -5261,7 +5261,7 @@ extern "C" {
 extern const float gPlyrContactBreakTackleDist;
 extern const float gPlyrContactBreakTackleAngle;
 extern const float gPlyrContactTackleAngle;
-extern const float gPlyrContactTackleUnused;
+extern const float gPlyrContactTackleWideAngle;
 extern const float gPlyrContactTackleDist;
 }
 
@@ -8539,7 +8539,7 @@ float _PlyrContact_fWallQueryValue = 0.6f;
 float _PlyrContact_fWallSidelineMargin = 5.0f;
 float _PlyrContact_fBallApproachAngle = 45.0f;
 const float gPlyrContactTackleAngle = 6.0f;
-const float gPlyrContactTackleUnused = 30.0f;
+const float gPlyrContactTackleWideAngle = 30.0f;
 const float gPlyrContactTackleDist = 0.2f;
 float _PlyrContact_fTackleRangeScale = 1.0f;
 float _PlyrContact_fDiveSpeedScale = 1.0f;
