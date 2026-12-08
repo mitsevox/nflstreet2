@@ -20780,7 +20780,7 @@
     {
       "source": "src/engine/vector.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x80226F9C-0x802270A4 (src/engine/vector.c), its compiler, function, name and data rows; every function exact, promoted from comparison-only together with its .sdata byte 0x803EBF88.",
+      "evidence": "evidence.tsv unit row 0x80226F9C-0x802270A4 (src/engine/vector.c), its compiler, function, name and data rows (.rodata 0x802B2068-0x802B2074, .sdata 0x803EBF88) and the linker row vector.c discarded Vec3WrapAngles; every function exact, promoted from comparison-only together with its .sdata byte 0x803EBF88.",
       "sections": [
         {
           "section": ".text",
@@ -20789,12 +20789,29 @@
           "end": "0x802270A4"
         },
         {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B2068",
+          "end": "0x802B2074"
+        },
+        {
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBF88",
           "end": "0x803EBF8C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "VecInit",
+          "VecShutdown",
+          "Vec3GetAngle"
+        ],
+        "discarded": [
+          "Vec3WrapAngles"
+        ],
+        "evidence": "evidence.tsv linker row vector.c discarded Vec3WrapAngles."
+      }
     },
     {
       "source": "src/game/PlyrMoveTurn.cpp",
@@ -21591,7 +21608,7 @@
     {
       "source": "src/engine/llvector.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv whole-file unit row 0x802270A4-0x80227F14 and linker row 0x802270A4-0x80227F14, the .rodata rows at 0x802B2078-0x802B20C0, and the function, name and source-form rows.",
+      "evidence": "evidence.tsv whole-file unit row 0x802270A4-0x80227F14 and linker row 0x802270A4-0x80227F14, the .rodata row 0x802B2074-0x802B20C4, the linker row llvector.c discarded functions, and the function, name and source-form rows.",
       "sections": [
         {
           "section": ".text",
@@ -21602,10 +21619,65 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802B2078",
-          "end": "0x802B20C0"
+          "start": "0x802B2074",
+          "end": "0x802B20C4"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "Vec2Magnitude",
+          "Vec3Magnitude",
+          "Vec2MagnitudeSqr",
+          "Vec3MagnitudeSqr",
+          "Vec2InvMagnitude",
+          "Vec3InvMagnitude",
+          "Vec2Normalize",
+          "Vec3Normalize",
+          "Vec2Scale",
+          "Vec3Scale",
+          "Vec2ScaleLength",
+          "Vec3ScaleLength",
+          "Vec2ScaleAcc",
+          "Vec3ScaleAcc",
+          "Vec2Rotate",
+          "Vec3RotateXYZ",
+          "Vec3RotateZYX",
+          "Vec2FromAngle",
+          "Vec2Equal",
+          "Vec3Equal",
+          "Vec2Add",
+          "Vec3Add",
+          "Vec2Sub",
+          "Vec3Sub",
+          "Vec2DotProduct",
+          "Vec3DotProduct",
+          "Vec3CosAngle",
+          "Vec3CrossProduct",
+          "Vec2Distance",
+          "Vec3Distance",
+          "Vec2DistanceSqr",
+          "Vec3DistanceSqr",
+          "Vec2Lerp",
+          "Vec3Lerp",
+          "Vec3ClosestPointOnSegment",
+          "Vec3DistanceSqrToSegment",
+          "Vec3Mat33Mul",
+          "Vec3Mat34Mul",
+          "Vec3Mat44Mul",
+          "Vec4Mat44Mul"
+        ],
+        "discarded": [
+          "Vec2CosAngle",
+          "Vec4CosAngle",
+          "Vec3LerpAngle",
+          "Vec2ParabolaVertex",
+          "Vec2ParabolaMinimum",
+          "Vec3DistanceSqrToSegment3",
+          "Vec3SegmentDistanceSqr",
+          "Vec3Mat44MulArray"
+        ],
+        "evidence": "evidence.tsv linker row llvector.c discarded functions."
+      }
     },
     {
       "source": "src/engine/lzm.c",
