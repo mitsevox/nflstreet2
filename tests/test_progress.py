@@ -338,6 +338,52 @@ class SourceReportTests(ProgressBase):
         with self.assertRaisesRegex(ValueError, "unverified range"):
             progress.report(self.binary, "a" * 40, self.report_path)
 
+    def write_follows_padding(self, pad):
+        """A unit whose 8-aligned .rodata follows its .text in .init, with padding `pad` between."""
+        self.write_source()
+        configured = [{"section": ".text", "placement": ".init", "start": "0x80003100", "end": "0x80003104"},
+                      {"section": ".rodata", "placement": ".init", "start": "0x80003108", "end": "0x80003110",
+                       "follows": ".text"},
+                      {"section": ".bss", "placement": ".bss", "start": "0x80005008", "end": "0x8000500C"}]
+        manifest_path = self.root / "config/GN7E69-rev0/units.json"
+        manifest = json.loads(manifest_path.read_text())
+        manifest["units"][0]["sections"] = configured
+        manifest_path.write_text(json.dumps(manifest))
+        self.source_report["manifest_sha256"] = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+        unit = self.source_report["units"][0]
+        unit["functions"] = [{"symbol": "fn_80003100", "address": "0x80003100", "size": 4}]
+        unit["sections"] = [dict(configured[0], kind="code", linked=4, matched=4, status="matched"),
+                            dict(configured[1], kind="code", linked=8, matched=8, status="matched"),
+                            dict(configured[2], kind="data", linked=4, matched=4, status="matched")]
+        unit["padding_extents"] = [pad]
+        size = int(pad["end"], 16) - int(pad["start"], 16)
+        self.source_report["totals"]["code"] = {"linked": 12 + size, "matched": 12 + size}
+        self.save()
+        (self.root / "config/GN7E69-rev0/evidence.tsv").write_text(
+            "kind\tstart\tend\tsubject\torigin\tstart_boundary\tend_boundary\tevidence\n"
+            "data\t0x80003108\t0x80003110\tdata_80003108\ttarget\texact\texact\tfixture\n")
+
+    def test_padding_before_data_that_follows_its_code_counts_as_code_of_its_unit(self):
+        # The linker pads from the end of a unit's code to the alignment of its own read-only data
+        # placed after it; that padding lies in the code section (owner rulings of 2026-12-03/05).
+        pad = {"before": ".rodata", "placement": ".init", "kind": "code", "start": "0x80003104",
+               "end": "0x80003108", "align": 8, "linked": 4, "matched": 4, "status": "matched"}
+        self.write_follows_padding(pad)
+        data = progress.report(self.binary, "a" * 40, self.report_path)
+        self.assertEqual(data["measures"]["code"], {"total": 16, "linked": 16, "matched": 16})
+
+    def test_padding_before_data_that_follows_its_code_must_start_where_the_code_ends(self):
+        pad = {"before": ".rodata", "placement": ".init", "kind": "code", "start": "0x80003104",
+               "end": "0x80003108", "align": 8, "linked": 4, "matched": 4, "status": "matched"}
+        for change in ({"kind": "data"}, {"before": ".text"}, {"align": 4}, {"align": 16},
+                       {"start": "0x80003106", "end": "0x80003108"}):
+            with self.subTest(change=change):
+                bad = dict(pad, **change)
+                size = int(bad["end"], 16) - int(bad["start"], 16)
+                self.write_follows_padding(dict(bad, linked=size, matched=size))
+                with self.assertRaisesRegex(ValueError, "invalid padding extent"):
+                    progress.report(self.binary, "a" * 40, self.report_path)
+
     def test_read_only_data_after_code_counts_in_its_code_section_without_functions(self):
         self.write_source()
         follower = {"section": ".rodata", "placement": ".init", "start": "0x8000310C", "end": "0x80003110",
