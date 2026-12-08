@@ -20325,6 +20325,12 @@
           "placement": ".data4",
           "start": "0x802F9548",
           "end": "0x802F9948"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBE98",
+          "end": "0x803EBE9C"
         }
       ]
     },
