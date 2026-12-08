@@ -2517,7 +2517,8 @@ def padding_extents(sections, units, known=()):
     gap from the end of that code (followed_code) to the data's first aligned boundary is the same
     linker padding, produced by the unit's own data alignment, and is credited to that unit as code
     bytes of the section it lies in (owner ruling of 2026-12-03; every such gap in this target is
-    also a zero gap under 8 bytes ending at 8-aligned .rodata, which the 2026-12-05 ruling credits).
+    also a zero gap under 8 bytes ending at 8-aligned .rodata, which fits the wording of the
+    2026-12-05 ruling, although fill_extents covers only data that does not follow its code).
     Padding between two units' code is never credited here."""
     objects = []
     for unit in units:
