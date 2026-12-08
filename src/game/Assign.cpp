@@ -8712,10 +8712,7 @@ extern "C" void AssignCoverTickReassign(void) {
                     if (ahead < behind || (ahead <= behind && p->mMotion.mPos.mX > ScrmGetBallSpot().mX)) {
                         slot = ahead;
                     } else {
-                        // FAKEMATCH: the do-while (0) wrapper (a macro-style block) weights count's use for global-alloc priority; logic unchanged.
-                        do {
-                            slot = count - behind - 1;
-                        } while (0);
+                        slot = count - behind - 1;
                     }
                     for (j = 0; j < 3; j++) {
                         if (pRecord->mUnknown8[j] == order[slot]) {

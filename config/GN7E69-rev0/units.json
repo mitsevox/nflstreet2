@@ -13876,7 +13876,7 @@
     {
       "source": "src/game/Assign.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x800EFC68-0x80125F3C (src/game/Assign.cpp) and its data rows; linked with holdouts (owner ruling of 2026-11-20): 630 of 631 functions exact and linked; the holdout AssignTurnAwayFromPlayers keeps the original bytes (its do-while wrapper form was removed under owner issue #1639 and the ruling of 2026-12-05 that bans wrapper depth as a register dial).",
+      "evidence": "evidence.tsv unit row 0x800EFC68-0x80125F3C (src/game/Assign.cpp) and its data rows; linked with holdouts (owner ruling of 2026-11-20): 629 of 631 functions exact and linked; the holdouts AssignTurnAwayFromPlayers and AssignCoverTickReassign keep the original bytes (their do-while wrapper forms were removed under owner issue #1639 and the ruling of 2026-12-05 that bans wrapper depth as a register dial).",
       "sections": [
         {
           "section": ".text",
@@ -13888,6 +13888,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F6AD8",
+          "end": "0x800FB314"
+        },
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x800FB768",
           "end": "0x80125F3C"
         },
         {
@@ -13932,9 +13938,13 @@
           {
             "function": "AssignTurnAwayFromPlayers",
             "evidence": "evidence.tsv source-form 0x800F69C0-0x800F6AD8"
+          },
+          {
+            "function": "AssignCoverTickReassign",
+            "evidence": "evidence.tsv source-form 0x800FB314-0x800FB768"
           }
         ],
-        "evidence": "owner issue #1639 and the ruling of 2026-12-05 (a do { } while (0) used only to change register choice is banned at any depth): src/game/Assign.cpp holds out AssignTurnAwayFromPlayers at 98.71% without its wrappers; it names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "owner issue #1639 and the ruling of 2026-12-05 (a do { } while (0) used only to change register choice is banned at any depth): src/game/Assign.cpp holds out AssignTurnAwayFromPlayers at 98.71% and AssignCoverTickReassign at 99.77% without their wrappers; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
