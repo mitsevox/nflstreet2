@@ -355,6 +355,10 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
 {
     float ratio = 0.0f;
     float speed;
+    // FAKEMATCH: dead initialiser, never read: both statements after the rating clamp overwrite skill first.
+    // The debug Madden NFL 2005 Xbox build of catch.cpp stores skill = 1.0f at entry (0x88A6C); here it
+    // gives the three later 1.0f uses one register copied from skill (lfs f26 / fmr f31,f26 at 0x80097AE8 /
+    // 0x80097B34). See the source-form row CatchAnimComputeTiming.
     float skill = 1.0f;
     unsigned int low = 222;
     unsigned int high = 445;
