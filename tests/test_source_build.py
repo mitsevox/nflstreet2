@@ -3008,6 +3008,33 @@ class OutputSectionPadding(unittest.TestCase):
         config["framing"] = self.config(*framing)["padding"]
         return config
 
+    def framing_sections_with(self, address, word):
+        sections = self.framing_sections()
+        data = bytearray(sections[1]["contents"])
+        data[address - 0x3020:address - 0x3020 + 4] = word
+        sections[1] = dict(sections[1], contents=bytes(data))
+        return sections
+
+    def test_framing_words_need_their_value_for_their_position(self):
+        # Next to listed padding, a word is credited only as 0xFFFFFFFF right after it (a list header)
+        # or 0 right before it (a list end).
+        padding = [(0x3010, 0x3020), (0x302C, 0x3040)]
+        for address, word in ((0x3020, b"\0\0\0\0"),              # 0 in the header position
+                              (0x3020, b"\x80\0\0\x10"),          # an entry in the header position
+                              (0x3028, b"\xff\xff\xff\xff"),      # -1 in the list-end position
+                              (0x3028, b"\x80\0\0\x10")):         # an entry in the list-end position
+            with self.subTest(address=hex(address), word=word.hex()):
+                with self.assertRaisesRegex(ValueError, "not a list header"):
+                    sb.linker_extents(self.framing_sections_with(address, word), [],
+                                      self.framing_config(padding, [(address, address + 4)]))
+        # A list word next only to another list word, not to listed padding, is not credited.
+        sections = self.framing_sections_with(0x3024, b"\0\0\0\0")
+        with self.assertRaisesRegex(ValueError, "0x00003024-0x00003028 is not a list header"):
+            sb.linker_extents(sections, [], self.framing_config(padding, [(0x3020, 0x3024), (0x3024, 0x3028),
+                                                                          (0x3028, 0x302C)]))
+        self.assertEqual(len(sb.linker_extents(sections, [], self.framing_config(
+            padding, [(0x3020, 0x3024), (0x3028, 0x302C)]))), 4)
+
     def test_list_framing_words_next_to_listed_padding_are_credited(self):
         sections = self.framing_sections()
         units = [self.unit("a.c", [{"section": ".ctors", "placement": ".d", "start": 0x3024, "end": 0x3028,
@@ -3052,9 +3079,13 @@ class OutputSectionPadding(unittest.TestCase):
         code = [{"name": ".t", "kind": "code", "start": 0x3000, "end": 0x3040, "contents": bytes(0x40)}]
         with self.assertRaisesRegex(ValueError, "not a list header"):
             sb.linker_extents(code, [], self.framing_config([(0x3030, 0x3040)], [(0x302C, 0x3030)]))
-        # A framing word a unit's range or a data row holds is never credited.
+        # A framing word a data row holds, or a unit's range, is never credited.
         with self.assertRaisesRegex(ValueError, "overlaps"):
             sb.linker_extents(sections, units, self.framing_config(padding, [(0x3020, 0x3024)]), [(0x3020, 0x3024)])
+        header = [self.unit("h.c", [{"section": ".ctors", "placement": ".d", "start": 0x3020, "end": 0x3024,
+                                     "align": 4}])]
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            sb.linker_extents(sections, header, self.framing_config(padding, [(0x3020, 0x3024)]))
 
     def test_the_manifest_lists_exactly_the_gaps_of_the_ruling_and_the_flagged_items(self):
         # Owner ruling of 2026-12-08 (PR #1640) lists seven gaps, credited whole (0x80289B58 and

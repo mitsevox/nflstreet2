@@ -39,8 +39,8 @@ def linked_extents(unit):
 
 def measured_units(source_report):
     """The source-build report's units with their storage extents among their linked extents, then
-    the labeled linker pseudo-entry when the report credits output-section padding to it
-    (source_build.linker_extents, owner ruling of 2026-12-08, PR #1640). The pseudo-entry is no
+    the labeled linker pseudo-entry when the report credits output-section padding or list framing
+    to it (source_build.linker_extents, owner ruling of 2026-12-08, PR #1640). The pseudo-entry is no
     source file: its `source` is the label source_build.LINKER_ENTRY."""
     data = json.loads(source_report.read_text()) if source_report and source_report.exists() else {}
     units = [dict(unit, sections=linked_extents(unit)) for unit in data.get("units", [])]
@@ -137,9 +137,10 @@ def source_ranges(target, source_report):
             totals[section["kind"]][0] += size
             totals[section["kind"]][1] += size
             ranges.append((section["kind"], start, end))
-    # Output-section padding of the labeled linker pseudo-entry (source_build.linker_extents, owner
-    # ruling of 2026-12-08, PR #1640): exactly the manifest's `linker` padding extents, each verified
-    # by the identical complete executable checked above.
+    # Output-section padding and list framing of the labeled linker pseudo-entry
+    # (source_build.linker_extents, owner ruling of 2026-12-08, PR #1640): exactly the manifest's
+    # `linker` padding and framing extents, in address order, each verified by the identical
+    # complete executable checked above.
     configured_linker = source_build.check_linker_config(manifest.get("linker"))
     reported_linker = data.get("linker_extents", [])
     if [(int(e["start"], 16), int(e["end"], 16)) for e in reported_linker] != configured_linker:
