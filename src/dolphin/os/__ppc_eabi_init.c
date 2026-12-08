@@ -30,9 +30,10 @@ __declspec(section ".init") asm void __init_hardware(void)
     blr
 }
 
+#pragma peephole off
+
 void __init_user(void) { __init_cpp(); }
 
-#pragma peephole off
 static void __init_cpp(void) {
     voidfunctionptr* constructor;
 
@@ -55,6 +56,4 @@ void exit(int status) {
     __fini_cpp();
     _ExitProcess();
 }
-#pragma peephole reset
-
 void _ExitProcess(void) { PPCHalt(); }
