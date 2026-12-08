@@ -179,6 +179,8 @@ fftoa (double value, int prec, int conv, int strip, char *sign)
   double ip, eps;
   char c;
 
+  /* The word reads are newlib fdlibm.h's EXTRACT_WORDS (definition above, as published;
+     math_support.c and e_sqrt.c use the same macro); evidence row 'fftoa word reads'. */
   EXTRACT_WORDS (hi, lo, value);
   mant = hi & 0xfffff;
   e = hi >> 20;
