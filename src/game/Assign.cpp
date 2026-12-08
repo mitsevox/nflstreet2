@@ -8469,27 +8469,26 @@ extern "C" void AssignBlockMirrorMessage(unsigned char *p) {
 
 extern "C" void AssignCoverInitSlots(void) {
     AssignPlayCover_t *pRecord = AssignPlayInfoGetCover();
-    unsigned char i = 0;
+    unsigned char i;
     int team;
     int mode;
-    int swapped;
-    unsigned char *pDst;
+    unsigned char swapped;
 
     pRecord->mUnknown0 = 1;
     pRecord->mUnknown2 = 150;
     team = ScrmGetOffenseTeam();
     PlayBookGetPlay(team);
     mode = GamePlayGetMode();
-    for (; i <= 2; i++) {
+    for (i = 0; i < 3; i++) {
         pRecord->mUnknown8[i] = ((AssignPlayInfoReceivers_t *)AssignPlayInfoGetDefCoverData())->mUnknown409[i];
         if (mode == 2 && PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown8[i])->mUnknown2914 == 0) {
             pRecord->mUnknown8[i] = PlayAlignGetKeyPlayer();
         }
     }
-    pDst = pRecord->mUnknown12;
-    do {
+    swapped = 1;
+    while (swapped == 1) {
         swapped = 0;
-        for (i = 0; i <= 1; i++) {
+        for (i = 0; i < 2; i++) {
             float x0 = PlyrGet(team, pRecord->mUnknown8[i])->mMotion.mPos.mX;
             float x1 = PlyrGet(team, pRecord->mUnknown8[i + 1])->mMotion.mPos.mX;
             float y0 = PlyrGet(team, pRecord->mUnknown8[i])->mMotion.mPos.mY;
@@ -8498,20 +8497,14 @@ extern "C" void AssignCoverInitSlots(void) {
             if (x0 < x1 + 0.5f && (fabsf(x1 - x0) > 0.5f || y0 < y1)) {
                 unsigned char slot = pRecord->mUnknown8[i];
 
-                swapped = 1;
                 pRecord->mUnknown8[i] = pRecord->mUnknown8[i + 1];
                 pRecord->mUnknown8[i + 1] = slot;
+                swapped = 1;
             }
         }
-    } while (swapped == 1);
-    for (i = 0; i <= 2; i++) {
-        unsigned char *pOut;
-
-        // FAKEMATCH: the do-while (0) around the pointer copy lets loop.c hoist it as the target's mr r3,r25; logic unchanged.
-        do {
-            pOut = pDst;
-        } while (0);
-        pOut[i] = pRecord->mUnknown8[i];
+    }
+    for (i = 0; i < 3; i++) {
+        pRecord->mUnknown12[i] = pRecord->mUnknown8[i];
     }
 }
 
