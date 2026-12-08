@@ -662,7 +662,7 @@
     }
   },
   "linker": {
-    "evidence": "Owner ruling of 2026-12-08 (PR #1640): the output-section padding the SN link script and DOL converter leave (each output section starts on a 32-byte boundary) is credited to this labeled pseudo-entry, checked against the full-image SHA-1, and to no source file.",
+    "evidence": "Owner ruling of 2026-12-08 (PR #1640): the output-section padding the SN link script and DOL converter leave (each non-empty output section starts on a 32-byte boundary) is credited to this labeled pseudo-entry, checked against the full-image SHA-1, and to no source file; the ruling lists seven gaps, among them 0x802CC678-0x802CC680 inside .data, whose 32-byte boundary's cause is not shown.",
     "padding": [
       {
         "start": "0x8000348C",

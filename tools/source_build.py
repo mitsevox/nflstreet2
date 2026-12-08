@@ -2652,7 +2652,9 @@ def linker_extents(sections, units, config, known=()):
     pads a DOL section to 32 bytes; the zero bytes this leaves after the last object of an output
     section belong to no compiled unit. The owner ruling of 2026-12-08 (PR #1640) credits the seven
     such gaps the manifest lists under `linker` to this labeled pseudo-entry, checked against the
-    full-image SHA-1, and to no source file. Each listed extent must lie in one target section, be
+    full-image SHA-1, and to no source file (one of them, 0x802CC678-0x802CC680, lies inside the .data output
+    section at a 32-byte boundary whose cause is not shown; it is credited because the ruling lists it).
+    Each listed extent must lie in one target section, be
     shorter than 32 bytes and end on a 32-byte boundary; its target bytes must be zero (an
     uninitialized section is zero by definition); and it must not overlap any unit's range, storage
     extent, holdout pool, padding or fill extent, or a bounded evidence.tsv `data` row. plan() keeps

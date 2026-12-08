@@ -380,7 +380,9 @@ class SourceReportTests(ProgressBase):
     def test_padding_before_code_must_be_code_at_an_alignment_above_4(self):
         pad = {"before": ".text", "placement": ".init", "kind": "code", "start": "0x80003104",
                "end": "0x80003108", "align": 8, "linked": 4, "matched": 4, "status": "matched"}
-        for change in ({"kind": "data"}, {"align": 4}, {"align": 16}, {"before": ".rodata"},
+        # {"align": 4} with a 2-byte pad passes every other check (end % 4 == 0, 0 < 2 < 4): only the
+        # rule that code padding needs an alignment above 4 rejects it.
+        for change in ({"kind": "data"}, {"align": 4, "start": "0x80003106"}, {"align": 16}, {"before": ".rodata"},
                        {"start": "0x80003100", "end": "0x80003108"}):
             with self.subTest(change=change):
                 bad = dict(pad, **change)

@@ -2949,7 +2949,6 @@ class OutputSectionPadding(unittest.TestCase):
                 (((0x1003, 0x1020),), "overlaps"),                      # holds part of a unit's range
                 (((0x1020, 0x1060),), "not output-section padding"),    # a whole 32-byte step or more
                 (((0x1030, 0x1060),), "not output-section padding"),    # 0x30 bytes
-                (((0x10F0, 0x2010),), "not output-section padding"),    # spans two sections
                 (((0x1024, 0x1040),), None),                            # fine (zero, 28 bytes, ends 0x1040)
         ):
             with self.subTest(extents=extents):
@@ -2960,6 +2959,13 @@ class OutputSectionPadding(unittest.TestCase):
                     sb.linker_extents(self.sections, units, self.config(*extents))
         with self.assertRaisesRegex(ValueError, "non-zero"):
             sb.linker_extents(self.sections, units, self.config((0x1042, 0x1060)))
+        # Short, zero and ending on 32 bytes, but crossing from one target section into the next.
+        sections = [{"name": ".a", "kind": "data", "start": 0x1000, "end": 0x1110, "contents": bytes(0x110)},
+                    {"name": ".b", "kind": "data", "start": 0x1110, "end": 0x1200, "contents": bytes(0xF0)}]
+        with self.assertRaisesRegex(ValueError, "inside one target section"):
+            sb.linker_extents(sections, [], self.config((0x110C, 0x1120)))
+        self.assertEqual(sb.linker_extents(sections, [], self.config((0x1114, 0x1120))),
+                         [(0x1114, 0x1120, ".b", "data")])
         with self.assertRaisesRegex(ValueError, "overlaps"):
             sb.linker_extents(self.sections, units, self.config((0x1004, 0x1020)), [(0x1010, 0x1014)])
         # Padding or fill already credited to a unit is never credited twice.
@@ -2985,6 +2991,14 @@ class OutputSectionPadding(unittest.TestCase):
                     sb.check_linker_config(config)
         self.assertEqual(sb.check_linker_config({"evidence": "x", "padding": [
             {"start": "0x00001000", "end": "0x00001004", "evidence": "r"}]}), [(0x1000, 0x1004)])
+
+    def test_the_manifest_lists_exactly_the_seven_gaps_of_the_ruling(self):
+        # Owner ruling of 2026-12-08 (PR #1640) lists seven gaps; the list words of the .ctors/.dtors
+        # framing (0x80289B58, 0x80289B60, 0x80289C6C) are not padding and are left out.
+        manifest = json.loads((sb.ROOT / "config/GN7E69-rev0/units.json").read_text())
+        self.assertEqual(sb.check_linker_config(manifest.get("linker")), [
+            (0x8000348C, 0x800034A0), (0x80289A04, 0x80289A20), (0x80289B5C, 0x80289B60), (0x80289C70, 0x80289C80),
+            (0x802CC678, 0x802CC680), (0x803EA28C, 0x803EA2A0), (0x803EC5C2, 0x803EC5E0)])
 
     def test_measure_reports_linker_extents_in_the_totals(self):
         unit = {"source": "src/a.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
