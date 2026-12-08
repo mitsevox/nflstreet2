@@ -16,17 +16,26 @@ void SNDAEMSI_timerupdate(void *unused)
         return;
     }
     client = sndaems.mpTimerClients;
-    while (client != 0) {
-        register SndAemsTimerClient_t *next asm("r0") = client->mpNext;
-        register void *arg asm("r3") = (void *)client->mpCallback;
-
-        asm volatile("mflr 22\n\tmtlr %0" : : "r"(arg) : "r22");
-        arg = client->mpContext;
-        asm volatile("mr 20,%1\n\tmr 21,31\n\tblrl\n\tmr 31,21\n\tmr %0,20\n\tmtlr 22"
-                     : "=r"(next)
-                     : "r"(next), "r"(arg)
-                     : "r20", "r21", "r22");
-        client = next;
+    if (client != 0) {
+        /* Hand-written client loop: next (+0) in r0, callback (+8) to LR, context (+12) in r3;
+           LR is kept in r22 and r31 in r21 across the call, the next pointer in r20. */
+        asm volatile("1:\n"
+                     "\tlwz 0,0(%0)\n"
+                     "\tlwz 3,8(%0)\n"
+                     "\tmflr 22\n"
+                     "\tmtlr 3\n"
+                     "\tlwz 3,12(%0)\n"
+                     "\tmr 20,0\n"
+                     "\tmr 21,31\n"
+                     "\tblrl\n"
+                     "\tmr 31,21\n"
+                     "\tmr 0,20\n"
+                     "\tmtlr 22\n"
+                     "\tmr. %0,0\n"
+                     "\tbne 1b"
+                     : "+b"(client)
+                     :
+                     : "r0", "r3", "r20", "r21", "r22", "memory");
     }
 }
 
