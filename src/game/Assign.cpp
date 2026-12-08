@@ -6676,22 +6676,11 @@ extern "C" int AssignIsTargetBreakingUpfield(PlyrInfo_t *p, PlyrInfo_t *pOther) 
 }
 
 extern "C" int AssignTurnAwayFromPlayers(int angle, PlyrInfo_t *p) {
-    int found;
-    int result;
+    int found = 0;
+    int result = angle;
     unsigned char team;
     unsigned char i;
-    int direction;
 
-    // FAKEMATCH: the two do { } while (0) levels around found = 0 and the one around the
-    // found/result update raise the loop-weighted reference count of found, so global-alloc
-    // ranks it above team + 1 and the constant base (target r24/r23/r22); clearing found
-    // before result = angle gives the target's li/mr order at function entry.
-    do {
-        do {
-            found = 0;
-        } while (0);
-    } while (0);
-    result = angle;
     for (team = 0; team <= 1; team++) {
         unsigned int n = ScrmGetTeamPlayerCount(team);
 
@@ -6700,19 +6689,19 @@ extern "C" int AssignTurnAwayFromPlayers(int angle, PlyrInfo_t *p) {
 
             if (Vec2Distance(&p->mMotion.mPos, &pOther->mMotion.mPos) <= _Assign_fCrowdRadius) {
                 FieldPoint_t delta;
+                int direction;
 
                 Vec2Sub(&delta, &pOther->mMotion.mPos, &p->mMotion.mPos);
                 direction = MathArcTan2(delta.mY, delta.mX);
                 if (MathAngleDiff(direction, result) < (int)(_Assign_fCrowdAngle * 46603.38f)) {
-                    do {
+                    if (((direction - result) & 0xFFFFFF) < 0) {
+                        result += (int)(-_Assign_fCrowdTurn * 46603.38f);
                         found = 1;
+                    } else {
                         result += (int)(_Assign_fCrowdTurn * 46603.38f);
-                    } while (0);
+                        found = 1;
+                    }
                 }
-                // FAKEMATCH: dead clamp, never read: it keeps direction live past the MathAngleDiff
-                // call until allocation (callee-saved r31), so the target's dead mr r31,r3 remains
-                // after jump2 deletes the test.
-                if (direction > 0) direction = 0;
             }
         }
     }
