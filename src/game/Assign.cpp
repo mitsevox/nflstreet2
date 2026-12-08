@@ -9022,13 +9022,7 @@ extern "C" void AssignCoverRankReceivers(void) {
     pRecord->mUnknown24[5] = _AssignGetPlayerIndex(pLow3);
     pRecord->mUnknown24[6] = _AssignGetPlayerIndex(pLow2);
     pRecord->mUnknown24[7] = _AssignGetPlayerIndex(pLow1);
-    // FAKEMATCH: two do { } while (0) levels around the last pRecord store raise pRecord's
-    // loop-weighted reference count, which gives the target's callee-saved register order.
-    do {
-        do {
-            pRecord->mUnknown5 = 1;
-        } while (0);
-    } while (0);
+    pRecord->mUnknown5 = 1;
 }
 
 extern "C" PlyrInfo_t *AssignFindDefenderOnReceiver(PlyrInfo_t *pTarget, PlyrInfo_t *pOther) {
