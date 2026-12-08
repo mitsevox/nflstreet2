@@ -6682,15 +6682,7 @@ extern "C" int AssignTurnAwayFromPlayers(int angle, PlyrInfo_t *p) {
     unsigned char i;
     int direction;
 
-    // FAKEMATCH: the two do { } while (0) levels around found = 0 and the one around the
-    // found/result update raise the loop-weighted reference count of found, so global-alloc
-    // ranks it above team + 1 and the constant base (target r24/r23/r22); clearing found
-    // before result = angle gives the target's li/mr order at function entry.
-    do {
-        do {
-            found = 0;
-        } while (0);
-    } while (0);
+    found = 0;
     result = angle;
     for (team = 0; team <= 1; team++) {
         unsigned int n = ScrmGetTeamPlayerCount(team);
@@ -6704,10 +6696,8 @@ extern "C" int AssignTurnAwayFromPlayers(int angle, PlyrInfo_t *p) {
                 Vec2Sub(&delta, &pOther->mMotion.mPos, &p->mMotion.mPos);
                 direction = MathArcTan2(delta.mY, delta.mX);
                 if (MathAngleDiff(direction, result) < (int)(_Assign_fCrowdAngle * 46603.38f)) {
-                    do {
-                        found = 1;
-                        result += (int)(_Assign_fCrowdTurn * 46603.38f);
-                    } while (0);
+                    found = 1;
+                    result += (int)(_Assign_fCrowdTurn * 46603.38f);
                 }
                 // FAKEMATCH: dead clamp, never read: it keeps direction live past the MathAngleDiff
                 // call until allocation (callee-saved r31), so the target's dead mr r31,r3 remains
