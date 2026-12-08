@@ -8473,7 +8473,6 @@ extern "C" void AssignCoverInitSlots(void) {
     int team;
     int mode;
     int swapped;
-    unsigned char *pDst;
 
     pRecord->mUnknown0 = 1;
     pRecord->mUnknown2 = 150;
@@ -8486,8 +8485,8 @@ extern "C" void AssignCoverInitSlots(void) {
             pRecord->mUnknown8[i] = PlayAlignGetKeyPlayer();
         }
     }
-    pDst = pRecord->mUnknown12;
-    do {
+    swapped = 1;
+    while (swapped == 1) {
         swapped = 0;
         for (i = 0; i <= 1; i++) {
             float x0 = PlyrGet(team, pRecord->mUnknown8[i])->mMotion.mPos.mX;
@@ -8503,15 +8502,9 @@ extern "C" void AssignCoverInitSlots(void) {
                 pRecord->mUnknown8[i + 1] = slot;
             }
         }
-    } while (swapped == 1);
+    }
     for (i = 0; i <= 2; i++) {
-        unsigned char *pOut;
-
-        // FAKEMATCH: the do-while (0) around the pointer copy lets loop.c hoist it as the target's mr r3,r25; logic unchanged.
-        do {
-            pOut = pDst;
-        } while (0);
-        pOut[i] = pRecord->mUnknown8[i];
+        pRecord->mUnknown12[i] = pRecord->mUnknown8[i];
     }
 }
 
