@@ -27048,124 +27048,10 @@
           "end": "0x801AC6B0"
         },
         {
-          "section": ".data.snInMonitor",
+          "section": ".data",
           "placement": ".data4",
           "start": "0x802C2A50",
-          "end": "0x802C2A54"
-        },
-        {
-          "section": ".data.SN_ISI",
-          "placement": ".data4",
-          "start": "0x802C2A58",
-          "end": "0x802C2A5C"
-        },
-        {
-          "section": ".data.SN_DSI",
-          "placement": ".data4",
-          "start": "0x802C2A5C",
-          "end": "0x802C2A60"
-        },
-        {
-          "section": ".data.SN_ALIGNMENT",
-          "placement": ".data4",
-          "start": "0x802C2A60",
-          "end": "0x802C2A64"
-        },
-        {
-          "section": ".data.SN_BUFFERED_TTY",
-          "placement": ".data4",
-          "start": "0x802C2A64",
-          "end": "0x802C2A68"
-        },
-        {
-          "section": ".data.SN_FPE",
-          "placement": ".data4",
-          "start": "0x802C2A68",
-          "end": "0x802C2A6C"
-        },
-        {
-          "section": ".data.bConnected",
-          "placement": ".data4",
-          "start": "0x802C2A6C",
-          "end": "0x802C2A70"
-        },
-        {
-          "section": ".data.snCommAmcExi2",
-          "placement": ".data4",
-          "start": "0x802C2A70",
-          "end": "0x802C2A8C"
-        },
-        {
-          "section": ".data.snCommDB",
-          "placement": ".data4",
-          "start": "0x802C2A8C",
-          "end": "0x802C2AA8"
-        },
-        {
-          "section": ".data.snCommProView",
-          "placement": ".data4",
-          "start": "0x802C2AA8",
-          "end": "0x802C2AC4"
-        },
-        {
-          "section": ".data.snPPCHaltSignature",
-          "placement": ".data4",
-          "start": "0x802C2AC4",
-          "end": "0x802C2ADC"
-        },
-        {
-          "section": ".data.snCommandHandlers",
-          "placement": ".data4",
-          "start": "0x802C2AE0",
-          "end": "0x802C2B30"
-        },
-        {
-          "section": ".data.snStoppedPacket",
-          "placement": ".data4",
-          "start": "0x802C2B30",
-          "end": "0x802C2B38"
-        },
-        {
-          "section": ".data.snIntModeMessage",
-          "placement": ".data4",
-          "start": "0x802C2B38",
-          "end": "0x802C2B4B"
-        },
-        {
-          "section": ".data.snCmdReadError",
-          "placement": ".data4",
-          "start": "0x802C2B4C",
-          "end": "0x802C2B64"
-        },
-        {
-          "section": ".data.snBadCommand",
-          "placement": ".data4",
-          "start": "0x802C2B65",
-          "end": "0x802C2B7A"
-        },
-        {
-          "section": ".data.snWaitMessage",
-          "placement": ".data4",
-          "start": "0x802C2B7B",
-          "end": "0x802C2B84"
-        },
-        {
-          "section": ".data.snPauseMessage",
-          "placement": ".data4",
-          "start": "0x802C2B85",
-          "end": "0x802C2B9B"
-        },
-        {
-          "section": ".data.snPatchVectorError",
-          "placement": ".data4",
-          "start": "0x802C2B9C",
-          "end": "0x802C2BC1"
-        },
-        {
-          "section": ".data.snCommsErrorMessage",
-          "placement": ".data4",
-          "start": "0x802C2BC2",
-          "end": "0x802C2BCF"
+          "end": "0x802C2BD0"
         },
         {
           "section": ".data.snDebugStack",
@@ -27192,7 +27078,7 @@
           "end": "0x802CC440"
         }
       ],
-      "evidence": "evidence.tsv ppcdown.c unit, assembly, compiler and source-form rows: the complete 0x2070-byte native text with all 47 assembly function symbols at their existing extents, and 24 native data objects (the .data objects 0x802C2A50-0x802C2BCF and the zero-initialized monitor stack, state block, OS vector copy and drive-inquiry buffer 0x802C2BE0-0x802CC440), each with its data and name rows. Zero words 0x802C2A54, 0x802C2ADC and 0x802CC40C-0x802CC420 and the string padding bytes stay unassigned. Both file edges keep their provisional grades."
+      "evidence": "evidence.tsv ppcdown.c unit, assembly, compiler and source-form rows: the complete 0x2070-byte native text with all 47 assembly function symbols at their existing extents, and 24 native data objects (the .data objects 0x802C2A50-0x802C2BCF and the zero-initialized monitor stack, state block, OS vector copy and drive-inquiry buffer 0x802C2BE0-0x802CC440), each with its data and name rows. The 20 initialized objects 0x802C2A50-0x802C2BD0 are one .data section of the 0x180 bytes the FIFA Soccer 2005 map records for ppcdown.o .data, its alignment fill (0x802C2A54, 0x802C2ADC) and the zero byte after each string included (source-form row ppcdown.c full native ownership). The zero words 0x802CC40C-0x802CC420 belong to no object: the linker's padding before the 32-byte-aligned snDriveInfo. Both file edges keep their provisional grades."
     },
     {
       "source": "src/engine/fileserver.c",
@@ -27205,49 +27091,13 @@
           "end": "0x801ACA00"
         },
         {
-          "section": ".data.snFSRequestCodes",
+          "section": ".data",
           "placement": ".data4",
           "start": "0x802CC440",
-          "end": "0x802CC45C"
-        },
-        {
-          "section": ".data.snFSCommandHandlers",
-          "placement": ".data4",
-          "start": "0x802CC45C",
-          "end": "0x802CC4AC"
-        },
-        {
-          "section": ".data.snFSRequestPacket",
-          "placement": ".data4",
-          "start": "0x802CC4C0",
-          "end": "0x802CC4D8"
-        },
-        {
-          "section": ".data.snFSErrorFlag",
-          "placement": ".data4",
-          "start": "0x802CC4D8",
-          "end": "0x802CC4DC"
-        },
-        {
-          "section": ".data.snFSReadError",
-          "placement": ".data4",
-          "start": "0x802CC4DC",
-          "end": "0x802CC4F7"
-        },
-        {
-          "section": ".data.snFSBadCommand",
-          "placement": ".data4",
-          "start": "0x802CC4F8",
-          "end": "0x802CC510"
-        },
-        {
-          "section": ".data.snFSUnavailableMessage",
-          "placement": ".data4",
-          "start": "0x802CC511",
-          "end": "0x802CC547"
+          "end": "0x802CC560"
         }
       ],
-      "evidence": "evidence.tsv fileserver.c unit/assembly/source-form rows: complete848-byte native text,15native function symbols with unchanged extents, twelve trailing return words retained in the full text, and seven native data objects totaling241bytes. Both file edges and existing veneer function edges retain provisional/open grades. No derived object or boundary alteration."
+      "evidence": "evidence.tsv fileserver.c unit/assembly/source-form rows: complete848-byte native text,15native function symbols with unchanged extents, twelve trailing return words retained in the full text, and seven native data objects totaling241bytes, which with their zero fill form one 0x120-byte .data section, the size and alignment (0x20) the FIFA Soccer 2005 map records for fileserver.o .data. Both file edges and existing veneer function edges retain provisional/open grades. No derived object or boundary alteration."
     },
     {
       "source": "src/engine/llsystem.c",
