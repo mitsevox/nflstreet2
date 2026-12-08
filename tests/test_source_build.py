@@ -2752,6 +2752,61 @@ class LinkerPadding(unittest.TestCase):
         self.assertEqual(sb.padding_extents(self.sections, units),
                          {("b.c", 0x1010): (0x100C, 0x1010, 16), ("b.c", 0x2010): (0x2004, 0x2010, 16)})
 
+    def follows_unit(self, code_end, data_start, align=8, contents=bytes(0x40)):
+        """A unit whose .rodata follows its own .text inside the code section .text."""
+        self.sections.append({"name": ".text", "kind": "code", "start": 0x3000, "end": 0x3040, "contents": contents})
+        return self.unit("c.c", [{"section": ".text", "placement": ".text", "kind": "code", "start": 0x3000,
+                                  "end": code_end, "align": 4},
+                                 {"section": ".rodata", "placement": ".text", "kind": "code", "start": data_start,
+                                  "end": 0x3040, "align": align, "follows": ".text"}])
+
+    def test_padding_before_data_that_follows_its_code_is_padding_of_that_unit(self):
+        # The linker pads from the end of the unit's code to its read-only data's alignment.
+        unit = self.follows_unit(0x3014, 0x3018)
+        self.assertEqual(sb.padding_extents(self.sections, [unit]), {("c.c", 0x3018): (0x3014, 0x3018, 8)})
+        self.assertEqual(sb.fill_extents(self.sections, [unit]), {})
+
+    def test_other_gaps_before_data_that_follows_its_code_are_not_padding(self):
+        contents = bytearray(0x40)
+        contents[0x15] = 1
+        for code_end, data_start, align, data in ((0x3018, 0x3018, 8, bytes(0x40)),   # no gap
+                                                  (0x3014, 0x3018, 4, bytes(0x40)),   # not the alignment's
+                                                  (0x3010, 0x3018, 8, bytes(0x40)),   # a whole step
+                                                  (0x3014, 0x3018, 8, bytes(contents))):  # non-zero bytes
+            with self.subTest(code_end=code_end, align=align):
+                self.setUp()
+                unit = self.follows_unit(code_end, data_start, align, data)
+                self.assertEqual(sb.padding_extents(self.sections, [unit]), {})
+        self.setUp()
+        unit = self.follows_unit(0x3014, 0x3018)
+        self.assertEqual(sb.padding_extents(self.sections, [unit], [(0x3010, 0x3016)]), {})
+        # Code that ends before another unit's code is never credited as padding.
+        self.setUp()
+        unit = self.follows_unit(0x3014, 0x3018)
+        unit["sections"] = unit["sections"][:1]
+        other = self.unit("d.c", [{"section": ".text", "placement": ".text", "kind": "code", "start": 0x3018,
+                                   "end": 0x3020, "align": 8}])
+        self.assertEqual(sb.padding_extents(self.sections, [unit, other]), {})
+
+    def test_measure_reports_padding_before_data_that_follows_its_code_as_code(self):
+        unit = {"source": "src/c.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
+                "compiler": "ngcc", "dependencies": {}, "folded": {},
+                "sections": [{"section": ".text", "placement": ".text", "kind": "code", "follows": None,
+                              "start": 0x3000, "end": 0x3014, "align": 4, "compiled": 0x14},
+                             {"section": ".rodata", "placement": ".text", "kind": "code", "follows": ".text",
+                              "start": 0x3018, "end": 0x3040, "align": 8, "compiled": 0x28}]}
+        self.sections.append({"name": ".text", "kind": "code", "start": 0x3000, "end": 0x3040,
+                              "contents": bytes(0x40)})
+        with patch.object(sb, "compiled_functions", return_value=[]), \
+                patch.object(sb, "padding_known", return_value=[]):
+            report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", bytes(0x100), True, {},
+                                {"src/c.c": None})
+        measured = report["units"][0]
+        self.assertEqual(measured["padding_extents"], [
+            {"before": ".rodata", "placement": ".text", "kind": "code", "start": "0x00003014", "end": "0x00003018",
+             "align": 8, "linked": 4, "matched": 4, "status": "matched"}])
+        self.assertEqual(report["totals"]["code"], {"linked": 0x40, "matched": 0x40})
+        self.assertEqual(report["totals"]["data"], {"linked": 0, "matched": 0})
 
 class AlignmentFill(unittest.TestCase):
     """Zero fill that ends at the 8-byte boundary where a 4-aligned data range starts is reported

@@ -2511,7 +2511,14 @@ def padding_extents(sections, units, known=()):
     holds the (start, end) extents of the evidence table's data rows: a gap that any of them overlaps
     holds a recorded object and is not padding. Such a gap is credited to the unit whose alignment
     produced it (owner ruling of 2026-12-03). plan() places no original-bytes piece in such a gap, so
-    the linker itself pads it, and the verified executable shows the padding is the original's."""
+    the linker itself pads it, and the verified executable shows the padding is the original's.
+
+    Read-only data configured to follow its unit's own code (`follows`) sits in a code section; the
+    gap from the end of that code (followed_code) to the data's first aligned boundary is the same
+    linker padding, produced by the unit's own data alignment, and is credited to that unit as code
+    bytes of the section it lies in (owner rulings of 2026-12-03 and 2026-12-05: zero gaps under 8
+    bytes that end where an 8-aligned original data section starts). Padding between two units'
+    code is never credited here."""
     objects = []
     for unit in units:
         objects += [(entry["start"], entry["end"], entry["placement"]) for entry in unit["sections"]]
@@ -2525,10 +2532,16 @@ def padding_extents(sections, units, known=()):
     found = {}
     for unit in units:
         for entry in unit["sections"]:
-            if entry["kind"] == "code" or entry.get("follows") is not None:
+            if entry.get("follows") is not None:
+                # Read-only data placed after its unit's own code: the linker pads from the end of
+                # that code to the data's compiled alignment (plan() places no piece there).
+                code = followed_code(unit["sections"], entry)
+                before = code["end"] if code is not None and code["end"] <= entry["start"] else None
+            elif entry["kind"] == "code":
                 continue
-            before = max((end for start, end, placement in objects
-                          if placement == entry["placement"] and end <= entry["start"]), default=None)
+            else:
+                before = max((end for start, end, placement in objects
+                              if placement == entry["placement"] and end <= entry["start"]), default=None)
             align = entry.get("align", 1)
             if before is None or before == entry["start"] or align <= 1 \
                     or entry["start"] != -(-before // align) * align:
@@ -2646,16 +2659,19 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                            "linked": size, "matched": size if identical else 0,
                            "status": "matched" if identical else "unverified"})
         # The linker's alignment padding before the unit's data ranges (padding_extents) is linked
-        # data of the unit whose alignment produced it; the complete executable is verified.
+        # data of the unit whose alignment produced it (code bytes when the data follows the unit's
+        # code in a code section); the complete executable is verified.
         padded = []
         for entry in unit["sections"]:
             if (unit["source"], entry["start"]) not in padding:
                 continue
             start, end, align = padding[(unit["source"], entry["start"])]
             size = end - start
-            totals["data"]["linked"] += size
-            totals["data"]["matched"] += size if identical else 0
-            padded.append({"before": entry["section"], "placement": entry["placement"], "kind": "data",
+            # Padding before data that follows the unit's code lies in a code section.
+            kind = "code" if entry["kind"] == "code" else "data"
+            totals[kind]["linked"] += size
+            totals[kind]["matched"] += size if identical else 0
+            padded.append({"before": entry["section"], "placement": entry["placement"], "kind": kind,
                            "start": f"0x{start:08X}", "end": f"0x{end:08X}", "align": align,
                            "linked": size, "matched": size if identical else 0,
                            "status": "matched" if identical else "unverified"})
