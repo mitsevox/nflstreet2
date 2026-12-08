@@ -22306,7 +22306,55 @@
     {
       "source": "src/engine/csis.cpp",
       "profile": "engine_cpp_nosda_nosr",
-      "evidence": "evidence.tsv unit row 0x801B8C18-0x801B9D00 (src/engine/csis.cpp), its compiler row (engine_cpp_nosda_nosr), function, name, type and source-form rows, the .data rows 0x802F4838 and 0x802F483C, the .bss data rows 0x8037E820, 0x8037E824 and 0x8037E828 and the .ctors data row 0x80289B44-0x80289B48; all 42 functions exact and all of the file's storage defined.",
+      "evidence": "evidence.tsv unit row 0x801B8C18-0x801B9D00 (src/engine/csis.cpp), its compiler row (engine_cpp_nosda_nosr), function, name, type and source-form rows, the .data rows 0x802F4838 and 0x802F483C, the .rodata data and linker rows 0x802AED94-0x802AED98 (the \"%s\" of the discarded DefaultPrintHandler), the .bss data rows 0x8037E820, 0x8037E824 and 0x8037E828 and the .ctors data row 0x80289B44-0x80289B48; all 42 functions exact and all of the file's storage defined.",
+      "link_roots": {
+        "symbols": [
+          "Set__Q24Csis14FunctionHandlePCQ24Csis11InterfaceId",
+          "Lock__Q24Csis6System",
+          "SetFast__Q24Csis14FunctionHandlePCQ24Csis11InterfaceId",
+          "Unlock__Q24Csis6System",
+          "Valid__Q24Csis14FunctionHandle",
+          "__Q24Csis11ClassHandle",
+          "Set__Q24Csis11ClassHandlePCQ24Csis11InterfaceId",
+          "SetFast__Q24Csis11ClassHandlePCQ24Csis11InterfaceId",
+          "Valid__Q24Csis11ClassHandle",
+          "SetFast__Q24Csis20GlobalVariableHandlePCQ24Csis11InterfaceId",
+          "Valid__Q24Csis20GlobalVariableHandle",
+          "SendParameters__Q24Csis9ClassDataPQ24Csis9Parameter",
+          "SetAllocator__Q24Csis6SystemP9Allocator",
+          "GetAllocator__Q24Csis6SystemPP9Allocator",
+          "Init__Q24Csis6System",
+          "Restore__Q24Csis6System",
+          "Subscribe__Q24Csis6SystemPv",
+          "Unsubscribe__Q24Csis6SystemPv",
+          "CallFast__Q24Csis8FunctionPQ24Csis14FunctionHandlePv",
+          "Subscribe__Q24Csis8FunctionPQ24Csis14FunctionHandlePQ24Csis14FunctionClient",
+          "SubscribeFast__Q24Csis8FunctionPQ24Csis14FunctionHandlePQ24Csis14FunctionClient",
+          "UnsubscribeFast__Q24Csis8FunctionPQ24Csis14FunctionHandlePQ24Csis14FunctionClient",
+          "CreateInstance__Q24Csis5ClassPQ24Csis11ClassHandlePvPPQ24Csis5Class",
+          "CreateInstanceFast__Q24Csis5ClassPQ24Csis11ClassHandlePvPPQ24Csis5Class",
+          "Release__Q24Csis5Class",
+          "ReleaseFast__Q24Csis5Class",
+          "GetRefCount__Q24Csis5ClassPi",
+          "AddRef__Q24Csis5Class",
+          "DecRef__Q24Csis5Class",
+          "SetMemberData__Q24Csis5ClassPv",
+          "SetMemberDataFast__Q24Csis5ClassPv",
+          "SubscribeConstructorFast__Q24Csis5ClassPQ24Csis11ClassHandlePQ24Csis22ClassConstructorClient",
+          "UnsubscribeConstructorFast__Q24Csis5ClassPQ24Csis11ClassHandlePQ24Csis22ClassConstructorClient",
+          "SubscribeDestructorFast__Q24Csis5ClassPQ24Csis21ClassDestructorClient",
+          "UnsubscribeDestructorFast__Q24Csis5ClassPQ24Csis21ClassDestructorClient",
+          "SubscribeMemberDataFast__Q24Csis5ClassPQ24Csis14FunctionClient",
+          "UnsubscribeMemberDataFast__Q24Csis5ClassPQ24Csis14FunctionClient",
+          "SetFast__Q24Csis14GlobalVariablePQ24Csis20GlobalVariableHandlePv",
+          "SubscribeFast__Q24Csis14GlobalVariablePQ24Csis20GlobalVariableHandlePQ24Csis14FunctionClient",
+          "UnsubscribeFast__Q24Csis14GlobalVariablePQ24Csis20GlobalVariableHandlePQ24Csis14FunctionClient"
+        ],
+        "discarded": [
+          "DefaultPrintHandler__4CsisPCc"
+        ],
+        "evidence": "evidence.tsv linker row 0x802AED94-0x802AED98: Csis::DefaultPrintHandler has no code in the target and no caller; SN's linker drops it and keeps its \"%s\" as this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -22319,6 +22367,12 @@
           "placement": ".data4",
           "start": "0x802F4838",
           "end": "0x802F4840"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AED94",
+          "end": "0x802AED98"
         },
         {
           "section": ".bss",
