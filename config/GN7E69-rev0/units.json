@@ -10127,7 +10127,14 @@
           "start": "0x803EC7D0",
           "end": "0x803EC7E8"
         }
-      ]
+      ],
+      "kept_locals": {
+        "symbols": {
+          "_._11PhysicsTime": "0x80051D60",
+          "_vt.11PhysicsTime": "0x8028DD58"
+        },
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: include/engine/phystime.h has no #pragma interface, so under -fno-weak the inline PhysicsTime destructor and vtable are local to each file that needs them (this file, src/engine/phystime.cpp and src/engine/physworld.cpp); the target keeps this file's destructor 0x80051D60 and vtable 0x8028DD58 for all three files' references, and the other two files' folded maps resolve to them through __folded_<name>."
+      }
     },
     {
       "source": "src/game/CollideSegment.cpp",
@@ -16711,14 +16718,14 @@
           "__11PhysicsTimef",
           "GetWholeSeconds__C11PhysicsTime"
         ],
-        "evidence": "evidence.tsv linker row phystime.cpp discarded functions and global folds."
+        "evidence": "evidence.tsv linker row phystime.cpp discarded functions."
       },
       "folded": {
         "symbols": {
           "_._11PhysicsTime": "0x80051D60",
           "_vt.11PhysicsTime": "0x8028DD58"
         },
-        "evidence": "evidence.tsv linker row phystime.cpp discarded functions and global folds."
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: the inline destructor and vtable this file emits locally fold into src/game/DynObj.cpp's kept copies 0x80051D60 and 0x8028DD58 (its kept_locals); this file's vtable copy 0x802B1648 stays unreferenced in place."
       }
     },
     {
@@ -21590,7 +21597,7 @@
     {
       "source": "src/engine/physworld.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv linker row 0x801E8E04-0x801E92D0 for the native contribution from src/engine/physworld.cpp (unit row 0x801E8E04-0x801E9538, all eleven functions and the vtable 0x802B1660); PhysicsWorld::Step 0x801E92D0 joined in the d2 wave (source-form row on include/engine/phystime.h).",
+      "evidence": "evidence.tsv linker row 0x801E8E04-0x801E92D0 for the native contribution from src/engine/physworld.cpp (unit row 0x801E8E04-0x801E9538, all eleven functions, the vtable 0x802B1660 and the PhysicsTime vtable copy 0x802B1678, data row 0x802B1660-0x802B1690); PhysicsWorld::Step 0x801E92D0 joined in the d2 wave.",
       "sections": [
         {
           "section": ".text",
@@ -21602,9 +21609,32 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802B1660",
-          "end": "0x802B1678"
+          "end": "0x802B1690"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "__12PhysicsWorldiiP15CollisionSystemP14BodyController",
+          "AddGroup__12PhysicsWorldP9BodyGroup",
+          "RemoveGroup__12PhysicsWorldP9BodyGroup",
+          "OnGroupBodyAdded__12PhysicsWorldP9BodyGroupP9RigidBody",
+          "OnGroupBodyRemoved__12PhysicsWorldP9BodyGroupP9RigidBody",
+          "NotifyBodyAdded__12PhysicsWorldP9RigidBody",
+          "NotifyBodyRemoved__12PhysicsWorldP9RigidBody",
+          "AddConstraint__12PhysicsWorldP10Constraint",
+          "RemoveConstraint__12PhysicsWorldP10Constraint",
+          "Step__12PhysicsWorldP11PhysicsTimeT1"
+        ],
+        "discarded": [],
+        "evidence": "evidence.tsv linker row PhysicsTime local copies."
+      },
+      "folded": {
+        "symbols": {
+          "_._11PhysicsTime": "0x80051D60",
+          "_vt.11PhysicsTime": "0x8028DD58"
+        },
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: the inline destructor and vtable this file emits locally (PhysicsWorld::Step inlines the destructor of its two local times) fold into src/game/DynObj.cpp's kept copies 0x80051D60 and 0x8028DD58 (its kept_locals); this file's vtable copy 0x802B1678 stays unreferenced in place after _vt.12PhysicsWorld, and its destructor copy has no code in the target."
+      }
     },
     {
       "source": "src/engine/animmot.c",

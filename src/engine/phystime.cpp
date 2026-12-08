@@ -2,7 +2,6 @@
    second, set from and advanced by float seconds, and the elapsed time between two of them. The
    game keeps one for the world and steps it once per frame. */
 
-#pragma implementation
 #include "engine/phystime.h"
 
 PhysicsTime::PhysicsTime()
