@@ -11830,7 +11830,7 @@
     {
       "source": "src/game/RouteRun.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80130494-0x8013141C (src/game/RouteRun.cpp) and its data rows.",
+      "evidence": "evidence.tsv unit row 0x80130494-0x8013141C (src/game/RouteRun.cpp), its data rows 0x8029FB20-0x8029FBA8, 0x8029FBA8-0x8029FBB0 and 0x803EB128-0x803EB13C and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
@@ -11842,7 +11842,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x8029FB20",
-          "end": "0x8029FBA8"
+          "end": "0x8029FBB0"
         },
         {
           "section": ".sdata",
@@ -11850,7 +11850,24 @@
           "start": "0x803EB128",
           "end": "0x803EB13C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "RouteRunAvoidDefenders",
+          "RouteRunSidestepDefender",
+          "RouteRunAvoidWalls",
+          "RouteRunPostTurn",
+          "RouteRunIsOpen",
+          "RouteRunCanSprint",
+          "RouteRunEnter",
+          "RouteRunUpdate",
+          "RouteRunExit"
+        ],
+        "discarded": [
+          "RouteRunCheckPass"
+        ],
+        "evidence": "evidence.tsv linker row RouteRun.cpp discarded RouteRunCheckPass."
+      }
     },
     {
       "source": "src/dolphin/dvd/dvdlow.c",
