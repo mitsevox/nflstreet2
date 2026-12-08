@@ -2516,9 +2516,9 @@ def padding_extents(sections, units, known=()):
     Read-only data configured to follow its unit's own code (`follows`) sits in a code section; the
     gap from the end of that code (followed_code) to the data's first aligned boundary is the same
     linker padding, produced by the unit's own data alignment, and is credited to that unit as code
-    bytes of the section it lies in (owner rulings of 2026-12-03 and 2026-12-05: zero gaps under 8
-    bytes that end where an 8-aligned original data section starts). Padding between two units'
-    code is never credited here."""
+    bytes of the section it lies in (owner ruling of 2026-12-03; every such gap in this target is
+    also a zero gap under 8 bytes ending at 8-aligned .rodata, which the 2026-12-05 ruling credits).
+    Padding between two units' code is never credited here."""
     objects = []
     for unit in units:
         objects += [(entry["start"], entry["end"], entry["placement"]) for entry in unit["sections"]]
