@@ -353,10 +353,7 @@ struct AnimStReactionData_t {
 
 #include "game/PlyrCtrlInput.h"
 #include "game/AudmonEvent.h"
-struct Item_800E0694 {
-    char mUnknown0[4];
-    unsigned char mUnknown4;
-};
+#include "game/CatchAnimEntry.h"
 struct PlayerActionCatchState_t {
     unsigned short mUnknown0, mUnknown2;
     Vec3_t mUnknown4;
@@ -365,7 +362,7 @@ struct PlayerActionCatchState_t {
     unsigned char mUnknown28, mUnknown29;
 };
 extern "C" {
-Item_800E0694 *CatchAnimGetRecord(int handle);
+CatchAnimEntry_t *CatchAnimGetRecord(int handle);
 void CatchStartAnim(PlyrInfo_t *p, int handle, int index);
 void PlayResultSetEventBit(int a);
 void CatchAnimUnpackHandle(unsigned char a, unsigned char b, void *pKind, int *pHandle);
@@ -385,6 +382,7 @@ extern int _PlayerAction_iCatchDropRange;
 extern float _PlayerAction_fCatchDropSplit;
 
 #include "game/AssignPlayInfo.h"
+#include "game/PlayBookTeam.h"
 struct PlayerActionAlignDefState_t {
     unsigned char mUnknown0, mUnknown1;
     char mUnknown2[2];
@@ -401,10 +399,9 @@ struct PlayerActionAlignDefState_t {
     unsigned char mUnknown78;
 };
 struct PlayerActionLaneRecord_t { char mUnknown0[4]; unsigned char mUnknown4, mUnknown5, mUnknown6; };
-struct Record_80168EBC { char mUnknown0[48]; unsigned char mUnknown48; };
 extern "C" {
 AssignPlayCover_t *AssignPlayInfoGetCover(void);
-Record_80168EBC *PlayBookGetTeam(int team);
+PlayBookTeam_t *PlayBookGetTeam(int team);
 float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
 int DefCoverIsMatchupMan(PlyrInfo_t *p);
