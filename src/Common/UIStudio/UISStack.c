@@ -112,40 +112,29 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             break;
         }
         case 88: {
-            Uint8 NumArgs;
+            UISControlInfoT *pSubControlInfo = NULL;
+            Uint32 NumArgs = 0;
+            Uint32 RateFncID = 0;
+            Uint32 AnimType = 0;
+            Float32 TargValue = 0.0f;
+            Uint32 MSDur = 0;
+            Int32 EndOffset = 0;
+            Uint8 *pEndFnc = NULL;
+            Int32 AcelOffset = 0;
+            Uint8 *pAcelFnc = NULL;
             UISControlInfoT *pControlInfo;
-            UISControlInfoT *pSubControlInfo;
-            Uint8 *pEndFnc;
-            Uint8 *pAcelFnc;
-            Int32 Offset;
-            Uint32 MSDur;
-            Float32 TargValue;
-            Uint32 AnimType;
-            Uint32 RateFncID;
 
             NumArgs = **ppCode;
             (*ppCode)++;
-            pEndFnc = NULL;
-            pAcelFnc = NULL;
             pControlInfo = (UISControlInfoT *)*--*ppTop;
             pSubControlInfo = (UISControlInfoT *)*--*ppTop;
-            if (NumArgs > 4) {
-                if (NumArgs > 5) {
-                    // FAKEMATCH: dead store (flow deletes it); cse then no longer knows pAcelFnc is NULL here and keeps the else-arm NULL
-                    pAcelFnc = (Uint8 *)pScreen->pData;
-                    Offset = *--*ppTop;
-                    if (Offset != 0) {
-                        pAcelFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
-                    } else {
-                        pAcelFnc = NULL;
-                    }
+            if (NumArgs >= 5) {
+                if (NumArgs >= 6) {
+                    AcelOffset = *--*ppTop;
+                    pAcelFnc = AcelOffset ? _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, AcelOffset) : NULL;
                 }
-                Offset = *--*ppTop;
-                if (Offset != 0) {
-                    pEndFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
-                } else {
-                    pEndFnc = NULL;
-                }
+                EndOffset = *--*ppTop;
+                pEndFnc = EndOffset ? _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, EndOffset) : NULL;
             }
             MSDur = *--*ppTop;
             TargValue = UIS_FLOAT(*--*ppTop);
