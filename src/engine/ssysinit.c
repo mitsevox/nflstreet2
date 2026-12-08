@@ -9,10 +9,15 @@
 #include "engine/ssys.h"
 
 namespace Snd {
-/* The master volume scale, the number of effect buses and the output channel count start-up sets up. */
+/* The master volume scale and the number of effect buses start-up sets up. */
 float gMasterVol = 1.0f;
 int gMaxFxBuses = 1;
+/* The speaker setup: each speaker's azimuth in degrees, the output channel count start-up sets, and
+   the layout (0..3) the stream and patch pans fold down to. SNDI_spkrconfig fills the azimuths and
+   the layout from the count. */
+float gSpeakerPositions[5];
 unsigned char gTotalOutputChannels;
+int gFoldDownTarget;
 }
 
 extern "C" {
