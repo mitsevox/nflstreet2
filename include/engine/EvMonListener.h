@@ -1,5 +1,5 @@
-#ifndef ENGINE_CALLBACK_80238570_H
-#define ENGINE_CALLBACK_80238570_H
+#ifndef ENGINE_EVMONLISTENER_H
+#define ENGINE_EVMONLISTENER_H
 struct AudmonEvent_t;
 typedef void (*AudmonEventFn_t)(struct AudmonEvent_t *pRecord);
 #endif

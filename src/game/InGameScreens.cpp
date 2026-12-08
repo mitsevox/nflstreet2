@@ -2566,7 +2566,7 @@ void InGameRewardGetTexts(int *pResult,MenuText_t **pNames)
 
 }
 
-/* Shared with the 28-byte records initialized by fn_80156400. */
+/* Shared with the 28-byte records initialized by the MiniGameQuickStrikeData constructor. */
 class QuickStrikeScoreRecord {
 public:
     QuickStrikeScoreRecord() : mOrdinal(0), mEvent(11), mPlayer(32767), mConversion(11), mOther(32767), mFlag(0) {}

@@ -127,54 +127,46 @@ void ResCacheUpdateState(ResFile_t *pFile)
 
 void ResCacheWrite(ResFile_t *pFile, int index, int offset, void *pData, int size)
 {
-    /* FAKEMATCH: Keep the already-zero seek result and the write context in one local slot. */
-    union {
-        int seekResult;
-        ResCacheWrite_t *pWrite;
-    } result;
     void *pBuffer;
-    unsigned char sync = _ResCache_bSync;
+    ResCacheWrite_t *pWrite;
 
-    if (sync) {
-        result.seekResult = FileSeek(pFile->mCacheHandle, offset, 0);
-        if (result.seekResult == 0) {
-            if (FileWriteCallback(pFile->mCacheHandle, pData, size, 0) != size) {
-                goto clearWrite;
+    if (_ResCache_bSync) {
+        if (FileSeek(pFile->mCacheHandle, offset, 0) == 0) {
+            if (FileWriteCallback(pFile->mCacheHandle, pData, size, 0) == size) {
+                pFile->pCache[index] = size;
+            } else {
+                pFile->pCache[index] = 0;
             }
-            pFile->pCache[index] = size;
         } else {
             pFile->pCache[index] = 0;
         }
     } else {
         pBuffer = MemHAllocMem(1, size, 0, 0);
         if (pBuffer != 0) {
-            result.pWrite = MemHAllocMem(1, sizeof(ResCacheWrite_t), 0, 0);
-            if (result.pWrite != 0) {
+            pWrite = MemHAllocMem(1, sizeof(ResCacheWrite_t), 0, 0);
+            if (pWrite != 0) {
                 memcpy(pBuffer, pData, size);
-                result.pWrite->pFile = pFile;
-                result.pWrite->mIndex = index;
-                result.pWrite->pBuffer = pBuffer;
-                result.pWrite->mSize = size;
-                if (FileSeek(pFile->mCacheHandle, offset, 0) != 0 ||
-                    FileWriteAsync(pFile->mCacheHandle, pBuffer, size, 100, _ResCacheWriteCallback, result.pWrite) == 0) {
-                    MemFree(result.pWrite);
-                    MemFree(pBuffer);
-                    /* FAKEMATCH: do-while(0) raises the cached sync flag's allocation priority to the target's r26. */
-                    do {
+                pWrite->pFile = pFile;
+                pWrite->mIndex = index;
+                pWrite->pBuffer = pBuffer;
+                pWrite->mSize = size;
+                if (FileSeek(pFile->mCacheHandle, offset, 0) == 0) {
+                    if (FileWriteAsync(pFile->mCacheHandle, pBuffer, size, 100, _ResCacheWriteCallback, pWrite) == 0) {
+                        MemFree(pWrite);
+                        MemFree(pBuffer);
                         pFile->pCache[index] = 0;
-                    } while (0);
+                    }
+                } else {
+                    MemFree(pWrite);
+                    MemFree(pBuffer);
+                    pFile->pCache[index] = 0;
                 }
             } else {
                 MemFree(pBuffer);
-                result.seekResult = 0;
-            clearWrite:
-                pFile->pCache[index] = result.seekResult;
+                pFile->pCache[index] = 0;
             }
         } else {
-            /* FAKEMATCH: do-while(0) raises the copied buffer's allocation priority to the target's r30. */
-            do {
-                pFile->pCache[index] = 0;
-            } while (0);
+            pFile->pCache[index] = 0;
         }
     }
 }

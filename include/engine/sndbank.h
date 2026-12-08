@@ -74,7 +74,6 @@ void SNDI_randomseed(unsigned int seed);
 unsigned int iSNDrandom(void);
 int SNDrelease(int handle);
 int SNDBANKI_asyncresolvepatch(int mask, void *patch, int base, int *count);
-int fn_801B9410(void *handle, void *params);
 void SNDSYSI_variabletimerservice(void);
 void SNDSYSI_100hzserver(void);
 int iSNDsin(int angle);
