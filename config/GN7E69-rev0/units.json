@@ -709,7 +709,7 @@
     {
       "source": "src/game/StatGen.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80003C94-0x80003F10 (src/game/StatGen.cpp), its function and name rows, its .sdata data row 0x803EB8D8-0x803EB8DC, the linker row 0x80003CF0-0x80003F10 for the in-text query strings of the discarded simulation functions,, the .data linker row 0x802F3B60-0x802F3E60 (simulation tables) and the .bss data row 0x80367590-0x80369D64 (_StatGen_sGame, the simulated-game record whose users the linker discards).",
+      "evidence": "evidence.tsv unit row 0x80003C94-0x80003F10 (src/game/StatGen.cpp), its function and name rows, its .sdata data rows 0x803EB8D8-0x803EB8E4, the linker row 0x80003CF0-0x80003F10 for the in-text query strings of the discarded simulation functions,, the .data linker row 0x802F3B60-0x802F3E60 (simulation tables) and the .bss data row 0x80367590-0x80369D64 (_StatGen_sGame, the simulated-game record whose users the linker discards).",
       "link_roots": {
         "symbols": [
           "StatGenCreateRandomStream",
@@ -748,7 +748,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EB8D8",
-          "end": "0x803EB8DC"
+          "end": "0x803EB8E4"
         },
         {
           "section": ".bss",
@@ -2568,7 +2568,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EA2C8",
-          "end": "0x803EA2CC"
+          "end": "0x803EA2D8"
         },
         {
           "section": ".bss",
@@ -19574,7 +19574,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EB850",
-          "end": "0x803EB864"
+          "end": "0x803EB870"
         },
         {
           "section": ".bss",

@@ -43,6 +43,9 @@ int StatGenGetWeek(void);
 int StatGenGetFirstPlayoffWeek(void);
 
 static void *_StatGen_pRandomStream = 0;
+/* Two words nothing addresses, in this build and in the PlayStation 2 build. */
+static int _StatGen_iUnused0 = 0;
+static int _StatGen_iUnused1 = 0;
 
 static StatGenGame_t _StatGen_sGame;
 
