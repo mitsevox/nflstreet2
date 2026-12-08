@@ -1,5 +1,5 @@
 /* C string library: copy, append, compare (also without case), search, length, bounded copy that
-   always terminates, and in-place upper-casing. */
+   always terminates, in-place upper-casing, and a tokenizer the game does not link. */
 
 #include <string.h>
 #include "engine/ctype.h"
@@ -224,4 +224,20 @@ char *strupr(char *pString)
         }
     }
     return pString;
+}
+
+/* The klibc splitter strtok is written with; this game has no such function. */
+char *strsep(char **ppString, const char *pDelims);
+
+/* Returns the next token of a string cut at any of the characters in pDelims: pass the string on
+ * the first call and NULL afterwards; holder keeps the place between calls. Nothing calls it and
+ * the linker drops it; the game keeps only holder (see evidence.tsv). Body: the klibc one. */
+char *strtok(char *pString, const char *pDelims)
+{
+    static char *holder = NULL;
+
+    if (pString) {
+        holder = pString;
+    }
+    return strsep(&holder, pDelims);
 }

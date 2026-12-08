@@ -21576,13 +21576,24 @@
     {
       "source": "src/engine/string.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801C2EB4-0x801C333C (src/engine/string.c), its compiler, function and name rows; all fourteen functions exact, promoted from comparison-only.",
+      "evidence": "evidence.tsv unit row 0x801C2EB4-0x801C333C (src/engine/string.c), its compiler, function and name rows; all fourteen functions exact, promoted from comparison-only. Its .sdata 0x803EBBD0-0x803EBBD4 is the static of the unlinked strtok (data and linker rows).",
+      "link_roots": {
+        "symbols": ["strcpy", "strncpy", "strcat", "strncat", "strcmp", "strncmp", "strchr", "strrchr", "strstr", "strlen", "stricmp", "strnicmp", "strnzcpy", "strupr"],
+        "discarded": ["strtok"],
+        "evidence": "evidence.tsv linker row 0x803EBBD0-0x803EBBD4: strtok has no code in the target and no caller; SN's linker drops it and keeps its function-local static holder as this file's .sdata."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801C2EB4",
           "end": "0x801C333C"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBBD0",
+          "end": "0x803EBBD4"
         }
       ]
     },
