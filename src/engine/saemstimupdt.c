@@ -15,10 +15,12 @@ void SNDAEMSI_timerupdate(void *unused)
         state->mMissedTicks++;
         return;
     }
-    client = sndaems.mpTimerClients;
+    client = state->mpTimerClients;
     if (client != 0) {
         /* Hand-written client loop: next (+0) in r0, callback (+8) to LR, context (+12) in r3;
-           LR is kept in r22 and r31 in r21 across the call, the next pointer in r20. */
+           LR is kept in r22 and r31 in r21 across the call, the next pointer in r20.
+           The clobbers are what the loop and the callee may change; LR is not listed
+           because the loop restores it itself. */
         asm volatile("1:\n"
                      "\tlwz 0,0(%0)\n"
                      "\tlwz 3,8(%0)\n"
@@ -35,7 +37,8 @@ void SNDAEMSI_timerupdate(void *unused)
                      "\tbne 1b"
                      : "+b"(client)
                      :
-                     : "r0", "r3", "r20", "r21", "r22", "memory");
+                     : "r0", "r3", "r4", "r5", "r6", "r7", "r8", "r10", "r11", "r12",
+                       "r20", "r21", "r22", "cr0", "ctr", "memory");
     }
 }
 
