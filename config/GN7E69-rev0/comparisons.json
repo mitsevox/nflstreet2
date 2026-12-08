@@ -2,6 +2,254 @@
   "schema": 2,
   "units": [
     {
+      "source": "src/game/MemCardFiles.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x80029500-0x8002A9B8 (src/game/MemCardFiles.cpp), its function, name and data rows. One translation unit, all 43 functions in address order; the source is linked with holdouts (units.json), and the non-exact function stays registered here as its partial.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x80029500",
+          "end": "0x8002A9B8"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x8028A360",
+          "end": "0x8028A3C0"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802CC780",
+          "end": "0x802CC830"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EA320",
+          "end": "0x803EA33C"
+        }
+      ],
+      "functions": [
+        {
+          "symbol": "MemCardFilesGetIcon",
+          "start": "0x80029500",
+          "end": "0x80029544"
+        },
+        {
+          "symbol": "MemCardFilesFreeIcon",
+          "start": "0x80029544",
+          "end": "0x8002957C"
+        },
+        {
+          "symbol": "MemCardFilesSetSlotName",
+          "start": "0x8002957C",
+          "end": "0x800295E0"
+        },
+        {
+          "symbol": "MemCardFilesFindName",
+          "start": "0x800295E0",
+          "end": "0x800296B0"
+        },
+        {
+          "symbol": "MemCardFilesInit",
+          "start": "0x800296B0",
+          "end": "0x800297D0"
+        },
+        {
+          "symbol": "MemCardFilesShutdown",
+          "start": "0x800297D0",
+          "end": "0x80029838"
+        },
+        {
+          "symbol": "MemCardFilesGetFileSize",
+          "start": "0x80029838",
+          "end": "0x80029890"
+        },
+        {
+          "symbol": "MemCardFilesGetDataSize",
+          "start": "0x80029890",
+          "end": "0x800298E8"
+        },
+        {
+          "symbol": "MemCardFilesComputeChecksum",
+          "start": "0x800298E8",
+          "end": "0x80029990"
+        },
+        {
+          "symbol": "MemCardFilesUpdateSlot",
+          "start": "0x80029990",
+          "end": "0x80029A40"
+        },
+        {
+          "symbol": "MemCardFilesAddSlot",
+          "start": "0x80029A40",
+          "end": "0x80029B48"
+        },
+        {
+          "symbol": "MemCardFilesPollOperation",
+          "start": "0x80029B48",
+          "end": "0x80029BBC"
+        },
+        {
+          "symbol": "MemCardFilesGetTypeName",
+          "start": "0x80029BBC",
+          "end": "0x80029BF4"
+        },
+        {
+          "symbol": "MemCardFilesGetDefaultName",
+          "start": "0x80029BF4",
+          "end": "0x80029C2C"
+        },
+        {
+          "symbol": "MemCardFilesResetSlot",
+          "start": "0x80029C2C",
+          "end": "0x80029CE0"
+        },
+        {
+          "symbol": "MemCardFilesStoreChecksum",
+          "start": "0x80029CE0",
+          "end": "0x80029D28"
+        },
+        {
+          "symbol": "MemCardFilesInvalidateChecksum",
+          "start": "0x80029D28",
+          "end": "0x80029D74"
+        },
+        {
+          "symbol": "MemCardFilesNeedsSave",
+          "start": "0x80029D74",
+          "end": "0x80029DCC"
+        },
+        {
+          "symbol": "MemCardFilesRemoveSlot",
+          "start": "0x80029DCC",
+          "end": "0x80029E10"
+        },
+        {
+          "symbol": "MemCardFilesClearSlotInfo",
+          "start": "0x80029E10",
+          "end": "0x80029E6C"
+        },
+        {
+          "symbol": "MemCardFilesClearSlotPort",
+          "start": "0x80029E6C",
+          "end": "0x80029E90"
+        },
+        {
+          "symbol": "MemCardFilesCopySlot",
+          "start": "0x80029E90",
+          "end": "0x80029F38"
+        },
+        {
+          "symbol": "MemCardFilesIsSlotChanged",
+          "start": "0x80029F38",
+          "end": "0x80029FD8"
+        },
+        {
+          "symbol": "MemCardFilesIsChanged",
+          "start": "0x80029FD8",
+          "end": "0x8002A130"
+        },
+        {
+          "symbol": "MemCardFilesQuerySlot",
+          "start": "0x8002A130",
+          "end": "0x8002A138"
+        },
+        {
+          "symbol": "MemCardFilesIsSlotSaved",
+          "start": "0x8002A138",
+          "end": "0x8002A190"
+        },
+        {
+          "symbol": "MemCardFilesGetSlotPort",
+          "start": "0x8002A190",
+          "end": "0x8002A1B0"
+        },
+        {
+          "symbol": "MemCardFilesGetSlotFileNumber",
+          "start": "0x8002A1B0",
+          "end": "0x8002A1D4"
+        },
+        {
+          "symbol": "MemCardFilesRenameSlot",
+          "start": "0x8002A1D4",
+          "end": "0x8002A238"
+        },
+        {
+          "symbol": "MemCardFilesSetSlotLocation",
+          "start": "0x8002A238",
+          "end": "0x8002A260"
+        },
+        {
+          "symbol": "MemCardFilesGetSlotName",
+          "start": "0x8002A260",
+          "end": "0x8002A2A4"
+        },
+        {
+          "symbol": "MemCardFilesIsUsed",
+          "start": "0x8002A2A4",
+          "end": "0x8002A330"
+        },
+        {
+          "symbol": "MemCardFilesGetListedSlot",
+          "start": "0x8002A330",
+          "end": "0x8002A44C"
+        },
+        {
+          "symbol": "MemCardFilesSetSaveTarget",
+          "start": "0x8002A44C",
+          "end": "0x8002A478"
+        },
+        {
+          "symbol": "MemCardFilesGetSaveTarget",
+          "start": "0x8002A478",
+          "end": "0x8002A49C"
+        },
+        {
+          "symbol": "MemCardFilesStartSave",
+          "start": "0x8002A49C",
+          "end": "0x8002A574"
+        },
+        {
+          "symbol": "MemCardFilesSetLoadTarget",
+          "start": "0x8002A574",
+          "end": "0x8002A5A0"
+        },
+        {
+          "symbol": "MemCardFilesGetLoadTarget",
+          "start": "0x8002A5A0",
+          "end": "0x8002A5C4"
+        },
+        {
+          "symbol": "MemCardFilesStartLoad",
+          "start": "0x8002A5C4",
+          "end": "0x8002A5F0"
+        },
+        {
+          "symbol": "MemCardFilesMakeName",
+          "start": "0x8002A5F0",
+          "end": "0x8002A804"
+        },
+        {
+          "symbol": "MemCardFilesIdle",
+          "start": "0x8002A804",
+          "end": "0x8002A824"
+        },
+        {
+          "symbol": "MemCardFilesGetTotalSize",
+          "start": "0x8002A824",
+          "end": "0x8002A86C"
+        },
+        {
+          "symbol": "MemCardFilesFindNameOnPort",
+          "start": "0x8002A86C",
+          "end": "0x8002A9B8"
+        }
+      ]
+    },
+    {
       "source": "src/game/PlayerCreateDb.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv bounded unit row for src/game/PlayerCreateDb.cpp, the function rows 0x80081CDC-0x800834CC, the exact data rows 0x80292E38-0x80293968, 0x803EA7D8-0x803EA7E4 and 0x8030BC2C-0x8030BC58, the .ctors/.dtors words 0x80289AB0 and 0x80289BF0 and the lifecycle name rows. The source is linked with holdouts (units.json); the two non-exact functions stay registered here as its partials. Its three .bss file statics are placed by the storage map (data rows 0x8030BC2C, 0x8030BC88, 0x8030BC98).",

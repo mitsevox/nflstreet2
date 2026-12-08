@@ -18640,14 +18640,14 @@
     },
     {
       "source": "src/game/MemCardFiles.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80029500-0x8002A9B8 (src/game/MemCardFiles.cpp), its function, name and data rows; all functions exact and linked with the file's data (MemCardFilesFindNameOnPort, the last holdout, made exact in wave h8 lane h8b, 2026-12-03, with a labeled FAKEMATCH).",
+      "profile": "game_cpp_holdouts",
+      "evidence": "evidence.tsv unit row 0x80029500-0x8002A9B8 (src/game/MemCardFiles.cpp), its function, name and data rows; linked with holdouts (owner ruling of 2026-11-20): 42 of 43 functions exact and linked with the file's data; the holdout MemCardFilesFindNameOnPort keeps the original bytes (its do-while wrapper form was removed under owner issue #1639 and the ruling of 2026-12-05 that bans wrapper depth as a register dial).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80029500",
-          "end": "0x8002A9B8"
+          "end": "0x8002A86C"
         },
         {
           "section": ".rodata",
@@ -18667,7 +18667,16 @@
           "start": "0x803EA320",
           "end": "0x803EA33C"
         }
-      ]
+      ],
+      "holdouts": {
+        "functions": [
+          {
+            "function": "MemCardFilesFindNameOnPort",
+            "evidence": "evidence.tsv source-form 0x8002A86C-0x8002A9B8"
+          }
+        ],
+        "evidence": "owner issue #1639 and the ruling of 2026-12-05 (a do { } while (0) used only to change register choice is banned at any depth): src/game/MemCardFiles.cpp holds out MemCardFilesFindNameOnPort at 99.28% without its wrappers; it names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+      }
     },
     {
       "source": "src/game/camreplay.cpp",
