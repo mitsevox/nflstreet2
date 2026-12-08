@@ -5553,8 +5553,26 @@
           "placement": ".data5",
           "start": "0x803EC5A8",
           "end": "0x803EC5AA"
+        },
+        {
+          "section": ".sbss",
+          "placement": ".sbss",
+          "start": "0x803ED4D0",
+          "end": "0x803ED4E0"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803EE4A0",
+          "end": "0x803EE4A8"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "OSGetFontEncode"
+        ],
+        "evidence": "evidence.tsv linker row 0x80285A90-0x80285AE8 (OSFont.c): the target keeps OSGetFontEncode only; the font loading and texture functions have no code in the target and are removed by ordinary SN retention, while the file's statics and tables stay."
+      }
     },
     {
       "source": "src/dolphin/dsp/dsp_debug.c",
@@ -6122,7 +6140,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EC308",
-          "end": "0x803EC30C"
+          "end": "0x803EC31C"
         }
       ]
     },
@@ -12860,15 +12878,25 @@
     {
       "source": "src/dolphin/gba/GBAKey.c",
       "profile": "dolphin_release",
-      "evidence": "evidence.tsv unit row 0x80306100-0x80306480 (src/dolphin/gba/GBAKey.c) and its data and name rows: the code-less file of the SDK gba library's JoyBoot key exchange, whose functions are not in the executable; its static D35 (the DSP microcode) remains (#1528 rulings 1 and 3; NASCAR 2005's symbols list GBAKey.c with D35 and the two literals of its discarded panic call, which stay original bytes).",
+      "evidence": "evidence.tsv unit row 0x80306100-0x803064A6 (src/dolphin/gba/GBAKey.c) and its data and name rows: the code-less file of the SDK gba library's JoyBoot key exchange, whose functions are not in the executable; its static D35 (the DSP microcode) and the two literals of the panic call in its discarded F152 remain (#1528 rulings 1 and 3; NASCAR 2005's symbols list GBAKey.c with D35 and both literals).",
       "sections": [
         {
           "section": ".data",
           "placement": ".data4",
           "start": "0x80306100",
-          "end": "0x80306480"
+          "end": "0x803064A6"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "F152",
+          "F23",
+          "F25",
+          "__GBAX02"
+        ],
+        "evidence": "evidence.tsv linker row 0x80306100-0x803064A6: SN kept no GBAKey.c function; only its .data (D35 and the two panic literals of F152) is in the target (units without kept code, owner ruling of 2026-12-03)."
+      }
     },
     {
       "source": "src/dolphin/ax/AXComp.c",
@@ -17571,7 +17599,7 @@
           "section": ".sdata2",
           "placement": ".data6",
           "start": "0x803EE3D8",
-          "end": "0x803EE458"
+          "end": "0x803EE460"
         }
       ]
     },
@@ -22457,8 +22485,32 @@
           "placement": ".bss",
           "start": "0x803BA898",
           "end": "0x803BAB70"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EC5A0",
+          "end": "0x803EC5A4"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803EE460",
+          "end": "0x803EE4A0"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "ScreenClear",
+          "ScreenReport",
+          "ConfigureVideo",
+          "RGB2YUV",
+          "OSFatal",
+          "Halt"
+        ],
+        "evidence": "evidence.tsv linker row 0x803EE460-0x803EE4A0: SN kept no OSFatal.c function; only its statics, the OSReport format and the RGB2YUV constant pool are in the target (units without kept code, owner ruling of 2026-12-03)."
+      }
     },
     {
       "source": "src/engine/dbsavethread.c",
@@ -24383,13 +24435,13 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EC590",
-          "end": "0x803EC594"
+          "end": "0x803EC59C"
         },
         {
           "section": ".sbss",
           "placement": ".sbss",
           "start": "0x803ED4BC",
-          "end": "0x803ED4C4"
+          "end": "0x803ED4D0"
         }
       ]
     },
