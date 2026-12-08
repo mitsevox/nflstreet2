@@ -391,12 +391,15 @@ class SourceReportTests(ProgressBase):
                 with self.assertRaisesRegex(ValueError, "invalid padding extent"):
                     progress.report(self.binary, "a" * 40, self.report_path)
 
-    def write_linker(self, configured, reported):
-        """Give the manifest a `linker` entry with `configured` extents and the report `reported` ones."""
+    def write_linker(self, configured, reported, framing=()):
+        """Give the manifest a `linker` entry with `configured` padding and `framing` extents and the
+        report `reported` ones."""
         manifest_path = self.root / "config/GN7E69-rev0/units.json"
         manifest = json.loads(manifest_path.read_text())
         manifest["linker"] = {"evidence": "ruling", "padding": [
             {"start": start, "end": end, "evidence": "row"} for start, end in configured]}
+        if framing:
+            manifest["linker"]["framing"] = [{"start": start, "end": end, "evidence": "row"} for start, end in framing]
         manifest_path.write_text(json.dumps(manifest))
         self.source_report["manifest_sha256"] = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
         self.source_report["linker_extents"] = reported
@@ -433,6 +436,22 @@ class SourceReportTests(ProgressBase):
         entry = next(u for u in report["units"] if u["name"] == source_build.LINKER_ENTRY)
         self.assertEqual(entry["metadata"], {"auto_generated": True, "complete": True, "confirmed": False,
                                              "linker": True})
+
+    def test_linker_framing_words_count_with_the_padding_in_address_order(self):
+        # List words the link writes (`framing`) are credited to the same pseudo-entry; the report
+        # must list exactly the manifest's padding and framing extents, in address order.
+        padding, framing = [("0x80004108", "0x80004110")], [("0x80004104", "0x80004108")]
+        extents = [self.linker_extent(*framing[0], "data"), self.linker_extent(*padding[0], "data")]
+        self.write_source()
+        self.write_linker(padding, extents, framing)
+        data = progress.report(self.binary, "a" * 40, self.report_path)
+        self.assertEqual(data["measures"]["data"]["linked"], 4 + 12)
+        for reported in (extents[1:], extents[::-1]):
+            with self.subTest(reported=reported):
+                self.write_source()
+                self.write_linker(padding, reported, framing)
+                with self.assertRaisesRegex(ValueError, "linker padding"):
+                    progress.report(self.binary, "a" * 40, self.report_path)
 
     def test_linker_padding_must_be_the_manifest_extents_and_verified(self):
         configured = [("0x8000310C", "0x80003110")]

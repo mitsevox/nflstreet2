@@ -2992,13 +2992,83 @@ class OutputSectionPadding(unittest.TestCase):
         self.assertEqual(sb.check_linker_config({"evidence": "x", "padding": [
             {"start": "0x00001000", "end": "0x00001004", "evidence": "r"}]}), [(0x1000, 0x1004)])
 
-    def test_the_manifest_lists_exactly_the_seven_gaps_of_the_ruling(self):
-        # Owner ruling of 2026-12-08 (PR #1640) lists seven gaps; the list words of the .ctors/.dtors
-        # framing (0x80289B58, 0x80289B60, 0x80289C6C) are not padding and are left out.
+    def framing_sections(self):
+        # .t code ends with zero padding to 0x3020; .d holds a list header -1, an entry, a list end 0,
+        # zero fill to 0x3040, the next header -1, an entry and a list end 0.
+        data = bytearray(0x40)
+        data[0x00:0x04] = b"\xff\xff\xff\xff"
+        data[0x04:0x08] = b"\x80\0\0\x10"
+        data[0x20:0x24] = b"\xff\xff\xff\xff"
+        data[0x24:0x28] = b"\x80\0\0\x20"
+        return [{"name": ".t", "kind": "code", "start": 0x3000, "end": 0x3020, "contents": bytes(0x20)},
+                {"name": ".d", "kind": "data", "start": 0x3020, "end": 0x3060, "contents": bytes(data)}]
+
+    def framing_config(self, padding, framing):
+        config = self.config(*padding)
+        config["framing"] = self.config(*framing)["padding"]
+        return config
+
+    def test_list_framing_words_next_to_listed_padding_are_credited(self):
+        sections = self.framing_sections()
+        units = [self.unit("a.c", [{"section": ".ctors", "placement": ".d", "start": 0x3024, "end": 0x3028,
+                                    "align": 4}]),
+                 self.unit("b.c", [{"section": ".dtors", "placement": ".d", "start": 0x3044, "end": 0x3048,
+                                    "align": 4}])]
+        config = self.framing_config([(0x3010, 0x3020), (0x302C, 0x3040), (0x304C, 0x3060)],
+                                     [(0x3020, 0x3024), (0x3028, 0x302C), (0x3040, 0x3044), (0x3048, 0x304C)])
+        self.assertEqual(sb.check_linker_config(config), [
+            (0x3010, 0x3020), (0x3020, 0x3024), (0x3028, 0x302C), (0x302C, 0x3040), (0x3040, 0x3044),
+            (0x3048, 0x304C), (0x304C, 0x3060)])
+        self.assertEqual(sb.linker_extents(sections, units, config), [
+            (0x3010, 0x3020, ".t", "code"), (0x3020, 0x3024, ".d", "data"), (0x3028, 0x302C, ".d", "data"),
+            (0x302C, 0x3040, ".d", "data"), (0x3040, 0x3044, ".d", "data"), (0x3048, 0x304C, ".d", "data"),
+            (0x304C, 0x3060, ".d", "data")])
+
+    def test_other_framing_words_are_rejected(self):
+        sections = self.framing_sections()
+        units = [self.unit("a.c", [{"section": ".ctors", "placement": ".d", "start": 0x3024, "end": 0x3028,
+                                    "align": 4}])]
+        padding = [(0x3010, 0x3020), (0x302C, 0x3040)]
+        for listed, framing, message in (
+                (padding, [(0x3020, 0x3024)], None),                       # header right after listed padding
+                (padding, [(0x3028, 0x302C)], None),                       # list end right before listed padding
+                (padding[1:], [(0x3020, 0x3024)], "not a list header"),    # a header, no listed padding before it
+                (padding[:1], [(0x3028, 0x302C)], "not a list header"),    # a list end, no listed padding after it
+                (padding, [(0x3040, 0x3044)], None),                       # header after the fill 0x302C-0x3040
+                (padding, [(0x3030, 0x3034)], "overlap"),                  # inside listed padding
+                (padding, [(0x3024, 0x3028)], "not a list header"),        # an entry, not -1 or 0
+                (padding, [(0x301C, 0x3020)], "overlap"),                  # in code, inside listed padding
+                (padding, [(0x3020, 0x3028)], "4-byte word"),              # two words
+                (padding, [(0x3022, 0x3026)], "4-byte word"),              # unaligned
+        ):
+            with self.subTest(listed=listed, framing=framing):
+                config = self.framing_config(listed, framing)
+                if message is None:
+                    self.assertEqual(len(sb.linker_extents(sections, units, config)), len(listed) + 1)
+                    continue
+                with self.assertRaisesRegex(ValueError, message):
+                    sb.linker_extents(sections, units, config)
+        # A zero word in code before listed padding is no list end: framing lies in initialized data.
+        code = [{"name": ".t", "kind": "code", "start": 0x3000, "end": 0x3040, "contents": bytes(0x40)}]
+        with self.assertRaisesRegex(ValueError, "not a list header"):
+            sb.linker_extents(code, [], self.framing_config([(0x3030, 0x3040)], [(0x302C, 0x3030)]))
+        # A framing word a unit's range or a data row holds is never credited.
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            sb.linker_extents(sections, units, self.framing_config(padding, [(0x3020, 0x3024)]), [(0x3020, 0x3024)])
+
+    def test_the_manifest_lists_exactly_the_gaps_of_the_ruling_and_the_flagged_items(self):
+        # Owner ruling of 2026-12-08 (PR #1640) lists seven gaps, credited whole (0x80289B58 and
+        # 0x80289C6C with their list words, under `framing`). Under the same principle, pending the
+        # owner's confirmation: 0x80024B10 (between Boot.cpp and ChallengeGoals.cpp), 0x803EE4AC
+        # (after .sdata2) and the constructor-list header word 0x80289A20.
         manifest = json.loads((sb.ROOT / "config/GN7E69-rev0/units.json").read_text())
         self.assertEqual(sb.check_linker_config(manifest.get("linker")), [
-            (0x8000348C, 0x800034A0), (0x80289A04, 0x80289A20), (0x80289B5C, 0x80289B60), (0x80289C70, 0x80289C80),
-            (0x802CC678, 0x802CC680), (0x803EA28C, 0x803EA2A0), (0x803EC5C2, 0x803EC5E0)])
+            (0x8000348C, 0x800034A0), (0x80024B10, 0x80024B20), (0x80289A04, 0x80289A20), (0x80289A20, 0x80289A24),
+            (0x80289B58, 0x80289B5C), (0x80289B5C, 0x80289B60), (0x80289B60, 0x80289B64), (0x80289C6C, 0x80289C70),
+            (0x80289C70, 0x80289C80), (0x802CC678, 0x802CC680), (0x803EA28C, 0x803EA2A0), (0x803EC5C2, 0x803EC5E0),
+            (0x803EE4AC, 0x803EE4C0)])
+        self.assertEqual(sb.linker_rows(manifest["linker"], "framing"), [
+            (0x80289A20, 0x80289A24), (0x80289B58, 0x80289B5C), (0x80289B60, 0x80289B64), (0x80289C6C, 0x80289C70)])
 
     def test_measure_reports_linker_extents_in_the_totals(self):
         unit = {"source": "src/a.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],

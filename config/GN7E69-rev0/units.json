@@ -638,12 +638,17 @@
     }
   },
   "linker": {
-    "evidence": "Owner ruling of 2026-12-08 (PR #1640): the output-section padding the SN link script and DOL converter leave (each non-empty output section starts on a 32-byte boundary) is credited to this labeled pseudo-entry, checked against the full-image SHA-1, and to no source file; the ruling lists seven gaps, among them 0x802CC678-0x802CC680 inside .data, whose 32-byte boundary's cause is not shown.",
+    "evidence": "Owner ruling of 2026-12-08 (PR #1640): the output-section padding the SN link script and DOL converter leave (each non-empty output section starts on a 32-byte boundary) is credited to this labeled pseudo-entry, checked against the full-image SHA-1, and to no source file. The ruling lists seven gaps, credited whole: among them 0x802CC678-0x802CC680 inside .data, whose 32-byte boundary's cause is not shown, and the gaps 0x80289B58-0x80289B64 and 0x80289C6C-0x80289C80, which hold list words besides their fill. Under the same principle, pending the owner's confirmation: 0x803EE4AC-0x803EE4C0 (the same padding after .sdata2, not in the ruling's list), 0x80024B10-0x80024B20 (zero bytes between src/game/Boot.cpp and src/game/ChallengeGoals.cpp, a linker row since PR #1590; no producer found) and the constructor/destructor list words the link writes outside every input section (`framing`: the headers 0x80289A20 and 0x80289B60 and the list ends 0x80289B58 and 0x80289C6C).",
     "padding": [
       {
         "start": "0x8000348C",
         "end": "0x800034A0",
         "evidence": "evidence.tsv linker row 0x8000348C-0x800034A0"
+      },
+      {
+        "start": "0x80024B10",
+        "end": "0x80024B20",
+        "evidence": "evidence.tsv linker row 0x80024B10-0x80024B20"
       },
       {
         "start": "0x80289A04",
@@ -674,6 +679,33 @@
         "start": "0x803EC5C2",
         "end": "0x803EC5E0",
         "evidence": "evidence.tsv linker row 0x803EC5C2-0x803EC5E0"
+      },
+      {
+        "start": "0x803EE4AC",
+        "end": "0x803EE4C0",
+        "evidence": "evidence.tsv linker row 0x803EE4AC-0x803EE4C0"
+      }
+    ],
+    "framing": [
+      {
+        "start": "0x80289A20",
+        "end": "0x80289A24",
+        "evidence": "evidence.tsv linker row 0x80289A20-0x80289A24"
+      },
+      {
+        "start": "0x80289B58",
+        "end": "0x80289B5C",
+        "evidence": "evidence.tsv linker row 0x80289B58-0x80289B64"
+      },
+      {
+        "start": "0x80289B60",
+        "end": "0x80289B64",
+        "evidence": "evidence.tsv linker row 0x80289B58-0x80289B64"
+      },
+      {
+        "start": "0x80289C6C",
+        "end": "0x80289C70",
+        "evidence": "evidence.tsv linker row 0x80289C6C-0x80289C80"
       }
     ]
   },

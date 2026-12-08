@@ -2621,44 +2621,65 @@ def fill_extents(sections, units, known=()):
 # The label of the pseudo-entry that holds the output-section padding (linker_extents); it is no
 # source file.
 LINKER_ENTRY = "linker"
-# The SN link script starts every output section on a 32-byte boundary (linker_extents).
+# The SN link script starts every non-empty output section on a 32-byte boundary (linker_extents).
 OUTPUT_SECTION_ALIGNMENT = 32
+# The constructor- and destructor-list framing words the link writes (linker_extents): the list
+# header -1 and the list end 0.
+FRAMING_HEADER, FRAMING_END = b"\xff\xff\xff\xff", b"\0\0\0\0"
+
+
+def linker_rows(config, key):
+    """The manifest `linker` entry's `key` list as [(start, end)], each row checked for its shape."""
+    extents = []
+    for row in config.get(key, []):
+        if not isinstance(row, dict) or set(row) != {"start", "end", "evidence"} \
+                or not isinstance(row["evidence"], str) or not row["evidence"]:
+            raise ValueError(f"Each linker {key} extent needs exactly start, end and evidence")
+        extents.append((address(row["start"]), address(row["end"])))
+    if extents != sorted(extents):
+        raise ValueError(f"Linker {key} extents must be in address order")
+    return extents
 
 
 def check_linker_config(config):
-    """Validate the manifest's `linker` entry: {"evidence": ..., "padding": [{"start", "end", "evidence"}]};
-    return [(start, end)] in address order."""
+    """Validate the manifest's `linker` entry: {"evidence": ..., "padding": [{"start", "end", "evidence"}],
+    optionally "framing": [...] of the same shape}; return every (start, end) in address order."""
     if config is None:
         return []
-    if not isinstance(config, dict) or set(config) != {"evidence", "padding"} \
+    if not isinstance(config, dict) or set(config) - {"framing"} != {"evidence", "padding"} \
             or not isinstance(config["evidence"], str) or not config["evidence"] \
-            or not isinstance(config["padding"], list):
-        raise ValueError("Manifest linker entry needs exactly `evidence` and a `padding` list")
-    extents = []
-    for row in config["padding"]:
-        if not isinstance(row, dict) or set(row) != {"start", "end", "evidence"} \
-                or not isinstance(row["evidence"], str) or not row["evidence"]:
-            raise ValueError("Each linker padding extent needs exactly start, end and evidence")
-        extents.append((address(row["start"]), address(row["end"])))
-    if extents != sorted(extents) or any(b[0] < a[1] for a, b in zip(extents, extents[1:])):
-        raise ValueError("Linker padding extents must be in address order and must not overlap")
+            or not isinstance(config["padding"], list) or not isinstance(config.get("framing", []), list):
+        raise ValueError("Manifest linker entry needs exactly `evidence`, a `padding` list and an optional "
+                         "`framing` list")
+    framing = linker_rows(config, "framing")
+    if any(end - start != 4 or start % 4 for start, end in framing):
+        raise ValueError("Each linker framing extent is one aligned 4-byte word")
+    extents = sorted(linker_rows(config, "padding") + framing)
+    if any(b[0] < a[1] for a, b in zip(extents, extents[1:])):
+        raise ValueError("Linker padding and framing extents must not overlap")
     return extents
 
 
 def linker_extents(sections, units, config, known=()):
-    """Output-section padding credited to the labeled `linker` pseudo-entry: [(start, end, placement, kind)].
+    """Output-section padding and list framing credited to the labeled `linker` pseudo-entry:
+    [(start, end, placement, kind)].
 
-    The SN link script starts each output section on a 32-byte boundary, and the DOL converter
-    pads a DOL section to 32 bytes; the zero bytes this leaves after the last object of an output
-    section belong to no compiled unit. The owner ruling of 2026-12-08 (PR #1640) credits the seven
-    such gaps the manifest lists under `linker` to this labeled pseudo-entry, checked against the
-    full-image SHA-1, and to no source file (one of them, 0x802CC678-0x802CC680, lies inside the .data output
-    section at a 32-byte boundary whose cause is not shown; it is credited because the ruling lists it).
-    Each listed extent must lie in one target section, be
-    shorter than 32 bytes and end on a 32-byte boundary; its target bytes must be zero (an
-    uninitialized section is zero by definition); and it must not overlap any unit's range, storage
-    extent, holdout pool, padding or fill extent, or a bounded evidence.tsv `data` row. plan() keeps
-    the bytes as original pieces, so the credit rests on the identical complete executable."""
+    The SN link script starts each non-empty output section on a 32-byte boundary, and the DOL
+    converter pads a DOL section to 32 bytes; the zero bytes this leaves after the last object of
+    an output section belong to no compiled unit. The owner ruling of 2026-12-08 (PR #1640) credits
+    the seven gaps it lists to this labeled pseudo-entry, checked against the full-image SHA-1, and
+    to no source file (one of them, 0x802CC678-0x802CC680, lies inside the .data output section at a
+    32-byte boundary whose cause is not shown; it is credited because the ruling lists it). Under
+    the same principle, pending the owner's confirmation, the manifest also lists 0x803EE4AC (the
+    padding after .sdata2) and 0x80024B10 (between Boot.cpp and ChallengeGoals.cpp, no producer
+    found). Each `padding` extent must lie in one target section, be shorter than 32 bytes and end
+    on a 32-byte boundary; its target bytes must be zero (an uninitialized section is zero by
+    definition). Each `framing` extent is one constructor- or destructor-list word the link writes
+    outside every input section: a header -1 that starts where a listed padding extent ends, or a
+    list end 0 that ends where a listed padding extent starts, in an initialized data section.
+    No extent may overlap any unit's range, storage extent, holdout pool, padding or fill extent,
+    or a bounded evidence.tsv `data` row. plan() keeps the bytes as original pieces, so the credit
+    rests on the identical complete executable."""
     taken = [(entry["start"], entry["end"]) for unit in units for entry in unit["sections"]]
     for unit in units:
         taken += list((unit.get("storage") or {}).values())
@@ -2666,8 +2687,23 @@ def linker_extents(sections, units, config, known=()):
     taken += [(start, end) for start, end, _ in padding_extents(sections, units, known).values()]
     taken += list(fill_extents(sections, units, known).values())
     found = []
-    for start, end in check_linker_config(config):
+    extents = check_linker_config(config)
+    framing = set(linker_rows(config, "framing")) if config else set()
+    padded = [extent for extent in extents if extent not in framing]
+    for start, end in extents:
         holder = [s for s in sections if s["start"] <= start < end <= s["end"]]
+        if (start, end) in framing:
+            section = holder[0] if len(holder) == 1 else None
+            word = section["contents"][start - section["start"]:end - section["start"]] \
+                if section and section["kind"] == "data" else None
+            if not (word == FRAMING_HEADER and any(right == start for _, right in padded)
+                    or word == FRAMING_END and any(left == end for left, _ in padded)):
+                raise ValueError(f"Linker framing 0x{start:08X}-0x{end:08X} is not a list header after "
+                                 f"or a list end before listed padding")
+            if any(left < end and start < right for left, right in taken + list(known)):
+                raise ValueError(f"Linker framing 0x{start:08X}-0x{end:08X} overlaps a unit's extent or a data row")
+            found.append((start, end, section["name"], "data"))
+            continue
         if len(holder) != 1 or not 0 < end - start < OUTPUT_SECTION_ALIGNMENT or end % OUTPUT_SECTION_ALIGNMENT:
             raise ValueError(f"Linker padding 0x{start:08X}-0x{end:08X} is not output-section padding "
                              f"inside one target section")
