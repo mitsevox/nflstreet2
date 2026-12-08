@@ -70,6 +70,10 @@ void PlyrMoveModeSpin(PlyrInfo_t *p)
     }
 }
 
+/* The fraction of full speed a player with a speed rating of 0 moves at. */
+extern const float gPlyrMoveMinSpeedFrac;
+const float gPlyrMoveMinSpeedFrac = 0.62f;
+
 void PlyrMoveCalcSpeed(PlyrInfo_t *p)
 {
     int reverse = 0;
@@ -108,11 +112,11 @@ void PlyrMoveCalcSpeed(PlyrInfo_t *p)
     }
     limit *= 5.0f;
     if (pInput->mUnknown14 == 2 || p->mUnknown1032 == 4) {
-        pMotion->mUnknown36 = speed * (191.25f / 255.0f * 0.38f + 0.62f);
+        pMotion->mUnknown36 = speed * (191.25f / 255.0f * (1.0f - gPlyrMoveMinSpeedFrac) + gPlyrMoveMinSpeedFrac);
         pMotion->mUnknown36 = pMotion->mUnknown36 <= limit ? pMotion->mUnknown36 : limit;
         pMotion->mUnknown52 = _PlyrMove_fTurnRateSlow * (191.25f / 510.0f + 0.5f) * sign;
     } else {
-        pMotion->mUnknown36 = speed * (((p->mId & 0xFF) == 1 ? p->mRatings[4] : 191.25f) / 255.0f * 0.38f + 0.62f);
+        pMotion->mUnknown36 = speed * (((p->mId & 0xFF) == 1 ? p->mRatings[4] : 191.25f) / 255.0f * (1.0f - gPlyrMoveMinSpeedFrac) + gPlyrMoveMinSpeedFrac);
         pMotion->mUnknown36 = pMotion->mUnknown36 <= limit ? pMotion->mUnknown36 : limit;
         switch (pInput->mUnknown14) {
         case 9:
@@ -361,7 +365,7 @@ float PlyrMoveGetRatedSpeed(PlyrInfo_t *p, float a, float b)
     float speed = a <= b ? a : b;
 
     speed *= gPlyrMoveFwdSpeed;
-    return speed * (p->mRatings[4] / 255.0f * 0.38f + 0.62f);
+    return speed * (p->mRatings[4] / 255.0f * (1.0f - gPlyrMoveMinSpeedFrac) + gPlyrMoveMinSpeedFrac);
 }
 
 void PlyrMoveStartHold(PlyrInfo_t *p)
