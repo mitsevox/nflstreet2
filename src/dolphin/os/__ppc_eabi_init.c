@@ -30,8 +30,6 @@ __declspec(section ".init") asm void __init_hardware(void)
     blr
 }
 
-#pragma peephole off
-
 void __init_user(void) { __init_cpp(); }
 
 static void __init_cpp(void) {
