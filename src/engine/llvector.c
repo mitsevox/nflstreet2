@@ -319,7 +319,7 @@ void Vec3Lerp(float *pOut, float *pA, float *pB, float t)
    most pi apart, then the pair is interpolated as in Vec3Lerp. */
 void Vec3LerpAngle(float *pOut, float *pA, float *pB, float t)
 {
-    int i;
+    unsigned int i;
     float a;
     float b;
     float d;
