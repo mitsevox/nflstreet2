@@ -20,6 +20,8 @@ enum OutputMode {
 class System {
 public:
     static int SetMaxBanks(int count);
+    static int SetServiceRate(float rate);
+    static int GetServiceRate(float *pRate);
     static int CapOutputMode(OutputMode mode, bool *capable);
     static int SetOutputMode(OutputMode mode);
     static int SetVoices(Device device, int count);

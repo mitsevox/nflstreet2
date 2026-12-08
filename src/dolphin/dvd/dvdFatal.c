@@ -80,6 +80,10 @@ static char DutchFatalMessage[] =
 
 const char *Japanese = JapaneseFatalMessage;
 const char *English = EnglishFatalMessage;
+const char *const Europe[] = {
+    EnglishEuropeanFatalMessage, GermanFatalMessage, FrenchFatalMessage,
+    SpanishFatalMessage, ItalianFatalMessage, DutchFatalMessage,
+};
 
 void __DVDPrintFatalMessage(void) {
     if (FatalFunc) {

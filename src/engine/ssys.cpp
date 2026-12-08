@@ -88,6 +88,36 @@ int System::SetMaxBanks(int count)
     return 0;
 }
 
+/* The library's service period, given and returned as a rate: the options hold 1000 / rate (a
+   negative value is passed through unchanged). No code of this build calls the pair: SN's linker
+   discarded both and their constants start the file's .rodata (0x802B79C8-0x802B79D8). The bodies
+   follow the NFL Street 2 Xbox prototype, which keeps them right before CapOutputMode; the names
+   are descriptive. */
+int System::SetServiceRate(float rate)
+{
+    SNDSYSOPTS opts;
+
+    if (rate >= 0.0f) {
+        rate = 1000.0f / rate;
+    }
+    _SndSysGetOpts(&opts);
+    opts.mParams.m14 = rate;
+    _SndSysSetOpts(&opts);
+    return 0;
+}
+
+int System::GetServiceRate(float *pRate)
+{
+    SNDSYSOPTS opts;
+
+    _SndSysGetOpts(&opts);
+    *pRate = opts.mParams.m14;
+    if (*pRate >= 0.0f) {
+        *pRate = 1000.0f / *pRate;
+    }
+    return 0;
+}
+
 int System::CapOutputMode(OutputMode mode, bool *capable)
 {
     SNDSYSOPTS opts;

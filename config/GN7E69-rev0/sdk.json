@@ -1055,7 +1055,7 @@
       "name": "src/dolphin/dvd/dvdFatal.c",
       "source": "src/dolphin/dvd/dvdFatal.c",
       "library": "DVD",
-      "evidence": "evidence.tsv dvdFatal.c unit and data rows. FIFA Soccer 2005 and UEFA Champions League 2004-05 place the same 48-byte dispatcher between the disk-ID and boot-file units. The linked native object accounts for all four ranges.",
+      "evidence": "evidence.tsv dvdFatal.c unit and data rows. FIFA Soccer 2005 and UEFA Champions League 2004-05 place the same 48-byte dispatcher between the disk-ID and boot-file units. The linked native object accounts for all five ranges.",
       "sections": [
         {
           "section": ".text",
@@ -1064,6 +1064,15 @@
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "evidence": "The direct DVD core call enters the 48-byte wrapper; its final return precedes the separate fstload.c callback."
+        },
+        {
+          "section": ".data3",
+          "start": "0x802B7240",
+          "end": "0x802B7258",
+          "start_boundary": "exact",
+          "end_boundary": "exact",
+          "evidence": "The 24-byte table Europe of the six European messages (evidence.tsv data row 0x802B7240-0x802B7258): NASCAR 2005, GoldenEye: Rogue Agent and Medal of Honor: European Assault list Europe (24 bytes) exactly 0x18 bytes before Padclamp.c's ClampRegion, as here.",
+          "object_seed": true
         },
         {
           "section": ".data4",
