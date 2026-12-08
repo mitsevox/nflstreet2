@@ -2519,7 +2519,13 @@ def padding_extents(sections, units, known=()):
     bytes of the section it lies in (owner ruling of 2026-12-03; every such gap in this target is
     also a zero gap under 8 bytes ending at 8-aligned .rodata, which fits the wording of the
     2026-12-05 ruling, although fill_extents covers only data that does not follow its code).
-    Padding between two units' code is never credited here."""
+
+    A unit's code range is padded the same way when its own compiled code section is aligned above
+    the 4-byte instruction size (hand-written assembly that starts with `.align 4`, as SN's libsn
+    ppcdown.o): the gap from the object before it to the range's first boundary of that alignment is
+    the linker padding of the unit's own alignment, credited to the unit as code bytes (owner ruling
+    of 2026-12-03). Code compiled at alignment 4 after code ending on a 4-byte boundary leaves no
+    such gap, so a gap before it is never padding and keeps its original bytes."""
     objects = []
     for unit in units:
         objects += [(entry["start"], entry["end"], entry["placement"]) for entry in unit["sections"]]
@@ -2538,9 +2544,11 @@ def padding_extents(sections, units, known=()):
                 # that code to the data's compiled alignment (plan() places no piece there).
                 code = followed_code(unit["sections"], entry)
                 before = code["end"] if code is not None and code["end"] <= entry["start"] else None
-            elif entry["kind"] == "code":
+            elif entry["kind"] == "code" and entry.get("align", 1) <= 4:
+                # Code at the instruction alignment: the linker inserts no padding before it.
                 continue
             else:
+                # Data, or code whose own compiled section is aligned above 4 bytes.
                 before = max((end for start, end, placement in objects
                               if placement == entry["placement"] and end <= entry["start"]), default=None)
             align = entry.get("align", 1)

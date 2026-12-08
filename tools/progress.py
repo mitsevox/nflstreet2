@@ -88,18 +88,22 @@ def source_ranges(target, source_report):
         # starts, at its alignment, and are shorter than that alignment. The pad and the range after
         # it are both data, or the range is read-only data that follows the unit's own code: then
         # both lie in a code section and the pad starts where the last range of that code ends.
+        # Before the unit's own code range the pad is code too, and the alignment is above the
+        # 4-byte instruction alignment (a hand-written `.align` of the unit's code section).
         starts = {(s["placement"], int(s["start"], 16)): s for s in configured_unit["sections"]}
         kinds = {(s["placement"], int(s["start"], 16)): s.get("kind") for s in unit["sections"]}
         for pad in unit.get("padding_extents", []):
             start, end, align = int(pad["start"], 16), int(pad["end"], 16), pad.get("align")
             ranged = starts.get((pad["placement"], end))
             follows = ranged.get("follows") if ranged is not None else None
-            kind = "data" if follows is None else "code"
+            before_code = follows is None and kinds.get((pad["placement"], end)) == "code"
+            kind = "data" if follows is None and not before_code else "code"
             code_end = max((int(s["end"], 16) for s in configured_unit["sections"]
                             if s["section"] == follows and s.get("follows") is None
                             and s["placement"] == pad["placement"]), default=None)
             if ranged is None or ranged["section"] != pad.get("before") \
                     or (follows is not None and start != code_end) \
+                    or (before_code and (not isinstance(align, int) or align <= 4)) \
                     or pad.get("kind") != kind or kinds.get((pad["placement"], end)) != kind \
                     or not isinstance(align, int) or align <= 1 or end % align or not 0 < end - start < align:
                 raise ValueError(f"Source unit {unit['source']} has an invalid padding extent")

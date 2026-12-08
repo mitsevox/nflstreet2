@@ -2780,13 +2780,47 @@ class LinkerPadding(unittest.TestCase):
         self.setUp()
         unit = self.follows_unit(0x3014, 0x3018)
         self.assertEqual(sb.padding_extents(self.sections, [unit], [(0x3010, 0x3016)]), {})
-        # Code that ends before another unit's code is never credited as padding.
+        # A gap before another unit's code compiled at the 4-byte instruction alignment is never
+        # padding (that code needs none).
         self.setUp()
         unit = self.follows_unit(0x3014, 0x3018)
         unit["sections"] = unit["sections"][:1]
         other = self.unit("d.c", [{"section": ".text", "placement": ".text", "kind": "code", "start": 0x3018,
-                                   "end": 0x3020, "align": 8}])
+                                   "end": 0x3020, "align": 4}])
         self.assertEqual(sb.padding_extents(self.sections, [unit, other]), {})
+
+    def test_padding_before_code_aligned_above_4_is_padding_of_that_code_unit(self):
+        # Hand-written assembly whose code section starts with `.align 4` (16 bytes): the linker pads
+        # from the end of the code before it to that boundary.
+        unit = self.follows_unit(0x3014, 0x3018)
+        unit["sections"] = unit["sections"][:1]
+        other = self.unit("d.s", [{"section": ".text", "placement": ".text", "kind": "code", "start": 0x3020,
+                                   "end": 0x3030, "align": 16}])
+        self.assertEqual(sb.padding_extents(self.sections, [unit, other]), {("d.s", 0x3020): (0x3014, 0x3020, 16)})
+        self.assertEqual(sb.fill_extents(self.sections, [unit, other]), {})
+
+    def test_other_gaps_before_code_aligned_above_4_are_not_padding(self):
+        contents = bytearray(0x40)
+        contents[0x16] = 1
+        for code_end, start, align, data, known in (
+                (0x3010, 0x3020, 16, bytes(0x40), ()),            # a whole step: an unplaced object
+                (0x3014, 0x3018, 4, bytes(0x40), ()),             # instruction alignment
+                (0x3014, 0x3018, 8, bytes(0x40), ((0x3014, 0x3018),)),  # a recorded data object
+                (0x3014, 0x3020, 16, bytes(contents), ())):      # non-zero bytes
+            with self.subTest(code_end=code_end, align=align, known=known):
+                self.setUp()
+                unit = self.follows_unit(code_end, 0x3018, contents=data)
+                unit["sections"] = unit["sections"][:1]
+                other = self.unit("d.s", [{"section": ".text", "placement": ".text", "kind": "code",
+                                           "start": start, "end": 0x3030, "align": align}])
+                self.assertEqual(sb.padding_extents(self.sections, [unit, other], known), {})
+        # Nothing placed before the code.
+        self.setUp()
+        self.sections.append({"name": ".text", "kind": "code", "start": 0x3000, "end": 0x3040,
+                              "contents": bytes(0x40)})
+        other = self.unit("d.s", [{"section": ".text", "placement": ".text", "kind": "code", "start": 0x3010,
+                                   "end": 0x3030, "align": 16}])
+        self.assertEqual(sb.padding_extents(self.sections, [other]), {})
 
     def test_measure_reports_padding_before_data_that_follows_its_code_as_code(self):
         unit = {"source": "src/c.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
