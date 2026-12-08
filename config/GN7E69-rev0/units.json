@@ -22634,7 +22634,7 @@
     {
       "source": "src/engine/saemsstr.c",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x802699F4-0x80269C70 (src/engine/saemsstr.c), its compiler, function, name and data rows; all nine functions match the target and the file defines its .rodata constants (data row 0x802B78A0) and its .data table SNDAEMSstreaminputfn (data row 0x802FFC90). Split from the former src/engine/cu_80266A2C.c by c16a.",
+      "evidence": "evidence.tsv unit row 0x802699F4-0x80269C70 (src/engine/saemsstr.c), its compiler, function, name and data rows; all nine functions match the target and the file defines its .rodata constants (data rows 0x802B78A0 and 0x802B78C0, the second the pool of the discarded stream player update) and its .data table SNDAEMSstreaminputfn (data row 0x802FFC90). Split from the former src/engine/cu_80266A2C.c by c16a.",
       "sections": [
         {
           "section": ".text",
@@ -22646,7 +22646,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802B78A0",
-          "end": "0x802B78C0"
+          "end": "0x802B78E0"
         },
         {
           "section": ".data",
@@ -22654,7 +22654,24 @@
           "start": "0x802FFC90",
           "end": "0x802FFCC0"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "SNDAEMSI_streampitchmult__Fii",
+          "SNDAEMSI_streamtimemult__Fii",
+          "SNDAEMSI_streamvol__Fii",
+          "SNDAEMSI_streamazimuth__Fii",
+          "SNDAEMSI_streamfxwet0__Fii",
+          "SNDAEMSI_streamlowpass__Fii",
+          "SNDAEMSI_streamhighpass__Fii",
+          "SNDAEMSI_streamdrylevel__Fii",
+          "SNDAEMSI_streamstub__Fii"
+        ],
+        "discarded": [
+          "SNDAEMSI_playerupdatestream__FP19StreamPlayerState_t"
+        ],
+        "evidence": "evidence.tsv linker row 0x802B78C0-0x802B78E0: SNDAEMSI_playerupdatestream has no code in the executable and no caller; its five constants remain after the setters' pools."
+      }
     },
     {
       "source": "src/engine/salloc.c",
