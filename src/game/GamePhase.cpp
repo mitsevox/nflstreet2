@@ -2728,8 +2728,8 @@ struct TimedSlot_t {
     unsigned char mUnknownC1[3];
 };
 
-/* Allocated through SyncStateRegister under the id 'pstp' (fn_800B95B4, 360
-   bytes). Only the accessed fields are named. */
+/* Allocated through SyncStateRegister under the id 'pstp' (PostPlayPhase::InitState,
+   360 bytes). Only the accessed fields are named. */
 struct PostPlayState_t {
     StepSeq_t mSequence;
     ScrmPlayResult_t mUnknown104;
