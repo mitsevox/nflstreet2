@@ -661,6 +661,46 @@
       "evidence": "evidence.tsv data and name rows for 0x803EB4C8 (_PlayerDbText_iFitChars): Character count PlayerDbTextFitText pads a fitted text to, and whose x 6 gives its pixel width (75 characters). Original bytes stay linked; the source references it through an extern."
     }
   },
+  "linker": {
+    "evidence": "Owner ruling of 2026-12-08 (PR #1640): the output-section padding the SN link script and DOL converter leave (each output section starts on a 32-byte boundary) is credited to this labeled pseudo-entry, checked against the full-image SHA-1, and to no source file.",
+    "padding": [
+      {
+        "start": "0x8000348C",
+        "end": "0x800034A0",
+        "evidence": "evidence.tsv linker row 0x8000348C-0x800034A0"
+      },
+      {
+        "start": "0x80289A04",
+        "end": "0x80289A20",
+        "evidence": "evidence.tsv linker row 0x80289A04-0x80289A20"
+      },
+      {
+        "start": "0x80289B5C",
+        "end": "0x80289B60",
+        "evidence": "evidence.tsv linker row 0x80289B58-0x80289B64"
+      },
+      {
+        "start": "0x80289C70",
+        "end": "0x80289C80",
+        "evidence": "evidence.tsv linker row 0x80289C6C-0x80289C80"
+      },
+      {
+        "start": "0x802CC678",
+        "end": "0x802CC680",
+        "evidence": "evidence.tsv linker row 0x802CC678-0x802CC680"
+      },
+      {
+        "start": "0x803EA28C",
+        "end": "0x803EA2A0",
+        "evidence": "evidence.tsv linker row 0x803EA28C-0x803EA2A0"
+      },
+      {
+        "start": "0x803EC5C2",
+        "end": "0x803EC5E0",
+        "evidence": "evidence.tsv linker row 0x803EC5C2-0x803EC5E0"
+      }
+    ]
+  },
   "units": [
     {
       "source": "src/game/MsgChallenge.cpp",

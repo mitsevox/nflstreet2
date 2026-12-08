@@ -38,9 +38,15 @@ def linked_extents(unit):
 
 
 def measured_units(source_report):
-    """The source-build report's units with their storage extents among their linked extents."""
-    units = json.loads(source_report.read_text())["units"] if source_report and source_report.exists() else []
-    return [dict(unit, sections=linked_extents(unit)) for unit in units]
+    """The source-build report's units with their storage extents among their linked extents, then
+    the labeled linker pseudo-entry when the report credits output-section padding to it
+    (source_build.linker_extents, owner ruling of 2026-12-08, PR #1640). The pseudo-entry is no
+    source file: its `source` is the label source_build.LINKER_ENTRY."""
+    data = json.loads(source_report.read_text()) if source_report and source_report.exists() else {}
+    units = [dict(unit, sections=linked_extents(unit)) for unit in data.get("units", [])]
+    if data.get("linker_extents"):
+        units.append({"source": source_build.LINKER_ENTRY, "linker": True, "sections": data["linker_extents"]})
+    return units
 
 
 def source_ranges(target, source_report):
@@ -131,6 +137,22 @@ def source_ranges(target, source_report):
             totals[section["kind"]][0] += size
             totals[section["kind"]][1] += size
             ranges.append((section["kind"], start, end))
+    # Output-section padding of the labeled linker pseudo-entry (source_build.linker_extents, owner
+    # ruling of 2026-12-08, PR #1640): exactly the manifest's `linker` padding extents, each verified
+    # by the identical complete executable checked above.
+    configured_linker = source_build.check_linker_config(manifest.get("linker"))
+    reported_linker = data.get("linker_extents", [])
+    if [(int(e["start"], 16), int(e["end"], 16)) for e in reported_linker] != configured_linker:
+        raise ValueError("Measured linker padding differs from the unit manifest")
+    for extent in reported_linker:
+        start, end = int(extent["start"], 16), int(extent["end"], 16)
+        size = end - start
+        if extent.get("status") != "matched" or extent.get("kind") not in totals \
+                or extent.get("linked") != size or extent.get("matched") != size:
+            raise ValueError("Measured linker padding is unverified")
+        totals[extent["kind"]][0] += size
+        totals[extent["kind"]][1] += size
+        ranges.append((extent["kind"], start, end))
     for kind, (linked, matched) in totals.items():
         if data["totals"][kind] != {"linked": linked, "matched": matched}:
             raise ValueError("Measured source-build totals are inconsistent")
@@ -476,7 +498,8 @@ def file_inventory(files):
     """Count distinct mapped files, not code/data splits or unknown section buckets."""
     groups = {}
     for item in files:
-        if item["name"].startswith(("Unmapped / ", "sdk/unassigned/")):
+        # The linker pseudo-entry (output-section padding) is no file.
+        if item["name"].startswith(("Unmapped / ", "sdk/unassigned/")) or item["name"] == source_build.LINKER_ENTRY:
             continue
         groups.setdefault(item["name"].removeprefix("Candidate / "), []).append(item)
     exact_units = {(start, end, subject) for start, end, subject, edges in source_build.evidence_rows(ROOT, "unit")

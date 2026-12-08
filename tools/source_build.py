@@ -202,9 +202,10 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
         raise ValueError("Unit manifest must use schema 1 for target GN7E69-rev0")
     if manifest.get("compiler") != compiler_version:
         raise ValueError("Unit manifest compiler differs from the pinned compiler")
-    allowed = {"schema", "target", "compiler", "include_dirs", "profiles", "externals", "units"}
+    allowed = {"schema", "target", "compiler", "include_dirs", "profiles", "externals", "units", "linker"}
     if set(manifest) - allowed:
         raise ValueError(f"Unknown manifest fields: {sorted(set(manifest) - allowed)}")
+    check_linker_config(manifest.get("linker"))
     for directory in manifest.get("include_dirs", []):
         repository_path(directory)
     profiles = manifest.get("profiles", {})
@@ -2617,10 +2618,81 @@ def fill_extents(sections, units, known=()):
     return found
 
 
+# The label of the pseudo-entry that holds the output-section padding (linker_extents); it is no
+# source file.
+LINKER_ENTRY = "linker"
+# The SN link script starts every output section on a 32-byte boundary (linker_extents).
+OUTPUT_SECTION_ALIGNMENT = 32
+
+
+def check_linker_config(config):
+    """Validate the manifest's `linker` entry: {"evidence": ..., "padding": [{"start", "end", "evidence"}]};
+    return [(start, end)] in address order."""
+    if config is None:
+        return []
+    if not isinstance(config, dict) or set(config) != {"evidence", "padding"} \
+            or not isinstance(config["evidence"], str) or not config["evidence"] \
+            or not isinstance(config["padding"], list):
+        raise ValueError("Manifest linker entry needs exactly `evidence` and a `padding` list")
+    extents = []
+    for row in config["padding"]:
+        if not isinstance(row, dict) or set(row) != {"start", "end", "evidence"} \
+                or not isinstance(row["evidence"], str) or not row["evidence"]:
+            raise ValueError("Each linker padding extent needs exactly start, end and evidence")
+        extents.append((address(row["start"]), address(row["end"])))
+    if extents != sorted(extents) or any(b[0] < a[1] for a, b in zip(extents, extents[1:])):
+        raise ValueError("Linker padding extents must be in address order and must not overlap")
+    return extents
+
+
+def linker_extents(sections, units, config, known=()):
+    """Output-section padding credited to the labeled `linker` pseudo-entry: [(start, end, placement, kind)].
+
+    The SN link script starts each output section on a 32-byte boundary, and the DOL converter
+    pads a DOL section to 32 bytes; the zero bytes this leaves after the last object of an output
+    section belong to no compiled unit. The owner ruling of 2026-12-08 (PR #1640) credits the seven
+    such gaps the manifest lists under `linker` to this labeled pseudo-entry, checked against the
+    full-image SHA-1, and to no source file. Each listed extent must lie in one target section, be
+    shorter than 32 bytes and end on a 32-byte boundary; its target bytes must be zero (an
+    uninitialized section is zero by definition); and it must not overlap any unit's range, storage
+    extent, holdout pool, padding or fill extent, or a bounded evidence.tsv `data` row. plan() keeps
+    the bytes as original pieces, so the credit rests on the identical complete executable."""
+    taken = [(entry["start"], entry["end"]) for unit in units for entry in unit["sections"]]
+    for unit in units:
+        taken += list((unit.get("storage") or {}).values())
+        taken += [(row["pool"]["start"], row["pool"]["end"]) for row in unit.get("holdouts") or () if "pool" in row]
+    taken += [(start, end) for start, end, _ in padding_extents(sections, units, known).values()]
+    taken += list(fill_extents(sections, units, known).values())
+    found = []
+    for start, end in check_linker_config(config):
+        holder = [s for s in sections if s["start"] <= start < end <= s["end"]]
+        if len(holder) != 1 or not 0 < end - start < OUTPUT_SECTION_ALIGNMENT or end % OUTPUT_SECTION_ALIGNMENT:
+            raise ValueError(f"Linker padding 0x{start:08X}-0x{end:08X} is not output-section padding "
+                             f"inside one target section")
+        section = holder[0]
+        if section["kind"] != "bss" and any(section["contents"][start - section["start"]:end - section["start"]]):
+            raise ValueError(f"Linker padding 0x{start:08X}-0x{end:08X} holds non-zero target bytes")
+        if any(left < end and start < right for left, right in taken + list(known)):
+            raise ValueError(f"Linker padding 0x{start:08X}-0x{end:08X} overlaps a unit's extent or a data row")
+        found.append((start, end, section["name"], "code" if section["kind"] == "code" else "data"))
+    return found
+
+
 def measure(target, sections, units, manifest_bytes, result, identical, resolved, objects):
     totals = {kind: {"linked": 0, "matched": 0} for kind in ("code", "data")}
     padding = padding_extents(sections, units, padding_known(ROOT))
     fill = fill_extents(sections, units, padding_known(ROOT))
+    # Output-section padding credited to the labeled linker pseudo-entry (owner ruling of
+    # 2026-12-08, PR #1640); matched only when the complete executable is identical.
+    linker = [{"placement": placement, "kind": kind, "start": f"0x{start:08X}", "end": f"0x{end:08X}",
+               "linked": end - start, "matched": end - start if identical else 0,
+               "status": "matched" if identical else "unverified"}
+              for start, end, placement, kind in linker_extents(sections, units,
+                                                                json.loads(manifest_bytes).get("linker") if manifest_bytes else None,
+                                                                padding_known(ROOT))]
+    for extent in linker:
+        totals[extent["kind"]]["linked"] += extent["linked"]
+        totals[extent["kind"]]["matched"] += extent["matched"]
     measured = []
     lock = json.loads((ROOT / "tools/compiler-tools.json").read_text())
     compilers, profile_compilers = {}, {}
@@ -2746,7 +2818,7 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
             "tools": {path: sha256(ROOT / path) if (ROOT / path).is_file() else None
                       for path in TRUSTED_TOOLS},
             "externals": {name: f"0x{value:08X}" for name, value in sorted(resolved.items())},
-            "units": measured, "totals": totals}
+            "units": measured, "linker_extents": linker, "totals": totals}
 
 
 def main():

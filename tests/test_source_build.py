@@ -2919,5 +2919,90 @@ class AlignmentFill(unittest.TestCase):
         self.assertEqual(report["totals"]["data"], {"linked": 12, "matched": 12})
 
 
+class OutputSectionPadding(unittest.TestCase):
+    """Output-section padding the manifest lists under `linker` is credited to the labeled linker
+    pseudo-entry, to no source file (owner ruling of 2026-12-08, PR #1640)."""
+
+    setUp = LinkerPadding.setUp
+    unit = LinkerPadding.unit
+
+    def config(self, *extents):
+        return {"evidence": "ruling", "padding": [{"start": f"0x{start:08X}", "end": f"0x{end:08X}",
+                                                   "evidence": "row"} for start, end in extents]}
+
+    def test_listed_zero_gaps_ending_on_32_byte_boundaries_are_credited(self):
+        self.sections.append({"name": ".text", "kind": "code", "start": 0x3000, "end": 0x3040,
+                              "contents": bytes(0x40)})
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4}])]
+        self.assertEqual(sb.linker_extents(self.sections, units, self.config((0x1004, 0x1020), (0x2010, 0x2020),
+                                                                             (0x3034, 0x3040))),
+                         [(0x1004, 0x1020, ".data", "data"), (0x2010, 0x2020, ".bss", "data"),
+                          (0x3034, 0x3040, ".text", "code")])
+        self.assertEqual(sb.linker_extents(self.sections, units, None), [])
+
+    def test_other_listed_gaps_are_rejected(self):
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4}])]
+        for extents, message in (
+                (((0x1004, 0x1010),), "not output-section padding"),    # does not end on 32 bytes
+                (((0x1003, 0x1020),), "overlaps"),                      # holds part of a unit's range
+                (((0x1020, 0x1060),), "not output-section padding"),    # a whole 32-byte step or more
+                (((0x1030, 0x1060),), "not output-section padding"),    # 0x30 bytes
+                (((0x10F0, 0x2010),), "not output-section padding"),    # spans two sections
+                (((0x1024, 0x1040),), None),                            # fine (zero, 28 bytes, ends 0x1040)
+        ):
+            with self.subTest(extents=extents):
+                if message is None:
+                    self.assertEqual(len(sb.linker_extents(self.sections, units, self.config(*extents))), 1)
+                    continue
+                with self.assertRaisesRegex(ValueError, message):
+                    sb.linker_extents(self.sections, units, self.config(*extents))
+        with self.assertRaisesRegex(ValueError, "non-zero"):
+            sb.linker_extents(self.sections, units, self.config((0x1042, 0x1060)))
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            sb.linker_extents(self.sections, units, self.config((0x1004, 0x1020)), [(0x1010, 0x1014)])
+        # Padding or fill already credited to a unit is never credited twice.
+        padded = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                     "align": 4}]),
+                  self.unit("b.c", [{"section": ".data", "placement": ".data", "start": 0x1020, "end": 0x1024,
+                                     "align": 32}])]
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            sb.linker_extents(self.sections, padded, self.config((0x1004, 0x1020)))
+
+    def test_the_manifest_entry_has_a_fixed_shape(self):
+        for config in ([], {"padding": []}, {"evidence": "", "padding": []}, {"evidence": "x", "padding": {}},
+                       {"evidence": "x", "padding": [{"start": "0x00001000", "end": "0x00001004"}]},
+                       {"evidence": "x", "padding": [{"start": "0x00001000", "end": "0x00001004", "evidence": "r",
+                                                      "unit": "a.c"}]},
+                       {"evidence": "x", "padding": [{"start": "0x00002000", "end": "0x00002004", "evidence": "r"},
+                                                     {"start": "0x00001000", "end": "0x00001004", "evidence": "r"}]},
+                       {"evidence": "x", "padding": [{"start": "0x00001000", "end": "0x00001008", "evidence": "r"},
+                                                     {"start": "0x00001004", "end": "0x0000100C", "evidence": "r"}]},
+                       {"evidence": "x", "padding": [], "units": []}):
+            with self.subTest(config=config):
+                with self.assertRaises(ValueError):
+                    sb.check_linker_config(config)
+        self.assertEqual(sb.check_linker_config({"evidence": "x", "padding": [
+            {"start": "0x00001000", "end": "0x00001004", "evidence": "r"}]}), [(0x1000, 0x1004)])
+
+    def test_measure_reports_linker_extents_in_the_totals(self):
+        unit = {"source": "src/a.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
+                "compiler": "ngcc", "dependencies": {}, "folded": {},
+                "sections": [{"section": ".data", "placement": ".data", "kind": "data", "follows": None,
+                              "start": 0x1000, "end": 0x1004, "align": 4, "compiled": 4}]}
+        manifest = json.dumps({"linker": self.config((0x1004, 0x1020))}).encode()
+        for identical, status, matched in ((True, "matched", 0x1C), (False, "unverified", 0)):
+            with self.subTest(identical=identical), \
+                    patch.object(sb, "compiled_functions", return_value=[]), \
+                    patch.object(sb, "padding_known", return_value=[]):
+                report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], manifest, bytes(0x100), identical,
+                                    {}, {"src/a.c": None})
+                self.assertEqual(report["linker_extents"], [
+                    {"placement": ".data", "kind": "data", "start": "0x00001004", "end": "0x00001020",
+                     "linked": 0x1C, "matched": matched, "status": status}])
+                self.assertEqual(report["totals"]["data"]["linked"], 4 + 0x1C)
+                self.assertNotIn(sb.LINKER_ENTRY, [u["source"] for u in report["units"]])
+
 if __name__ == "__main__":
     unittest.main()
