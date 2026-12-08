@@ -342,14 +342,31 @@ void PlayerUnlockClear(int db)
 
 int PlayerIsLocked(int id, unsigned int value)
 {
-    int i;
+    // FAKEMATCH: the bit of the found index is OR-ed into a zero-initialised mask and the mask is tested,
+    // where value & (1 << i) alone gives lwzx r0,r9,r10 for the first table load (98.00%). The target's
+    // lwz r0,0(r9) needs a second zero-initialised local beside i that is set after i's last use. No other
+    // build of the game shows which local it was (the PlayStation 2, Xbox and PSP builds keep only i and
+    // the result). mask is chosen from the two functions above: both targets need int mask = 0; as the
+    // first local (PlayerUnlockAll: li r29,0 / mr r9,r29; PlayerUnlockClear: 87.35% without it), and
+    // PlayerUnlockAll sets its bits with the same mask |= 1 << i. A mask that is written and never read
+    // is exact as well, so the statement is chosen, not proven (evidence.tsv source-form row 0x800827EC).
+    // The return value is the same for every input (logic-neutral). Owner ruling 2026-12-08, which
+    // supersedes the #1628/#1629 rejections.
+    int mask = 0;
+    int i = 0;
     int result = 1;
 
-    for (i = 0; _PlayerCreateDb_aUnlockPlayerIds[i] != id && _PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF; i++) {
+    while (_PlayerCreateDb_aUnlockPlayerIds[i] != id && _PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF) {
+        i++;
     }
     if (_PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF) {
-        if (i > 9 || (value & (1 << i))) {
+        if (i > 9) {
             result = 0;
+        } else {
+            mask |= 1 << i;
+            if (value & mask) {
+                result = 0;
+            }
         }
     }
     return result;
