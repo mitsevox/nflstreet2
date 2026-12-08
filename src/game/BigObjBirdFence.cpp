@@ -254,8 +254,8 @@ int BigObjGetNameNumber(BigObj_t *pItem)
 /* Links the fences (placed objects of type 5) into rows. A fence whose heading is within
    5 degrees of 0 or 180 joins the row of an earlier fence whose x position is within 0.25,
    any other fence the row of one whose y position is; each row is sorted along its length
-   (by x for the second kind, by y for the first, descending once a row's first fence lies
-   at positive x), split where two neighbours are more than 3.5 apart, and neighbours in a
+   (by x, ascending, for the second kind; by y for the first, descending once a row's first
+   fence lies at positive x), split where two neighbours are more than 3.5 apart, and neighbours in a
    row become each other's left and right links (BigObjFenceSwing walks them). The NFL
    Street 2 Xbox prototype keeps this function at the end of the file's code; nothing calls
    it there or here, and the GameCube linker dropped it, leaving its pool. */
