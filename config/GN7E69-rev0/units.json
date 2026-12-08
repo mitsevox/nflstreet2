@@ -12948,7 +12948,7 @@
     {
       "source": "src/dolphin/gba/GBAKey.c",
       "profile": "dolphin_release",
-      "evidence": "evidence.tsv unit row 0x80306100-0x803064A6 (src/dolphin/gba/GBAKey.c) and its data and name rows: the SDK gba library's JoyBoot key exchange, none of whose functions is in the executable; its .data links whole: the static D35 (the DSP microcode) and the two literals of F152's panic call (#1528 rulings 1, 2 and 3; NASCAR 2005's symbols list GBAKey.c with D35, @10 and @11). link_roots keeps no function (units without kept code, owner ruling of 2026-12-03; linker row 0x80306480-0x803064A6).",
+      "evidence": "evidence.tsv unit row 0x80306100-0x803064A6 (src/dolphin/gba/GBAKey.c) and its data and name rows: the SDK gba library's JoyBoot key exchange, none of whose functions is in the executable; its .data links whole: the static D35 (the DSP microcode) and the two literals of F152's panic call (#1528 ruling 1, ruling 2 by analogy and the size-and-order standard of ruling 3; NASCAR 2005's symbols list GBAKey.c with D35, @10 and @11). link_roots keeps no function (units without kept code, owner ruling of 2026-12-03; linker row 0x80306480-0x803064A6).",
       "sections": [
         {
           "section": ".data",
