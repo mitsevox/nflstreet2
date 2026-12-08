@@ -1949,8 +1949,6 @@ extern "C" int PlyrTackleCanReach(PlyrInfo_t *p)
     return result;
 }
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-
 extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, PlyrTackleMoveBlock_t *pBlock)
 {
     AudmonEventPostId(97, &p->mMotion.mPos, p->mId, p->mpState->mId, 0, 0);
@@ -2041,10 +2039,10 @@ extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, PlyrTackleMoveBlock_t *pBlock
                     ahead = 1;
                 }
             }
-            float edge = MIN(p->mMotion.mPos.mX - 4.0f, -ScrmGetSidelineX());
-            // FAKEMATCH: the never-read clamp keeps the MIN's reload of mX alive until register allocation, so 4.0f stays in f30 across the call as in the target.
-            if (edge < 0.0f) {
-                edge = 0.0f;
+            if (p->mMotion.mPos.mX - 4.0f < -ScrmGetSidelineX()) {
+                left = 0;
+            } else if (4.0f + p->mMotion.mPos.mX > ScrmGetSidelineX()) {
+                right = 0;
             }
             if (PlayerMoveGetKind(p)) {
                 p->mUnknown1011 = p->mpState->mUnknown3[0];
@@ -2056,10 +2054,7 @@ extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, PlyrTackleMoveBlock_t *pBlock
                 p->mUnknown1011 = 5;
             }
         }
-        // FAKEMATCH: the do/while (0) raises the loop-depth weight of this pBlock reference, so global-alloc ranks pBlock above count (r24/r23 as in the target); it runs once.
-        do {
-            pBlock->mUnknown10 = 1;
-        } while (0);
+        pBlock->mUnknown10 = 1;
         break;
     }
     case 2:
