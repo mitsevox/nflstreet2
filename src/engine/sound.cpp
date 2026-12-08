@@ -94,6 +94,7 @@ struct SndModuleInfo_t {
     unsigned char mUnk3C;
     SndFileDesc_t *apFileDesc[4];
     int mUnk50;
+    unsigned int mUnk54[4]; /* no user in this build */
 };
 
 /* The active and enabled bytes tested together as one word. */

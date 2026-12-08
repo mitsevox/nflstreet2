@@ -936,7 +936,7 @@
         {
           "section": ".data5",
           "start": "0x803EC180",
-          "end": "0x803EC198",
+          "end": "0x803EC199",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true,
@@ -1091,6 +1091,24 @@
           "end_boundary": "provisional",
           "evidence": "Four-byte callback slot exclusively read by the dispatcher. It follows the DVD core's .sbss and is allocated by the reconstructed native object.",
           "object_seed": true
+        },
+        {
+          "section": ".data3",
+          "start": "0x802B7240",
+          "end": "0x802B7258",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true,
+          "evidence": "dvdFatal.c .rodata: the six-pointer Europe message table of ShowMessage; evidence.tsv data row 0x802B7240-0x802B7258."
+        },
+        {
+          "section": ".data6",
+          "start": "0x803ED6F0",
+          "end": "0x803ED6F8",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true,
+          "evidence": "dvdFatal.c .sdata2: the two GXColor literals of ShowMessage; evidence.tsv data row 0x803ED6F0-0x803ED6F8 (NASCAR 2005's @12 and @13 of dvdFatal.c)."
         }
       ]
     },
