@@ -14914,6 +14914,33 @@
       ]
     },
     {
+      "source": "src/engine/scrcap.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x802B19C8-0x802B1A08 (src/engine/scrcap.c), its data rows (.rodata 0x802B19C8-0x802B1A08, .sdata 0x803EBDF0-0x803EBE14) and its linker row: the code-less tiled screen capture between hash.c and sound.cpp, whose two functions SN's linker discarded; the NFL Street 2 Xbox prototype and the debug Madden NFL 2005 build keep both, unoptimized.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B19C8",
+          "end": "0x802B1A08"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBDF0",
+          "end": "0x803EBE14"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "_ScrCapSetTile",
+          "ScrCapCapture"
+        ],
+        "evidence": "evidence.tsv linker row 0x802B19C8-0x802B1A08: ScrCapCapture and its static tile function have no code in the executable and no caller; their constants, strings and statics remain."
+      }
+    },
+    {
       "source": "src/engine/llsound.c",
       "profile": "engine_c",
       "evidence": "evidence.tsv unit row 0x801F5034-0x801F5100 (src/engine/llsound.c) and its data rows; every function exact, promoted from comparison-only. The four-byte allocation-heap state starts at one and is defined by the file; data/name/source-form rows at 0x803EBE18 and 0x801F5034.",
@@ -25070,6 +25097,26 @@
           "end": "0x802B78F0"
         }
       ]
+    },
+    {
+      "source": "src/engine/smasterv.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x802B78F0-0x802B7900 (src/engine/smasterv.c), its data and linker rows: a code-less sound-library file whose only function, SNDmastervol, SN's linker discarded; NASCAR 2005 keeps it (192 bytes, the size this source compiles to) and the Xbox prototype of this game gives the body.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B78F0",
+          "end": "0x802B7900"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "SNDmastervol"
+        ],
+        "evidence": "evidence.tsv linker row 0x802B78F0-0x802B7900: SNDmastervol has no code in the executable and no caller; its literal pool remains."
+      }
     },
     {
       "source": "src/game/PlayerActionStates.cpp",
