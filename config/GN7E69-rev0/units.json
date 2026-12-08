@@ -21838,7 +21838,7 @@
           "__VMAllocMRAMSwapSpace",
           "__VMSwapPageIn"
         ],
-        "evidence": "evidence.tsv VM.c linker row 0x80244F18-0x802451F8: the target keeps the six functions from VMInit to __VMSwapPageIn; VMSetLogStatsCallback, __VMSwapPageOut and VMStoreAllPages have no code in the target and are removed by ordinary SN retention."
+        "evidence": "evidence.tsv VM.c linker row 0x80244F18-0x802451F8: the target keeps the six functions from VMInit to __VMSwapPageIn; VMSetLogStatsCallback, __VMSwapPageOut, VMStoreAllPages and VMStoreOnePage have no code in the target and are removed by ordinary SN retention; VMStoreOnePage leaves its counter nextPageToCheck in .sbss (data row 0x803ED248-0x803ED24C)."
       },
       "sections": [
         {
@@ -21857,7 +21857,7 @@
           "section": ".sbss",
           "placement": ".sbss",
           "start": "0x803ED230",
-          "end": "0x803ED248"
+          "end": "0x803ED24C"
         }
       ]
     },
