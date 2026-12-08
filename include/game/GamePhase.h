@@ -160,14 +160,14 @@ struct GameEndSlot_t {
     unsigned char mUnknown5[3];
 };
 
-typedef void (*Callback_800AAE20)(GameEndSlot_t *pEntries, int index);
+typedef void (*GameEndSceneFn_t)(GameEndSlot_t *pEntries, int index);
 
 /* The .data table whose address GameEndSetupStoryScene stores at +0 of
    GameEndState_t: three callbacks, then the records. */
 struct GameEndScene_t {
-    Callback_800AAE20 mpCallback0;
-    Callback_800AAE20 mpCallback4;
-    Callback_800AAE20 mpCallback8;
+    GameEndSceneFn_t mpCallback0;
+    GameEndSceneFn_t mpCallback4;
+    GameEndSceneFn_t mpCallback8;
     GameEndSlot_t mEntries[15];
     float mUnknown84;
 };
