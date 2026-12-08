@@ -23928,7 +23928,7 @@
     {
       "source": "src/engine/llmatrix.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801D03D0-0x801D134C (src/engine/llmatrix.c), its compiler, function, name, data and source-form rows; all 38 functions exact (MatMulMatrices4x4 through a labeled fake-match form), promoted from comparison-only, with the .rodata 0x802AF5F8-0x802AF624, the .sdata word _Mat_pCurStack 0x803EBCC0 and the .bss _LLMatrix_SlotArray 0x803847C0-0x80384BC0.",
+      "evidence": "evidence.tsv unit row 0x801D03D0-0x801D134C (src/engine/llmatrix.c), its compiler, function, name, data and source-form rows; all 38 functions exact (MatMulMatrices4x4 through a labeled fake-match form), promoted from comparison-only, with the .rodata 0x802AF5F8-0x802AF628 (its last word the pool of the discarded MatRemoveScale, linker row llmatrix.c discarded MatRemoveScale), the .sdata word _Mat_pCurStack 0x803EBCC0 and the .bss _LLMatrix_SlotArray 0x803847C0-0x80384BC0.",
       "sections": [
         {
           "section": ".text",
@@ -23940,7 +23940,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802AF5F8",
-          "end": "0x802AF624"
+          "end": "0x802AF628"
         },
         {
           "section": ".sdata",
@@ -23954,7 +23954,53 @@
           "start": "0x803847C0",
           "end": "0x80384BC0"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "MatMakeUnitMatrix",
+          "MatCopyMatrix",
+          "MatGetCurMatrixPtr",
+          "MatSetStack",
+          "MatResetStack",
+          "MatPush",
+          "MatPushUnit",
+          "MatPop",
+          "MatMakeUnit",
+          "MatMulMatrices",
+          "MatMulMatrices4x4",
+          "MatCat",
+          "MatCat4x4",
+          "MatLoad",
+          "MatLLInit",
+          "MatRotAxis",
+          "MatRotQuat",
+          "MatRotX",
+          "MatRotY",
+          "MatRotZ",
+          "MatRotZYX",
+          "MatSetAxes",
+          "MatTranslate",
+          "MatScale",
+          "MatScaleCol",
+          "MatScalePos",
+          "MatTranspose",
+          "MatInvertRigid",
+          "MatStore",
+          "MatGetPos",
+          "MatGetRotFromMatrixZYX",
+          "MatGetRotFromMatrixYZX",
+          "MatGetRotByOrder",
+          "MatSetSlot",
+          "MatGetSlot",
+          "MatLoadSlot",
+          "MatStoreSlot",
+          "MatCatSlot"
+        ],
+        "discarded": [
+          "MatRemoveScale"
+        ],
+        "evidence": "evidence.tsv linker row llmatrix.c discarded MatRemoveScale."
+      }
     },
     {
       "source": "src/engine/tmrendergeom.c",
