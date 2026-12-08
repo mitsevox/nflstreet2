@@ -2293,15 +2293,16 @@ int PlyrTackleStart(PlyrInfo_t *p, int unused, int mode)
     float range;
     FieldPoint_t delta;
     if (p == carrier) {
-        float distance = ScrmGetLineToGain() - p->mMotion.mPos.mY;
         choice = 2;
         kind = 1;
-        if (distance <= 0.0f || !(distance < 4.0f)) {
-            // FAKEMATCH: the never-read two-sided clamp keeps 0.0f in f31 across the call and leaves the target's dead
-            // compare of this distance against 0.0f (fcmpu at 0x800E8208): its branch is deleted after reload, the compare stays.
+        float distance = ScrmGetLineToGain() - p->mMotion.mPos.mY;
+        if (distance > 0.0f && distance < 4.0f) {
+            kind = 1;
+        } else {
             distance = ScrmGetGoalLineY() - p->mMotion.mPos.mY;
-            if (distance < 0.0f) distance = 0.0f;
-            if (distance > 4.0f) distance = 4.0f;
+            if (distance > 0.0f && distance < 4.0f) {
+                kind = 1;
+            }
         }
         if (kind == 1) {
             int team = ScrmGetDefenseTeam();
@@ -2328,11 +2329,7 @@ int PlyrTackleStart(PlyrInfo_t *p, int unused, int mode)
             kind = 4;
         }
     }
-    // FAKEMATCH: the do/while (0) raises the loop-depth weight of choice's references, so global-alloc ranks choice
-    // above kind (r29/r27 as in the target); it runs once.
-    do {
-        if (choice == 0) choice = SyncRandGetRange(0, 3) + 1;
-    } while (0);
+    if (choice == 0) choice = SyncRandGetRange(0, 3) + 1;
     PlayerMoveBegin(p, mode, 12);
     message.mUnknown1[0] = kind;
     message.mUnknown1[1] = choice;
