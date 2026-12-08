@@ -28,6 +28,7 @@ int stricmp(const char *s1, const char *s2);
 int strnicmp(const char *s1, const char *s2, size_t n);
 char *strnzcpy(char *dest, const char *src, size_t num);
 char *strupr(char *str);
+char *strtok(char *str, const char *delims);
 
 #ifdef __cplusplus
 }
