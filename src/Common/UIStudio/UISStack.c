@@ -117,6 +117,9 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Uint32 RateFncID = 0;
             Uint32 AnimType = 0;
             Float32 TargValue = 0.0f;
+            // FAKEMATCH: dead initialiser, never read: the debug Madden NFL 2005 Xbox build of this file
+            // stores MSDur = 0 at block entry (0x5DBF1C); here it keeps cse from deleting the pAcelFnc = NULL
+            // else arm (li r30,0 at 0x8021AA28). See the source-form row UISStackProcess case 88 block.
             Uint32 MSDur = 0;
             Int32 EndOffset = 0;
             Uint8 *pEndFnc = NULL;
