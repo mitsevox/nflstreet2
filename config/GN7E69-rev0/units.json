@@ -7352,7 +7352,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EAC98",
-          "end": "0x803EACA8"
+          "end": "0x803EACA4"
         },
         {
           "section": ".sbss",

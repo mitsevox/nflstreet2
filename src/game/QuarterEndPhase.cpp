@@ -95,7 +95,6 @@ QuarterEndPhase *gQuarterEndPhase = &_QuarterEnd_Phase;
 static unsigned char _QuarterEnd_uClipIndex = 0;
 static unsigned char _QuarterEnd_uBufferIndex = 0;
 static unsigned char _QuarterEnd_bElementShown = 0;
-static int _QuarterEnd_iUnused = 0;
 static void *_QuarterEnd_apClipBuffers[1];
 static QuarterEndClipVariant_t _QuarterEnd_aClipVariants[3] = { { 1, 0 }, { 1, 1 }, { 2, 0 } };
 
