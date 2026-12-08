@@ -23,8 +23,11 @@ public:
     static int SetServiceRate(float rate);
     static int GetServiceRate(float *pRate);
     static int CapOutputMode(OutputMode mode, bool *capable);
+    static int GetOutputModeName(OutputMode mode, const char **ppName);
     static int SetOutputMode(OutputMode mode);
     static int SetVoices(Device device, int count);
+    static int SetCpuShare(Device device, float share);
+    static int GetCpuShare(Device device, float *pShare);
     static int SetSndInitsAram(bool inits);
     static int SetAbortHandler(void (*handler)(const char *message));
     static int Init(int arg);
@@ -36,6 +39,8 @@ public:
 class Memory {
 public:
     static int SetHeap(Device device, void *heap, int size);
+    static int SetHeapThreshold(Device device, float threshold);
+    static int GetHeapThreshold(Device device, float *pThreshold);
 };
 
 class Profile {

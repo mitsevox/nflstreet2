@@ -24773,15 +24773,31 @@
     {
       "source": "src/engine/sndfxbus.cpp",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x8026C39C-0x8026C3BC (src/engine/sndfxbus.cpp), its function and name rows and the sound_cxx compiler row 0x8026A664-0x8026D200; the one function, Snd::GlobalFxProcessor::SetMaxBuses, is exact; owns no data.",
+      "evidence": "evidence.tsv unit row 0x8026C39C-0x8026C3BC (src/engine/sndfxbus.cpp), its function and name rows and the sound_cxx compiler row 0x8026A664-0x8026D200; the one kept function, Snd::GlobalFxProcessor::SetMaxBuses, is exact; its .rodata 0x802B7900-0x802B790C holds the pools of the discarded CreateInstance and SetOutputLevel (data and linker rows 0x802B7900-0x802B790C).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8026C39C",
           "end": "0x8026C3BC"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B7900",
+          "end": "0x802B790C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "SetMaxBuses__Q23Snd17GlobalFxProcessori"
+        ],
+        "discarded": [
+          "CreateInstance__Q23Snd17GlobalFxProcessorQ23Snd6DeviceiPPQ23Snd17GlobalFxProcessor",
+          "SetOutputLevel__Q23Snd17GlobalFxProcessorf"
+        ],
+        "evidence": "evidence.tsv linker row 0x802B7900-0x802B790C: CreateInstance and SetOutputLevel have no code in the executable and no caller; their literal pools are the file's .rodata."
+      }
     },
     {
       "source": "src/engine/sover.c",
@@ -25027,11 +25043,11 @@
     {
       "source": "src/engine/ssys.cpp",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x8026F5F8-0x8026FD28 (src/engine/ssys.cpp, NASCAR 2005 ssys.cpp), its function and name rows, the data rows of its .data 0x80300020-0x80300028 (Snd::pheap, Snd::outputmode) and .bss 0x803A76C8-0x803A7714 (Snd::gVoicesNext, Snd::gOutputSampleRateNext, Snd::gOutputModeNext, Snd::heapsize), and the sound_cxx compiler row 0x8026E4C0-0x80270494; all 11 functions exact (w1c), promoted from comparison-only in w1j once the linked callers (src/engine/sound.cpp, src/engine/ssysinit.c) call the class methods through include/engine/ssys.h. The output-mode names 0x802B79D8-0x802B7A38 are the .rodata of the discarded SndSystemGetOutputModeName (linker row 0x802B79D8-0x802B7A38, after the Xbox prototype 0x28F290); the four words 0x802B79C8-0x802B79D8 are the pools of the discarded service-rate pair (data and linker rows 0x802B79C8-0x802B79D8).",
+      "evidence": "evidence.tsv unit row 0x8026F5F8-0x8026FD28 (src/engine/ssys.cpp, NASCAR 2005 ssys.cpp), its function and name rows, the data rows of its .data 0x80300020-0x80300028 (Snd::pheap, Snd::outputmode) and .bss 0x803A76C8-0x803A7714 (Snd::gVoicesNext, Snd::gOutputSampleRateNext, Snd::gOutputModeNext, Snd::heapsize), and the sound_cxx compiler row 0x8026E4C0-0x80270494; all 11 functions exact (w1c), promoted from comparison-only in w1j once the linked callers (src/engine/sound.cpp, src/engine/ssysinit.c) call the class methods through include/engine/ssys.h. The output-mode names 0x802B79D8-0x802B7A38 are the .rodata of the discarded Snd::System::GetOutputModeName (linker row 0x802B79D8-0x802B7A38, after the Xbox prototype 0x28F290; name from the debug Madden NFL 2005 build's assert text); the 48 bytes 0x802B7A38-0x802B7A68 are the pools of the discarded share pair and heap-threshold pair (data and linker rows 0x802B7A38-0x802B7A68); the four words 0x802B79C8-0x802B79D8 are the pools of the discarded service-rate pair (data and linker rows 0x802B79C8-0x802B79D8).",
       "link_roots": {
         "symbols": ["SetMaxBanks__Q23Snd6Systemi", "CapOutputMode__Q23Snd6SystemQ23Snd10OutputModePb", "SetOutputMode__Q23Snd6SystemQ23Snd10OutputMode", "SetVoices__Q23Snd6SystemQ23Snd6Devicei", "SetSndInitsAram__Q23Snd6Systemb", "SetAbortHandler__Q23Snd6SystemPFPCc_v", "Init__Q23Snd6Systemi", "IsInited__Q23Snd6System", "Restore__Q23Snd6System", "SetHeap__Q23Snd6MemoryQ23Snd6DevicePvi", "SetFunctionProfiler__Q23Snd7ProfilePFPCc_vT1"],
-        "discarded": ["SetServiceRate__Q23Snd6Systemf", "GetServiceRate__Q23Snd6SystemPf", "SndSystemGetOutputModeName__FiPPCc"],
-        "evidence": "evidence.tsv linker row 0x802B79D8-0x802B7A38: the output-mode name function has no GameCube code and no caller; its nine names remain in this file's .rodata; linker row 0x802B79C8-0x802B79D8: the service-rate pair has no GameCube code and no caller, and its two pools start the file's .rodata."
+        "discarded": ["SetServiceRate__Q23Snd6Systemf", "GetServiceRate__Q23Snd6SystemPf", "GetOutputModeName__Q23Snd6SystemQ23Snd10OutputModePPCc", "SetCpuShare__Q23Snd6SystemQ23Snd6Devicef", "GetCpuShare__Q23Snd6SystemQ23Snd6DevicePf", "SetHeapThreshold__Q23Snd6MemoryQ23Snd6Devicef", "GetHeapThreshold__Q23Snd6MemoryQ23Snd6DevicePf"],
+        "evidence": "evidence.tsv linker row 0x802B79D8-0x802B7A38: the output-mode name function has no GameCube code and no caller; its nine names remain in this file's .rodata; linker row 0x802B7A38-0x802B7A68: the share pair and the heap-threshold pair have no GameCube code and no caller, and their four pools end the file's .rodata; linker row 0x802B79C8-0x802B79D8: the service-rate pair has no GameCube code and no caller, and its two pools start the file's .rodata."
       },
       "sections": [
         {
@@ -25044,7 +25060,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802B79C8",
-          "end": "0x802B7A38"
+          "end": "0x802B7A68"
         },
         {
           "section": ".data",
