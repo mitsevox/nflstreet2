@@ -17,6 +17,9 @@ static int _GlibRender_iUnused1 = 0;
 static RenderBin_t *_GlibRender_pBinList = 0;
 static int _GlibRender_iNumBins = 0;
 
+/* Draw-done state of the frame (initially 1, done). No retained GameCube code reads or writes it. */
+int _bDrawDone = 1;
+
 
 void GlibRenderFlush(void);
 

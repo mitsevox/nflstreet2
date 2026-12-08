@@ -14398,6 +14398,32 @@
       ]
     },
     {
+      "source": "src/engine/dmamem.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x803EBBF8-0x803EBBFC (src/engine/dmamem.c) and its data and name rows: the code-less file of the DMA memory module, its .sdata _DmaMem_pMemPools.",
+      "sections": [
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBBF8",
+          "end": "0x803EBBFC"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/dma.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x803EBBFC-0x803EBC00 (src/engine/dma.c) and its data and name rows: the code-less file of the DMA module, its .sdata _Dma_ModuleActive.",
+      "sections": [
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBBFC",
+          "end": "0x803EBC00"
+        }
+      ]
+    },
+    {
       "source": "src/engine/ds.c",
       "profile": "engine_c",
       "evidence": "evidence.tsv unit row 0x801C6584-0x801C665C (src/engine/ds.c) and its data rows; every function exact, promoted from comparison-only. It owns and links its data (da1c): .sdata 0x803EBC00-0x803EBC10, each with its evidence.tsv data rows.",
@@ -14547,7 +14573,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBC90",
-          "end": "0x803EBCA8"
+          "end": "0x803EBCAC"
         },
         {
           "section": ".rodata",
