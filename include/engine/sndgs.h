@@ -262,9 +262,6 @@ extern void (*gMutexUnlockFn)(void);
 extern "C" {
 #endif
 
-extern void *(*lbl_803B53E4)(int size);
-extern void (*lbl_803B53E8)(void *p);
-extern int (*lbl_80301000)(void *dst, void *src, int size);
 extern SndGlobalState_t sndgs;
 extern SndSoftwareMixerState_t sndmix;
 
@@ -283,9 +280,6 @@ int SNDPLATFORM_filteradd(int index, SNDFILTERDEF *desc);
 void decode16x87(int count, short *src, float *dst);
 unsigned char *SNDPKTPLAYI_get(int index, int channel, int *length, int *b);
 void SNDPKTPLAYI_freeframes(int index, int channel, int value);
-void fn_802797F4(void *(*alloc)(int size));
-void fn_80279800(void (*release)(void *p));
-int fn_8027980C(int (*copy)(void *dst, void *src, int size));
 void SFILTER_ft24_32init(SndFilterNode_t *node);
 int SFILTER_createHPFFIR8(SndFilterNode_t *node);
 void SFILTER_add(SndFilterNode_t **list, SndFilterNode_t *node);

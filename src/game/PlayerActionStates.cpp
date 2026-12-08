@@ -1243,7 +1243,7 @@ extern "C" void PlayerActionPickLaneTarget(PlyrInfo_t *p)
         pBlock->mUnknown24 = 0;
     } else if (pBlock->mGoalFound[0] == 1 && pBlock->mGoalFound[1] == 1) {
         int angle = (pRecord->mUnknown6 & 0x7F) << 17;
-        if (PlayBookGetTeam(ScrmGetDefenseTeam())->mUnknown48) angle = (0x800000 - angle) & 0xFFFFFF;
+        if (PlayBookGetTeam(ScrmGetDefenseTeam())->mUnknown20.mUnknown10) angle = (0x800000 - angle) & 0xFFFFFF;
         if (angle <= 0xBFFFFF) {
             pBlock->mUnknown20 = pBlock->mUnknown4.mX >= pBlock->mUnknown12.mX;
         } else {

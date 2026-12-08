@@ -66,7 +66,7 @@ struct PlyrSwing5_t {
 
 /* Weight and two halfwords copied by PlyrPoseSetBlend from each of the first two
    entries of its blend argument. */
-struct Weight_80042530 {
+struct PlyrPoseBlend_t {
     float mUnknown0;
     unsigned short mUnknown4;
     unsigned short mUnknown6;
@@ -91,21 +91,21 @@ struct PlyrRenderSlot_t;
 
 /* Joint list of a model: four bytes per joint, the first a joint kind. The list is a variable-length
    array at the start of the table (indexing it as an array member keeps base-first indexed loads). */
-struct JointTable_801A209C {
+struct PlyrClusterJoints_t {
     unsigned char mUnknown0[1][4];
 };
-struct Joints_801A209C {
-    JointTable_801A209C *mpUnknown0;
+struct PlyrClusterDef_t {
+    PlyrClusterJoints_t *mpUnknown0;
     unsigned int mUnknown4;
 };
 
-struct Model_801A209C {
+struct PlyrClusterModel_t {
     char mUnknown0[12];
-    Joints_801A209C *mpUnknown12;
+    PlyrClusterDef_t *mpUnknown12;
 };
 
 /* Parameter block at +0x14 of each part, set through ModelSwapSetState. */
-struct Params_80233CBC {
+struct PlyrSwapStates_t {
     char mUnknown0[8];
     unsigned char mUnknown8[212];
 };
@@ -113,17 +113,17 @@ struct Params_80233CBC {
 /* One of the twelve 0xF0-byte model parts at +0x48C. */
 struct PlyrModelPacket_t {
     char mUnknown0[12];
-    Model_801A209C *mpUnknown12;
+    PlyrClusterModel_t *mpUnknown12;
     char mUnknown16[4];
-    Params_80233CBC mUnknown20;
+    PlyrSwapStates_t mUnknown20;
 };
 
 /* Matrix palette set up by ModelClusterInit: one 3x4 float matrix per joint. */
-struct JointMtx_8003DEC4 {
+struct PlyrClusterMtx_t {
     float mUnknown0[12];
 };
 struct PlyrClusterObj_t {
-    JointMtx_8003DEC4 *mpUnknown0;
+    PlyrClusterMtx_t *mpUnknown0;
     int mUnknown4;
     int mUnknown8;
 };
@@ -180,7 +180,7 @@ struct PlyrObj_t {
     PlyrPosePart_t mUnknown116[2];
     unsigned char mUnknown260;
     char mUnknown261[3];
-    Weight_80042530 mUnknown264[2];
+    PlyrPoseBlend_t mUnknown264[2];
     PlyrSwing9_t mUnknown280;
     PlyrSwing5_t mUnknown596;
     int mUnknown816;
