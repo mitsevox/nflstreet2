@@ -78,6 +78,39 @@ static int _VF_iBuffered = 0;
 static char *_VF_pWrite = _VF_acBuffer;
 
 extern int _vfprintf_r (void *data, RuntimeFile_t *fp, const char *fmt, va_list ap);
+
+/* Word access to a double: the big-endian ieee_double_shape_type and the
+   EXTRACT_WORDS macro of newlib's libm/common/fdlibm.h, which carries this notice:
+
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
+typedef union
+{
+  double value;
+  struct
+  {
+    unsigned int msw;
+    unsigned int lsw;
+  } parts;
+} ieee_double_shape_type;
+
+/* Get two 32 bit ints from a double.  */
+
+#define EXTRACT_WORDS(ix0,ix1,d)				\
+do {								\
+  ieee_double_shape_type ew_u;					\
+  ew_u.value = (d);						\
+  (ix0) = ew_u.parts.msw;					\
+  (ix1) = ew_u.parts.lsw;					\
+} while (0)
+
 void strrev (char *s);
 
 /* Propagates a discarded decimal digit through the preceding digits. */
@@ -140,23 +173,15 @@ itoa (unsigned int value, char *buf, int base)
 char *
 fftoa (double value, int prec, int conv, int strip, char *sign)
 {
-  union
-  {
-    double d;
-    unsigned int w[2];
-  } u;
-  unsigned int lo, mant, e, neg;
+  unsigned int hi, lo, mant, e, neg;
   char *p;
   int n, i, j, k, d, exp10, end, width;
   double ip, eps;
   char c;
 
-  /* FAKEMATCH: the empty do-while and the do-while(0) wrappers around the lo and mant reads (word-access macro shape) give the target's register allocation; same reads, same values. */
-  do { } while (0);
-  u.d = value;
-  do { lo = u.w[1]; } while (0);
-  do { mant = u.w[0] & 0xfffff; } while (0);
-  e = u.w[0] >> 20;
+  EXTRACT_WORDS (hi, lo, value);
+  mant = hi & 0xfffff;
+  e = hi >> 20;
   neg = e & 0x800;
   e &= 0x7ff;
   if (e == 0x7ff)
