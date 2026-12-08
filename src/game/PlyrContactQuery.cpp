@@ -696,9 +696,9 @@ extern "C" void PlyrContactStartTriple(PlyrContactQuery_t *p, PlyrContactPlay_t 
     pA->mUnknown1008.mUnknown1 = key >> 8;
     pA->mUnknown1008.mUnknown2 = index;
     pA->mUnknown1011 = index >> 8;
-    if (pA->mpState->mId == 32 || pA->mpState->mId == 96) PlyrStateQueueReplaceHead(0, pA->mpState, &message, pA);
-    // FAKEMATCH: do-while(0) around the push weights pA's references by loop depth so pA outranks p in register allocation
-    else do { PlyrStateQueuePush(0, pA->mpState, &message, pA); } while (0);
+    if (pA->mpState->mId == 32) PlyrStateQueueReplaceHead(0, pA->mpState, &message, pA);
+    else if (pA->mpState->mId == 96) PlyrStateQueueReplaceHead(0, pA->mpState, &message, pA);
+    else PlyrStateQueuePush(0, pA->mpState, &message, pA);
     memset(&message, 0, 4);
     message.mId = 32;
     message.mUnknown1[0] = p->mUnknown52Unsigned >> 8;
