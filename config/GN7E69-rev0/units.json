@@ -600,14 +600,6 @@
       "address": "0x803ED6CC",
       "evidence": "evidence.tsv data and name rows at 0x803ED6CC (gPlyrMoveMinSpeedFrac): the 0.62 float that DefPred.cpp, Assign.cpp and GamePhase.cpp read, linked-only original bytes."
     },
-    "gGamebreakerLevel1Frac": {
-      "address": "0x803ED6A4",
-      "evidence": "evidence.tsv data and name rows for 0x803ED6A4 (gGamebreakerLevel1Frac): Gamebreaker meter fraction of the first level: InGameScreens.cpp gives a team meter mode 1 at this fraction and sets the meter to it when a challenge grants the level, and HudSetGameBreakerMeter splits the bar at it; 0.5. Original bytes stay linked; the source references it through an extern."
-    },
-    "gGamebreakerLevel2Frac": {
-      "address": "0x803ED6A8",
-      "evidence": "evidence.tsv data and name rows for 0x803ED6A8 (gGamebreakerLevel2Frac): Gamebreaker meter fraction of the second level: InGameScreens.cpp gives meter mode 2 at this fraction, the tutorial fills the meter to it, and HudSetGameBreakerMeter scales the second bar between the two levels; 1.0. Original bytes stay linked; the source references it through an extern."
-    },
     "gPlyrContactTackleAngle": {
       "address": "0x803ED6B4",
       "evidence": "evidence.tsv data and name rows for 0x803ED6B4 (gPlyrContactTackleAngle): Base tackle angle in degrees: PlyrContact.cpp passes it times 1.5 or 2 as the angle argument of PlyrContactTryTackleAnim, which converts degrees to 24-bit angle units (x 46603.378), and its query uses it times 4 the same way. Original bytes stay linked; the source references it through an extern."
@@ -25083,7 +25075,7 @@
     {
       "source": "src/game/InGameScreens.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80055584-0x8005D60C (src/game/InGameScreens.cpp), its function extents, the exact data rows 0x8028E008-0x8028ED08 (.rodata), 0x802D4B14-0x802D4D40 (.data), 0x803EA588-0x803EA5B8 (.sdata), the .bss/.sbss rows and the .ctors/.dtors words 0x80289A88/0x80289BC8; linked whole from source, keeping its Record_8005CE10 destructor and vtable for src/game/MiniGames.cpp's folded references (kept_locals, owner ruling of 2026-11-26); every function exact (the last, InGameRewardFormatLogo, exact 2026-12-04, source-form row 0x8005B610).",
+      "evidence": "evidence.tsv unit row 0x80055584-0x8005D60C (src/game/InGameScreens.cpp), its function extents, the exact data rows 0x8028E008-0x8028ED08 (.rodata), 0x802D4B14-0x802D4D40 (.data), 0x803EA588-0x803EA5B8 (.sdata), 0x803ED6A4-0x803ED6AC (.sdata2, the two Gamebreaker level fractions), the .bss/.sbss rows and the .ctors/.dtors words 0x80289A88/0x80289BC8; linked whole from source, keeping its Record_8005CE10 destructor and vtable for src/game/MiniGames.cpp's folded references (kept_locals, owner ruling of 2026-11-26); every function exact (the last, InGameRewardFormatLogo, exact 2026-12-04, source-form row 0x8005B610).",
       "sections": [
         {
           "section": ".text",
@@ -25120,6 +25112,12 @@
           "placement": ".sbss",
           "start": "0x803EC7EC",
           "end": "0x803EC7F0"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803ED6A4",
+          "end": "0x803ED6AC"
         },
         {
           "section": ".ctors",
