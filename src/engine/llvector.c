@@ -319,35 +319,22 @@ void Vec3Lerp(float *pOut, float *pA, float *pB, float t)
    most pi apart, then the pair is interpolated as in Vec3Lerp. */
 void Vec3LerpAngle(float *pOut, float *pA, float *pB, float t)
 {
+    int i;
     float a;
     float b;
+    float d;
 
-    a = pA[0];
-    b = pB[0];
-    if (a - b > 3.1415927f) {
-        b += 6.2831855f;
-    } else if (a - b < -3.1415927f) {
-        a += 6.2831855f;
+    for (i = 0; i < 3; i++) {
+        b = pB[i];
+        a = pA[i];
+        d = a - b;
+        if (d > 3.1415927f) {
+            b += 6.2831855f;
+        } else if (d < -3.1415927f) {
+            a += 6.2831855f;
+        }
+        pOut[i] = (a - b) * t + b;
     }
-    pOut[0] = (a - b) * t + b;
-
-    a = pA[1];
-    b = pB[1];
-    if (a - b > 3.1415927f) {
-        b += 6.2831855f;
-    } else if (a - b < -3.1415927f) {
-        a += 6.2831855f;
-    }
-    pOut[1] = (a - b) * t + b;
-
-    a = pA[2];
-    b = pB[2];
-    if (a - b > 3.1415927f) {
-        b += 6.2831855f;
-    } else if (a - b < -3.1415927f) {
-        a += 6.2831855f;
-    }
-    pOut[2] = (a - b) * t + b;
 }
 
 /* Vertex of the parabola y = ax^2 + bx + c through three 2D points (pool 0.0, 0.5 at 0x802B208C).
