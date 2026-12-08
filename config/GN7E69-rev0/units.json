@@ -21845,7 +21845,7 @@
     {
       "source": "src/engine/rescache.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801F2E54-0x801F3308 and native initialized data rows; all six functions are exact and link (ResCacheOpen exact since wave g1, 2026-12-01; ResCacheWrite exact in the single-holdout round of 2026-12-03, FAKEMATCH source-form rows).",
+      "evidence": "evidence.tsv unit row 0x801F2E54-0x801F3308 and native initialized data rows; all six functions are exact and link (ResCacheOpen exact since wave g1, 2026-12-01; ResCacheWrite exact in the single-holdout round of 2026-12-03 and in its natural form since 2026-12-08, source-form row ResCacheWrite exact form).",
       "sections": [
         {
           "section": ".text",
