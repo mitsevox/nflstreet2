@@ -18552,13 +18552,13 @@
     {
       "source": "src/game/BallModel.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8003F66C-0x800400CC (src/game/BallModel.cpp), its data row 0x8028D358-0x8028D388 and its compiler and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x8003F66C-0x800400BC (src/game/BallModel.cpp), its data row 0x8028D358-0x8028D388 and its compiler and source-form rows.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8003F66C",
-          "end": "0x800400CC"
+          "end": "0x800400BC"
         },
         {
           "section": ".rodata",
@@ -19073,18 +19073,18 @@
     {
       "source": "src/game/BigObj.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800400CC-0x80041210 (src/game/BigObj.cpp) and its .rodata, .sdata and .sbss rows.",
+      "evidence": "evidence.tsv unit row 0x800400BC-0x80041210 (src/game/BigObj.cpp), its .rodata, .sdata and .sbss rows and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x800400CC",
+          "start": "0x800400BC",
           "end": "0x80041210"
         },
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x8028D38C",
+          "start": "0x8028D388",
           "end": "0x8028D400"
         },
         {
@@ -19099,7 +19099,46 @@
           "start": "0x803EC784",
           "end": "0x803EC790"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "BallModelSetLinkedObj",
+          "BallModelGetLinkedObj",
+          "BigObjDefaultUpdate",
+          "BigObjLinkGroup",
+          "BigObjSave",
+          "BigObjGetItemSkeleton",
+          "BigObjLoad",
+          "BigObjGetSaveSize",
+          "BigObjSetupBigObjects",
+          "BigObjRegisterPool",
+          "BigObjShutdownObjects",
+          "BigObjReleasePool",
+          "BigObjNotifyTypes",
+          "BigObjItemInit",
+          "BigObjItemRelease",
+          "BigObjItemUpdate",
+          "BigObjCreate",
+          "BigObjSyncFromInst",
+          "BigObjCreateAnimBall",
+          "BigObjGet",
+          "BigObjAddAllObjects",
+          "BigObjGetCount",
+          "BigObjFindNearest",
+          "BigObjFindNearestOfType",
+          "BigObjHasSkeleton",
+          "BigObjGetSkeleton",
+          "BigObjRegisterSave",
+          "BigObjFindByKey",
+          "BigObjFindLinkedByGroup",
+          "BigObjClearFlag",
+          "BigObjSetFlag"
+        ],
+        "discarded": [
+          "BallModelSetFactor"
+        ],
+        "evidence": "evidence.tsv linker row BigObj.cpp discarded BallModelSetFactor."
+      }
     },
     {
       "source": "src/game/SndgMusic.cpp",
