@@ -192,8 +192,8 @@ asm(
 "    ori     4,4,PClseek@l\n"
 "    stw     3,0(4)\n"
 "    li      3,0x17\n"
-"    lis     4,PCcompleteAsync@h\n"
-"    ori     4,4,PCcompleteAsync@l\n"
+"    lis     4,PCsync@h\n"
+"    ori     4,4,PCsync@l\n"
 "    stw     3,0(4)\n"
 "    li      3,0x18\n"
 "    lis     4,PCreadAsync@h\n"
@@ -233,16 +233,18 @@ asm(
 "    .size snFileserverUnavailable,.-snFileserverUnavailable\n"
 );
 
-/* File-server entry points. The initializer overwrites
+/* File-server entry points, eight bytes each. The initializer overwrites
    the first word of each with a host request code (0x10-0x1B); the branch it
-   replaces reports that the file server is unavailable. */
+   replaces reports that the file server is unavailable. Once patched, the
+   debugger serves the request and resumes at the following blr, which returns
+   to the caller. */
 asm(
 "    .globl PCinit\n"
 "    .type PCinit,@function\n"
 "PCinit:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCinit,.-PCinit\n"
 "    blr\n"
+"    .size PCinit,.-PCinit\n"
 );
 
 asm(
@@ -250,8 +252,8 @@ asm(
 "    .type PCcreat,@function\n"
 "PCcreat:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCcreat,.-PCcreat\n"
 "    blr\n"
+"    .size PCcreat,.-PCcreat\n"
 );
 
 asm(
@@ -259,8 +261,8 @@ asm(
 "    .type PCopen,@function\n"
 "PCopen:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCopen,.-PCopen\n"
 "    blr\n"
+"    .size PCopen,.-PCopen\n"
 );
 
 asm(
@@ -268,8 +270,8 @@ asm(
 "    .type PCclose,@function\n"
 "PCclose:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCclose,.-PCclose\n"
 "    blr\n"
+"    .size PCclose,.-PCclose\n"
 );
 
 asm(
@@ -277,8 +279,8 @@ asm(
 "    .type PCread,@function\n"
 "PCread:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCread,.-PCread\n"
 "    blr\n"
+"    .size PCread,.-PCread\n"
 );
 
 asm(
@@ -286,8 +288,8 @@ asm(
 "    .type PCwrite,@function\n"
 "PCwrite:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCwrite,.-PCwrite\n"
 "    blr\n"
+"    .size PCwrite,.-PCwrite\n"
 );
 
 asm(
@@ -295,17 +297,17 @@ asm(
 "    .type PClseek,@function\n"
 "PClseek:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PClseek,.-PClseek\n"
 "    blr\n"
+"    .size PClseek,.-PClseek\n"
 );
 
 asm(
-"    .globl PCcompleteAsync\n"
-"    .type PCcompleteAsync,@function\n"
-"PCcompleteAsync:\n"
+"    .globl PCsync\n"
+"    .type PCsync,@function\n"
+"PCsync:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCcompleteAsync,.-PCcompleteAsync\n"
 "    blr\n"
+"    .size PCsync,.-PCsync\n"
 );
 
 asm(
@@ -313,8 +315,8 @@ asm(
 "    .type PCreadAsync,@function\n"
 "PCreadAsync:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCreadAsync,.-PCreadAsync\n"
 "    blr\n"
+"    .size PCreadAsync,.-PCreadAsync\n"
 );
 
 asm(
@@ -322,8 +324,8 @@ asm(
 "    .type PCwriteAsync,@function\n"
 "PCwriteAsync:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCwriteAsync,.-PCwriteAsync\n"
 "    blr\n"
+"    .size PCwriteAsync,.-PCwriteAsync\n"
 );
 
 asm(
@@ -331,8 +333,8 @@ asm(
 "    .type PCreadAsync2,@function\n"
 "PCreadAsync2:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCreadAsync2,.-PCreadAsync2\n"
 "    blr\n"
+"    .size PCreadAsync2,.-PCreadAsync2\n"
 );
 
 asm(
@@ -340,8 +342,8 @@ asm(
 "    .type PCwriteAsync2,@function\n"
 "PCwriteAsync2:\n"
 "    b       snFileserverUnavailable\n"
-"    .size PCwriteAsync2,.-PCwriteAsync2\n"
 "    blr\n"
+"    .size PCwriteAsync2,.-PCwriteAsync2\n"
 );
 
 

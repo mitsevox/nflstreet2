@@ -351,7 +351,8 @@ void BroadPhase::InsertEndpoint(int axis, unsigned short endpoint)
     float currentValue;
 
     if (current == BROADPHASE_NONE) {
-        // FAKEMATCH: an empty do-while(0) keeps cse from storing the constant 0xFFFF for the compared head register
+        // FAKEMATCH: owner ruling 2026-12-08 (PR #1640), listed in #1639: an empty do { } while (0) used as a cse barrier,
+        // with no source evidence; its loop notes keep cse from storing the constant 0xFFFF for the compared head register.
         do {
         } while (0);
         mAxisHead[axis] = endpoint;

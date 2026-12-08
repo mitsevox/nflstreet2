@@ -650,9 +650,9 @@ int MemCardFilesFindNameOnPort(int value, int type, const char *name, unsigned i
     int result;
 
     do {
-        // FAKEMATCH: two do { } while (0) wrappers around the loop body; the extra loop depth changes global-alloc's
-        // weighted reference counts, so the found flag takes r10 and the two slot-search temporaries r11 as in the
-        // target (evidence.tsv source-form row of MemCardFilesFindNameOnPort).
+        // FAKEMATCH: owner ruling 2026-12-08 (PR #1640), listed in #1639: two register-steering do { } while (0) levels
+        // around the loop body, with no source evidence; the extra loop depth changes global-alloc's weighted reference
+        // counts, so the found flag takes r10 and the two hoisted slot counts r11, as in the target.
         do {
             do {
                 result = MemCardFilesFindName(type, name, i, pIndex) == 0;
