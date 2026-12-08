@@ -1,5 +1,5 @@
-/* C string library: copy, append, compare (also without case), search, length, bounded copy that
-   always terminates, and in-place upper-casing. */
+/* C string library: copy, append, compare (also without case), search, length, tokenizing, bounded
+   copy that always terminates, and in-place upper-casing. */
 
 #include <string.h>
 #include "engine/ctype.h"
@@ -146,6 +146,51 @@ size_t strlen(const char *pString)
     for (; *p++;) {
     }
     return p - pString - 1;
+}
+
+/* Discarded by the GameCube linker (no caller); written from the debug Madden NFL 2005 Xbox build's
+   string.c (\Proj\Ll_api\Source\Common\c\string.c), whose strtok keeps the position after the
+   last token in the static holder. */
+char *strtok(char *pString, const char *pDelimiters)
+{
+    static char *holder = 0;
+    const char *pDelim;
+    char *pToken;
+
+    if (pString != 0) {
+        holder = pString;
+    } else {
+        pString = holder;
+        if (pString == 0) {
+            return 0;
+        }
+    }
+    while (*pString) {
+        for (pDelim = pDelimiters; *pDelim; pDelim++) {
+            if (*pString == *pDelim) {
+                break;
+            }
+        }
+        if (*pDelim == 0) {
+            break;
+        }
+        pString++;
+    }
+    if (*pString == 0) {
+        return 0;
+    }
+    pToken = pString;
+    for (; *pString; pString++) {
+        for (pDelim = pDelimiters; *pDelim; pDelim++) {
+            if (*pString == *pDelim) {
+                *pString = 0;
+                holder = pString + 1;
+                return pToken;
+            }
+        }
+    }
+    holder = 0;
+    return pToken;
 }
 
 int stricmp(const char *pString1, const char *pString2)
