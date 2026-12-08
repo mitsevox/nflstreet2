@@ -11239,7 +11239,7 @@
     {
       "source": "src/game/BigObjBirdFence.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80051E14-0x8005272C (src/game/BigObjBirdFence.cpp) and its data row.",
+      "evidence": "evidence.tsv unit row 0x80051E14-0x8005272C (src/game/BigObjBirdFence.cpp), its data rows 0x8028DD70-0x8028DDA0 and 0x8028DDA0-0x8028DDB0 and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
@@ -11251,9 +11251,21 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x8028DD70",
-          "end": "0x8028DDA0"
+          "end": "0x8028DDB0"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "BigObjBirdUpdate",
+          "BigObjFenceSwing",
+          "BigObjFenceUpdate",
+          "BigObjGetNameNumber"
+        ],
+        "discarded": [
+          "BigObjFenceLinkRows"
+        ],
+        "evidence": "evidence.tsv linker row BigObjBirdFence.cpp discarded BigObjFenceLinkRows."
+      }
     },
     {
       "source": "src/game/BigObjPath.cpp",

@@ -4,6 +4,8 @@
    animations in turn. */
 #include "game/BigObjNode.h"
 #include "game/BigObj.h"
+#include "engine/MemAlloc.h"
+#include <math.h>
 
 /* The two linked objects at BigObjInst +420 of a chained object. */
 struct BigObjFenceLinks_t {
@@ -28,6 +30,8 @@ int strcmp(const char *pText0, const char *pText1);
 char *strstr(char *pText, const char *pPattern);
 unsigned int strlen(const char *pText);
 char *strupr(char *pText);
+unsigned short BigObjGetCount(void);
+int MathAngleDiff(int a, int b);
 }
 
 static inline void StartAnim(BigObjInst *pObject, unsigned short key, float value)
@@ -245,5 +249,169 @@ int BigObjGetNameNumber(BigObj_t *pItem)
         }
     }
     return value;
+}
+
+/* Links the fences (placed objects of type 5) into rows. A fence whose heading is within
+   5 degrees of 0 or 180 joins the row of an earlier fence whose x position is within 0.25,
+   any other fence the row of one whose y position is; each row is sorted along its length
+   (by x for the second kind, by y for the first, descending once a row's first fence lies
+   at positive x), split where two neighbours are more than 3.5 apart, and neighbours in a
+   row become each other's left and right links (BigObjFenceSwing walks them). The NFL
+   Street 2 Xbox prototype keeps this function at the end of the file's code; nothing calls
+   it there or here, and the GameCube linker dropped it, leaving its pool. */
+void BigObjFenceLinkRows(void)
+{
+    BigObj_t *apFence[32];
+    unsigned char aRow[32];
+    int count = BigObjGetCount();
+    char nFences = 0;
+    unsigned char nRows = 0;
+    unsigned char bReverse = 0;
+    unsigned char bAlongX;
+    int nCount;
+    int row;
+    int i;
+    int j;
+
+    for (i = 0; i < count; i++) {
+        BigObj_t *pItem = BigObjGet(i);
+
+        if (pItem->mUnknown472->mUnknown188 == 5) {
+            apFence[nFences++] = pItem;
+        }
+    }
+    if (nFences <= 0) {
+        return;
+    }
+    nCount = nFences;
+
+    for (i = 0; i < nCount; i++) {
+        BigObj_t *pFence = apFence[i];
+        BigObjFenceLinks_t *pLinks = (BigObjFenceLinks_t *)MemAllocMem(sizeof(BigObjFenceLinks_t), 0, 0);
+        unsigned char bAcross = 0;
+
+        pLinks->mpLeft = 0;
+        pLinks->mpRight = 0;
+        pFence->mUnknown472->mUnknown420 = pLinks;
+        if (MathAngleDiff(pFence->mUnknown472->mState.mUnknown24, 0) < 0x38E38
+            || MathAngleDiff(pFence->mUnknown472->mState.mUnknown24, 0x800000) < 0x38E38) {
+            bAcross = 1;
+        }
+        for (j = 0; j < i; j++) {
+            BigObjInst *pA = pFence->mUnknown472;
+            BigObjInst *pB = apFence[j]->mUnknown472;
+
+            if (bAcross) {
+                if (fabsf(pA->mState.mUnknown0 - pB->mState.mUnknown0) < 0.25f) {
+                    aRow[i] = aRow[j];
+                    break;
+                }
+            } else if (fabsf(pA->mState.mUnknown4 - pB->mState.mUnknown4) < 0.25f) {
+                aRow[i] = aRow[j];
+                break;
+            }
+        }
+        if (j == i) {
+            aRow[i] = nRows++;
+        }
+    }
+
+    for (i = nCount - 1; i >= 0; i--) {
+        for (j = 1; j <= i; j++) {
+            if (aRow[j - 1] > aRow[j]) {
+                unsigned char rowSwap = aRow[j - 1];
+                BigObj_t *pSwap = apFence[j];
+
+                aRow[j - 1] = aRow[j];
+                aRow[j] = rowSwap;
+                apFence[j] = apFence[j - 1];
+                apFence[j - 1] = pSwap;
+            }
+        }
+    }
+
+    int start = 0;
+    for (row = 0; row < nRows; row++) {
+        int end = start;
+        int last;
+
+        while (end < nCount && aRow[end] == row) {
+            end++;
+        }
+        BigObj_t *pFirst = apFence[start];
+        bAlongX = 1;
+        if (MathAngleDiff(pFirst->mUnknown472->mState.mUnknown24, 0) < 0x38E38
+            || MathAngleDiff(pFirst->mUnknown472->mState.mUnknown24, 0x800000) < 0x38E38) {
+            bAlongX = 0;
+        }
+        if (pFirst->mUnknown472->mState.mUnknown0 > 0.0f) {
+            bReverse = 1;
+        }
+        for (last = end - 1; last >= start; last--) {
+            for (j = start + 1; j <= last; j++) {
+                BigObjInst *pA = apFence[j - 1]->mUnknown472;
+                BigObjInst *pB = apFence[j]->mUnknown472;
+                int bSwap;
+
+                if (bAlongX) {
+                    bSwap = pA->mState.mUnknown0 > pB->mState.mUnknown0;
+                } else if (bReverse) {
+                    bSwap = pA->mState.mUnknown4 < pB->mState.mUnknown4;
+                } else {
+                    bSwap = pA->mState.mUnknown4 > pB->mState.mUnknown4;
+                }
+                if (bSwap) {
+                    BigObj_t *pSwap = apFence[j - 1];
+
+                    apFence[j - 1] = apFence[j];
+                    apFence[j] = pSwap;
+                }
+            }
+        }
+        start = end;
+    }
+
+    for (i = 1; i < nCount; i++) {
+        BigObj_t *pFence = apFence[i];
+        float gap;
+
+        bAlongX = 1;
+        if (MathAngleDiff(pFence->mUnknown472->mState.mUnknown24, 0) < 0x38E38
+            || MathAngleDiff(pFence->mUnknown472->mState.mUnknown24, 0x800000) < 0x38E38) {
+            bAlongX = 0;
+        }
+        row = aRow[i];
+        if (row == aRow[i - 1]) {
+            BigObjInst *pA = pFence->mUnknown472;
+            BigObjInst *pB = apFence[i - 1]->mUnknown472;
+
+            if (bAlongX) {
+                gap = fabsf(pA->mState.mUnknown0 - pB->mState.mUnknown0);
+            } else {
+                gap = fabsf(pA->mState.mUnknown4 - pB->mState.mUnknown4);
+            }
+            if (gap > 3.5f) {
+                for (j = i; j < nCount && aRow[j] == row; j++) {
+                    aRow[j] = nRows;
+                }
+                nRows++;
+            }
+        }
+    }
+
+    ((BigObjFenceLinks_t *)apFence[0]->mUnknown472->mUnknown420)->mpRight = 0;
+    for (i = 1; i < nCount; i++) {
+        BigObjFenceLinks_t *pLinks = (BigObjFenceLinks_t *)apFence[i]->mUnknown472->mUnknown420;
+        BigObjFenceLinks_t *pPrevLinks = (BigObjFenceLinks_t *)apFence[i - 1]->mUnknown472->mUnknown420;
+
+        if (aRow[i] == aRow[i - 1]) {
+            pLinks->mpRight = apFence[i - 1];
+            pPrevLinks->mpLeft = apFence[i];
+        } else {
+            pLinks->mpRight = 0;
+            pPrevLinks->mpLeft = 0;
+        }
+    }
+    ((BigObjFenceLinks_t *)apFence[nCount - 1]->mUnknown472->mUnknown420)->mpLeft = 0;
 }
 }
