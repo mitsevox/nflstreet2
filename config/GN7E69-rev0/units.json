@@ -576,14 +576,6 @@
       "address": "0x8023E838",
       "evidence": "Actual complete startup C call at8023E824 reaches original84-byte ctor-table loop entry8023E838, known table802CC668. Logical SDK spelling from coherent OOT6e449e; void(void) call signature. Original target debug name not claimed; original body remains linked, no fake definition."
     },
-    "_ctors": {
-      "address": "0x802CC668",
-      "evidence": "evidence.tsv external row 0x802CC668: constructor table formed by lis/addi at 0x8023E848/0x8023E84C in __init_cpp; needed to relocate the src/dolphin/os/__ppc_eabi_init.c comparison bodies."
-    },
-    "_dtors": {
-      "address": "0x802CC670",
-      "evidence": "evidence.tsv external row 0x802CC670: destructor table formed by lis/addi at 0x8023E8BC/0x8023E8C0 in exit; needed to relocate the src/dolphin/os/__ppc_eabi_init.c comparison bodies."
-    },
     "_f_bss": {
       "address": "0x803064C0",
       "evidence": "Linker-defined start of .bss: __start forms it with lis/ori at 0x80003134-0x80003164 and passes the span to memset; no object storage claimed."
@@ -22552,6 +22544,19 @@
           "placement": ".data4",
           "start": "0x802CC660",
           "end": "0x802CC664"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/tors.c",
+      "profile": "libsn_c",
+      "evidence": "evidence.tsv unit row 0x802CC668-0x802CC678 (src/engine/tors.c), its compiler, data and name rows; the SN runtime object libsn.a(tors.o) after libsn.a(dummy.o), whose whole .data, the two 8-byte tables _ctors and _dtors, links from the compiled object.",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802CC668",
+          "end": "0x802CC678"
         }
       ]
     },
