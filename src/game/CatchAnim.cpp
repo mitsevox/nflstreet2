@@ -533,13 +533,14 @@ extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned
     float best;
     int state;
     int found;
-    unsigned short i;
     unsigned short start;
     int j;
     float skill;
     float heightLimit;
     float heightScale;
     float edge;
+    float bonus;
+    unsigned short i;
 
     if (ScrmTestPlayFlag(11) || ScrmTestPlayFlag(12)) {
         special = 1;
@@ -558,14 +559,17 @@ extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned
     range *= gFrameTimeScale;
     heading = (MathArcTan2(velocity.mY, velocity.mX) + 0x800000) & 0xFFFFFF;
     if (CatchIsBallNotFreeFlight(p, pBall) == 0) {
+        float rating;
         turning = MathAngleDiff(p->mMotion.mFacing, p->mMotion.mUnknown32) > 0x2AAAAA;
-        skill = p->mRatings[1] * (1.0f / 255.0f);
+        rating = p->mRatings[1] * (1.0f / 255.0f);
+        skill = rating;
         start = _CatchAnim_aStateLists[kind].mUnknownBEC[first];
         end = _CatchAnim_aStateLists[kind].mUnknownBEC[last] + _CatchAnim_aStateLists[kind].mUnknownBFA[last];
         if (skill > 1.0f) {
             skill = 1.0f;
         }
-        heightScale = 1.1f - skill * 1.1f;
+        rating = skill * 1.1f;
+        heightScale = 1.1f - rating;
         heightLimit = 1.159353f;
         sideline = CatchIsNearSidelineFacingOut(p);
         edge = ScrmGetBallSpot().mY + 1.0f;
@@ -584,6 +588,7 @@ extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned
                 float height;
                 float maxDist;
                 int angle;
+                int pitch;
                 float dist;
                 float score;
 
@@ -599,8 +604,7 @@ extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned
                 if (mirror != 0 ? side == 1 : side == 2) {
                     continue;
                 }
-                handle = (mirror << 31) | (kind << 29);
-                handle |= i;
+                handle = (mirror << 31) | (kind << 29) | i;
                 pItem = CatchAnimGetRecord(handle);
                 if (ScrmTestPlayFlag(20) && pItem->mUnknown6[0] == 1) {
                     ok = 0;
@@ -670,7 +674,8 @@ extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned
                     continue;
                 }
                 fall = velocity.mZ - fall;
-                if (MathAngleDiff(pItem->mUnknown30, MathArcTan2(fall, Vec2Magnitude(&velocity))) >= pItem->mUnknown34) {
+                pitch = MathArcTan2(fall, Vec2Magnitude(&velocity));
+                if (MathAngleDiff(pItem->mUnknown30, pitch) >= pItem->mUnknown34) {
                     continue;
                 }
                 landing.mX = ballPos.mX + velocity.mX * time;
@@ -744,9 +749,14 @@ extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned
                         score += 0.2f;
                     }
                 } else {
-                    Vec2InvMagnitude(&pItem->mUnknown14);
+                    // FAKEMATCH: reconstructed clamp of the discarded Vec2InvMagnitude result, overwritten by the 0.15f below (a dead store; nothing reads the clamped value). The binary needs a removed float min/max here whose result is unused; 8 equivalent forms fit and no build shows which (owner ruling 2026-12-08; evidence.tsv row "CatchAnimSearch discarded inverse-reach bonus").
+                    bonus = Vec2InvMagnitude(&pItem->mUnknown14);
+                    if (bonus > 1.0f) {
+                        bonus = 1.0f;
+                    }
+                    bonus = 0.15f;
                     if (pItem->mUnknown6[0] == 1 && p->mMotion.mUnknown28 < 0.045f) {
-                        score += 0.15f;
+                        score += bonus;
                     }
                 }
                 if (pItem->mUnknown4 == 5) {
@@ -800,6 +810,8 @@ extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned
                 }
             } else if ((kind == 1 ? pBlock->mUnknown8 : pBlock->mUnknown0) != bestHandle) {
                 pItem = CatchAnimGetRecord(kind == 1 ? pBlock->mUnknown8 : pBlock->mUnknown0);
+                // FAKEMATCH: reconstructed dead read of the block's score (best is not read again); the PlayStation 2 build keeps the operands of one removed kind == 1 branch after this call.
+                best = kind == 1 ? pBlock->mUnknown16 : pBlock->mUnknown4;
                 found = 1;
             }
             if (found == 1) {
