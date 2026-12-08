@@ -1681,31 +1681,24 @@ extern "C" {
 int PlyrEngageGetInputDir(PlyrInfo_t *p)
 {
     int direction = 1;
-    int angle = (int)(((0x1000000 - (p->mUnknown512.mUnknown4 - p->mMotion.mFacing)) & 0xFFFFFF)
-                     * 0.000021457672119140625f);
-    // FAKEMATCH: never-read clamp of 0x1000000 - facing inside do { } while (0): the test keeps the 0x1000000 constant live past the
-    // subtraction (the target ties the difference as here) and the loop depth orders the entry loads as the target does; flow deletes
-    // the test and t, so no code is left for it.
-    int t = 0x1000000 - p->mMotion.mFacing;
-    do {
-        if (t > 0)
-            t = 0;
-    } while (0);
+    int raw = p->mUnknown512.mUnknown4 - p->mMotion.mFacing;
+    raw = 0x1000000 - raw;
+    raw &= 0xFFFFFF;
+    int angle = (int)(raw * 0.000021457672119140625f);
     if (angle <= 179) {
         angle = angle < 0 ? 0 : angle > 135 ? 135 : angle;
     } else {
         angle = angle < 225 ? 225 : angle > 359 ? 359 : angle;
     }
-    // FAKEMATCH: the 68..112 and 113..135 tests read a copy of angle, so fold cannot merge them with the adjacent 23..67 and 113..157 tests of angle; the tests keep the target order and the result is 4 for the same angles.
-    int copy = angle;
-    if (angle >= 225 && angle <= 247) direction = 16;
-    else if (angle >= 248 && angle <= 292) direction = 14;
-    else if (angle >= 293 && angle <= 337) direction = 15;
-    else if (angle >= 338 && angle <= 358) return 1;
-    else if (angle >= 0 && angle <= 22) return 1;
-    else if ((angle >= 23 && angle <= 67) || (copy >= 68 && copy <= 112) || (angle >= 113 && angle <= 157) ||
-             (copy >= 113 && copy <= 135))
-        direction = 4;
+    if (angle >= 225 && angle < 248) direction = 16;
+    else if (angle >= 248 && angle < 293) direction = 14;
+    else if (angle >= 293 && angle < 338) direction = 15;
+    else if (angle >= 338 && angle < 359) direction = 1;
+    else if (angle >= 0 && angle < 23) direction = 1;
+    else if (angle >= 23 && angle < 68) direction = 4;
+    else if (angle >= 68 && angle < 113) direction = 4;
+    else if (angle >= 113 && angle < 158) direction = 4;
+    else if (angle >= 113 && angle <= 135) direction = 4;
     return direction;
 }
 }
