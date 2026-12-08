@@ -596,30 +596,6 @@
       "address": "0x80289A20",
       "evidence": "evidence.tsv external and name rows at 0x80289A20: the 0xFFFFFFFF-headed .ctors list that libgcc2_main.c's __do_global_ctors walks; the linker-built section keeps its original bytes."
     },
-    "_LLModel_szBase": {
-      "address": "0x802B7128",
-      "evidence": "evidence.tsv data row for 0x802B7128 (_LLModel_szBase, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_szOver": {
-      "address": "0x802B7130",
-      "evidence": "evidence.tsv data row for 0x802B7130 (_LLModel_szOver, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_szOnePass": {
-      "address": "0x802B7154",
-      "evidence": "evidence.tsv data row for 0x802B7154 (_LLModel_szOnePass, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_szTwoPass": {
-      "address": "0x802B715C",
-      "evidence": "evidence.tsv data row for 0x802B715C (_LLModel_szTwoPass, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_fZero": {
-      "address": "0x802B7168",
-      "evidence": "evidence.tsv data row for 0x802B7168 (_LLModel_fZero, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
-    "_LLModel_fOne": {
-      "address": "0x802B7170",
-      "evidence": "evidence.tsv data row for 0x802B7170 (_LLModel_fOne, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
-    },
     "_3Snd.gSpeakerPositions": {
       "address": "0x803A7714",
       "evidence": "evidence.tsv data and related name rows at 0x803A7714 (_3Snd.gSpeakerPositions, Snd::gSpeakerPositions): linked-only original bytes that the sound files reference by name."
@@ -4282,7 +4258,7 @@
     {
       "source": "src/engine/llmodel.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; every function exact and linked (the last holdout ModelPoseBuildMatrices exact 2026-12-06, source-form row 0x802338D4). Its .data (_LLModel_auLodBudget, _LLModel_ScreenBox, _LLModel_afUnusedBox) 0x802FB3F8-0x802FB458, .sdata 0x803EC0F0-0x803EC0F8, .bss 0x803A2628-0x803A2868 and .sbss 0x803ED020-0x803ED028 are defined in the file and linked from the compiled object (r18v, 2026-12-05; their data rows). Its other .rodata literals and strings are referenced through named externals (units.json externals, their evidence.tsv data rows) and keep their original bytes.",
+      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its whole .rodata 0x802B7120-0x802B7188; every function exact and linked (the last holdout ModelPoseBuildMatrices exact 2026-12-06, source-form row 0x802338D4). Its .data (_LLModel_auLodBudget, _LLModel_ScreenBox, _LLModel_afUnusedBox) 0x802FB3F8-0x802FB458, .sdata 0x803EC0F0-0x803EC0F8, .bss 0x803A2628-0x803A2868 and .sbss 0x803ED020-0x803ED028 are defined in the file and linked from the compiled object (r18v, 2026-12-05; their data rows). Its .rodata links whole from the compiled object: the string literals and constant pools of its kept functions and those of the five functions SN's linker discarded (link_roots.discarded, their linker rows 0x802B7138-0x802B7154, 0x802B7164-0x802B7168, 0x802B716C-0x802B7170, 0x802B7174-0x802B7178 and 0x802B7178-0x802B7188).",
       "sections": [
         {
           "section": ".text",
@@ -4294,7 +4270,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802B7120",
-          "end": "0x802B7128"
+          "end": "0x802B7188"
         },
         {
           "section": ".data",
@@ -4320,7 +4296,12 @@
           "start": "0x803ED020",
           "end": "0x803ED028"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": ["ModelBlendInit", "ModelBlendFree", "ModelBlendUpdate", "ModelClusterBuildMatrices", "ModelClusterBuildMatricesSlerp", "ModelPoseBuildMatrices", "ModelClusterInit", "ModelClusterFree", "ModelClusterSetSkeleton", "ModelClusterBeginPose", "ModelSwapBuildGeomList", "ModelSwapReset", "ModelSwapSetState", "ModelLodBindData", "ModelLodLoadRes", "ModelLodLoad", "ModelLodUnload", "ModelBoxArea", "ModelBoxClip", "ModelLodSelectBySize", "ModelLodSelectByBox", "ModelLodGetModel", "ModelLodInstancesInit", "ModelLodInstancesShutdown", "ModelLodAddInstance", "ModelLodRemoveInstance", "ModelLodRateInstance", "ModelLodDemoteInstance", "ModelLodBalance", "ModelSetMaterialLib", "ModelLodSetBudgets", "ModelTexDescFind", "ModelTexDescBindModel", "ModelMaterialBindTexture", "ModelTexDescLoad", "ModelTexDescUnload", "ModelMaterialListAlloc", "ModelMaterialListFree", "ModelPassShadersInit", "ModelPassShadersClear", "ModelFloatArrayAlloc", "ModelFloatArrayFree", "ModelFloatArraySetMode", "ModelDrawContextReset", "ModelPacketSetDirty", "ModelPacketInit", "ModelPacketFree", "ModelPacketSetModel", "ModelPacketSetBlendModel", "ModelDrawContextInit", "ModelDrawContextBegin", "ModelDrawContextSetMatrix", "ModelDrawContextFinish", "ModelPacketUpdateGeomList", "ModelPacketDraw", "ModelPacketSetClusterObj", "ModelPacketSetFloatArray", "ModelPacketSetMaterialList", "ModelClipBBox", "ModelProjectBBox", "ModelPacketSetMode", "ModelDrawContextSetMode", "ModelDrawContextSetClipFlags", "ModelTexLoad", "ModelTexLoadEx", "ModelTexUnload", "ModelTexCopyImage", "ModelTexCopyPalette"],
+        "discarded": ["ModelMaterialSetTexXform", "_ModelDiscardedZeroPool", "ModelFloatArraySet", "ModelDrawContextGetFog", "ModelFogGetIntensity"],
+        "evidence": "the 68 global functions of the file are its retention roots (each is placed in the target at its function row); evidence.tsv linker rows 0x802B7138-0x802B7154, 0x802B7164-0x802B7168, 0x802B716C-0x802B7170, 0x802B7174-0x802B7178 and 0x802B7178-0x802B7188: functions SN's linker discarded; only their strings and pools remain"
+      }
     },
     {
       "source": "src/engine/llmodelobj.c",
