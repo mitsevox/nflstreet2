@@ -630,7 +630,7 @@
     },
     "gPlayerBodyTypePflt": {
       "address": "0x80293968",
-      "evidence": "evidence.tsv data and name rows for 0x80293968 (gPlayerBodyTypePflt): Table from a player body type (the PYBT column, record +0x118) to the value written to the PFLT column (record +0x11C): PlayerDbSetPybt and PlayerRecordFixup look the companion value up here; read by PlayerDb.cpp and PlayerCreateDb.cpp. Original bytes stay linked; the source references it through an extern."
+      "evidence": "evidence.tsv data and name rows for 0x80293968 (gPlayerBodyTypePflt): Table from a player body type (the PYBT column, record +0x118) to the value written to the PFLT column (record +0x11C): PlayerDbSetPybt and PlayerRecordFixup look the companion value up here; both are in PlayerDb.cpp. Original bytes stay linked; the source references it through an extern."
     },
     "_PlayerDbText_iFitChars": {
       "address": "0x803EB4C8",
