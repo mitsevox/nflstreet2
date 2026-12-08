@@ -6676,22 +6676,11 @@ extern "C" int AssignIsTargetBreakingUpfield(PlyrInfo_t *p, PlyrInfo_t *pOther) 
 }
 
 extern "C" int AssignTurnAwayFromPlayers(int angle, PlyrInfo_t *p) {
-    int found;
-    int result;
+    int found = 0;
+    int result = angle;
     unsigned char team;
     unsigned char i;
-    int direction;
 
-    // FAKEMATCH: the two do { } while (0) levels around found = 0 and the one around the
-    // found/result update raise the loop-weighted reference count of found, so global-alloc
-    // ranks it above team + 1 and the constant base (target r24/r23/r22); clearing found
-    // before result = angle gives the target's li/mr order at function entry.
-    do {
-        do {
-            found = 0;
-        } while (0);
-    } while (0);
-    result = angle;
     for (team = 0; team <= 1; team++) {
         unsigned int n = ScrmGetTeamPlayerCount(team);
 
@@ -6700,19 +6689,19 @@ extern "C" int AssignTurnAwayFromPlayers(int angle, PlyrInfo_t *p) {
 
             if (Vec2Distance(&p->mMotion.mPos, &pOther->mMotion.mPos) <= _Assign_fCrowdRadius) {
                 FieldPoint_t delta;
+                int direction;
 
                 Vec2Sub(&delta, &pOther->mMotion.mPos, &p->mMotion.mPos);
                 direction = MathArcTan2(delta.mY, delta.mX);
                 if (MathAngleDiff(direction, result) < (int)(_Assign_fCrowdAngle * 46603.38f)) {
-                    do {
+                    if (((direction - result) & 0xFFFFFF) < 0) {
+                        result += (int)(-_Assign_fCrowdTurn * 46603.38f);
                         found = 1;
+                    } else {
                         result += (int)(_Assign_fCrowdTurn * 46603.38f);
-                    } while (0);
+                        found = 1;
+                    }
                 }
-                // FAKEMATCH: dead clamp, never read: it keeps direction live past the MathAngleDiff
-                // call until allocation (callee-saved r31), so the target's dead mr r31,r3 remains
-                // after jump2 deletes the test.
-                if (direction > 0) direction = 0;
             }
         }
     }
@@ -8469,27 +8458,26 @@ extern "C" void AssignBlockMirrorMessage(unsigned char *p) {
 
 extern "C" void AssignCoverInitSlots(void) {
     AssignPlayCover_t *pRecord = AssignPlayInfoGetCover();
-    unsigned char i = 0;
+    unsigned char i;
     int team;
     int mode;
-    int swapped;
-    unsigned char *pDst;
+    unsigned char swapped;
 
     pRecord->mUnknown0 = 1;
     pRecord->mUnknown2 = 150;
     team = ScrmGetOffenseTeam();
     PlayBookGetPlay(team);
     mode = GamePlayGetMode();
-    for (; i <= 2; i++) {
+    for (i = 0; i < 3; i++) {
         pRecord->mUnknown8[i] = ((AssignPlayInfoReceivers_t *)AssignPlayInfoGetDefCoverData())->mUnknown409[i];
         if (mode == 2 && PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown8[i])->mUnknown2914 == 0) {
             pRecord->mUnknown8[i] = PlayAlignGetKeyPlayer();
         }
     }
-    pDst = pRecord->mUnknown12;
-    do {
+    swapped = 1;
+    while (swapped == 1) {
         swapped = 0;
-        for (i = 0; i <= 1; i++) {
+        for (i = 0; i < 2; i++) {
             float x0 = PlyrGet(team, pRecord->mUnknown8[i])->mMotion.mPos.mX;
             float x1 = PlyrGet(team, pRecord->mUnknown8[i + 1])->mMotion.mPos.mX;
             float y0 = PlyrGet(team, pRecord->mUnknown8[i])->mMotion.mPos.mY;
@@ -8498,20 +8486,14 @@ extern "C" void AssignCoverInitSlots(void) {
             if (x0 < x1 + 0.5f && (fabsf(x1 - x0) > 0.5f || y0 < y1)) {
                 unsigned char slot = pRecord->mUnknown8[i];
 
-                swapped = 1;
                 pRecord->mUnknown8[i] = pRecord->mUnknown8[i + 1];
                 pRecord->mUnknown8[i + 1] = slot;
+                swapped = 1;
             }
         }
-    } while (swapped == 1);
-    for (i = 0; i <= 2; i++) {
-        unsigned char *pOut;
-
-        // FAKEMATCH: the do-while (0) around the pointer copy lets loop.c hoist it as the target's mr r3,r25; logic unchanged.
-        do {
-            pOut = pDst;
-        } while (0);
-        pOut[i] = pRecord->mUnknown8[i];
+    }
+    for (i = 0; i < 3; i++) {
+        pRecord->mUnknown12[i] = pRecord->mUnknown8[i];
     }
 }
 
@@ -8726,13 +8708,14 @@ extern "C" void AssignCoverTickReassign(void) {
                             behind--;
                         }
                     }
-                    if (ahead < behind || (ahead <= behind && p->mMotion.mPos.mX > ScrmGetBallSpot().mX)) {
+                    if (ahead < behind) {
+                        slot = ahead;
+                    } else if (ahead > behind) {
+                        slot = count - behind - 1;
+                    } else if (p->mMotion.mPos.mX > ScrmGetBallSpot().mX) {
                         slot = ahead;
                     } else {
-                        // FAKEMATCH: the do-while (0) wrapper (a macro-style block) weights count's use for global-alloc priority; logic unchanged.
-                        do {
-                            slot = count - behind - 1;
-                        } while (0);
+                        slot = count - behind - 1;
                     }
                     for (j = 0; j < 3; j++) {
                         if (pRecord->mUnknown8[j] == order[slot]) {
