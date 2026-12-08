@@ -28059,13 +28059,19 @@
     },
     {
       "source": "src/engine/physbroadphase.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x801E9F70-0x801EADD8 (src/engine/physbroadphase.cpp), its compiler, type, function and name rows and the exact data row of its whole .rodata, the BroadPhase vtable 0x802B1708-0x802B1720; all 22 functions exact and linked (BroadPhase::InsertEndpoint exact in the single-holdout round of 2026-12-03, FAKEMATCH source-form row).",
+      "profile": "game_cpp_holdouts",
+      "evidence": "evidence.tsv unit row 0x801E9F70-0x801EADD8 (src/engine/physbroadphase.cpp), its compiler, type, function and name rows and the exact data row of its whole .rodata, the BroadPhase vtable 0x802B1708-0x802B1720; linked with holdouts (owner ruling of 2026-11-20): 21 of 22 functions exact and linked, the holdout BroadPhase::InsertEndpoint keeps the original bytes (its labeled do-while(0) form was removed under owner issue #1639, HOLDOUT source-form row 0x801EAB60).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801E9F70",
+          "end": "0x801EAB60"
+        },
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x801EAC98",
           "end": "0x801EADD8"
         },
         {
@@ -28074,7 +28080,16 @@
           "start": "0x802B1708",
           "end": "0x802B1720"
         }
-      ]
+      ],
+      "holdouts": {
+        "functions": [
+          {
+            "function": "InsertEndpoint__10BroadPhaseiUs",
+            "evidence": "evidence.tsv source-form 0x801EAB60-0x801EAC98"
+          }
+        ],
+        "evidence": "owner issue #1639 (the 2026-12-05 ruling bans do { } while (0) used to steer the compiler at any depth; the labeled wrappers on main are redone in plain code or go back to holdouts): src/engine/physbroadphase.cpp holds out BroadPhase::InsertEndpoint at 97.09% in its plain form (HOLDOUT source-form row 0x801EAB60-0x801EAC98, wave r21 lane r21dwc, 2026-12-08)."
+      }
     },
     {
       "source": "src/engine/pathnode.c",

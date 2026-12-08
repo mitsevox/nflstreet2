@@ -2,6 +2,137 @@
   "schema": 2,
   "units": [
     {
+      "source": "src/engine/physbroadphase.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x801E9F70-0x801EADD8 (src/engine/physbroadphase.cpp), function rows and the data row of the vtable 0x802B1708-0x802B1720. The source is linked with holdouts (units.json); the one non-exact function BroadPhase::InsertEndpoint stays registered here as its partial. Comparison only for it; original bytes stay linked.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x801E9F70",
+          "end": "0x801EADD8"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B1708",
+          "end": "0x802B1720"
+        }
+      ],
+      "functions": [
+        {
+          "symbol": "__10BroadPhaseUiUi",
+          "start": "0x801E9F70",
+          "end": "0x801EA100"
+        },
+        {
+          "symbol": "_._10BroadPhase",
+          "start": "0x801EA100",
+          "end": "0x801EA1D8"
+        },
+        {
+          "symbol": "AddObject__10BroadPhaseP13BroadPhaseBoxUiPv",
+          "start": "0x801EA1D8",
+          "end": "0x801EA284"
+        },
+        {
+          "symbol": "RemoveObject__10BroadPhaseP13BroadPhaseBox",
+          "start": "0x801EA284",
+          "end": "0x801EA428"
+        },
+        {
+          "symbol": "UpdatePairs__10BroadPhase",
+          "start": "0x801EA428",
+          "end": "0x801EA470"
+        },
+        {
+          "symbol": "GetObjectUser__10BroadPhaseUs",
+          "start": "0x801EA470",
+          "end": "0x801EA480"
+        },
+        {
+          "symbol": "SortAxis__10BroadPhasei",
+          "start": "0x801EA480",
+          "end": "0x801EA5C0"
+        },
+        {
+          "symbol": "SwapEndpoints__10BroadPhaseUsUsi",
+          "start": "0x801EA5C0",
+          "end": "0x801EA668"
+        },
+        {
+          "symbol": "GetOverlapIndex__10BroadPhaseUsUs",
+          "start": "0x801EA668",
+          "end": "0x801EA6C0"
+        },
+        {
+          "symbol": "GetEndpointValue__10BroadPhaseiUsPUc",
+          "start": "0x801EA6C0",
+          "end": "0x801EA708"
+        },
+        {
+          "symbol": "TestAxisOverlap__10BroadPhaseUsUsUs",
+          "start": "0x801EA708",
+          "end": "0x801EA818"
+        },
+        {
+          "symbol": "AddPair__10BroadPhaseUsUsP17BroadPhaseOverlap",
+          "start": "0x801EA818",
+          "end": "0x801EA8A0"
+        },
+        {
+          "symbol": "RemovePair__10BroadPhaseUs",
+          "start": "0x801EA8A0",
+          "end": "0x801EA908"
+        },
+        {
+          "symbol": "InsertObjectOnAxis__10BroadPhaseiUs",
+          "start": "0x801EA908",
+          "end": "0x801EAA5C"
+        },
+        {
+          "symbol": "RemoveObjectFromAxis__10BroadPhaseiUs",
+          "start": "0x801EAA5C",
+          "end": "0x801EAB60"
+        },
+        {
+          "symbol": "InsertEndpoint__10BroadPhaseiUs",
+          "start": "0x801EAB60",
+          "end": "0x801EAC98"
+        },
+        {
+          "symbol": "AllocPair__10BroadPhase",
+          "start": "0x801EAC98",
+          "end": "0x801EACF0"
+        },
+        {
+          "symbol": "FreePair__10BroadPhaseP14BroadPhasePair",
+          "start": "0x801EACF0",
+          "end": "0x801EAD00"
+        },
+        {
+          "symbol": "AllocEndpoint__10BroadPhase",
+          "start": "0x801EAD00",
+          "end": "0x801EAD50"
+        },
+        {
+          "symbol": "FreeEndpoint__10BroadPhaseUs",
+          "start": "0x801EAD50",
+          "end": "0x801EAD6C"
+        },
+        {
+          "symbol": "AllocObject__10BroadPhase",
+          "start": "0x801EAD6C",
+          "end": "0x801EADBC"
+        },
+        {
+          "symbol": "FreeObject__10BroadPhaseUs",
+          "start": "0x801EADBC",
+          "end": "0x801EADD8"
+        }
+      ]
+    },
+    {
       "source": "src/game/PlayerCreateDb.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv bounded unit row for src/game/PlayerCreateDb.cpp, the function rows 0x80081CDC-0x800834CC, the exact data rows 0x80292E38-0x80293968, 0x803EA7D8-0x803EA7E4 and 0x8030BC2C-0x8030BC58, the .ctors/.dtors words 0x80289AB0 and 0x80289BF0 and the lifecycle name rows. The source is linked with holdouts (units.json); the two non-exact functions stay registered here as its partials. Its three .bss file statics are placed by the storage map (data rows 0x8030BC2C, 0x8030BC88, 0x8030BC98).",
