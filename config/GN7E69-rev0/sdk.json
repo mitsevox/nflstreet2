@@ -2755,7 +2755,7 @@
         {
           "section": ".data5",
           "start": "0x803EC308",
-          "end": "0x803EC30C",
+          "end": "0x803EC31C",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true,
@@ -2799,7 +2799,7 @@
       "name": "src/dolphin/os/OSFont.c",
       "source": "src/dolphin/os/OSFont.c",
       "library": "OS",
-      "evidence": "Target cached font encoding leaf and OOT6e449e1748a02c12b4cb218453c529175b85364a complete small OSFont.c; one88-byte Cbody and2-byte initializedcache comparison, actualhalfword accesses/caller; relatedfile name and originalarchiveboundaries remain provisional. Linked in the source build.",
+      "evidence": "Target cached font encoding leaf and OOT6e449e1748a02c12b4cb218453c529175b85364a complete small OSFont.c; one88-byte Cbody and2-byte initializedcache comparison, actualhalfword accesses/caller; relatedfile name and originalarchiveboundaries remain provisional. Linked in the source build. The source is now the complete BFBB 8fb1c232addcacf44932c10c4cede41b43f98f40 OSFont.c (evidence.tsv source-form row 0x80285A90-0x80285AE8), whose .sbss and .sdata2 are linked too (units.json).",
       "sections": [
         {
           "section": ".data4",
@@ -2817,6 +2817,24 @@
           "end_boundary": "provisional",
           "evidence": "Target function loads/stores u16 r13-23800; r13=803F22A0 gives803EC5A8; initial targetvalueFFFFmatchescached FontEncode. No neighboring source-data ownership extrapolation. Neutral object seed bounds only these typed target data cells/arrays; independently checked against target access widths, initial values and donor declarations. It does not extend ownership into neighboring padding.",
           "object_seed": true
+        },
+        {
+          "section": ".sbss",
+          "start": "0x803ED4D0",
+          "end": "0x803ED4E0",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true,
+          "evidence": "OSFont.c .sbss: FontData, SheetImage, WidthTable and CharsInSheet, the four statics of the complete BFBB 8fb1c232addcacf44932c10c4cede41b43f98f40 OSFont.c; evidence.tsv data row 0x803ED4D0-0x803ED4E0 (NASCAR 2005 lists the same four objects under OSFont.c)."
+        },
+        {
+          "section": ".data6",
+          "start": "0x803EE4A0",
+          "end": "0x803EE4A8",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true,
+          "evidence": "OSFont.c .sdata2: the u16 codes[4] initializer of OSLoadFont; evidence.tsv data row 0x803EE4A0-0x803EE4A8 (NASCAR 2005's @153 of OSFont.c)."
         },
         {
           "section": ".text",
