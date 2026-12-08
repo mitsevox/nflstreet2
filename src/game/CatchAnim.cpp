@@ -355,6 +355,10 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
 {
     float ratio = 0.0f;
     float speed;
+    // FAKEMATCH: dead initialiser, never read: neither statement after the rating clamp reads the initial 1.0f.
+    // The debug Madden NFL 2005 Xbox build of catch.cpp stores skill = 1.0f at entry (0x88A6C); here it
+    // gives the three later 1.0f uses one register copied from skill (lfs f26 / fmr f31,f26 at 0x80097AE8 /
+    // 0x80097B34). See the source-form row CatchAnimComputeTiming.
     float skill = 1.0f;
     unsigned int low = 222;
     unsigned int high = 445;
@@ -378,9 +382,8 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
     if (rating < low) {
         rating = low;
     }
-    speed = skill;
-    skill = (speed - (float)(rating - low) / (float)(high - low)) * 0.65f;
-    skill = speed - SyncRandGetFloat(0) * skill;
+    skill = (1.0f - (float)(rating - low) / (float)(high - low)) * 0.65f;
+    skill = 1.0f - SyncRandGetFloat(0) * skill;
     pItem = CatchAnimGetRecord(handle);
     reach.mX = pItem->mUnknown8.mX;
     reach.mY = pItem->mUnknown8.mY;
@@ -390,7 +393,7 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
     Vec2Add(&reach, &reach, &pItem->mUnknown14);
     reach.mZ *= p->mUnknown768;
     time = pItem->mUnknown20;
-    *pScale = speed;
+    *pScale = 1.0f;
     BallGetPosition(pBall, &ballPos);
     startPos.mX = ballPos.mX;
     startPos.mY = ballPos.mY;
@@ -447,12 +450,7 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
             0xFFFFFF;
     if (pItem->mUnknown6[0] == 1) {
         CatchAnimSetupSlide(p, pItem, (Vec2_t *)&landing, &reach, time, &turn, pBall);
-        // FAKEMATCH: this do { } while (0) and the one around the 0.33..3.0 clamp below run their body once;
-        // they only raise speed's loop-weighted reference count so global allocation ranks it above time
-        // (speed f31, time f30, as in the target)
-        do {
-            speed = 1.0f;
-        } while (0);
+        speed = 1.0f;
     } else {
         int bend;
 
@@ -493,10 +491,7 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
                     turn = (int)(limit * 46603.38f);
                 }
             } else {
-                // FAKEMATCH: loop-depth wrapper, see the slide arm above
-                do {
-                    speed = speed < 0.33f ? 0.33f : (speed > 3.0f ? 3.0f : speed);
-                } while (0);
+                speed = speed < 0.33f ? 0.33f : (speed > 3.0f ? 3.0f : speed);
             }
         }
     }
