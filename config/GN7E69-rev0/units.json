@@ -803,7 +803,7 @@
     {
       "source": "src/game/SndgEvents.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row of src/game/SndgEvents.cpp (0x8006F810-0x80071C3C) and the data row 0x80290B58-0x80290BC8 of its whole .rodata (pools and the two constant tables); the whole file linked (its last holdout SndgEventGetSurfaceSfx exact since wave g1, 2026-12-01). Its .data _SndgEvent_auGroupVariant 0x802D63D0-0x802D63DC, .sdata (37 counters and flags 0x803EA6C0-0x803EA6FC; r18v, 2026-12-05), .bss _SndgEvent_DelayedPos 0x8030AA7C-0x8030AA88 and .sbss (nine pool handles 0x803EC820-0x803EC844) are linked from the compiled object (data rows).",
+      "evidence": "evidence.tsv unit row of src/game/SndgEvents.cpp (0x8006F810-0x80071C3C) and the data row 0x80290B58-0x80290BC8 of its whole .rodata (pools and the two constant tables); the whole file linked (its last holdout SndgEventGetSurfaceSfx exact since wave g1, 2026-12-01). Its .data _SndgEvent_auGroupVariant 0x802D63D0-0x802D63DC, .sdata (37 counters and flags 0x803EA6C0-0x803EA6FC; r18v, 2026-12-05), .bss _SndgEvent_DelayedPos and _SndgEvent_auUnused 0x8030AA7C-0x8030AAA8 and .sbss (nine pool handles 0x803EC820-0x803EC844) are linked from the compiled object (data rows).",
       "sections": [
         {
           "section": ".text",
@@ -833,7 +833,7 @@
           "section": ".bss",
           "placement": ".bss",
           "start": "0x8030AA7C",
-          "end": "0x8030AA88"
+          "end": "0x8030AAA8"
         },
         {
           "section": ".sbss",
@@ -4859,7 +4859,7 @@
     {
       "source": "src/dolphin/dvd/dvdFatal.c",
       "profile": "dolphin_dvd_release",
-      "evidence": "evidence.tsv unit row 0x80242018-0x80242048 and function, name, compiler and data rows. The one retained dispatcher, eight diagnostic strings, two initialized pointers, the European message table Europe (.rodata, data row 0x802B7240-0x802B7258) and the callback word are native. Trailing string alignment is separate.",
+      "evidence": "evidence.tsv unit row 0x80242018-0x80242048 and function, name, compiler and data rows. The one retained dispatcher, eight diagnostic strings, two initialized pointers, the European message table Europe (.rodata, data row 0x802B7240-0x802B7258), the two colour literals of the discarded ShowMessage (.sdata2, data row 0x803ED6F0-0x803ED6F8) and the callback word are native. Trailing string alignment is separate.",
       "sections": [
         {
           "section": ".text",
@@ -4890,8 +4890,20 @@
           "placement": ".sbss",
           "start": "0x803ED170",
           "end": "0x803ED174"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803ED6F0",
+          "end": "0x803ED6F8"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "__DVDPrintFatalMessage"
+        ],
+        "evidence": "evidence.tsv linker row 0x80242018-0x80242048 (dvdFatal.c): the target keeps __DVDPrintFatalMessage only; DVDSetAutoFatalMessaging and ShowMessage have no code in the target and are removed by ordinary SN retention, while their data stays."
+      }
     },
     {
       "source": "src/dolphin/dvd/fstload.c",
@@ -14426,6 +14438,32 @@
       ]
     },
     {
+      "source": "src/engine/trash.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x8039F7E0-0x8039F808 (src/engine/trash.c) and its data and name rows: the code-less file of the deferred-free module's 40-byte static _Trash (#1528 rulings 1 and 3).",
+      "sections": [
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x8039F7E0",
+          "end": "0x8039F808"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/dma.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x803EBBF8-0x803EBC00 (src/engine/dma.c) and its data and name rows: the code-less file of the DMA module's two .sdata objects (#1528 rulings 1 and 3).",
+      "sections": [
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBBF8",
+          "end": "0x803EBC00"
+        }
+      ]
+    },
+    {
       "source": "src/engine/context.c",
       "profile": "engine_c",
       "evidence": "evidence.tsv unit row 0x801C5B9C-0x801C6584 (src/engine/context.c) and its data rows; every function exact, promoted from comparison-only. It owns and links its data (da1c): .rodata 0x802AF168-0x802AF184, .sdata 0x803EBBEC-0x803EBBF8, .sbss 0x803ECED8-0x803ECEE4, .bss 0x8037F860-0x8037F880, each with its evidence.tsv data rows.",
@@ -14619,7 +14657,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBC90",
-          "end": "0x803EBCA8"
+          "end": "0x803EBCAC"
         },
         {
           "section": ".rodata",
@@ -20659,7 +20697,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EC180",
-          "end": "0x803EC198"
+          "end": "0x803EC199"
         },
         {
           "section": ".bss",
@@ -22256,7 +22294,7 @@
     {
       "source": "src/engine/sound.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional unit row 0x801F3524-0x801F5034 (src/engine/sound.cpp), its compiler, function and name rows, the data rows for .rodata 0x802B1A18-0x802B1AA8, .bss 0x8039AE8C-0x8039AEE0 and .sbss 0x803ECF80-0x803ECF8C, and the linker row for the folded allocator copies. All functions and the file's data are linked. Its .data is the module id string _Snd_ModuleID (data row 0x802F9524).",
+      "evidence": "evidence.tsv provisional unit row 0x801F3524-0x801F5034 (src/engine/sound.cpp), its compiler, function and name rows, the data rows for .rodata 0x802B1A18-0x802B1AA8, .bss 0x8039AE8C-0x8039AEF0 and .sbss 0x803ECF80-0x803ECF8C, and the linker row for the folded allocator copies. All functions and the file's data are linked. Its .data is the module id string _Snd_ModuleID (data row 0x802F9524).",
       "sections": [
         {
           "section": ".text",
@@ -22280,7 +22318,7 @@
           "section": ".bss",
           "placement": ".bss",
           "start": "0x8039AE8C",
-          "end": "0x8039AEE0"
+          "end": "0x8039AEF0"
         },
         {
           "section": ".data",
@@ -24495,6 +24533,26 @@
           "symbol": "_state",
           "start": "0x803E990C",
           "end": "0x803EA28C"
+        },
+        {
+          "symbol": "_gfData",
+          "start": "0x803ED674",
+          "end": "0x803ED678"
+        },
+        {
+          "symbol": "_gameCode",
+          "start": "0x803ED678",
+          "end": "0x803ED67C"
+        },
+        {
+          "symbol": "_brotherGameCode",
+          "start": "0x803ED67C",
+          "end": "0x803ED680"
+        },
+        {
+          "symbol": "_jbStatus",
+          "start": "0x803ED680",
+          "end": "0x803ED681"
         }
       ]
     },
@@ -25737,7 +25795,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBE70",
-          "end": "0x803EBE98"
+          "end": "0x803EBE9C"
         }
       ],
       "storage": [

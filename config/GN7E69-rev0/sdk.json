@@ -936,7 +936,7 @@
         {
           "section": ".data5",
           "start": "0x803EC180",
-          "end": "0x803EC198",
+          "end": "0x803EC199",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true,
@@ -1055,7 +1055,7 @@
       "name": "src/dolphin/dvd/dvdFatal.c",
       "source": "src/dolphin/dvd/dvdFatal.c",
       "library": "DVD",
-      "evidence": "evidence.tsv dvdFatal.c unit and data rows. FIFA Soccer 2005 and UEFA Champions League 2004-05 place the same 48-byte dispatcher between the disk-ID and boot-file units. The linked native object accounts for all five ranges.",
+      "evidence": "evidence.tsv dvdFatal.c unit and data rows. FIFA Soccer 2005 and UEFA Champions League 2004-05 place the same 48-byte dispatcher between the disk-ID and boot-file units. The linked native object accounts for all six ranges.",
       "sections": [
         {
           "section": ".text",
@@ -1100,6 +1100,15 @@
           "end_boundary": "provisional",
           "evidence": "Four-byte callback slot exclusively read by the dispatcher. It follows the DVD core's .sbss and is allocated by the reconstructed native object.",
           "object_seed": true
+        },
+        {
+          "section": ".data6",
+          "start": "0x803ED6F0",
+          "end": "0x803ED6F8",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true,
+          "evidence": "dvdFatal.c .sdata2: the two GXColor literals of ShowMessage; evidence.tsv data row 0x803ED6F0-0x803ED6F8 (NASCAR 2005's @12 and @13 of dvdFatal.c)."
         }
       ]
     },

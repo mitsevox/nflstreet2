@@ -135,6 +135,9 @@ static const unsigned char _SndgEvent_aSfxGroups[][2] = {
     {0x58, 4}, {0x5C, 4}, {0x60, 4}, {0x64, 2}, {0x4E, 2},
 };
 static Vec3_t _SndgEvent_DelayedPos;
+/* 32 bytes that nothing in this build addresses; the PlayStation 2 build has the same
+   unaddressed block after its delayed position. */
+static unsigned int _SndgEvent_auUnused[8];
 static int _SndgEvent_iCrowdBankPool;
 static int _SndgEvent_iRandomPool1;
 static int _SndgEvent_iFormationPoolLarge;
