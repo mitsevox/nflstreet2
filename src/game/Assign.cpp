@@ -8708,7 +8708,11 @@ extern "C" void AssignCoverTickReassign(void) {
                             behind--;
                         }
                     }
-                    if (ahead < behind || (ahead <= behind && p->mMotion.mPos.mX > ScrmGetBallSpot().mX)) {
+                    if (ahead < behind) {
+                        slot = ahead;
+                    } else if (ahead > behind) {
+                        slot = count - behind - 1;
+                    } else if (p->mMotion.mPos.mX > ScrmGetBallSpot().mX) {
                         slot = ahead;
                     } else {
                         slot = count - behind - 1;
