@@ -650,36 +650,31 @@ int MemCardFilesFindNameOnPort(int value, int type, const char *name, unsigned i
     int result;
 
     do {
-        // FAKEMATCH: two do { } while (0) wrappers around the loop body; the extra loop depth changes global-alloc's
-        // weighted reference counts, so the found flag takes r10 and the two slot-search temporaries r11 as in the
-        // target (evidence.tsv source-form row of MemCardFilesFindNameOnPort).
-        do {
-            do {
-                result = MemCardFilesFindName(type, name, i, pIndex) == 0;
-                if (result && value != MemCardFilesGetSlotPort(type, *pIndex)) {
-                    found = 0;
-                    for (i = *pIndex + 1; i < _MemCardFiles_aTypes[2].mMaxSlots && !found;) {
-                        if (_MemCardFiles_aTypes[type].mpSlots[i].mInUse) {
-                            found = 1;
-                        } else {
-                            i++;
-                        }
-                    }
-                    if (!found) {
-                        result = 0;
-                        for (i = *pIndex + 1; i < _MemCardFiles_aTypes[3].mMaxSlots && !found;) {
-                            if (_MemCardFiles_aTypes[type].mpSlots[i].mInUse) {
-                                found = 1;
-                            } else {
-                                i++;
-                            }
-                        }
-                    }
+        result = MemCardFilesFindName(type, name, i, pIndex) == 0;
+        if (!result) {
+            found = 0;
+        } else if (value != MemCardFilesGetSlotPort(type, *pIndex)) {
+            found = 0;
+            for (i = *pIndex + 1; i < _MemCardFiles_aTypes[2].mMaxSlots && !found;) {
+                if (_MemCardFiles_aTypes[type].mpSlots[i].mInUse) {
+                    found = 1;
                 } else {
-                    found = 0;
+                    i++;
                 }
-            } while (0);
-        } while (0);
+            }
+            if (!found) {
+                result = 0;
+                for (i = *pIndex + 1; i < _MemCardFiles_aTypes[3].mMaxSlots && !found;) {
+                    if (_MemCardFiles_aTypes[type].mpSlots[i].mInUse) {
+                        found = 1;
+                    } else {
+                        i++;
+                    }
+                }
+            }
+        } else {
+            found = 0;
+        }
     } while (found);
     return result;
 }

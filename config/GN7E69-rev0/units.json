@@ -18627,7 +18627,7 @@
     {
       "source": "src/game/MemCardFiles.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80029500-0x8002A9B8 (src/game/MemCardFiles.cpp), its function, name and data rows; all functions exact and linked with the file's data (MemCardFilesFindNameOnPort, the last holdout, made exact in wave h8 lane h8b, 2026-12-03, with a labeled FAKEMATCH).",
+      "evidence": "evidence.tsv unit row 0x80029500-0x8002A9B8 (src/game/MemCardFiles.cpp), its function, name and data rows; all functions exact and linked with the file's data (MemCardFilesFindNameOnPort, the last holdout, made exact in wave h8 lane h8b, 2026-12-03, with a labeled FAKEMATCH; exact in plain code since lane r21dw4, 2026-12-08, its source-form row).",
       "sections": [
         {
           "section": ".text",
