@@ -510,18 +510,6 @@
       "language": "c++",
       "evidence": "evidence.tsv compiler rows for 0x801D9634-0x801D9A88 (rcmpbase.cpp) and 0x801D9A88-0x801DA4F8 (rcmp_mad_codec.cpp): -O2 C++ with -fno-weak (the vtables, inline destructors and static-init stubs sit in the plain .text/.rodata runs of the target, not in link-once sections) and -fno-implement-inlines (the target has no out-of-line copies of the classes' inline members); complete-output comparison of both units confirms."
     },
-    "player_query_cpp_data": {
-      "flags": [
-        "-O2",
-        "-fno-weak",
-        "-ffast-math",
-        "-fdata-sections"
-      ],
-      "include_dirs": [
-        "include/libc"
-      ],
-      "evidence": "evidence.tsv compiler 0x8007FA48-0x800808F8: PlayerQuery.cpp uses the established game_cpp options plus file-wide -fdata-sections to place its three initialized arrays without taking the intervening PlayerRatings.cpp table."
-    },
     "player_move_cpp_data": {
       "flags": [
         "-O2",
@@ -536,18 +524,6 @@
     }
   },
   "externals": {
-    "_PlayerCreateDb_aGearColorColumns": {
-      "address": "0x802D6850",
-      "evidence": "evidence.tsv data and name rows for 0x802D6850 (the gear colour column tags that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
-    },
-    "_PlayerCreateDb_aRecordGroups": {
-      "address": "0x802D69F0",
-      "evidence": "evidence.tsv data and name rows for 0x802D69F0 (the group table that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
-    },
-    "_PlayerCreateDb_aUnlockPlayerIds": {
-      "address": "0x802D6AD8",
-      "evidence": "evidence.tsv data and name rows for 0x802D6AD8 (the unlockable player id list that src/game/PlayerCreateDb.cpp reads through an extern; its .data bytes stay original)."
-    },
     "__OSBusClock": {
       "address": "0x800000F8",
       "evidence": "evidence.tsv external row for 0x800000F8 (__OSBusClock)."
@@ -7419,21 +7395,58 @@
     {
       "source": "src/game/PlayerDb.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800808F8-0x800812B0 (src/game/PlayerDb.cpp) and its data rows.",
+      "evidence": "evidence.tsv unit row 0x8007FA48-0x800834CC (src/game/PlayerDb.cpp), its function, name and data rows: one source for the whole span between the static-initializer edges 0x8007FA48 and 0x800834CC, whose .rodata 0x80292948-0x80293968, .data 0x802D6850-0x802D6B08, .sdata 0x803EA7D0-0x803EA7E4 and .bss 0x8030BC2C-0x8030BCA8 each compile whole in the target's order. Linked whole: every function exact (its last holdout PlayerIsLocked exact in its labeled form in wave r20 under the owner ruling of 2026-12-08, its source-form row 0x800827EC-0x80082864). It keeps its FchrCursor destructor and vtable for src/game/CreatePlayerMenu.cpp's folded references (kept_locals).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x800808F8",
-          "end": "0x800812B0"
+          "start": "0x8007FA48",
+          "end": "0x800834CC"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x80292948",
+          "end": "0x80293968"
         },
         {
           "section": ".data",
           "placement": ".data4",
-          "start": "0x802D69E0",
-          "end": "0x802D69F0"
+          "start": "0x802D6850",
+          "end": "0x802D6B08"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EA7D0",
+          "end": "0x803EA7E4"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x8030BC2C",
+          "end": "0x8030BCA8"
+        },
+        {
+          "section": ".ctors",
+          "placement": ".data2",
+          "start": "0x80289AB0",
+          "end": "0x80289AB4"
+        },
+        {
+          "section": ".dtors",
+          "placement": ".data2",
+          "start": "0x80289BF0",
+          "end": "0x80289BF4"
         }
-      ]
+      ],
+      "kept_locals": {
+        "symbols": {
+          "_._10FchrCursor": "0x80083454",
+          "_vt.10FchrCursor": "0x802938C0"
+        },
+        "evidence": "evidence.tsv source-form rows PlayerCreateDb FchrCursor destructor and CreatePlayerMenu FchrCursor linkage: under -fno-weak the implicit FchrCursor destructor and vtable are local to this file and to src/game/CreatePlayerMenu.cpp, and the target keeps only this file's copies, the destructor 0x80083454 and the vtable 0x802938C0, for both files' references; CreatePlayerMenu.cpp's folded map resolves to them through __folded_<name>."
+      }
     },
     {
       "source": "src/game/CollTypes.cpp",
@@ -10991,25 +11004,6 @@
       ]
     },
     {
-      "source": "src/game/PlayerRatings.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800812B0-0x80081440 (src/game/PlayerRatings.cpp), its data row and its source-form row.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800812B0",
-          "end": "0x80081440"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802D6928",
-          "end": "0x802D6950"
-        }
-      ]
-    },
-    {
       "source": "src/game/BallSweep.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x80138CC0-0x801390D0 (src/game/BallSweep.cpp), its data, type and source-form rows.",
@@ -11853,7 +11847,7 @@
           "_._10FchrCursor": "0x80083454",
           "_vt.10FchrCursor": "0x802938C0"
         },
-        "evidence": "evidence.tsv source-form row CreatePlayerMenu FchrCursor linkage and data row 0x8000A2B8-0x8000A360: the implicit destructor and vtable of FchrCursor are local to both this file and src/game/PlayerCreateDb.cpp; the target keeps only the latter's destructor 0x80083454, this file's references resolve to 0x80083454 and 0x802938C0, and its vtable copy stays unreferenced in place. src/game/PlayerCreateDb.cpp is linked and keeps those two copies (its kept_locals), so the folded references resolve to its kept copies through __folded_<name>."
+        "evidence": "evidence.tsv source-form row CreatePlayerMenu FchrCursor linkage and data row 0x8000A2B8-0x8000A360: the implicit destructor and vtable of FchrCursor are local to both this file and src/game/PlayerDb.cpp (formerly src/game/PlayerCreateDb.cpp); the target keeps only the latter's destructor 0x80083454, this file's references resolve to 0x80083454 and 0x802938C0, and its vtable copy stays unreferenced in place. src/game/PlayerCreateDb.cpp is linked and keeps those two copies (its kept_locals), so the folded references resolve to its kept copies through __folded_<name>."
       }
     },
     {
@@ -13071,25 +13065,6 @@
           "placement": ".text",
           "start": "0x80087BE4",
           "end": "0x80087C5C"
-        }
-      ]
-    },
-    {
-      "source": "src/game/PlayerHairColors.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80081C10-0x80081CDC (src/game/PlayerHairColors.cpp), its data row and its source-form row.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80081C10",
-          "end": "0x80081CDC"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EA7D0",
-          "end": "0x803EA7D8"
         }
       ]
     },
@@ -19077,25 +19052,6 @@
       ]
     },
     {
-      "source": "src/game/PlayerGearRatings.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80081440-0x800817CC, function and name rows for the five gear-rating functions, and the bonus-column data row 0x802D6A28-0x802D6AD8. The source-form row for PlayerGearSumBonuses records the filter setup.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80081440",
-          "end": "0x800817CC"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802D6A28",
-          "end": "0x802D6AD8"
-        }
-      ]
-    },
-    {
       "source": "src/game/GameOptions.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x8007F12C-0x8007FA48 (src/game/GameOptions.cpp), its function, name, data and source-form rows; every function exact, wholly linked (the former holdout GameOptionsWriteRecord is exact since 2026-12-05, source-form row 0x8007F19C-0x8007F298).",
@@ -19141,49 +19097,6 @@
           "placement": ".data2",
           "start": "0x80289BEC",
           "end": "0x80289BF0"
-        }
-      ]
-    },
-    {
-      "source": "src/game/PlayerQuery.cpp",
-      "profile": "player_query_cpp_data",
-      "evidence": "evidence.tsv PlayerQuery.cpp provisional unit, three exact initialized-array data rows and the PlayerRecordFindFreeIds source-form row 0x8007FA48-0x8007FC70; wholly linked. All three column/sort arrays and all existing query strings/cursor storage link.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8007FA48",
-          "end": "0x800808F8"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x80292948",
-          "end": "0x80292E38"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8030BC58",
-          "end": "0x8030BC88"
-        },
-        {
-          "section": ".data._PlayerQuery_aCopyColumns",
-          "placement": ".data4",
-          "start": "0x802D68D0",
-          "end": "0x802D6928"
-        },
-        {
-          "section": ".data._PlayerQuery_aNameSortKeys",
-          "placement": ".data4",
-          "start": "0x802D6950",
-          "end": "0x802D6990"
-        },
-        {
-          "section": ".data._PlayerQuery_aPositionSortKeys",
-          "placement": ".data4",
-          "start": "0x802D6990",
-          "end": "0x802D69E0"
         }
       ]
     },
@@ -26575,67 +26488,6 @@
       ]
     },
     {
-      "source": "src/game/PlayerCreateDb.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv bounded unit row for src/game/PlayerCreateDb.cpp, the function rows 0x80081CDC-0x800834CC, the exact data rows 0x80292E38-0x80293968, 0x803EA7D8-0x803EA7E4 and 0x8030BC2C-0x8030BC58, the .ctors/.dtors words 0x80289AB0 and 0x80289BF0 and the lifecycle name rows; linked whole (PlayerIsLocked exact in its labeled form, wave r20, lane r20pl, 2026-12-07, approved by the owner ruling of 2026-12-08, its source-form row), keeping its FchrCursor destructor and vtable for src/game/CreatePlayerMenu.cpp's folded references (kept_locals). Its three .bss file statics are placed one by one by the storage map (owner ruling of 2026-11-20 on #1368, questions 1 and 5: https://github.com/mitsevox/nflstreet2/pull/1368#issuecomment-7048591206), because the target separates them: the constructed gear-colour cursor 0x8030BC2C-0x8030BC58 lies before src/game/PlayerQuery.cpp's cursors 0x8030BC58-0x8030BC88 and the two name cursors 0x8030BC88-0x8030BCA8 after them; exact data rows of all three extents.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80081CDC",
-          "end": "0x800834CC"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x80292E38",
-          "end": "0x80293968"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EA7D8",
-          "end": "0x803EA7E4"
-        },
-        {
-          "section": ".ctors",
-          "placement": ".data2",
-          "start": "0x80289AB0",
-          "end": "0x80289AB4"
-        },
-        {
-          "section": ".dtors",
-          "placement": ".data2",
-          "start": "0x80289BF0",
-          "end": "0x80289BF4"
-        }
-      ],
-      "kept_locals": {
-        "symbols": {
-          "_._10FchrCursor": "0x80083454",
-          "_vt.10FchrCursor": "0x802938C0"
-        },
-        "evidence": "evidence.tsv source-form rows PlayerCreateDb FchrCursor destructor and CreatePlayerMenu FchrCursor linkage: under -fno-weak the implicit FchrCursor destructor and vtable are local to this file and to src/game/CreatePlayerMenu.cpp, and the target keeps only this file's copies, the destructor 0x80083454 and the vtable 0x802938C0, for both files' references; CreatePlayerMenu.cpp's folded map resolves to them through __folded_<name>."
-      },
-      "storage": [
-        {
-          "symbol": "_PlayerCreateDb_sGearColorCursor",
-          "start": "0x8030BC2C",
-          "end": "0x8030BC58"
-        },
-        {
-          "symbol": "_PlayerCreateDb_sFirstNameCursor",
-          "start": "0x8030BC88",
-          "end": "0x8030BC98"
-        },
-        {
-          "symbol": "_PlayerCreateDb_sLastNameCursor",
-          "start": "0x8030BC98",
-          "end": "0x8030BCA8"
-        }
-      ]
-    },
-    {
       "source": "src/engine/ef_pow.c",
       "profile": "engine_c_sda_nobuiltin",
       "evidence": "Whole powf routine and complete native scalar and table sections, with unit, compiler and data evidence in evidence.tsv.",
@@ -26878,25 +26730,6 @@
           "placement": ".bss",
           "start": "0x8039AEF0",
           "end": "0x8039B3D8"
-        }
-      ]
-    },
-    {
-      "source": "src/game/PlayerGearRecords.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv whole 0x800817CC-0x80081C10 provisional unit, native table extent and complete data; the whole file linked (its last holdout PlayerDbWriteGear exact since wave cl1, 2026-11-29).",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800817CC",
-          "end": "0x80081C10"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802D6898",
-          "end": "0x802D68D0"
         }
       ]
     },
