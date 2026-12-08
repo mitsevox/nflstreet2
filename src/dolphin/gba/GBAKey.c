@@ -1,11 +1,11 @@
 /* GBAKey.c, the gba library's JoyBoot key exchange, which runs the DSP microcode D35 to derive the
    boot keys from the GBA's reply. None of its functions is in this executable (the game never boots
-   a GBA program, so SN's linker did not keep them); D35 remains in .data. The file's two other
-   .data objects, the literals of the panic call in F152 ("GBAKey.c" and "GBA - unexpected dsp
-   call", NASCAR 2005's @10 and @11), follow at 0x80306480 and stay original bytes: only that
-   discarded function emits them. */
+   a GBA program, so SN's linker did not keep them); D35 remains in .data, followed by the two
+   literals of F152's panic call, "GBAKey.c" (__FILE__) and "GBA - unexpected dsp call" (NASCAR
+   2005's @10 and @11), which F152 emits although its code is discarded. */
 
 #include <dolphin/gba.h>
+#include <libc/string.h>
 
 static volatile u8 D35[] = {
     0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
@@ -57,3 +57,72 @@ static volatile u8 D35[] = {
     0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
     0,   0,   0,
 };
+
+static s32 F152(DSPTaskInfo* task)
+{
+    s32 chan;
+    GBAControl* gba;
+
+    for (chan = 0; chan < 4; ++chan) {
+        gba = &__GBA[chan];
+        if (&gba->task == task) {
+            return chan;
+        }
+    }
+
+    OSPanic(__FILE__, 169, "GBA - unexpected dsp call");
+    return -1;
+}
+
+static void F23(void* task)
+{
+    s32 chan;
+    GBAControl* gba;
+
+    chan = F152(task);
+    gba = &__GBA[chan];
+    DSPSendMailToDSP(0xabba0000);
+    while (DSPCheckMailToDSP())
+        ;
+    DSPSendMailToDSP((u32)gba->param);
+    while (DSPCheckMailToDSP())
+        ;
+}
+
+void F25(void* task)
+{
+    s32 chan;
+
+    chan = F152(task);
+    __GBAX01(chan, 0);
+}
+
+void __GBAX02(s32 chan, u8* readbuf)
+{
+    GBAControl* gba;
+    GBABootInfo* bootInfo;
+    GBASecParam* param;
+    DSPTaskInfo* task;
+
+    gba = &__GBA[chan];
+    bootInfo = &__GBA[chan].bootInfo;
+    param = gba->param;
+    memcpy(param, readbuf, 4);
+    param->paletteColor = bootInfo->paletteColor;
+    param->paletteSpeed = bootInfo->paletteSpeed;
+    param->length = bootInfo->length;
+    param->out = &param->keyA;
+    DCInvalidateRange(&param->keyA, 32);
+    DCFlushRange(param, 32);
+    task = &gba->task;
+    task->priority = 255;
+    task->iram_mmem_addr = (u16*)OSCachedToPhysical(D35);
+    task->iram_length = sizeof(D35);
+    task->iram_addr = 0;
+    task->dsp_init_vector = 16;
+    task->init_cb = F23;
+    task->res_cb = NULL;
+    task->done_cb = F25;
+    task->req_cb = NULL;
+    DSPAddTask(task);
+}

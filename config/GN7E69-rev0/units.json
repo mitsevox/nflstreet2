@@ -12948,15 +12948,25 @@
     {
       "source": "src/dolphin/gba/GBAKey.c",
       "profile": "dolphin_release",
-      "evidence": "evidence.tsv unit row 0x80306100-0x80306480 (src/dolphin/gba/GBAKey.c) and its data and name rows: the code-less file of the SDK gba library's JoyBoot key exchange, whose functions are not in the executable; its static D35 (the DSP microcode) remains (#1528 rulings 1 and 3; NASCAR 2005's symbols list GBAKey.c with D35 and the two literals of its discarded panic call, which stay original bytes).",
+      "evidence": "evidence.tsv unit row 0x80306100-0x803064A6 (src/dolphin/gba/GBAKey.c) and its data and name rows: the SDK gba library's JoyBoot key exchange, none of whose functions is in the executable; its .data links whole: the static D35 (the DSP microcode) and the two literals of F152's panic call (#1528 rulings 1, 2 and 3; NASCAR 2005's symbols list GBAKey.c with D35, @10 and @11). link_roots keeps no function (units without kept code, owner ruling of 2026-12-03; linker row 0x80306480-0x803064A6).",
       "sections": [
         {
           "section": ".data",
           "placement": ".data4",
           "start": "0x80306100",
-          "end": "0x80306480"
+          "end": "0x803064A6"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "F152",
+          "F23",
+          "F25",
+          "__GBAX02"
+        ],
+        "evidence": "evidence.tsv linker row 0x80306480-0x803064A6: SN kept no GBAKey.c function (the game never boots a GBA program); F152's panic literals remain after D35 (units without kept code, owner ruling of 2026-12-03)."
+      }
     },
     {
       "source": "src/dolphin/ax/AXComp.c",
