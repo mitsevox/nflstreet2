@@ -1,7 +1,6 @@
 /* Player assignment and per-state player logic (the "ASSIGN.C" unit at 0x800EFC68-0x80125F3C): the assignment
    queues and messages, formation and coverage assignments, and the handlers of many player states, compiled as
-   one translation unit. Linked with holdouts: the functions that are not exact yet keep the original bytes and
-   stay registered partials in comparisons.json. */
+   one translation unit, linked whole from source. */
 #include "engine/animchan.h"
 #include "game/StyleTracker.h"
 #include "game/AssignIsPathClear.h"

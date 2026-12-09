@@ -358,6 +358,9 @@ int StoreOpen(void)
     return result;
 }
 
+/* Compiled-out assert of the release build (the condition is not evaluated). */
+#define STORE_ASSERT(e) do { } while (0)
+
 int StoreTeamCreate(void)
 {
     DbColumnValue columns[17];
@@ -377,7 +380,7 @@ int StoreTeamCreate(void)
     TDbInsertRow(0x54415453, 0x4D414554, columns, 0, 0);
     StoreTeamAddPlayer(team);
     // FAKEMATCH: compiled-out assert on the new team id; its empty do-while gives the target's argument order before TDbInsertRow
-    do { } while (0);
+    STORE_ASSERT(team != 0);
     return team;
 }
 

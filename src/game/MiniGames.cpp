@@ -3815,6 +3815,9 @@ void MiniGameCrushCarrierC::AutoFillDepthChart(int value, int *pList, int *pIds,
     FillDepthChart(value, pList, pIds);
 }
 
+/* Compiled-out assert of the release build (the condition is not evaluated). */
+#define MINIGAME_ASSERT(e) do { } while (0)
+
 void MiniGameCrushCarrierC::UpdateRecords()
 {
     for (unsigned short i = 0; i <= 5; i++) {
@@ -3840,11 +3843,11 @@ void MiniGameCrushCarrierC::UpdateRecords()
         if (cursor.mUnknown0) {
             // FAKEMATCH: compiled-out assert; with the one below it ends cse's path into this block, so the
             // zero and &cursor are set once ahead of the tests and loop.c hoists them as in the target
-            do { } while (0);
+            MINIGAME_ASSERT(key >= 0);
             TDbSQLDestroyCursor(&cursor);
         }
         // FAKEMATCH: compiled-out assert (see above)
-        do { } while (0);
+        MINIGAME_ASSERT(i <= 5);
         if (score < mpUnknown1C->mpUnknown34[i].mUnknown4) {
             int id = 0;
             int code = 0; // FAKEMATCH: code only receives the dead store of the error status below
@@ -4336,7 +4339,7 @@ void MiniGameJumpBallPreGameC::OnExit()
 {
     PreGamePhase::OnExit();
     // FAKEMATCH: compiled-out assert; its empty do-while keeps team = 0 after the base call, as the target schedules it
-    do { } while (0);
+    MINIGAME_ASSERT(PlyrGet(0, 0) != 0);
     for (unsigned char team = 0; team <= 1; team++) {
         for (unsigned short i = 0; i <= 6; i++) {
             PlyrInfo_t *pPlayer = PlyrGet(team, i);
@@ -5117,11 +5120,11 @@ void MiniGameJumpBallC::UpdateRecords()
         if (cursor.mUnknown0) {
             // FAKEMATCH: compiled-out assert; with the one below it ends the cse path into this
             // block, so the zero, &cursor and &info are set once ahead of the tests and loop.c hoists them
-            do { } while (0);
+            MINIGAME_ASSERT(key >= 0);
             TDbSQLDestroyCursor(&cursor);
         }
         // FAKEMATCH: compiled-out assert (see above)
-        do { } while (0);
+        MINIGAME_ASSERT(i <= 3);
         MiniGameSlotInfo_t info;
         MiniGameJumpBallGetEntryInfo(this, i, &info);
         if (score < (unsigned int)info.mUnknown8) {

@@ -4,6 +4,9 @@
 #include "engine/MemAlloc.h"
 #include "game/TDbCompilePerformOp.h"
 
+/* Compiled-out assert of the release build (the condition is not evaluated). */
+#define STORY_ASSERT(e) do { } while (0)
+
 extern "C" {
 int DbUserGetDb(int a);
 int DbUserGetCurrent(void);
@@ -58,8 +61,9 @@ void SstlRebuildForTeam(int teamId)
         cursor.mUnknown4 = pOrder[i];
         // FAKEMATCH: this result check changes only the now-dead teamId local.
         if (TDbCompilePerformOp(0, "fetch from \x8a 'LGLT' into \x82 and 'ETNR' into \x88\n", &cursor, &lglt, name) != 0) teamId ^= 1;
-        // FAKEMATCH: disabled-assert filler preserves the target register allocation.
-        do { } while (0);
+        // FAKEMATCH: compiled-out assert on the fetched name; its empty do-while (the release macro) keeps the
+        // target register allocation (&value r27, handle r28).
+        STORY_ASSERT(name[0] != 0);
         // FAKEMATCH: this result check changes only the now-dead teamId local.
         if (TDbCompilePerformOp(0, "use \x8c insert into 'LTSS' set 'LGLT' = \x82 and 'ETNR' = \x88\n", handle, lglt, name) != 0) teamId ^= 1;
     }
