@@ -338,6 +338,56 @@ class SourceReportTests(ProgressBase):
         with self.assertRaisesRegex(ValueError, "unverified range"):
             progress.report(self.binary, "a" * 40, self.report_path)
 
+    def write_neighbour(self, extents, configured=None):
+        """Give the measured unit neighbour extents after its .bss range (ends 0x8000500C), and the
+        manifest the neighbour rows `configured` (by default the extents' own start and end)."""
+        manifest_path = self.root / "config/GN7E69-rev0/units.json"
+        manifest = json.loads(manifest_path.read_text())
+        rows = configured if configured is not None else extents
+        manifest["units"][0]["neighbour_rows"] = [{"start": e["start"], "end": e["end"], "evidence": "row"}
+                                                  for e in rows]
+        manifest_path.write_text(json.dumps(manifest))
+        self.source_report["manifest_sha256"] = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+        self.source_report["units"][0]["neighbour_extents"] = extents
+        size = sum(int(e["end"], 16) - int(e["start"], 16) for e in extents)
+        self.source_report["totals"]["data"] = {"linked": 4 + size, "matched": 4 + size}
+        self.save()
+
+    def test_neighbour_extents_count_as_linked_data_of_the_file_before(self):
+        # Owner ruling of 2026-12-09 (PR #1656, option (a)): a row between two linked files is
+        # credited to the file before it.
+        self.write_source()
+        row = {"after": ".bss", "placement": ".bss", "kind": "data", "start": "0x8000500C", "end": "0x80005014",
+               "linked": 8, "matched": 8, "status": "matched"}
+        self.write_neighbour([row])
+        data = progress.report(self.binary, "a" * 40, self.report_path)
+        self.assertEqual(data["measures"]["data"], {"total": 48, "linked": 12, "matched": 12})
+
+    def test_neighbour_extents_must_follow_their_unit_and_equal_the_manifest(self):
+        row = {"after": ".bss", "placement": ".bss", "kind": "data", "start": "0x8000500C", "end": "0x80005014",
+               "linked": 8, "matched": 8, "status": "matched"}
+        for change in ({"after": ".sbss"}, {"placement": ".data2"}, {"kind": "code"},
+                       {"start": "0x80005010", "end": "0x80005014"}):
+            with self.subTest(change=change):
+                self.write_source()
+                bad = dict(row, **change)
+                size = int(bad["end"], 16) - int(bad["start"], 16)
+                self.write_neighbour([dict(bad, linked=size, matched=size)])
+                with self.assertRaisesRegex(ValueError, "invalid neighbour extent"):
+                    progress.report(self.binary, "a" * 40, self.report_path)
+        self.write_source()
+        self.write_neighbour([row], configured=[])
+        with self.assertRaisesRegex(ValueError, "neighbour rows differ from the unit manifest"):
+            progress.report(self.binary, "a" * 40, self.report_path)
+        self.write_source()
+        self.write_neighbour([], configured=[row])
+        with self.assertRaisesRegex(ValueError, "neighbour rows differ from the unit manifest"):
+            progress.report(self.binary, "a" * 40, self.report_path)
+        self.write_source()
+        self.write_neighbour([dict(row, matched=0, status="unverified")])
+        with self.assertRaisesRegex(ValueError, "unverified range"):
+            progress.report(self.binary, "a" * 40, self.report_path)
+
     def write_follows_padding(self, pad):
         """A unit whose 8-aligned .rodata follows its .text in .init, with padding `pad` between."""
         self.write_source()

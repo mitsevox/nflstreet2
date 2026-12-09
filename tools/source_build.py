@@ -252,7 +252,7 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
     by_name = {section["name"]: section for section in sections}
     units, ranges, sources, followed, asset_files = [], [], set(), [], set()
     for unit in manifest.get("units", []):
-        if set(unit) - {"link_roots", "folded", "storage", "kept_locals", "holdouts", "assets"} \
+        if set(unit) - {"link_roots", "folded", "storage", "kept_locals", "holdouts", "assets", "neighbour_rows"} \
                 != {"source", "profile", "evidence", "sections"} \
                 or not unit["evidence"].strip():
             raise ValueError("Each unit needs exactly source, profile, evidence and sections; "
@@ -328,6 +328,9 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
         storage = storage_symbols(unit.get("storage"), sections, unit["source"])
         for name, (start, end) in (storage or {}).items():
             ranges.append((start, end, f"{unit['source']} storage {name}"))
+        neighbour = neighbour_rows(unit.get("neighbour_rows"), placed, sections, unit["source"])
+        for start, end, _ in neighbour or ():
+            ranges.append((start, end, f"{unit['source']} neighbour row 0x{start:08X}"))
         holdouts = None
         if "holdouts" in unit:
             if comparisons is None:
@@ -370,7 +373,7 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
                       "include_dirs": profiles[unit["profile"]].get("include_dirs", []),
                       "source_root": root, "compile_path": compile_path, "link_roots": roots,
                       "folded": folded, "storage": storage, "kept_locals": kept, "holdouts": holdouts,
-                      "assets": assets})
+                      "assets": assets, "neighbour_rows": neighbour})
     ranges.sort()
     for left, right in zip(ranges, ranges[1:]):
         if right[0] < left[1]:
@@ -529,6 +532,54 @@ def storage_symbols(storage, sections, source):
             raise ValueError(f"{source}: storage {name} 0x{start:08X}-0x{end:08X} is not inside one data section")
         result[name] = (start, end)
     return result
+
+
+def neighbour_rows(rows, placed, sections, source):
+    """Validate a unit's neighbour rows; return [(start, end, section)] in address order, or None.
+
+    Owner ruling of 2026-12-09 (PR #1656, option (a)): the last data rows that lie between two
+    linked files and that no file's compiled object places are credited to the file BEFORE each
+    row, in the same way as the linker padding of the 2026-12-03 ruling, and each row is labeled
+    with an evidence `data` row that records the evidence for that neighbour (check_neighbour_rows).
+    `neighbour_rows` lists {"start", "end", "evidence"} rows. Each extent lies in one initialized or
+    uninitialized data section and starts exactly where one of the unit's own configured data ranges
+    in that section ends (`section` is that range's compiled section name), so the unit is the file
+    before it; load_manifest checks that it overlaps no configured range, storage extent or holdout,
+    and measure() that it overlaps no padding or fill extent. plan() places the target's own bytes
+    there as an original piece, as for any unclaimed gap, so the credit rests on the identical
+    complete executable; nothing in the unit's compiled object is claimed to produce them."""
+    if rows is None:
+        return None
+    if not isinstance(rows, list) or not rows:
+        raise ValueError(f"{source}: neighbour_rows must list the rows credited to the file before them")
+    result = []
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {"start", "end", "evidence"} \
+                or not isinstance(row["evidence"], str) or not row["evidence"].strip():
+            raise ValueError(f"{source}: neighbour rows need exactly start, end and evidence")
+        start, end = address(row["start"]), address(row["end"])
+        holder = [s for s in sections if s["kind"] != "code" and s["start"] <= start < end <= s["end"]]
+        if len(holder) != 1:
+            raise ValueError(f"{source}: neighbour row 0x{start:08X}-0x{end:08X} is not inside one data section")
+        before = [entry for entry in placed if entry["placement"] == holder[0]["name"]
+                  and entry["kind"] != "code" and entry["follows"] is None and entry["end"] == start]
+        if len(before) != 1:
+            raise ValueError(f"{source}: neighbour row 0x{start:08X}-0x{end:08X} does not start where one of "
+                             f"the unit's own data ranges in {holder[0]['name']} ends")
+        result.append((start, end, before[0]["section"]))
+    if [row[:2] for row in result] != sorted(row[:2] for row in result):
+        raise ValueError(f"{source}: neighbour rows must be in address order")
+    return result
+
+
+def check_neighbour_rows(units, data):
+    """Each neighbour row (neighbour_rows) must equal an evidence data row with exact edges: its label
+    and the evidence for the neighbour it is credited to (owner ruling of 2026-12-09)."""
+    for unit in units:
+        for start, end, _ in unit.get("neighbour_rows") or ():
+            if (start, end) not in data:
+                raise ValueError(f"{unit['source']}: neighbour row 0x{start:08X}-0x{end:08X} does not equal "
+                                 "an evidence data row with exact edges")
 
 
 def storage_reference(start):
@@ -2185,6 +2236,7 @@ def build(original, manifest_path, report_path, cache=None):
                         for entry in unit["sections"] if entry["follows"] is not None],
                        function_extents(ROOT), data_extents(ROOT))
     check_storage(units, data_extents(ROOT), sections)
+    check_neighbour_rows(units, data_extents(ROOT))
     check_assets(units, data_extents(ROOT))
     write_assets(units, sections)
     if BUILD.exists():
@@ -2756,6 +2808,23 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                                   "start": f"0x{pad_start:08X}", "end": f"0x{pad_end:08X}", "align": align,
                                   "linked": size, "matched": size if identical else 0,
                                   "status": "matched" if identical else "unverified"})
+        # Rows between two linked files credited to the file before them (neighbour_rows, owner ruling
+        # of 2026-12-09): linked data of the unit, kept as the target's bytes; the executable is verified.
+        credited = [(start, end) for start, end, _ in padding.values()] + list(fill.values()) \
+            + [(start, end) for start, end, _ in stored_padding.values()]
+        neighboured = []
+        for start, end, before in unit.get("neighbour_rows") or ():
+            if any(left < end and start < right for left, right in credited):
+                raise ValueError(f"{unit['source']}: neighbour row 0x{start:08X}-0x{end:08X} overlaps a padding "
+                                 "or fill extent")
+            section = next(s for s in sections if s["kind"] != "code" and s["start"] <= start < end <= s["end"])
+            size = end - start
+            totals["data"]["linked"] += size
+            totals["data"]["matched"] += size if identical else 0
+            neighboured.append({"after": before, "placement": section["name"], "kind": "data",
+                                "start": f"0x{start:08X}", "end": f"0x{end:08X}",
+                                "linked": size, "matched": size if identical else 0,
+                                "status": "matched" if identical else "unverified"})
         measured.append({"source": unit["source"], "compile_path": unit["compile_path"],
                          "source_sha256": sha256(unit["path"]),
                          "profile": unit["profile"], "flags": unit["flags"],
@@ -2792,6 +2861,7 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                          "padding_extents": padded,
                          "fill_extents": filled,
                          "storage_padding_extents": stored_padded,
+                         "neighbour_extents": neighboured,
                          "assets": [{"symbol": row["symbol"], "start": f"0x{row['start']:08X}",
                                      "end": f"0x{row['end']:08X}", "file": row["file"]}
                                     for row in unit["assets"]] if unit.get("assets") else None,

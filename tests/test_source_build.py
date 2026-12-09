@@ -120,6 +120,19 @@ class TargetAndManifest(Fixture):
         with self.assertRaisesRegex(ValueError, "wrapper options"):
             self.load(manifest)
 
+    def test_neighbour_rows_load_and_may_not_overlap_another_range(self):
+        # Owner ruling of 2026-12-09: a row after the unit's own .rodata is credited to the unit.
+        manifest = copy.deepcopy(self.manifest)
+        manifest["units"][0]["neighbour_rows"] = [{"start": "0x8000400C", "end": "0x80004010", "evidence": "row"}]
+        units, _, _ = self.load(manifest)
+        self.assertEqual(units[0]["neighbour_rows"], [(0x8000400C, 0x80004010, ".rodata")])
+        other = copy.deepcopy(self.manifest["units"][0])
+        other["source"] = "src/other.c"
+        other["sections"] = [{"section": ".data", "placement": ".data2", "start": "0x8000400C", "end": "0x80004014"}]
+        manifest["units"].append(other)
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            self.load(manifest)
+
     def test_ranges_must_fit_and_not_overlap(self):
         manifest = copy.deepcopy(self.manifest)
         manifest["units"][0]["sections"][0]["end"] = "0x80003148"
@@ -2884,6 +2897,80 @@ class StoragePadding(unittest.TestCase):
             {"symbol": "gCount", "placement": ".bss", "kind": "data", "start": "0x00002009", "end": "0x0000200C",
              "align": 4, "linked": 3, "matched": 3, "status": "matched"}])
         self.assertEqual(report["totals"]["data"], {"linked": 15, "matched": 15})
+
+
+class NeighbourRows(unittest.TestCase):
+    """A row between two linked files is credited to the file before it (owner ruling of 2026-12-09,
+    PR #1656, option (a)), labeled by an exact evidence data row."""
+
+    setUp = LinkerPadding.setUp
+
+    placed = [{"section": ".data", "placement": ".data", "kind": "data", "follows": None,
+               "start": 0x1000, "end": 0x1040},
+              {"section": ".bss", "placement": ".bss", "kind": "bss", "follows": None,
+               "start": 0x2000, "end": 0x2010}]
+
+    def row(self, start, end, evidence="evidence.tsv data row"):
+        return {"start": f"0x{start:08X}", "end": f"0x{end:08X}", "evidence": evidence}
+
+    def test_rows_after_the_units_own_data_ranges(self):
+        # Non-zero target bytes (0x1040-0x1044 holds 1, 2, 3, 4) are credited as well as zero storage.
+        rows = [self.row(0x1040, 0x1048), self.row(0x2010, 0x2094)]
+        self.assertEqual(sb.neighbour_rows(rows, self.placed, self.sections, "a.c"),
+                         [(0x1040, 0x1048, ".data"), (0x2010, 0x2094, ".bss")])
+        self.assertIsNone(sb.neighbour_rows(None, self.placed, self.sections, "a.c"))
+
+    def test_rows_must_follow_the_unit_and_carry_evidence(self):
+        cases = (
+            ([], "must list"),
+            ([{"start": "0x00001040", "end": "0x00001048"}], "exactly start, end and evidence"),
+            ([self.row(0x1040, 0x1048, " ")], "exactly start, end and evidence"),
+            ([dict(self.row(0x1040, 0x1048), symbol="x")], "exactly start, end and evidence"),
+            # Not where one of the unit's own ranges ends: a gap, or another section's end.
+            ([self.row(0x1044, 0x1048)], "does not start where"),
+            ([self.row(0x2008, 0x2018)], "does not start where"),
+            # Across two sections, or in none.
+            ([self.row(0x1040, 0x2004)], "not inside one data section"),
+            ([self.row(0x3000, 0x3004)], "not inside one data section"),
+            ([self.row(0x2010, 0x2014), self.row(0x1040, 0x1044)], "address order"),
+        )
+        for rows, message in cases:
+            with self.subTest(rows=rows):
+                with self.assertRaisesRegex(ValueError, message):
+                    sb.neighbour_rows(rows, self.placed, self.sections, "a.c")
+        # Code ranges and data that follows the unit's code do not make a file before a row.
+        placed = [dict(self.placed[0], follows=".text")]
+        with self.assertRaisesRegex(ValueError, "does not start where"):
+            sb.neighbour_rows([self.row(0x1040, 0x1048)], placed, self.sections, "a.c")
+
+    def test_rows_need_an_exact_evidence_data_row(self):
+        unit = {"source": "a.c", "neighbour_rows": [(0x1040, 0x1048, ".data")]}
+        sb.check_neighbour_rows([unit], {(0x1040, 0x1048)})
+        for data in (set(), {(0x1040, 0x1044)}, {(0x1000, 0x1048)}):
+            with self.subTest(data=data), self.assertRaisesRegex(ValueError, "exact edges"):
+                sb.check_neighbour_rows([unit], data)
+
+    def test_measure_reports_neighbour_rows_as_linked_data(self):
+        unit = {"source": "src/a.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
+                "compiler": "ngcc", "dependencies": {}, "folded": {},
+                "neighbour_rows": [(0x2010, 0x2094, ".bss")],
+                "sections": [{"section": ".bss", "placement": ".bss", "kind": "bss", "follows": None,
+                              "start": 0x2000, "end": 0x2010, "align": 4, "compiled": 0x10}]}
+        with patch.object(sb, "compiled_functions", return_value=[]), \
+                patch.object(sb, "padding_known", return_value=[]):
+            report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", b"", True, {}, {"src/a.c": None})
+            self.assertEqual(report["units"][0]["neighbour_extents"], [
+                {"after": ".bss", "placement": ".bss", "kind": "data", "start": "0x00002010", "end": "0x00002094",
+                 "linked": 0x84, "matched": 0x84, "status": "matched"}])
+            self.assertEqual(report["totals"]["data"], {"linked": 0x94, "matched": 0x94})
+            # Not matched unless the complete executable is identical.
+            report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", b"", False, {}, {"src/a.c": None})
+            self.assertEqual(report["units"][0]["neighbour_extents"][0]["status"], "unverified")
+            self.assertEqual(report["totals"]["data"], {"linked": 0x94, "matched": 0})
+            # A row may not take bytes another rule already credits (here a fill extent).
+            with patch.object(sb, "fill_extents", return_value={("src/b.c", 0x2098): (0x2090, 0x2098)}), \
+                    self.assertRaisesRegex(ValueError, "overlaps a padding or fill extent"):
+                sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", b"", True, {}, {"src/a.c": None})
 
 
 class AlignmentFill(unittest.TestCase):
