@@ -1683,9 +1683,10 @@ int PlyrEngageGetInputDir(PlyrInfo_t *p)
     int direction = 1;
     int angle = (int)(((0x1000000 - (p->mUnknown512.mUnknown4 - p->mMotion.mFacing)) & 0xFFFFFF)
                      * 0.000021457672119140625f);
-    // FAKEMATCH: never-read clamp of 0x1000000 - facing inside do { } while (0): the test keeps the 0x1000000 constant live past the
-    // subtraction (the target ties the difference as here) and the loop depth orders the entry loads as the target does; flow deletes
-    // the test and t, so no code is left for it.
+    // FAKEMATCH: owner ruling 2026-12-08 (PR #1640), listed in #1639: a never-read clamp of 0x1000000 - facing inside a
+    // register-steering do { } while (0), with no source evidence: the test keeps the 0x1000000 constant live past the
+    // subtraction (the target ties the difference as here) and the loop depth orders the entry loads as the target does; flow
+    // deletes the test and t, so no code is left for it.
     int t = 0x1000000 - p->mMotion.mFacing;
     do {
         if (t > 0)

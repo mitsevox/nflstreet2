@@ -27,7 +27,7 @@ void TutorialSetMoveDone(int a, int b);
 int ScrmTestPlayFlag(int bit);
 int MathAngleDiff(int a, int b);
 
-static unsigned char _PlayerMove_cVariantDelayTicks = 8;
+static int _PlayerMove_iVariantDelayTicks = 8;
 static unsigned char _PlayerMove_acRandomVariants[4] = {7, 9, 10, 23};
 static float _PlayerMove_fStickThreshold = 0.05f;
 static float _PlayerMove_fRunLimit = 9.0f;
@@ -141,7 +141,7 @@ extern "C" int PlayerMoveTryStartRun(PlyrInfo_t *p)
                         unsigned char value = PlayerMoveStickVariant(p);
                         if (value != pBlock->mUnknown4) {
                             if (!PlayerMoveIsVariantPending(p)) {
-                                pBlock->mUnknown11 = _PlayerMove_cVariantDelayTicks;
+                                pBlock->mUnknown11 = _PlayerMove_iVariantDelayTicks;
                             }
                             pBlock->mUnknown10 = value;
                         } else if (!PlayerMoveIsVariantPending(p)) {

@@ -26,6 +26,10 @@ static void *_PadInput_apRemapStandard[4] = {gPadInputRemapStandard, gPadInputRe
 static void *_PadInput_apRemapType2[4] = {gPadInputRemapType2, gPadInputRemapType2, gPadInputRemapType2, gPadInputRemapType2};
 static unsigned char _PadInput_abResetSlot[10];
 static char *_PadInput_pDeviceData = 0;
+/* Not used by this build's code; the PlayStation 2 build reads the flag in its pad update. */
+static int _PadInput_iUnused0 = 0;
+static int _PadInput_iUnused1 = 0;
+static unsigned char _PadInput_bUnusedFlag = 1;
 static int (*_PadInput_pAxisCallback)();
 
 extern "C" {

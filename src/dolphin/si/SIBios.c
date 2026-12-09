@@ -773,6 +773,8 @@ char* SIGetTypeString(u32 type)
 	switch (SIDecodeType(type)) {
 	case SI_ERROR_NO_RESPONSE:
 		return "No response";
+	case SI_ERROR_BUSY:
+		return "Busy";
 	case SI_N64_CONTROLLER:
 		return "N64 controller";
 	case SI_N64_MIC:
@@ -793,5 +795,7 @@ char* SIGetTypeString(u32 type)
 		return "Keyboard";
 	case SI_GC_STEERING:
 		return "Steering";
+	default:
+		return "Unknown";
 	}
 }
