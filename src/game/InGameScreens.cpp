@@ -2566,7 +2566,7 @@ void InGameRewardGetTexts(int *pResult,MenuText_t **pNames)
 
 }
 
-/* Shared with the 28-byte records initialized by fn_80156400. */
+/* Shared with the 28-byte records initialized by the MiniGameQuickStrikeData constructor. */
 class QuickStrikeScoreRecord {
 public:
     QuickStrikeScoreRecord() : mOrdinal(0), mEvent(11), mPlayer(32767), mConversion(11), mOther(32767), mFlag(0) {}
@@ -2848,4 +2848,7 @@ int InGameLegendUnlockMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
     default:return 0;
     }return 1;
 }
+// The Gamebreaker meter fraction that earns each of its two levels.
+const float gGamebreakerLevel1Frac = 0.5f;
+const float gGamebreakerLevel2Frac = 1.0f;
 }

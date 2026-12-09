@@ -69,47 +69,41 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
   if ((!(distance <= 0.65f) && !state->unk_0x24) ||
       (!(distance <= _PlyrAlign_fArriveRangeNear) && state->unk_0x24) || state->unk_0x3) {
     PlayerReleaseJointCtrls(player);
-    int facing;
-    int isFacing;
-    // FAKEMATCH: do-while(0) loop-depth weighting raises facing's register priority
-    do {
-      facing = MathArcTan2(delta.mY, delta.mX);
-      isFacing = PlayerActionIsFacingPoint(player, target, distance);
-    } while (0);
-    if (isFacing) {
-      // FAKEMATCH: do-while(0) loop-depth weighting for the facing, state and target registers
-      do { PlyrAlignStartShuffle(player, state, facing,
-                  fabsf(player->mMotion.mPos.mX - target->mX)); } while (0);
-      return;
-    }
-    if (state->unk_0x3)
-      return;
-    if (state->unk_0x24) {
-      float strength = 0.72f;
-      if (!(distance > _PlyrAlign_fSlowRange))
-        strength = (distance / _PlyrAlign_fSlowRange) * strength;
-      PlyrTurnSetTarget(player, 0xC00000, 2, 0, _PlyrAlign_fTurnScale);
-      player->mUnknown512.mUnknown0 = strength;
-      player->mUnknown512.mUnknown14 = 1;
-      // FAKEMATCH: do-while(0) loop-depth weighting raises facing's register priority
-      do { player->mUnknown512.mUnknown8 = facing; } while (0);
-    } else {
-      if (!(distance <= 8.0f)) {
+    int facing = MathArcTan2(delta.mY, delta.mX);
+    if (PlayerActionIsFacingPoint(player, target, distance)) {
+      PlyrAlignStartShuffle(player, state, facing, fabsf(player->mMotion.mPos.mX - target->mX));
+    } else if (!state->unk_0x3) {
+      if (state->unk_0x24) {
+        float strength = 0.72f;
+        if (!(distance > _PlyrAlign_fSlowRange))
+          strength = (distance / _PlyrAlign_fSlowRange) * strength;
+        PlyrTurnSetTarget(player, 0xC00000, 2, 0, _PlyrAlign_fTurnScale);
+        player->mUnknown512.mUnknown14 = 1;
+        player->mUnknown512.mUnknown8 = facing;
+        player->mUnknown512.mUnknown4 = facing;
+        player->mUnknown512.mUnknown0 = strength;
+      } else if (!(distance <= 8.0f)) {
         if (!(player->mMotion.mUnknown28 >= 0.006f)) {
           int option = 0;
           if (player->mFlags & 0x40000)
             option = 1;
-          if (PlyrTurnAnimFindStart(player, &value, *target, direction, option))
-            goto selected;
+          if (PlyrTurnAnimFindStart(player, &value, *target, direction, option)) {
+            PlyrTurnAnimBegin(player, value, *target, direction, 0);
+            state->unk_0x4D = 1;
+            return;
+          }
           if (option) {
-            if (PlyrTurnAnimFindStart(player, &value, *target, direction, 0))
-              goto selected;
+            if (PlyrTurnAnimFindStart(player, &value, *target, direction, 0)) {
+              PlyrTurnAnimBegin(player, value, *target, direction, 0);
+              state->unk_0x4D = 1;
+              return;
+            }
           }
         }
         player->mUnknown512.mUnknown14 = 1;
-        player->mUnknown512.mUnknown0 = 0.72f;
         player->mUnknown512.mUnknown8 = facing;
-        goto adjust;
+        player->mUnknown512.mUnknown4 = facing;
+        player->mUnknown512.mUnknown0 = 0.72f;
       } else {
         if (!(player->mMotion.mUnknown28 >= 0.006f) &&
             MathAngleDiff(facing, angle) <= 0x11C71B) {
@@ -117,65 +111,61 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
           if (player->mFlags & 0x40000)
             option = 1;
           if (!state->unk_0x24) {
-            if (PlyrTurnAnimFindStart(player, &value, *target, direction, option))
-              goto selected;
+            if (PlyrTurnAnimFindStart(player, &value, *target, direction, option)) {
+              PlyrTurnAnimBegin(player, value, *target, direction, 0);
+              state->unk_0x4D = 1;
+              return;
+            }
             if (option) {
-              if (PlyrTurnAnimFindStart(player, &value, *target, direction, 0))
-                goto selected;
+              if (PlyrTurnAnimFindStart(player, &value, *target, direction, 0)) {
+                PlyrTurnAnimBegin(player, value, *target, direction, 0);
+                state->unk_0x4D = 1;
+                return;
+              }
             }
           }
         }
-        goto rest;
-      }
-    selected: {
-        PlyrTurnAnimBegin(player, value, *target, direction, 0);
-        state->unk_0x4D = 1;
-        return;
-      }
-    rest:
-      if (!(distance <= 2.0f)) {
-        if (MathAngleDiff(facing, angle) > 0x18E38E) {
+        if (!(distance <= 2.0f)) {
+          if (MathAngleDiff(facing, angle) > 0x18E38E) {
+            player->mUnknown512.mUnknown14 = 3;
+            player->mUnknown512.mUnknown4 = facing;
+            player->mUnknown512.mUnknown8 = angle;
+            player->mUnknown512.mUnknown0 = 0.5f;
+          } else {
+            player->mUnknown512.mUnknown14 = 3;
+            player->mUnknown512.mUnknown4 = facing;
+            player->mUnknown512.mUnknown8 = angle;
+            player->mUnknown512.mUnknown0 = 0.5f;
+          }
+        } else if (MathAngleDiff(facing, angle) > 0x18E38E) {
           player->mUnknown512.mUnknown14 = 3;
+          player->mUnknown512.mUnknown4 = facing;
           player->mUnknown512.mUnknown8 = angle;
-          player->mUnknown512.mUnknown0 = 0.5f;
+          player->mUnknown512.mUnknown0 = 0.4f;
         } else {
           player->mUnknown512.mUnknown14 = 3;
+          player->mUnknown512.mUnknown4 = facing;
           player->mUnknown512.mUnknown8 = angle;
-          player->mUnknown512.mUnknown0 = 0.5f;
-        }
-      } else if (MathAngleDiff(facing, angle) > 0x18E38E) {
-        player->mUnknown512.mUnknown14 = 3;
-        player->mUnknown512.mUnknown8 = angle;
-        player->mUnknown512.mUnknown0 = 0.4f;
-      } else {
-        player->mUnknown512.mUnknown14 = 3;
-        player->mUnknown512.mUnknown8 = angle;
-        player->mUnknown512.mUnknown0 = 0.2f;
-      }
-    }
-  adjust:
-    // FAKEMATCH: do-while(0) puts the store in its own block, so the team call issues first
-    do { player->mUnknown512.mUnknown4 = facing; } while (0);
-    int team = ScrmGetDefenseTeam();
-    unsigned char i = 0;
-    // FAKEMATCH: empty do-while(0) keeps the counter's li between the two team calls
-    do { } while (0);
-    unsigned int count = ScrmGetTeamPlayerCount(team);
-    for (; i < count; ++i) {
-      int value;
-      if (AssignFindNearestInLane(player, player->mIdBytes[2], &value, 0x155555, 5.0f,
-                      facing, 1.0f)) {
-        if (MathAngleDiff(facing, 0) <= 0x2AAAA9) {
-          player->mUnknown512.mUnknown4 += (int)(_PlyrAlign_fLaneSteerAngle * 46603.379f);
-          break;
-        }
-        if (MathAngleDiff(facing, 0x800000) <= 0x2AAAA9) {
-          player->mUnknown512.mUnknown4 -= (int)(_PlyrAlign_fLaneSteerAngle * 46603.379f);
-          break;
+          player->mUnknown512.mUnknown0 = 0.2f;
         }
       }
+      unsigned int count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
+      for (unsigned char i = 0; i < count; ++i) {
+        int value;
+        if (AssignFindNearestInLane(player, player->mIdBytes[2], &value, 0x155555, 5.0f,
+                        facing, 1.0f)) {
+          if (MathAngleDiff(facing, 0) <= 0x2AAAA9) {
+            player->mUnknown512.mUnknown4 += (int)(_PlyrAlign_fLaneSteerAngle * 46603.379f);
+            break;
+          }
+          if (MathAngleDiff(facing, 0x800000) <= 0x2AAAA9) {
+            player->mUnknown512.mUnknown4 -= (int)(_PlyrAlign_fLaneSteerAngle * 46603.379f);
+            break;
+          }
+        }
+      }
+      player->mFlags &= ~0x40000u;
     }
-    player->mFlags &= ~0x40000u;
     return;
   }
   {
@@ -212,8 +202,7 @@ void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) 
       AnimStStartState(player->mpUnknown792, player->mpUnknown796,
                   player->mpUnknown800, 85, 1.0f, player);
     }
-    // FAKEMATCH: do-while(0) loop-depth weighting raises the state pointer's register priority
-    do { state->unk_0x1 = 0; } while (0);
+    state->unk_0x1 = 0;
   }
 }
 void PlyrAlignUpdateLane(PlyrInfo_t *player) {

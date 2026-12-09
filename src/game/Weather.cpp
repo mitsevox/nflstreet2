@@ -53,6 +53,10 @@ static int _Weather_iRepeatSpin = 0x400000;
 static unsigned int _Weather_uParticleCount = 96;
 static float _Weather_fWindScale = 0.285f;
 static float _Weather_fLastWind = 0.0f;
+/* Three words nothing addresses, in this build and in the PlayStation 2 build. */
+static int _Weather_iUnused0 = 0;
+static int _Weather_iUnused1 = 0;
+static int _Weather_iUnused2 = 0;
 static float _Weather_afTexCoords[8];
 static Mtx44 _Weather_afViewMatrix;
 static WeatherParticle_t _Weather_aParticles[96];

@@ -23,24 +23,24 @@ typedef struct FloatAngleReductionTriple_t {
     float third;
 } FloatAngleReductionTriple_t;
 
-static const int _AngleReduction_aiInitialTerms[] = {4, 7, 9};
+static const int _AngleReduction_aiInitialTerms[3] = {4, 7, 9};
 
-static const float _AngleReduction_afPiOverTwo[] = {
+static const float _AngleReduction_afPiOverTwo[11] = {
     1.5703125000e+00f, 4.5776367188e-04f, 2.5987625122e-05f,
     7.5437128544e-08f, 6.0026650317e-11f, 7.3896444519e-13f,
     5.3845816694e-15f, 5.6378512969e-18f, 8.3009228831e-20f,
     3.2756352257e-22f, 6.3331015649e-25f,
 };
 
-static const float _AngleReduction_fZero = 0.0f;
-static const float _AngleReduction_fOne = 1.0f;
-static const float _AngleReduction_fRadix = 256.0f;
-static const float _AngleReduction_fInverseRadix = 0.00390625f;
+static const float zero = 0.0f;
+static const float one = 1.0f;
+static const float two8 = 256.0f;
+static const float twon8 = 0.00390625f;
 
 /* Input chunks hold eight-bit digits of the normalized angle.
  * Precision 0 writes a float; precision 1 or 2 writes a reduction pair.
  */
-extern "C" int __kernel_rem_pio2f(float *inputChunks, void *result, int chunkExponent,
+int __kernel_rem_pio2f(float *inputChunks, void *result, int chunkExponent,
                                  int chunkCount, int precision, const int *twoOverPi)
 {
     int terms, inputLast, piIndex, piTerms, initialTerms, carry, multiple;
@@ -61,7 +61,7 @@ extern "C" int __kernel_rem_pio2f(float *inputChunks, void *result, int chunkExp
     j = piIndex - inputLast;
     coefficientLast = inputLast + initialTerms;
     for (i = 0; i <= coefficientLast; i++, j++) {
-        coefficients[i] = (j < 0) ? _AngleReduction_fZero : (float)twoOverPi[j];
+        coefficients[i] = (j < 0) ? zero : (float)twoOverPi[j];
     }
 
     for (i = 0; i <= initialTerms; i++) {
@@ -75,8 +75,8 @@ extern "C" int __kernel_rem_pio2f(float *inputChunks, void *result, int chunkExp
 recompute:
     /* Distill the convolution into base-256 digits, least significant first. */
     for (i = 0, j = terms, fraction = products[terms]; j > 0; i++, j--) {
-        sum = (float)(int)(_AngleReduction_fInverseRadix * fraction);
-        productDigits[i] = (int)(fraction - _AngleReduction_fRadix * sum);
+        sum = (float)(int)(twon8 * fraction);
+        productDigits[i] = (int)(fraction - two8 * sum);
         fraction = products[j - 1] + sum;
     }
 
@@ -122,15 +122,15 @@ recompute:
             }
         }
         if (halfFlag == 2) {
-            fraction = _AngleReduction_fOne - fraction;
+            fraction = one - fraction;
             if (carry != 0) {
-                fraction -= scalbnf(_AngleReduction_fOne, exponent);
+                fraction -= scalbnf(one, exponent);
             }
         }
     }
 
     /* Pull more reciprocal digits when cancellation removes all available high terms. */
-    if (fraction == _AngleReduction_fZero) {
+    if (fraction == zero) {
         j = 0;
         for (i = terms - 1; i >= initialTerms; i--) {
             j |= productDigits[i];
@@ -159,9 +159,9 @@ recompute:
         }
     } else {
         fraction = scalbnf(fraction, -exponent);
-        if (fraction >= _AngleReduction_fRadix) {
-            sum = (float)(int)(_AngleReduction_fInverseRadix * fraction);
-            productDigits[terms] = (int)(fraction - _AngleReduction_fRadix * sum);
+        if (fraction >= two8) {
+            sum = (float)(int)(twon8 * fraction);
+            productDigits[terms] = (int)(fraction - two8 * sum);
             terms += 1;
             exponent += 8;
             productDigits[terms] = (int)sum;
@@ -171,10 +171,10 @@ recompute:
     }
 
     /* Rescale the digits and reconstruct the signed remainder in radians. */
-    sum = scalbnf(_AngleReduction_fOne, exponent);
+    sum = scalbnf(one, exponent);
     for (i = terms; i >= 0; i--) {
         products[i] = sum * (float)productDigits[i];
-        sum *= _AngleReduction_fInverseRadix;
+        sum *= twon8;
     }
     for (i = terms; i >= 0; i--) {
         for (sum = 0.0f, k = 0; k <= piTerms && k <= terms - i; k++) {

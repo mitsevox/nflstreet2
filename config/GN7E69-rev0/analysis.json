@@ -411,6 +411,66 @@
       "start": "0x801CFC58",
       "end": "0x801CFCD0",
       "symbol": "fn_801CFC58"
+    },
+    {
+      "start": "0x801AC9A0",
+      "end": "0x801AC9A8",
+      "symbol": "fn_801AC9A0"
+    },
+    {
+      "start": "0x801AC9A8",
+      "end": "0x801AC9B0",
+      "symbol": "fn_801AC9A8"
+    },
+    {
+      "start": "0x801AC9B0",
+      "end": "0x801AC9B8",
+      "symbol": "fn_801AC9B0"
+    },
+    {
+      "start": "0x801AC9B8",
+      "end": "0x801AC9C0",
+      "symbol": "fn_801AC9B8"
+    },
+    {
+      "start": "0x801AC9C0",
+      "end": "0x801AC9C8",
+      "symbol": "fn_801AC9C0"
+    },
+    {
+      "start": "0x801AC9C8",
+      "end": "0x801AC9D0",
+      "symbol": "fn_801AC9C8"
+    },
+    {
+      "start": "0x801AC9D0",
+      "end": "0x801AC9D8",
+      "symbol": "fn_801AC9D0"
+    },
+    {
+      "start": "0x801AC9D8",
+      "end": "0x801AC9E0",
+      "symbol": "fn_801AC9D8"
+    },
+    {
+      "start": "0x801AC9E0",
+      "end": "0x801AC9E8",
+      "symbol": "fn_801AC9E0"
+    },
+    {
+      "start": "0x801AC9E8",
+      "end": "0x801AC9F0",
+      "symbol": "fn_801AC9E8"
+    },
+    {
+      "start": "0x801AC9F0",
+      "end": "0x801AC9F8",
+      "symbol": "fn_801AC9F0"
+    },
+    {
+      "start": "0x801AC9F8",
+      "end": "0x801ACA00",
+      "symbol": "fn_801AC9F8"
     }
   ],
   "absolute_symbols": {
