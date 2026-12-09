@@ -22,16 +22,19 @@ int Crc32Update(const void *p, int size, int seed);
 static int _Statcoll_iUnused = 0;
 static StatcollState_t *_Statcoll_pState;
 
+/* Compiled-out assert of the release build (the condition is not evaluated). */
+#define STATCOLL_ASSERT(e) do { } while (0)
+
 /* Clear the collision snapshot before its collision set and value buffer are installed. */
 int StatcollBlockInit(void *p, int value)
 {
     StatcollState_t *pState = (StatcollState_t *)p;
 
-    // FAKEMATCH: the one-pass block keeps the return-zero load between the pointer stores.
-    do {
-        MemFill((char *)p, sizeof(StatcollState_t), 0, 4);
-        _Statcoll_iUnused = 0;
-    } while (false);
+    MemFill((char *)p, sizeof(StatcollState_t), 0, 4);
+    _Statcoll_iUnused = 0;
+    // FAKEMATCH: compiled-out assert on the state pointer; its empty do-while (the release macro) keeps the
+    // return-zero load between the pointer stores.
+    STATCOLL_ASSERT(pState != 0);
     pState->mpValues = 0;
     pState->mpSet = 0;
     return 0;

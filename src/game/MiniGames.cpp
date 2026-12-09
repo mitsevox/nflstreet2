@@ -4339,7 +4339,7 @@ void MiniGameJumpBallPreGameC::OnExit()
 {
     PreGamePhase::OnExit();
     // FAKEMATCH: compiled-out assert; its empty do-while keeps team = 0 after the base call, as the target schedules it
-    MINIGAME_ASSERT(PlyrGet(0, 0) != 0);
+    MINIGAME_ASSERT(this != 0);
     for (unsigned char team = 0; team <= 1; team++) {
         for (unsigned short i = 0; i <= 6; i++) {
             PlyrInfo_t *pPlayer = PlyrGet(team, i);
