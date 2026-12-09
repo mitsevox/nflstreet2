@@ -280,3 +280,7 @@ double sn_log10(double x)
     z  = y*log10_2lo + ivln10*sn_log(x);
     return  z+y*log10_2hi;
 }
+
+/* HUGE_VAL storage (Newlib's __infinity under SN's prefix). Nothing kept in this
+   executable reads it. */
+const union { unsigned int i[2]; double d; } sn___infinity[1] = {{{0x7ff00000, 0}}};

@@ -2,7 +2,7 @@
 #define ENGINE_SNDAEMS_H
 
 /* Declarations shared by the sound files of 0x80266E88-0x8026A664: saems.c, salloc.c and
-   sbadd.c (once one neutral file, src/engine/cu_80266A2C.c). */
+   sbadd.c (once one neutral, address-named file). */
 
 #include "engine/chanpub.h"
 

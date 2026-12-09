@@ -830,8 +830,6 @@ static void stateBusy(DVDCommandBlock* block)
 }
 
 static u32 ImmCommand[] = { 0xffffffff, 0xffffffff, 0xffffffff };
-static char string_DVDChangeDiskAsyncMsg[] =
-    "DVDChangeDiskAsync(): You can't specify NULL to company name.  \n";
 static u32 DmaCommand[] = { 0xffffffff };
 
 void __DVDSetImmCommand(u32 command)
@@ -1156,6 +1154,25 @@ BOOL DVDCancelStreamAsync(DVDCommandBlock* block, DVDCBCallback callback)
     block->command = 7;
     block->callback = callback;
     idle = issueCommand(1, block);
+    return idle;
+}
+
+BOOL DVDChangeDiskAsync(DVDCommandBlock* block, DVDDiskID* id, DVDCBCallback callback)
+{
+    BOOL idle;
+
+    if (id->company[0] == 0)
+    {
+        OSReport("DVDChangeDiskAsync(): You can't specify NULL to company name.  \n");
+        OSHalt("");
+    }
+
+    block->command = 2;
+    block->id = id;
+    block->callback = callback;
+    DCInvalidateRange(bootInfo->FSTLocation, bootInfo->FSTMaxLength);
+
+    idle = issueCommand(2, block);
     return idle;
 }
 

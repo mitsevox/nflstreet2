@@ -936,7 +936,7 @@
         {
           "section": ".data5",
           "start": "0x803EC180",
-          "end": "0x803EC198",
+          "end": "0x803EC199",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true,
@@ -1055,7 +1055,7 @@
       "name": "src/dolphin/dvd/dvdFatal.c",
       "source": "src/dolphin/dvd/dvdFatal.c",
       "library": "DVD",
-      "evidence": "evidence.tsv dvdFatal.c unit and data rows. FIFA Soccer 2005 and UEFA Champions League 2004-05 place the same 48-byte dispatcher between the disk-ID and boot-file units. The linked native object accounts for all four ranges.",
+      "evidence": "evidence.tsv dvdFatal.c unit and data rows. FIFA Soccer 2005 and UEFA Champions League 2004-05 place the same 48-byte dispatcher between the disk-ID and boot-file units. The linked native object accounts for all six ranges.",
       "sections": [
         {
           "section": ".text",
@@ -1064,6 +1064,15 @@
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "evidence": "The direct DVD core call enters the 48-byte wrapper; its final return precedes the separate fstload.c callback."
+        },
+        {
+          "section": ".data3",
+          "start": "0x802B7240",
+          "end": "0x802B7258",
+          "start_boundary": "exact",
+          "end_boundary": "exact",
+          "evidence": "The 24-byte table Europe of the six European messages (evidence.tsv data row 0x802B7240-0x802B7258): NASCAR 2005, GoldenEye: Rogue Agent and Medal of Honor: European Assault list Europe (24 bytes) exactly 0x18 bytes before Padclamp.c's ClampRegion, as here.",
+          "object_seed": true
         },
         {
           "section": ".data4",
@@ -1091,6 +1100,15 @@
           "end_boundary": "provisional",
           "evidence": "Four-byte callback slot exclusively read by the dispatcher. It follows the DVD core's .sbss and is allocated by the reconstructed native object.",
           "object_seed": true
+        },
+        {
+          "section": ".data6",
+          "start": "0x803ED6F0",
+          "end": "0x803ED6F8",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true,
+          "evidence": "dvdFatal.c .sdata2: the two GXColor literals of ShowMessage; evidence.tsv data row 0x803ED6F0-0x803ED6F8 (NASCAR 2005's @12 and @13 of dvdFatal.c)."
         }
       ]
     },
@@ -1255,7 +1273,7 @@
           "section": ".sbss",
           "start": "0x803ED230",
           "end": "0x803ED234",
-          "evidence": "Native sMRAMSize storage slot4 bytes referenced consistently by matching targetfunction(s), e.g VMInit at0x80244F74. Target accesses corroborate slotwidth; original-file ownership remainsprovisional. sMRAMSize: stw at 0x80244F74 accesses 0x803ED230; lwz at 0x80244FDC accesses 0x803ED230. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim.",
+          "evidence": "Native g_vmSizeVMMainMemory storage slot4 bytes referenced consistently by matching targetfunction(s), e.g VMInit at0x80244F74. Target accesses corroborate slotwidth; original-file ownership remainsprovisional. g_vmSizeVMMainMemory: stw at 0x80244F74 accesses 0x803ED230; lwz at 0x80244FDC accesses 0x803ED230. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim.",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true
@@ -1264,7 +1282,7 @@
           "section": ".sbss",
           "start": "0x803ED234",
           "end": "0x803ED238",
-          "evidence": "Native sMRAMSwapSpace storage slot4 bytes referenced consistently by matching targetfunction(s), e.g __VMAllocMRAMSwapSpace at0x80244FE0. Target accesses corroborate slotwidth; original-file ownership remainsprovisional. sMRAMSwapSpace: stw at 0x80244FE0 accesses 0x803ED234; lwz at 0x80245058 accesses 0x803ED234. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim.",
+          "evidence": "Native g_vmBaseVMMainMemory storage slot4 bytes referenced consistently by matching targetfunction(s), e.g __VMAllocMRAMSwapSpace at0x80244FE0. Target accesses corroborate slotwidth; original-file ownership remainsprovisional. g_vmBaseVMMainMemory: stw at 0x80244FE0 accesses 0x803ED234; lwz at 0x80245058 accesses 0x803ED234. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim.",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true
@@ -1273,7 +1291,7 @@
           "section": ".sbss",
           "start": "0x803ED238",
           "end": "0x803ED23C",
-          "evidence": "Native sARAMSize storage slot4 bytes referenced consistently by matching targetfunction(s), e.g VMInit at0x80244F70. Target accesses corroborate slotwidth; original-file ownership remainsprovisional. sARAMSize: stw at 0x80244F70 accesses 0x803ED238; lwz at 0x80244FBC accesses 0x803ED238. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim.",
+          "evidence": "Native g_vmSizeVMARAM storage slot4 bytes referenced consistently by matching targetfunction(s), e.g VMInit at0x80244F70. Target accesses corroborate slotwidth; original-file ownership remainsprovisional. g_vmSizeVMARAM: stw at 0x80244F70 accesses 0x803ED238; lwz at 0x80244FBC accesses 0x803ED238. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim.",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true
@@ -1282,7 +1300,7 @@
           "section": ".sbss",
           "start": "0x803ED23C",
           "end": "0x803ED240",
-          "evidence": "Native sMRAMPages storage slot4 bytes referenced consistently by matching targetfunction(s), e.g VMInit at0x80244F78. Target accesses corroborate slotwidth; original-file ownership remainsprovisional. sMRAMPages: stw at 0x80244F78 accesses 0x803ED23C; lwz at 0x80244FB4 accesses 0x803ED23C. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim.",
+          "evidence": "Native g_vmNumPagesInMRAM storage slot4 bytes referenced consistently by matching targetfunction(s), e.g VMInit at0x80244F78. Target accesses corroborate slotwidth; original-file ownership remainsprovisional. g_vmNumPagesInMRAM: stw at 0x80244F78 accesses 0x803ED23C; lwz at 0x80244FB4 accesses 0x803ED23C. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim.",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true
@@ -1291,7 +1309,16 @@
           "section": ".sbss",
           "start": "0x803ED244",
           "end": "0x803ED248",
-          "evidence": "Native sInitialized storage slot4 bytes referenced consistently by matching targetfunction(s), e.g VMInit at0x80244F40. Target accesses corroborate slotwidth; original-file ownership remainsprovisional. sInitialized: lwz at 0x80244F40 accesses 0x803ED244; stw at 0x80244F5C accesses 0x803ED244. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim.",
+          "evidence": "Native g_vmInitialized storage slot4 bytes referenced consistently by matching targetfunction(s), e.g VMInit at0x80244F40. Target accesses corroborate slotwidth; original-file ownership remainsprovisional. g_vmInitialized: lwz at 0x80244F40 accesses 0x803ED244; stw at 0x80244F5C accesses 0x803ED244. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim.",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true
+        },
+        {
+          "section": ".sbss",
+          "start": "0x803ED248",
+          "end": "0x803ED24C",
+          "evidence": "nextPageToCheck, the function-local counter of the unlinked VMStoreOnePage: 4 bytes no target code addresses, placed by the native object directly above g_vmInitialized. NASCAR 2005, Medal of Honor European Assault and GoldenEye Rogue Agent symbols.tsv list nextPageToCheck$357 as the last .sbss object of VM.c in the same place (evidence.tsv data row 0x803ED248-0x803ED24C).",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true
@@ -1311,7 +1338,7 @@
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true,
-          "evidence": "sLogStatsCallback: lwz at 0x80245180 accesses 0x803ED240; lwz at 0x802451C0 accesses 0x803ED240. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim."
+          "evidence": "g_cbLogStats: lwz at 0x80245180 accesses 0x803ED240; lwz at 0x802451C0 accesses 0x803ED240. Related MVP2005 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 gives the state role and declaration; target32-bit accesses establish storage width. Individually bound diagnostic mapping; no NOBITS byte credit or native-order claim."
         }
       ],
       "evidence": "Related MVP2005 revision 1a61d5adf81a14bef749c0b2b7e803aabc2f98b3 reconstructed C and reference names corroborate actual target function cuts, call order and accessed storage. Original target compiler and archive membership remain unresolved; normal complete-body comparisons distinguish exact functions from measured partials.",
@@ -2746,7 +2773,7 @@
         {
           "section": ".data5",
           "start": "0x803EC308",
-          "end": "0x803EC30C",
+          "end": "0x803EC31C",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true,
@@ -2790,7 +2817,7 @@
       "name": "src/dolphin/os/OSFont.c",
       "source": "src/dolphin/os/OSFont.c",
       "library": "OS",
-      "evidence": "Target cached font encoding leaf and OOT6e449e1748a02c12b4cb218453c529175b85364a complete small OSFont.c; one88-byte Cbody and2-byte initializedcache comparison, actualhalfword accesses/caller; relatedfile name and originalarchiveboundaries remain provisional. Linked in the source build.",
+      "evidence": "Target cached font encoding leaf and OOT6e449e1748a02c12b4cb218453c529175b85364a complete small OSFont.c; one88-byte Cbody and2-byte initializedcache comparison, actualhalfword accesses/caller; relatedfile name and originalarchiveboundaries remain provisional. Linked in the source build. The source is now the complete BFBB 8fb1c232addcacf44932c10c4cede41b43f98f40 OSFont.c (evidence.tsv source-form row 0x80285A90-0x80285AE8), whose .sbss and .sdata2 are linked too (units.json).",
       "sections": [
         {
           "section": ".data4",
@@ -2808,6 +2835,24 @@
           "end_boundary": "provisional",
           "evidence": "Target function loads/stores u16 r13-23800; r13=803F22A0 gives803EC5A8; initial targetvalueFFFFmatchescached FontEncode. No neighboring source-data ownership extrapolation. Neutral object seed bounds only these typed target data cells/arrays; independently checked against target access widths, initial values and donor declarations. It does not extend ownership into neighboring padding.",
           "object_seed": true
+        },
+        {
+          "section": ".sbss",
+          "start": "0x803ED4D0",
+          "end": "0x803ED4E0",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true,
+          "evidence": "OSFont.c .sbss: FontData, SheetImage, WidthTable and CharsInSheet, the four statics of the complete BFBB 8fb1c232addcacf44932c10c4cede41b43f98f40 OSFont.c; evidence.tsv data row 0x803ED4D0-0x803ED4E0 (NASCAR 2005 lists the same four objects under OSFont.c)."
+        },
+        {
+          "section": ".data6",
+          "start": "0x803EE4A0",
+          "end": "0x803EE4A8",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true,
+          "evidence": "OSFont.c .sdata2: the u16 codes[4] initializer of OSLoadFont; evidence.tsv data row 0x803EE4A0-0x803EE4A8 (NASCAR 2005's @153 of OSFont.c)."
         },
         {
           "section": ".text",

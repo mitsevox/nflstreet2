@@ -1683,9 +1683,10 @@ int PlyrEngageGetInputDir(PlyrInfo_t *p)
     int direction = 1;
     int angle = (int)(((0x1000000 - (p->mUnknown512.mUnknown4 - p->mMotion.mFacing)) & 0xFFFFFF)
                      * 0.000021457672119140625f);
-    // FAKEMATCH: never-read clamp of 0x1000000 - facing inside do { } while (0): the test keeps the 0x1000000 constant live past the
-    // subtraction (the target ties the difference as here) and the loop depth orders the entry loads as the target does; flow deletes
-    // the test and t, so no code is left for it.
+    // FAKEMATCH: owner ruling 2026-12-08 (PR #1640), listed in #1639: a never-read clamp of 0x1000000 - facing inside a
+    // register-steering do { } while (0), with no source evidence: the test keeps the 0x1000000 constant live past the
+    // subtraction (the target ties the difference as here) and the loop depth orders the entry loads as the target does; flow
+    // deletes the test and t, so no code is left for it.
     int t = 0x1000000 - p->mMotion.mFacing;
     do {
         if (t > 0)
@@ -1949,8 +1950,6 @@ extern "C" int PlyrTackleCanReach(PlyrInfo_t *p)
     return result;
 }
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-
 extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, PlyrTackleMoveBlock_t *pBlock)
 {
     AudmonEventPostId(97, &p->mMotion.mPos, p->mId, p->mpState->mId, 0, 0);
@@ -2041,10 +2040,10 @@ extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, PlyrTackleMoveBlock_t *pBlock
                     ahead = 1;
                 }
             }
-            float edge = MIN(p->mMotion.mPos.mX - 4.0f, -ScrmGetSidelineX());
-            // FAKEMATCH: the never-read clamp keeps the MIN's reload of mX alive until register allocation, so 4.0f stays in f30 across the call as in the target.
-            if (edge < 0.0f) {
-                edge = 0.0f;
+            if (p->mMotion.mPos.mX - 4.0f < -ScrmGetSidelineX()) {
+                left = 0;
+            } else if (4.0f + p->mMotion.mPos.mX > ScrmGetSidelineX()) {
+                right = 0;
             }
             if (PlayerMoveGetKind(p)) {
                 p->mUnknown1011 = p->mpState->mUnknown3[0];
@@ -2056,10 +2055,7 @@ extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, PlyrTackleMoveBlock_t *pBlock
                 p->mUnknown1011 = 5;
             }
         }
-        // FAKEMATCH: the do/while (0) raises the loop-depth weight of this pBlock reference, so global-alloc ranks pBlock above count (r24/r23 as in the target); it runs once.
-        do {
-            pBlock->mUnknown10 = 1;
-        } while (0);
+        pBlock->mUnknown10 = 1;
         break;
     }
     case 2:
@@ -2298,15 +2294,16 @@ int PlyrTackleStart(PlyrInfo_t *p, int unused, int mode)
     float range;
     FieldPoint_t delta;
     if (p == carrier) {
-        float distance = ScrmGetLineToGain() - p->mMotion.mPos.mY;
         choice = 2;
         kind = 1;
-        if (distance <= 0.0f || !(distance < 4.0f)) {
-            // FAKEMATCH: the never-read two-sided clamp keeps 0.0f in f31 across the call and leaves the target's dead
-            // compare of this distance against 0.0f (fcmpu at 0x800E8208): its branch is deleted after reload, the compare stays.
+        float distance = ScrmGetLineToGain() - p->mMotion.mPos.mY;
+        if (distance > 0.0f && distance < 4.0f) {
+            kind = 1;
+        } else {
             distance = ScrmGetGoalLineY() - p->mMotion.mPos.mY;
-            if (distance < 0.0f) distance = 0.0f;
-            if (distance > 4.0f) distance = 4.0f;
+            if (distance > 0.0f && distance < 4.0f) {
+                kind = 1;
+            }
         }
         if (kind == 1) {
             int team = ScrmGetDefenseTeam();
@@ -2333,11 +2330,7 @@ int PlyrTackleStart(PlyrInfo_t *p, int unused, int mode)
             kind = 4;
         }
     }
-    // FAKEMATCH: the do/while (0) raises the loop-depth weight of choice's references, so global-alloc ranks choice
-    // above kind (r29/r27 as in the target); it runs once.
-    do {
-        if (choice == 0) choice = SyncRandGetRange(0, 3) + 1;
-    } while (0);
+    if (choice == 0) choice = SyncRandGetRange(0, 3) + 1;
     PlayerMoveBegin(p, mode, 12);
     message.mUnknown1[0] = kind;
     message.mUnknown1[1] = choice;
@@ -2596,26 +2589,19 @@ extern "C" int PlyrTurnEnter(PlyrInfo_t *p) {
         p->mUnknown512.mUnknown0 = 0.0f;
         state->mUnknown8 = 0;
     } else {
-        if (state->mUnknown9)
+        if (state->mUnknown9) {
             p->mUnknown512.mUnknown14 = 6;
-        else
-            p->mUnknown512.mUnknown14 = 7;
-        p->mUnknown512.mUnknown4 = state->mUnknown0;
-        // FAKEMATCH: the do/while (0) around the second copy raises its loop-depth weight, so local-alloc takes its value first (r0) and the first copy's r9, as in the target; it runs once.
-        do {
+            p->mUnknown512.mUnknown4 = state->mUnknown0;
             p->mUnknown512.mUnknown8 = state->mUnknown0;
-        } while (0);
-        p->mUnknown512.mUnknown0 = state->mUnknown4;
-        // FAKEMATCH: a never-read clamp of a copy of the move rate; it keeps state->mUnknown4 live past the
-        // move-command copies so local-alloc and sched1 order them as in the target, and emits no code.
-        float dead = state->mUnknown4;
-        if (dead > 0)
-            dead = 0;
-        unsigned int flags = p->mFlags;
-        float rate;
-        rate = 1.0f;
-        p->mFlags = flags & ~4;
-        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, rate, p);
+            p->mUnknown512.mUnknown0 = state->mUnknown4;
+        } else {
+            p->mUnknown512.mUnknown14 = 7;
+            p->mUnknown512.mUnknown4 = state->mUnknown0;
+            p->mUnknown512.mUnknown8 = state->mUnknown0;
+            p->mUnknown512.mUnknown0 = state->mUnknown4;
+        }
+        p->mFlags &= ~4;
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, 1.0f, p);
         state->mUnknown8 = 1;
     }
     p->mFlags &= ~0x40000;

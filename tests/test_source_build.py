@@ -2752,6 +2752,139 @@ class LinkerPadding(unittest.TestCase):
         self.assertEqual(sb.padding_extents(self.sections, units),
                          {("b.c", 0x1010): (0x100C, 0x1010, 16), ("b.c", 0x2010): (0x2004, 0x2010, 16)})
 
+    def follows_unit(self, code_end, data_start, align=8, contents=bytes(0x40)):
+        """A unit whose .rodata follows its own .text inside the code section .text."""
+        self.sections.append({"name": ".text", "kind": "code", "start": 0x3000, "end": 0x3040, "contents": contents})
+        return self.unit("c.c", [{"section": ".text", "placement": ".text", "kind": "code", "start": 0x3000,
+                                  "end": code_end, "align": 4},
+                                 {"section": ".rodata", "placement": ".text", "kind": "code", "start": data_start,
+                                  "end": 0x3040, "align": align, "follows": ".text"}])
+
+    def test_padding_before_data_that_follows_its_code_is_padding_of_that_unit(self):
+        # The linker pads from the end of the unit's code to its read-only data's alignment.
+        unit = self.follows_unit(0x3014, 0x3018)
+        self.assertEqual(sb.padding_extents(self.sections, [unit]), {("c.c", 0x3018): (0x3014, 0x3018, 8)})
+        self.assertEqual(sb.fill_extents(self.sections, [unit]), {})
+
+    def test_other_gaps_before_data_that_follows_its_code_are_not_padding(self):
+        contents = bytearray(0x40)
+        contents[0x15] = 1
+        for code_end, data_start, align, data in ((0x3018, 0x3018, 8, bytes(0x40)),   # no gap
+                                                  (0x3014, 0x3018, 4, bytes(0x40)),   # not the alignment's
+                                                  (0x3010, 0x3018, 8, bytes(0x40)),   # a whole step
+                                                  (0x3014, 0x3018, 8, bytes(contents))):  # non-zero bytes
+            with self.subTest(code_end=code_end, align=align):
+                self.setUp()
+                unit = self.follows_unit(code_end, data_start, align, data)
+                self.assertEqual(sb.padding_extents(self.sections, [unit]), {})
+        self.setUp()
+        unit = self.follows_unit(0x3014, 0x3018)
+        self.assertEqual(sb.padding_extents(self.sections, [unit], [(0x3010, 0x3016)]), {})
+        # Code that ends before another unit's code is never credited as padding.
+        self.setUp()
+        unit = self.follows_unit(0x3014, 0x3018)
+        unit["sections"] = unit["sections"][:1]
+        other = self.unit("d.c", [{"section": ".text", "placement": ".text", "kind": "code", "start": 0x3018,
+                                   "end": 0x3020, "align": 8}])
+        self.assertEqual(sb.padding_extents(self.sections, [unit, other]), {})
+
+    def test_measure_reports_padding_before_data_that_follows_its_code_as_code(self):
+        unit = {"source": "src/c.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
+                "compiler": "ngcc", "dependencies": {}, "folded": {},
+                "sections": [{"section": ".text", "placement": ".text", "kind": "code", "follows": None,
+                              "start": 0x3000, "end": 0x3014, "align": 4, "compiled": 0x14},
+                             {"section": ".rodata", "placement": ".text", "kind": "code", "follows": ".text",
+                              "start": 0x3018, "end": 0x3040, "align": 8, "compiled": 0x28}]}
+        self.sections.append({"name": ".text", "kind": "code", "start": 0x3000, "end": 0x3040,
+                              "contents": bytes(0x40)})
+        with patch.object(sb, "compiled_functions", return_value=[]), \
+                patch.object(sb, "padding_known", return_value=[]):
+            report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", bytes(0x100), True, {},
+                                {"src/c.c": None})
+        measured = report["units"][0]
+        self.assertEqual(measured["padding_extents"], [
+            {"before": ".rodata", "placement": ".text", "kind": "code", "start": "0x00003014", "end": "0x00003018",
+             "align": 8, "linked": 4, "matched": 4, "status": "matched"}])
+        self.assertEqual(report["totals"]["code"], {"linked": 0x40, "matched": 0x40})
+        self.assertEqual(report["totals"]["data"], {"linked": 0, "matched": 0})
+
+class StoragePadding(unittest.TestCase):
+    """The linker's alignment padding before a unit's COMMON storage extent is credited to that unit
+    (owner ruling of 2026-12-03; storage is linked data of its unit, owner ruling of 2026-11-23)."""
+
+    setUp = LinkerPadding.setUp
+    unit = LinkerPadding.unit
+
+    def test_common_alignments_are_the_common_symbol_values(self):
+        symbols = [{"name": "gBuffer", "shndx": sb.SHN_COMMON, "value": 32},
+                   {"name": "gFlag", "shndx": sb.SHN_COMMON, "value": 1},
+                   {"name": "gData", "shndx": 3, "value": 8}]
+        with patch.object(sb, "read_elf", return_value=([], symbols)):
+            self.assertEqual(sb.common_alignments(b""), {"gBuffer": 32, "gFlag": 1})
+
+    def test_aligned_zero_gaps_before_common_storage_are_padding(self):
+        units = [self.unit("a.c", [{"section": ".bss", "placement": ".bss", "start": 0x2000, "end": 0x2009,
+                                    "align": 4}], storage={"gName": (0x2010, 0x2013)}, common_align={"gName": 1}),
+                 self.unit("b.c", [], storage={"gCount": (0x200C, 0x2010), "gState": (0x2014, 0x2018)},
+                           common_align={"gCount": 4, "gState": 4})]
+        self.assertEqual(sb.storage_padding_extents(self.sections, units),
+                         {("b.c", "gCount"): (0x2009, 0x200C, 4), ("b.c", "gState"): (0x2013, 0x2014, 4)})
+        # In a loaded section too, while the gap's target bytes are zero.
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1006,
+                                    "align": 2}]),
+                 self.unit("b.c", [], storage={"gTable": (0x1008, 0x1010)}, common_align={"gTable": 8})]
+        self.assertEqual(sb.storage_padding_extents(self.sections, units), {("b.c", "gTable"): (0x1006, 0x1008, 8)})
+
+    def test_other_gaps_before_storage_are_not_padding(self):
+        cases = (
+            # As long as the alignment step: an unplaced object lies between.
+            ((0x2000, 0x2004), (0x2008, 0x200C), 4),
+            # Not at the first aligned boundary.
+            ((0x2000, 0x2002), (0x2008, 0x200C), 4),
+            # Alignment 1, and no gap.
+            ((0x2000, 0x2003), (0x2004, 0x2008), 1),
+            ((0x2000, 0x2004), (0x2004, 0x2008), 4),
+            # Non-zero target bytes.
+            ((0x1030, 0x1042), (0x1044, 0x1048), 4),
+        )
+        for (left, right), (start, end), align in cases:
+            with self.subTest(left=left, start=start, align=align):
+                placement = ".bss" if left >= 0x2000 else ".data"
+                units = [self.unit("a.c", [{"section": placement, "placement": placement, "start": left,
+                                            "end": right, "align": 4}]),
+                         self.unit("b.c", [], storage={"gCount": (start, end)}, common_align={"gCount": align})]
+                self.assertEqual(sb.storage_padding_extents(self.sections, units), {})
+        # Nothing placed before it, no known alignment (a file static), and a recorded object in the gap.
+        units = [self.unit("b.c", [], storage={"gCount": (0x200C, 0x2010)}, common_align={"gCount": 4})]
+        self.assertEqual(sb.storage_padding_extents(self.sections, units), {})
+        before = self.unit("a.c", [{"section": ".bss", "placement": ".bss", "start": 0x2000, "end": 0x2009,
+                                    "align": 4}])
+        units = [before, self.unit("b.c", [], storage={"gCount": (0x200C, 0x2010)})]
+        self.assertEqual(sb.storage_padding_extents(self.sections, units), {})
+        units = [before, self.unit("b.c", [], storage={"gCount": (0x200C, 0x2010)}, common_align={"gCount": 4})]
+        self.assertEqual(sb.storage_padding_extents(self.sections, units, [(0x200A, 0x200B)]), {})
+        self.assertEqual(sb.storage_padding_extents(self.sections, units, [(0x1FF0, 0x2000)]),
+                         {("b.c", "gCount"): (0x2009, 0x200C, 4)})
+
+    def test_measure_reports_storage_padding(self):
+        unit = {"source": "src/b.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
+                "compiler": "ngcc", "dependencies": {}, "folded": {},
+                "storage": {"gCount": (0x200C, 0x2010)}, "common_align": {"gCount": 4},
+                "sections": [{"section": ".bss", "placement": ".bss", "kind": "bss", "follows": None,
+                              "start": 0x2010, "end": 0x2018, "align": 4, "compiled": 8}]}
+        before = {"source": "src/a.c", "sections": [{"section": ".bss", "placement": ".bss", "kind": "bss",
+                                                     "follows": None, "start": 0x2000, "end": 0x2009, "align": 4}]}
+        with patch.object(sb, "compiled_functions", return_value=[]), \
+                patch.object(sb, "padding_known", return_value=[]):
+            padding = sb.storage_padding_extents(self.sections, [before, unit])
+            with patch.object(sb, "storage_padding_extents", return_value=padding):
+                report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", b"", True, {}, {"src/b.c": None})
+        measured = report["units"][0]
+        self.assertEqual(measured["storage_padding_extents"], [
+            {"symbol": "gCount", "placement": ".bss", "kind": "data", "start": "0x00002009", "end": "0x0000200C",
+             "align": 4, "linked": 3, "matched": 3, "status": "matched"}])
+        self.assertEqual(report["totals"]["data"], {"linked": 15, "matched": 15})
+
 
 class AlignmentFill(unittest.TestCase):
     """Zero fill that ends at the 8-byte boundary where a 4-aligned data range starts is reported

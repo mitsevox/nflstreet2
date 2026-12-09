@@ -518,7 +518,7 @@ void ModelTexLoadEx(int a, ModelTexSet_t *pSprite, int c, int d, const char *pNa
 
 
 
-/* prototypes of the db functions in 0x8022F428-0x802355E4 (dbuser.c to cu_802336C4.c) */
+/* prototypes of the db functions in 0x8022F428-0x802355E4 (dbuser.c to llmodel.c) */
 int DbUserFindIdByDb(int key);
 int DbUserSetCurrent(int value);
 int DbUserSelect(int value);
