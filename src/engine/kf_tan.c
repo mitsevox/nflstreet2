@@ -40,8 +40,7 @@ static const float _TanKernel_fOne = 1.0f;
 static const float _TanKernel_fPiOverFour = 7.8539812565e-01f;
 static const float _TanKernel_fPiOverFourTail = 3.7748947079e-08f;
 
-/* FAKEMATCH: Keep the coefficient array in the target's small-data pool. */
-static const float _TanKernel_afCoefficients[] __attribute__((section(".sdata2"))) = {
+static const float _TanKernel_afCoefficients[13] = {
     3.3333334327e-01f, 1.3333334029e-01f, 5.3968254477e-02f,
     2.1869488060e-02f, 8.8632395491e-03f, 3.5920790397e-03f,
     1.4562094584e-03f, 5.8804126456e-04f, 2.4646313977e-04f,

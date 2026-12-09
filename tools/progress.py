@@ -32,9 +32,12 @@ def linked_extents(unit):
     (source_build.padding_extents, owner ruling of 2026-12-03). Storage extents carry their
     `symbol` and padding extents the compiled section they precede (`before`), and neither a
     compiled section name. The zero fill that ends at the 8-byte boundary where one of its data
-    ranges starts (source_build.fill_extents, owner ruling of 2026-12-05) is listed the same way."""
+    ranges starts (source_build.fill_extents, owner ruling of 2026-12-05) is listed the same way, and
+    so is the linker's alignment padding before one of its COMMON storage extents
+    (source_build.storage_padding_extents, which carries the `symbol` it precedes; owner ruling of
+    2026-12-03)."""
     return unit["sections"] + list(unit.get("storage_extents", [])) + list(unit.get("padding_extents", [])) \
-        + list(unit.get("fill_extents", []))
+        + list(unit.get("fill_extents", [])) + list(unit.get("storage_padding_extents", []))
 
 
 def measured_units(source_report):
@@ -85,15 +88,22 @@ def source_ranges(target, source_report):
                             for row in configured_unit.get("storage") or []):
             raise ValueError(f"Source unit {unit['source']} storage differs from the unit manifest")
         # Padding extents (source_build.padding_extents) end where one of the unit's own data ranges
-        # starts, at its alignment, and are shorter than that alignment. Only data is padded: the
-        # pad and the range after it are both data.
+        # starts, at its alignment, and are shorter than that alignment. The pad and the range after
+        # it are both data, or the range is read-only data that follows the unit's own code: then
+        # both lie in a code section and the pad starts where the last range of that code ends.
         starts = {(s["placement"], int(s["start"], 16)): s for s in configured_unit["sections"]}
         kinds = {(s["placement"], int(s["start"], 16)): s.get("kind") for s in unit["sections"]}
         for pad in unit.get("padding_extents", []):
             start, end, align = int(pad["start"], 16), int(pad["end"], 16), pad.get("align")
             ranged = starts.get((pad["placement"], end))
-            if ranged is None or ranged["section"] != pad.get("before") or ranged.get("follows") is not None \
-                    or pad.get("kind") != "data" or kinds.get((pad["placement"], end)) != "data" \
+            follows = ranged.get("follows") if ranged is not None else None
+            kind = "data" if follows is None else "code"
+            code_end = max((int(s["end"], 16) for s in configured_unit["sections"]
+                            if s["section"] == follows and s.get("follows") is None
+                            and s["placement"] == pad["placement"]), default=None)
+            if ranged is None or ranged["section"] != pad.get("before") \
+                    or (follows is not None and start != code_end) \
+                    or pad.get("kind") != kind or kinds.get((pad["placement"], end)) != kind \
                     or not isinstance(align, int) or align <= 1 or end % align or not 0 < end - start < align:
                 raise ValueError(f"Source unit {unit['source']} has an invalid padding extent")
         # Fill extents (source_build.fill_extents) end at an 8-byte boundary where one of the unit's own
@@ -105,6 +115,14 @@ def source_ranges(target, source_report):
                     or fill.get("kind") != "data" or kinds.get((fill["placement"], end)) != "data" \
                     or fill.get("align") != 8 or end % 8 or not 0 < end - start < 8:
                 raise ValueError(f"Source unit {unit['source']} has an invalid fill extent")
+        # Storage padding extents (source_build.storage_padding_extents) end where one of the unit's own
+        # storage extents starts, at that COMMON symbol's alignment, and are shorter than it.
+        symbols = {s["symbol"]: (int(s["start"], 16), s.get("placement")) for s in unit.get("storage_extents", [])}
+        for pad in unit.get("storage_padding_extents", []):
+            start, end, align = int(pad["start"], 16), int(pad["end"], 16), pad.get("align")
+            if symbols.get(pad.get("symbol")) != (end, pad.get("placement")) or pad.get("kind") != "data" \
+                    or not isinstance(align, int) or align <= 1 or end % align or not 0 < end - start < align:
+                raise ValueError(f"Source unit {unit['source']} has an invalid storage padding extent")
         for path, expected in [(unit["source"], unit["source_sha256"])] + sorted(unit["dependencies"].items()):
             if not (ROOT / path).is_file() or digest(ROOT / path) != expected:
                 raise ValueError(f"Measured source-build report is stale for {path}")

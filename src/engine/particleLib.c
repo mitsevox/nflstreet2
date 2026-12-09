@@ -953,12 +953,51 @@ void PSysRenderCalcParticleColor(Vector4_t *pColor, ParticleSysObj_t *pObj, Psys
     }
 }
 
+/* The trail parameters of a particle system (flag +0x40): the segment count +0x46, the alpha
+   scale of one segment (blending 1 / count toward 1 by +0xC4) and the step between segments
+   (+0xC0 / (count - 1)). No GameCube code calls it or PSysRenderCalcParticleTrailPos below: SN's
+   linker discarded both and their constant pools remain (.rodata 0x802B10F0-0x802B1108). The
+   bodies follow the NFL Street 2 Xbox prototype, which keeps them on either side of
+   PSysRenderCalcParticleScale as here; the names are descriptive. */
+void PSysRenderCalcParticleTrail(Vector4_t *pColor, unsigned int *pCount, float *pStep, ParticleSysObj_t *pObj)
+{
+    if (pObj->mUnknown040) {
+        float inv;
+
+        *pCount = pObj->mUnknown046;
+        inv = 1.0f / (float)*pCount;
+        pColor->w *= (1.0f - inv) * pObj->mUnknown0C4 + inv;
+        if (*pCount > 1) {
+            *pStep = 1.0f / (float)(*pCount - 1) * pObj->mUnknown0C0;
+        } else {
+            *pStep = 1.0f;
+        }
+    } else {
+        *pCount = 1;
+    }
+}
+
 float PSysRenderCalcParticleScale(ParticleSysObj_t *pObj, PsysParticle_t *pParticle)
 {
     if (pObj->mUnknown041) {
         return pParticle->mUnknown4C;
     }
     return pParticle->mUnknown30;
+}
+
+/* The position of trail segment *pIndex of a particle: between its two positions, *pIndex steps
+   along, or the first position for a system without a trail. Discarded like
+   PSysRenderCalcParticleTrail. */
+void PSysRenderCalcParticleTrailPos(Vector3_t *pOut, Vector3_t *pPos, Vector3_t *pPrev, float *pStep,
+                                    unsigned int *pIndex, ParticleSysObj_t *pObj)
+{
+    if (pObj->mUnknown040) {
+        Vec3Lerp(pOut, pPos, pPrev, (float)*pIndex * *pStep);
+    } else {
+        pOut->x = pPos->x;
+        pOut->y = pPos->y;
+        pOut->z = pPos->z;
+    }
 }
 
 void PartRead8(unsigned char **ppData, void *pDst, int noSwap)
@@ -1154,6 +1193,132 @@ void ParticleParmLoad(ParticleTemplate_t *pTemplate, unsigned char *data, int no
     PartRead32(&data, &pObj->mUnknown288, noSwap);
     PartRead(&data, pObj->mUnknown28C, 32, 1);
     PartRead16(&data, &pObj->mUnknown048, noSwap);
+}
+
+/* The writers of a parameter file and ParticleParmSave, the inverse of ParticleParmLoad: it writes
+   the library version, the block name "PsysTemp" and every field ParticleParmLoad reads, in the same
+   order, and returns the size written. Nothing on the GameCube saves a template: SN's linker
+   discarded all seven functions and only the block name remains (.rodata 0x802B1108-0x802B1114).
+   The bodies follow the NFL Street 2 Xbox prototype, which keeps them after _partReadWrite; the
+   names are descriptive (the PartRead counterparts). ColorRampGetParms, the inverse of
+   ColorRampInitParms, is called only from here and has no GameCube body. */
+void ColorRampGetParms(ColorRampParms_t *pParm, ColorRamp_t *pRamp);
+
+void PartWrite8(void *pSrc, unsigned char **ppData)
+{
+    **ppData = *(unsigned char *)pSrc;
+    *ppData += 1;
+}
+
+void PartWrite16(void *pSrc, unsigned char **ppData, int noSwap)
+{
+    _partReadWrite((unsigned char *)pSrc, *ppData, 2, noSwap);
+    *ppData += 2;
+}
+
+void PartWrite32(void *pSrc, unsigned char **ppData, int noSwap)
+{
+    _partReadWrite((unsigned char *)pSrc, *ppData, 4, noSwap);
+    *ppData += 4;
+}
+
+void PartWrite(void *pSrc, unsigned char **ppData, unsigned int size, int noSwap)
+{
+    _partReadWrite((unsigned char *)pSrc, *ppData, size, noSwap);
+    *ppData += size;
+}
+
+void PartWriteVec3(Vector3_t *pSrc, unsigned char **ppData, int noSwap)
+{
+    _partReadWrite((unsigned char *)&pSrc->x, *ppData, 4, noSwap);
+    *ppData += 4;
+    _partReadWrite((unsigned char *)&pSrc->y, *ppData, 4, noSwap);
+    *ppData += 4;
+    _partReadWrite((unsigned char *)&pSrc->z, *ppData, 4, noSwap);
+    *ppData += 4;
+}
+
+static void PartWriteVec4(Vector4_t *pSrc, unsigned char **ppData, int noSwap)
+{
+    _partReadWrite((unsigned char *)&pSrc->x, *ppData, 4, noSwap);
+    *ppData += 4;
+    _partReadWrite((unsigned char *)&pSrc->y, *ppData, 4, noSwap);
+    *ppData += 4;
+    _partReadWrite((unsigned char *)&pSrc->z, *ppData, 4, noSwap);
+    *ppData += 4;
+    _partReadWrite((unsigned char *)&pSrc->w, *ppData, 4, noSwap);
+    *ppData += 4;
+}
+
+void ParticleParmSave(ParticleTemplate_t *pTemplate, unsigned char *data, unsigned int *pSize, int noSwap)
+{
+    ColorRampParms_t ramp;
+    unsigned short i;
+    unsigned char *pStart = data;
+    ParticleSysObj_t *pObj = &pTemplate->mObj;
+
+    PartWrite(gPartLibVersion, &data, 8, 1);
+    PartWrite("PsysTemp", &data, 32, 1);
+    PartWrite32(&pObj->mUnknown04C, &data, noSwap);
+    PartWrite32(&pObj->mUnknown050, &data, noSwap);
+    PartWrite32(&pObj->mUnknown054, &data, noSwap);
+    PartWrite32(&pObj->mForceType, &data, noSwap);
+    PartWrite32(&pObj->mUnknown05C, &data, noSwap);
+    PartWrite32(&pObj->mUnknown060, &data, noSwap);
+    PartWrite8(&pObj->mUnknown03C, &data);
+    PartWriteVec3(&pObj->mUnknown064, &data, noSwap);
+    PartWriteVec3(&pObj->mUnknown070, &data, noSwap);
+    PartWriteVec4(&pObj->mUnknown07C, &data, noSwap);
+    PartWrite8(&pObj->mUnknown03D, &data);
+    ColorRampGetParms(&ramp, pObj->mpUnknown08C);
+    PartWrite32(&ramp.mInterp, &data, noSwap);
+    PartWrite16(&ramp.mCount, &data, noSwap);
+    for (i = 0; i < ramp.mCount; i++) {
+        PartWrite32(&ramp.mNodes[i].mT, &data, noSwap);
+        PartWriteVec3(&ramp.mNodes[i].mColor, &data, noSwap);
+    }
+    PartWrite32(&pObj->mUnknown090, &data, noSwap);
+    PartWrite32(&pObj->mUnknown094, &data, noSwap);
+    PartWrite32(&pObj->mUnknown098, &data, noSwap);
+    PartWrite8(&pObj->mUnknown03E, &data);
+    PartWrite32(&pObj->mUnknown09C, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0A0, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0A4, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0A8, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0AC, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0B0, &data, noSwap);
+    PartWrite8(&pObj->mUnknown03F, &data);
+    PartWrite32(&pObj->mUnknown0B4, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0B8, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0BC, &data, noSwap);
+    PartWrite8(&pObj->mUnknown040, &data);
+    PartWrite32(&pObj->mUnknown0C0, &data, noSwap);
+    PartWrite16(&pObj->mUnknown046, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0C4, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0C8, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0CC, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0D0, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0D4, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0D8, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0DC, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0E0, &data, noSwap);
+    PartWrite8(&pObj->mUnknown041, &data);
+    PartWrite32(&pObj->mUnknown0E4, &data, noSwap);
+    PartWrite8(&pObj->mUnknown042, &data);
+    PartWrite32(&pObj->mUnknown0E8, &data, noSwap);
+    PartWrite32(&pObj->mUnknown0EC, &data, noSwap);
+    PartWrite32(&pObj->mEmitterType, &data, noSwap);
+    PartWrite(&pObj->mEmitter, &data, 0x100, noSwap);
+    PartWrite8(&pObj->mUnknown043, &data);
+    PartWriteVec3((Vector3_t *)&pObj->mUnknown1F4, &data, noSwap);
+    PartWrite8(&pObj->mUnknown044, &data);
+    PartWrite32(&pObj->mUnknown200, &data, noSwap);
+    PartWrite32(&pObj->mCollisionType, &data, noSwap);
+    PartWrite(&pObj->mCollision, &data, 0x80, noSwap);
+    PartWrite32(&pObj->mUnknown288, &data, noSwap);
+    PartWrite(pObj->mUnknown28C, &data, 32, 1);
+    PartWrite16(&pObj->mUnknown048, &data, noSwap);
+    *pSize = data - pStart;
 }
 
 void *ParticleLibGetSysList(void)

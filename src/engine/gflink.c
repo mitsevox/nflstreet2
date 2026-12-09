@@ -21,6 +21,12 @@ static unsigned char _hackStatus;
 
 GFLinkPort_t _state[4];
 
+/* Link globals that no function kept in this build uses. */
+int _gfData;
+int _gameCode;
+int _brotherGameCode;
+char _jbStatus;
+
 void Init_GFLink(void)
 {
     int i;

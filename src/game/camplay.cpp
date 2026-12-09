@@ -469,9 +469,9 @@ void CamPlayProcess(GameCamera_t *camera)
                 float ballY = velocity.mY;
                 if (ballY > height) {
                     ballY -= height;
-                    // FAKEMATCH: the 0.5 and 0.0 constants are held in locals around an empty do { } while (0) (a compiled-out
-                    // assert); its loop note makes the first 0.0 insn a sched1 barrier, so the 0.5 load follows the subtraction
-                    // and the 0.0 address high is allocated first (r9), as in the target.
+                    // FAKEMATCH: owner ruling 2026-12-08 (PR #1640), listed in #1639: an empty do { } while (0) used as a sched1
+                    // barrier, with the half / zero locals, and no source evidence (no build shows an assert here); the 0.5 load
+                    // then follows the subtraction and the 0.0 address high is allocated first (r9), as in the target.
                     float half = 0.5f;
                     do {
                     } while (0);

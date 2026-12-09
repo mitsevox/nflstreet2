@@ -9025,8 +9025,9 @@ extern "C" void AssignCoverRankReceivers(void) {
     pRecord->mUnknown24[5] = _AssignGetPlayerIndex(pLow3);
     pRecord->mUnknown24[6] = _AssignGetPlayerIndex(pLow2);
     pRecord->mUnknown24[7] = _AssignGetPlayerIndex(pLow1);
-    // FAKEMATCH: two do { } while (0) levels around the last pRecord store raise pRecord's
-    // loop-weighted reference count, which gives the target's callee-saved register order.
+    // FAKEMATCH: owner ruling 2026-12-08 (PR #1640), listed in #1639: two register-steering do { } while (0) levels
+    // with no source evidence; they raise pRecord's loop-weighted reference count (the target's callee-saved order,
+    // pRecord r28) and keep the flag store in its own scheduling block (li r0,1 after the slot-7 store).
     do {
         do {
             pRecord->mUnknown5 = 1;

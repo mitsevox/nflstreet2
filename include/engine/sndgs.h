@@ -15,7 +15,9 @@ typedef struct SndParams_t {
     unsigned char m13;
     float m14;
     unsigned char m18;
-    unsigned char mUnknown19[8];
+    unsigned char mUnknown19[3];
+    unsigned char m1C;
+    unsigned char mUnknown1D[4];
     unsigned char m21;
     unsigned char m22;
     unsigned char m23;
