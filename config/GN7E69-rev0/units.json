@@ -312,7 +312,7 @@
       "include_dirs": [
         "include/libc"
       ],
-      "evidence": "evidence.tsv compiler row 0x801B8C18-0x801B9D00 (engine_cpp_nosda_nosr), the one file src/engine/csis.cpp: engine_cpp_nosda's -O2 -G0 (absolute lis/load/store pairs for its scalar globals, no SDA) plus -fno-strength-reduce (owner ruling of 2026-11-14, per-file profile): the target recomputes index*12 and index*16 with mulli inside each lookup loop. The flag is not given to engine_cpp_nosda because it changes FSasync.c (DoFSReadHeader) and src/engine/libgcc2_main.c (__do_global_ctors; then fn_8025E148 in src/engine/cu_8025E148.c)."
+      "evidence": "evidence.tsv compiler row 0x801B8C18-0x801B9D00 (engine_cpp_nosda_nosr), the one file src/engine/csis.cpp: engine_cpp_nosda's -O2 -G0 (absolute lis/load/store pairs for its scalar globals, no SDA) plus -fno-strength-reduce (owner ruling of 2026-11-14, per-file profile): the target recomputes index*12 and index*16 with mulli inside each lookup loop. The flag is not given to engine_cpp_nosda because it changes FSasync.c (DoFSReadHeader) and src/engine/libgcc2_main.c (__do_global_ctors, formerly fn_8025E148 in src/engine/cu_8025E148.c)."
     },
     "dolphin_vm_release": {
       "compiler": "mwcc",

@@ -183,8 +183,9 @@ fftoa (double value, int prec, int conv, int strip, char *sign)
 
   /* FAKEMATCH: owner ruling 2026-12-09 (PR #1649), listed in #1639: the do { ... } while (0) body of
      newlib fdlibm.h's EXTRACT_WORDS (definition above, as published at revision
-     ffbf3c2fe5af89ba84aad3359964ead31121b7ad) reads the words; no wrapper is added here. The
-     seventh #1639 exception, this case only; the 2026-12-05 ban still applies to every other case. */
+     ffbf3c2fe5af89ba84aad3359964ead31121b7ad apart from unsigned int for __uint32_t) reads the
+     words; no wrapper is added here. The seventh #1639 exception, this case only; the 2026-12-05
+     ban still applies to every other case. */
   EXTRACT_WORDS (hi, lo, value);
   mant = hi & 0xfffff;
   e = hi >> 20;
