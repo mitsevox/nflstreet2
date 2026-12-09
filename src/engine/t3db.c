@@ -227,6 +227,7 @@ TDbDatabaseView_t *_tDbDatabaseList = 0;
 void *_tDbGlobalMemoryHeapID = 0;
 TDbQueryView_t *_tDbQueries = 0;
 const char *_tDbstrEmptyString = "";
+int _tDbGlobalFileVersion = 8;
 
 static inline void _TDbMemNotifyEvent(int type, int a, int b)
 {

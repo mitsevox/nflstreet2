@@ -63,12 +63,11 @@ typedef struct GBAControl {
 } GBAControl;
 
 void GBAInit(void);
-void __GBAX01(s32 chan, s32 ret);
-void __GBAX02(s32 chan, u8* readbuf);
-void F25(void* task);
 BOOL __GBATransfer(s32 chan, u32 outputBytes, u32 inputBytes, GBAProcHandler proc);
 int __GBASync(s32 chan);
 void __GBASyncCallback(s32 chan, int ret);
+void __GBAX01(s32 chan, s32 ret);
+void __GBAX02(s32 chan, u8* readbuf);
 int GBAReset(s32 chan, u8* status);
 int GBAGetStatus(s32 chan, u8* status);
 int GBAResetAsync(s32 chan, u8* status);

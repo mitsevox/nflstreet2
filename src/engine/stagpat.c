@@ -6,8 +6,7 @@
 
 namespace Snd {
 extern const unsigned char gAzimuthFoldDownLut[][6][6];
-/* The output layout (0..3) the stream and patch pans fold down to; SNDI_spkrconfig sets it. */
-int gFoldDownTarget;
+extern int gFoldDownTarget;
 }
 
 extern "C" {

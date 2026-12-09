@@ -8,26 +8,30 @@
 
 #include <dolphin/__vm.h>
 
-static BOOL sInitialized;
-static VMLogStatsCallback sLogStatsCallback;
-static u32 sMRAMPages;
-static u32 sARAMSize;
-static u32 sMRAMSwapSpace;
-static u32 sMRAMSize;
-static u32 sARAMStart = 0x4000;
+/* The file's variables. They are defined at the end of the file, after VMStoreOnePage: the
+ * compiler lays small data out in reverse order of definition, and the game has the counter of
+ * VMStoreOnePage above all six of them (see evidence.tsv, data row 0x803ED248). Names as in the
+ * symbol tables of other games built with this library. */
+extern BOOL g_vmInitialized;
+extern VMLogStatsCallback g_cbLogStats;
+extern u32 g_vmNumPagesInMRAM;
+extern u32 g_vmSizeVMARAM;
+extern u32 g_vmBaseVMMainMemory;
+extern u32 g_vmSizeVMMainMemory;
+extern u32 g_vmBaseVMARAM;
 
 /* Sets up virtual memory once: mramSize bytes of main memory (taken from the arena) cache 4 KB
  * pages of the ARAM range starting at aramStart, aramSize bytes long. Later calls do nothing. */
 void VMInit(u32 mramSize, u32 aramStart, u32 aramSize) {
     BOOL enabled;
 
-    if (!sInitialized) {
+    if (!g_vmInitialized) {
         enabled = OSDisableInterrupts();
-        sInitialized = TRUE;
-        sARAMStart = aramStart;
-        sARAMSize = aramSize;
-        sMRAMSize = mramSize;
-        sMRAMPages = mramSize >> 12;
+        g_vmInitialized = TRUE;
+        g_vmBaseVMARAM = aramStart;
+        g_vmSizeVMARAM = aramSize;
+        g_vmSizeVMMainMemory = mramSize;
+        g_vmNumPagesInMRAM = mramSize >> 12;
         VMBASEInit(__VMSwapPageIn);
         __VMAllocVirtualToARAMLUT();
         __VMAllocARAMToVirtualLUT();
@@ -38,25 +42,25 @@ void VMInit(u32 mramSize, u32 aramStart, u32 aramSize) {
 
 /* Sets the function called after every page-in (NULL for none). */
 void VMSetLogStatsCallback(VMLogStatsCallback callback) {
-    sLogStatsCallback = callback;
+    g_cbLogStats = callback;
 }
 
 u32 __VMGetNumPagesInMRAM(void) {
-    return sMRAMPages;
+    return g_vmNumPagesInMRAM;
 }
 
 u32 VMGetARAMSize(void) {
-    return sARAMSize;
+    return g_vmSizeVMARAM;
 }
 
 u32 VMGetARAMBase(void) {
-    return sARAMStart;
+    return g_vmBaseVMARAM;
 }
 
 /* Takes the main-memory page cache (mramSize bytes) from the bottom of the arena. */
 void __VMAllocMRAMSwapSpace(void) {
-    sMRAMSwapSpace = (u32)OSGetArenaLo();
-    OSSetArenaLo((void*)(sMRAMSwapSpace + sMRAMSize));
+    g_vmBaseVMMainMemory = (u32)OSGetArenaLo();
+    OSSetArenaLo((void*)(g_vmBaseVMMainMemory + g_vmSizeVMMainMemory));
 }
 
 /* Page-fault handler: brings the 4 KB page holding virtualAddr into main memory. Picks a page to
@@ -77,7 +81,7 @@ void __VMSwapPageIn(u32 virtualAddr) {
     page = virtualAddr & ~0xFFF;
     swappedOut = FALSE;
     physPage = __VMGetPageToReplace();
-    physAddr = sMRAMSwapSpace + (physPage << 12);
+    physAddr = g_vmBaseVMMainMemory + (physPage << 12);
     oldVirtualAddr = __VMBASEGetVirtualAddr(physPage);
     enabled = OSDisableInterrupts();
     while (ARGetDMAStatus()) {}
@@ -105,8 +109,8 @@ void __VMSwapPageIn(u32 virtualAddr) {
     }
     VMBASESetPageTableEntry(page, physAddr, physPage);
     OSRestoreInterrupts(enabled);
-    if (sLogStatsCallback) {
-        sLogStatsCallback(virtualAddr, physAddr, physPage, (u32)OSTicksToMicroseconds(OSGetTime()) - start, swappedOut);
+    if (g_cbLogStats) {
+        g_cbLogStats(virtualAddr, physAddr, physPage, (u32)OSTicksToMicroseconds(OSGetTime()) - start, swappedOut);
     }
 }
 
@@ -136,3 +140,48 @@ void __VMSwapPageOut(u32 virtualAddr) {
 void VMStoreAllPages(void) {
     VMBASEStoreAllPages(__VMSwapPageOut);
 }
+
+/* Writes at most one changed resident page back to ARAM per call and returns TRUE when it wrote
+ * one, FALSE once it has gone through all pages; nextPageToCheck keeps its place between calls.
+ * Nothing calls it and the linker drops it; the game keeps only its counter (see evidence.tsv).
+ * Body: the later SDK revision's, from the Mario Strikers decompilation. */
+BOOL VMStoreOnePage(void) {
+    static u32 nextPageToCheck;
+    u32 virtualAddr;
+    u32 physAddr;
+    BOOL enabled;
+    BOOL arInterrupt;
+
+    enabled = OSDisableInterrupts();
+    while (nextPageToCheck < g_vmNumPagesInMRAM) {
+        virtualAddr = __VMBASEGetVirtualAddr(nextPageToCheck);
+        if (virtualAddr && __VMBASEIsPageChanged(virtualAddr)) {
+            physAddr = g_vmBaseVMMainMemory + (nextPageToCheck << 12);
+            while (ARGetDMAStatus()) {}
+            arInterrupt = __ARGetInterruptStatus();
+            __VMSetARAMPageAsDirty(virtualAddr);
+            DCFlushRange((void*)physAddr, 0x1000);
+            ARStartDMA(ARAM_DIR_MRAM_TO_ARAM, physAddr, __VMTranslateVMPageToARAMPage(virtualAddr), 0x1000);
+            while (ARGetDMAStatus()) {}
+            if (!arInterrupt) {
+                __ARClearInterrupt();
+            }
+            VMBASESetPageDirty(virtualAddr, FALSE);
+            nextPageToCheck++;
+            OSRestoreInterrupts(enabled);
+            return TRUE;
+        }
+        nextPageToCheck++;
+    }
+    nextPageToCheck = 0;
+    OSRestoreInterrupts(enabled);
+    return FALSE;
+}
+
+BOOL g_vmInitialized;
+VMLogStatsCallback g_cbLogStats;
+u32 g_vmNumPagesInMRAM;
+u32 g_vmSizeVMARAM;
+u32 g_vmBaseVMMainMemory;
+u32 g_vmSizeVMMainMemory;
+u32 g_vmBaseVMARAM = 0x4000;

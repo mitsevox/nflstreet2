@@ -1984,6 +1984,8 @@ def link_object(unit, aliases=()):
             raise ValueError(f"{unit['source']}: a folded function needs link_roots so the linker drops its body")
     if unit.get("storage"):
         derived = unit["object"].with_suffix(".common.o")
+        unit["common_align"] = {name: align for name, align in
+                                common_alignments(unit["link_object"].read_bytes()).items() if name in unit["storage"]}
         unit["statics"] = common_object(unit["link_object"].read_bytes(), unit["storage"], derived, unit["source"])
         unit["link_object"] = derived
     if unit.get("kept_locals"):
@@ -2618,6 +2620,54 @@ def fill_extents(sections, units, known=()):
     return found
 
 
+def common_alignments(native):
+    """{name: alignment} of the COMMON symbols of an object (the symbol value of a COMMON symbol is
+    the alignment the linker allocates it at)."""
+    return {symbol["name"]: symbol["value"] for symbol in read_elf(native)[1] if symbol["shndx"] == SHN_COMMON}
+
+
+def storage_padding_extents(sections, units, known=()):
+    """The linker's alignment padding before a unit's COMMON storage: {(source, symbol): (start, end, align)}.
+
+    The linker allocates a COMMON symbol at its alignment (the symbol value, `common_align`), so a
+    zero gap before a unit's storage extent of a COMMON symbol is the linker's padding when the
+    object just before it ends inside the gap's alignment step: the symbol starts at the first
+    boundary of its alignment after that object, and the gap is shorter than the alignment. The
+    object before it, the zero bytes and the evidence rows are checked as in padding_extents. Such a
+    gap is credited to the unit whose COMMON symbol's alignment produced it, as for the padding
+    before a unit's data range (owner ruling of 2026-12-03; storage extents are linked data of their
+    unit, owner ruling of 2026-11-23). plan() keeps the gap as original bytes; the COMMON symbol is
+    defined at its storage address there, and the executable is verified."""
+    objects = []
+    for unit in units:
+        objects += [(entry["start"], entry["end"], entry["placement"]) for entry in unit["sections"]]
+        for start, end in (unit.get("storage") or {}).values():
+            holder = next(s for s in sections if s["start"] <= start < end <= s["end"])
+            objects.append((start, end, holder["name"]))
+        for row in unit.get("holdouts") or ():
+            if "pool" in row:
+                holder = next(s for s in sections if s["start"] <= row["pool"]["start"] < row["pool"]["end"] <= s["end"])
+                objects.append((row["pool"]["start"], row["pool"]["end"], holder["name"]))
+    found = {}
+    for unit in units:
+        for name, (start, end) in sorted((unit.get("storage") or {}).items(), key=lambda item: item[1]):
+            align = (unit.get("common_align") or {}).get(name)
+            if not isinstance(align, int) or align <= 1:
+                continue
+            section = next(s for s in sections if s["start"] <= start < end <= s["end"])
+            before = max((right for left, right, placement in objects
+                          if placement == section["name"] and right <= start), default=None)
+            if before is None or before == start or start != -(-before // align) * align:
+                continue
+            if section["kind"] != "bss" and any(section["contents"][before - section["start"]:
+                                                                    start - section["start"]]):
+                continue
+            if any(left < start and before < right for left, right in known):
+                continue
+            found[(unit["source"], name)] = (before, start, align)
+    return found
+
+
 # The label of the pseudo-entry that holds the output-section padding (linker_extents); it is no
 # source file.
 LINKER_ENTRY = "linker"
@@ -2720,6 +2770,7 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
     totals = {kind: {"linked": 0, "matched": 0} for kind in ("code", "data")}
     padding = padding_extents(sections, units, padding_known(ROOT))
     fill = fill_extents(sections, units, padding_known(ROOT))
+    stored_padding = storage_padding_extents(sections, units, padding_known(ROOT))
     # Output-section padding credited to the labeled linker pseudo-entry (owner ruling of
     # 2026-12-08, PR #1640); matched only when the complete executable is identical.
     linker = [{"placement": placement, "kind": kind, "start": f"0x{start:08X}", "end": f"0x{end:08X}",
@@ -2808,6 +2859,21 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                            "start": f"0x{start:08X}", "end": f"0x{end:08X}", "align": FILL_ALIGNMENT,
                            "linked": size, "matched": size if identical else 0,
                            "status": "matched" if identical else "unverified"})
+        # The linker's alignment padding before the unit's COMMON storage (storage_padding_extents) is
+        # linked data of the unit whose symbol's alignment produced it; the executable is verified.
+        stored_padded = []
+        for name, (start, end) in sorted((unit.get("storage") or {}).items(), key=lambda item: item[1]):
+            if (unit["source"], name) not in stored_padding:
+                continue
+            pad_start, pad_end, align = stored_padding[(unit["source"], name)]
+            section = next(s for s in sections if s["kind"] != "code" and s["start"] <= start < end <= s["end"])
+            size = pad_end - pad_start
+            totals["data"]["linked"] += size
+            totals["data"]["matched"] += size if identical else 0
+            stored_padded.append({"symbol": name, "placement": section["name"], "kind": "data",
+                                  "start": f"0x{pad_start:08X}", "end": f"0x{pad_end:08X}", "align": align,
+                                  "linked": size, "matched": size if identical else 0,
+                                  "status": "matched" if identical else "unverified"})
         measured.append({"source": unit["source"], "compile_path": unit["compile_path"],
                          "source_sha256": sha256(unit["path"]),
                          "profile": unit["profile"], "flags": unit["flags"],
@@ -2843,6 +2909,7 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                          "storage_extents": stored,
                          "padding_extents": padded,
                          "fill_extents": filled,
+                         "storage_padding_extents": stored_padded,
                          "assets": [{"symbol": row["symbol"], "start": f"0x{row['start']:08X}",
                                      "end": f"0x{row['end']:08X}", "file": row["file"]}
                                     for row in unit["assets"]] if unit.get("assets") else None,
