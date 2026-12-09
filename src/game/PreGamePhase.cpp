@@ -849,7 +849,7 @@ void PreGamePhase::OnUpdate(float dt)
     _PreGame_pState->mUnknown4++;
 }
 
-void PreGamePhase::OnExit()
+void PreGamePhase::OnExit(float dt)
 {
     if (GameTipWasShown(14) != 0 || InGameIsDemo() != 0 || GameModeTypeIsSpecial() != 0 ||
         TutorialIsActive() != 0 || MiniGameIsEnabled() != 0 || GameOptionsGet(14) != 1) {

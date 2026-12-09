@@ -462,7 +462,7 @@ class MiniGameCrushCarrierPreGameC : public PreGamePhase {
 public:
     virtual void OnEnter(float dt);
     virtual void OnUpdate(float dt);
-    virtual void OnExit();
+    virtual void OnExit(float dt);
     virtual void ShowIntroScreen();
     virtual void HideIntroScreen() { }
     virtual void EnterFirstPhase(float dt);
@@ -574,7 +574,7 @@ public:
     virtual ~MiniGameJumpBallPreGameC() { }
     virtual void OnEnter(float dt);
     virtual void OnUpdate(float value);
-    virtual void OnExit();
+    virtual void OnExit(float dt);
     virtual void ShowIntroScreen();
     virtual void HideIntroScreen();
     virtual void EnterFirstPhase(float value);
@@ -637,7 +637,7 @@ class MiniGameOpenFieldPreGameC : public PreGamePhase {
 public:
     virtual void OnEnter(float dt);
     virtual void OnUpdate(float dt);
-    virtual void OnExit();
+    virtual void OnExit(float dt);
     virtual void ShowIntroScreen();
     virtual void HideIntroScreen();
 };
@@ -3434,9 +3434,9 @@ void MiniGameCrushCarrierPreGameC::EnterFirstPhase(float dt)
     GamePlaySetMode(2, dt);
 }
 
-void MiniGameCrushCarrierPreGameC::OnExit()
+void MiniGameCrushCarrierPreGameC::OnExit(float dt)
 {
-    PreGamePhase::OnExit();
+    PreGamePhase::OnExit(dt);
     CamGameSetModeAll(1);
     CamGameSelectCamera(0);
     CamMainWarpToDest(CamGameGetCamera(5));
@@ -4335,11 +4335,9 @@ void MiniGameJumpBallPreGameC::OnUpdate(float value)
     }
 }
 
-void MiniGameJumpBallPreGameC::OnExit()
+void MiniGameJumpBallPreGameC::OnExit(float dt)
 {
-    PreGamePhase::OnExit();
-    // FAKEMATCH: compiled-out assert; its empty do-while keeps team = 0 after the base call, as the target schedules it
-    MINIGAME_ASSERT(this != 0);
+    PreGamePhase::OnExit(dt);
     for (unsigned char team = 0; team <= 1; team++) {
         for (unsigned short i = 0; i <= 6; i++) {
             PlyrInfo_t *pPlayer = PlyrGet(team, i);
@@ -5638,9 +5636,9 @@ void MiniGameOpenFieldRulesC::AwardWin(int team)
     pRules->mpUnknown52->mUnknown32 = team;
 }
 
-void MiniGameOpenFieldPreGameC::OnExit()
+void MiniGameOpenFieldPreGameC::OnExit(float dt)
 {
-    PreGamePhase::OnExit();
+    PreGamePhase::OnExit(dt);
     CamGameSetModeAll(1);
     CamGameSelectCamera(0);
     CamMainWarpToDest(CamGameGetCamera(5));

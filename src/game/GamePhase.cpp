@@ -8139,7 +8139,7 @@ static inline void _PreGamePhaseUpdate(float dt)
 
 static inline void _PreGamePhaseExit(float dt)
 {
-    gPreGamePhase->OnExit();
+    gPreGamePhase->OnExit(dt);
 }
 
 static inline void _GamePhase7Enter(float dt)
