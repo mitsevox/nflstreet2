@@ -94,6 +94,7 @@ struct SndModuleInfo_t {
     unsigned char mUnk3C;
     SndFileDesc_t *apFileDesc[4];
     int mUnk50;
+    unsigned int mUnk54[4]; /* no user in this build */
 };
 
 /* The active and enabled bytes tested together as one word. */
@@ -143,6 +144,7 @@ int SNDSTRM_purge(int handle);
 int SNDSTRM_fxlevel(int handle, int a, int b);
 int SNDSTRM_getprogvol(int handle);
 int SNDSTRM_setazimuth(int stream, int speaker, float azimuth);
+int SNDSTRM_setvol(int stream, int speaker, float vol);
 int SNDSTRM_modifyhold(int a, int b);
 int SNDstop(int handle);
 int SNDSTRM_overhead(int a, int b);
@@ -183,6 +185,7 @@ void SndDestroyStream(SndStream_t *pStream);
 void SndPurgeStream(SndStream_t *pStream);
 void SndStreamAutoVol(SndStream_t *pStream, int a, int b);
 void SndStreamSetPitchMult(SndStream_t *pStream, int a);
+void SndStreamSetVol(SndStream_t *pStream, int vol);
 int SndStreamSetPan(SndStream_t *pStream, unsigned int angle);
 void SndStreamGetStatus(SndStream_t *pStream, int *pStatus);
 int SndStreamGetVol(SndStream_t *pStream);
@@ -707,6 +710,23 @@ void SndStreamSetPitchMult(SndStream_t *pStream, int a)
     if (SND_READY()) {
         SND_LOCK();
         SNDSTRM_pitchmult(pStream->mHandle, a);
+        SND_UNLOCK();
+    }
+}
+
+/* Not in this build's code: SN's linker discarded it (no caller) and only its literal pool remains
+   (.rodata 0x802B1A08-0x802B1A14, the int-to-float bias double and 1/127). NASCAR 2005 lists
+   SndStreamSetVol (180 bytes) at this place, between SndStreamSetPitchMult and SndStreamGetStatus;
+   the body follows the Xbox prototype's copy 0x25B800, between its pitch and pan functions, which
+   scales the volume before it tests the stream. */
+void SndStreamSetVol(SndStream_t *pStream, int vol)
+{
+    float level;
+
+    level = vol * (1.0f / 127.0f);
+    if (pStream != 0 && SND_READY()) {
+        SND_LOCK();
+        SNDSTRM_setvol(pStream->mHandle, -1, level);
         SND_UNLOCK();
     }
 }

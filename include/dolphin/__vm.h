@@ -18,6 +18,7 @@ void __VMAllocMRAMSwapSpace(void);
 void __VMSwapPageIn(u32 virtualAddr);
 void __VMSwapPageOut(u32 virtualAddr);
 void VMStoreAllPages(void);
+BOOL VMStoreOnePage(void);
 
 void VMSetPageReplacementPolicy(s32 policy);
 u32 __VMGetPageToReplace(void);
@@ -45,6 +46,9 @@ u32 __VMBASEGetPhysicalAddr(u32 virtualAddr);
 u32 __VMBASEGetVirtualAddr(u32 physPage);
 BOOL __VMBASEIsPageLocked(u32 physPage);
 void VMBASEStoreAllPages(void (*storePage)(u32 virtualAddr));
+/* The later SDK revision's setter of a page's changed bit, called only by the unlinked
+ * VMStoreOnePage; this game's vmbase does not define it. */
+void VMBASESetPageDirty(u32 virtualAddr, BOOL dirty);
 
 #ifdef __cplusplus
 }

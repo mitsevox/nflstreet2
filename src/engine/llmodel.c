@@ -179,12 +179,17 @@ typedef struct ModelTexOwner_t {
     ModelTexSet_t *mpTexSet;
 } ModelTexOwner_t;
 
-extern char _LLModel_szBase[];
-extern char _LLModel_szOver[];
-extern char _LLModel_szOnePass[];
-extern char _LLModel_szTwoPass[];
-extern const float _LLModel_fZero[];
-extern const float _LLModel_fOne[];
+/* Fog settings ModelFogGetIntensity evaluates. */
+typedef struct ModelFog_t {
+    int mUnknown0;
+    int mMode;
+    float mStart;
+    float mEnd;
+} ModelFog_t;
+
+extern void TMMaterialSetVector(const char *pName, float *pValues);
+extern float powf(float x, float y);
+int ModelFogGetIntensity(ModelFog_t *pFog, float z);
 static unsigned int _LLModel_auLodBudget[8] = {6, 14, 100, 100, 100, 100, 0, 0};
 static ModelScreenBox_t _LLModel_ScreenBox = {-1.0f, -1.0f, 0.0f, {0}, 1.0f, 1.0f, {0}};
 /* A second box, -1 and 1 in all four lanes. No code of this build reads it; NFL Street's GameCube
@@ -860,13 +865,26 @@ void ModelMaterialBindTexture(void *p, int a, int b, ModelTexDesc_t *pA, ModelTe
     }
     TMMaterialListSelect(p, a);
     if (b == 0) {
-        TMMaterialBindTextureClut(_LLModel_szBase, pTexture, pPalette);
+        TMMaterialBindTextureClut("base", pTexture, pPalette);
     } else if (pTexture != 0) {
         TMMaterialBindShader(_LLModel_iTwoPassShader);
-        TMMaterialBindTextureClut(_LLModel_szOver, pTexture, pPalette);
+        TMMaterialBindTextureClut("over", pTexture, pPalette);
     } else {
         TMMaterialBindShader(_LLModel_iOnePassShader);
     }
+}
+
+/* Sets the "texxform" vector of material a from four 20.12 fixed-point terms. */
+void ModelMaterialSetTexXform(void *p, int a, int u, int v, int s, int t)
+{
+    float aXform[4];
+
+    aXform[0] = u / 4096.0f;
+    aXform[1] = v / 4096.0f;
+    aXform[2] = s / 4096.0f;
+    aXform[3] = t / 4096.0f;
+    TMMaterialListSelect(p, a);
+    TMMaterialSetVector("texxform", aXform);
 }
 
 void ModelTexDescLoad(void *pData, ModelTexDesc_t *pDesc, int a, int b)
@@ -898,8 +916,8 @@ void ModelMaterialListFree(void *p)
 
 void ModelPassShadersInit(int a)
 {
-    _LLModel_iOnePassShader = TMShaderLibGetShader(_LLModel_szOnePass);
-    _LLModel_iTwoPassShader = TMShaderLibGetShader(_LLModel_szTwoPass);
+    _LLModel_iOnePassShader = TMShaderLibGetShader("OnePass");
+    _LLModel_iTwoPassShader = TMShaderLibGetShader("TwoPass");
 }
 
 void ModelPassShadersClear(void)
@@ -907,6 +925,12 @@ void ModelPassShadersClear(void)
     /* FAKEMATCH: the volatile store keeps the address in r9 (addi r9,r13 / stw 0(r9)). */
     *(volatile int *)&_LLModel_iTwoPassShader = 0;
     _LLModel_iOnePassShader = 0;
+}
+
+// FAKEMATCH: stands for a linker-discarded function whose body is in no available build; only its one pooled 0.0f (0x802B7164) reaches the target.
+static float _ModelDiscardedZeroPool(void)
+{
+    return 0.0f;
 }
 
 /* Allocates count zeroed floats for pArray. */
@@ -917,7 +941,7 @@ void ModelFloatArrayAlloc(ModelFloatArray_t *pArray, unsigned int count)
     pArray->mCount = count;
     pArray->mpValues = MemAllocMem(count * sizeof(float), 0, 0);
     for (i = 0; i < pArray->mCount; i++) {
-        pArray->mpValues[i] = _LLModel_fZero[0];
+        pArray->mpValues[i] = 0.0f;
     }
 }
 
@@ -933,13 +957,23 @@ void ModelFloatArraySetMode(ModelFloatArray_t *pArray, int value)
     }
 }
 
+/* Copies count values into the array and clears the elements beyond them. */
+void ModelFloatArraySet(ModelFloatArray_t *pArray, const float *pValues, unsigned int count)
+{
+    unsigned int i;
+
+    for (i = 0; i < pArray->mCount; i++) {
+        pArray->mpValues[i] = (i < count) ? pValues[i] : 0.0f;
+    }
+}
+
 /* Clears the 0x90-byte block and sets its three scale floats +0x80..+0x88 to 1. */
 void ModelDrawContextReset(ModelDrawContext_t *pBlock)
 {
     memset(pBlock, 0, sizeof(ModelDrawContext_t));
-    pBlock->mScale[0] = _LLModel_fOne[0];
-    pBlock->mScale[1] = _LLModel_fOne[0];
-    pBlock->mScale[2] = _LLModel_fOne[0];
+    pBlock->mScale[0] = 1.0f;
+    pBlock->mScale[1] = 1.0f;
+    pBlock->mScale[2] = 1.0f;
 }
 
 void ModelPacketSetDirty(ModelPacket_t *pPart, int mask)
@@ -1000,6 +1034,18 @@ void ModelDrawContextSetMatrix(ModelDrawContext_t *pObject, Mtx44 a, Mtx44 b)
     }
     MatStore(pObject->mMatrix);
     MatPop();
+}
+
+/* Fog factor at the draw context's view depth (the negated z translation of its matrix, not below 0). */
+int ModelDrawContextGetFog(ModelDrawContext_t *pContext, ModelFog_t *pFog)
+{
+    float z;
+
+    z = -pContext->mMatrix[3][2];
+    if (z < 0.0f) {
+        z = 0.0f;
+    }
+    return ModelFogGetIntensity(pFog, z);
 }
 
 int ModelDrawContextFinish(void *p)
@@ -1085,6 +1131,46 @@ void ModelDrawContextSetMode(void *p, int a)
 
 void ModelDrawContextSetClipFlags(void *p, unsigned int a)
 {
+}
+
+/* Fog factor of depth z, 0 (fully fogged) to 255, for the block's mode: 1 linear between start and
+   end, 2 end / z + start, 3 exponential and 4 squared exponential with density start, 5 one minus
+   the distance from start scaled by end. */
+int ModelFogGetIntensity(ModelFog_t *pFog, float z)
+{
+    float t;
+    float f;
+
+    switch (pFog->mMode) {
+    case 1:
+        f = (pFog->mEnd - z) / (pFog->mEnd - pFog->mStart);
+        break;
+    case 2:
+        f = pFog->mEnd / z + pFog->mStart;
+        break;
+    case 3:
+        t = z * pFog->mStart;
+        f = powf(2.71828f, -t);
+        break;
+    case 4:
+        t = z * pFog->mStart;
+        f = powf(2.71828f, -(t * t));
+        break;
+    case 5:
+        t = (float)fabs(pFog->mStart - z);
+        f = 1.0f - t * pFog->mEnd;
+        break;
+    default:
+        f = 1.0f;
+        break;
+    }
+    if (f < 0.0f) {
+        f = 0.0f;
+    }
+    if (f > 1.0f) {
+        f = 1.0f;
+    }
+    return (int)(f * 255.0f);
 }
 
 void ModelTexLoad(int a, ModelTexSet_t *pSprite, const char *pName, int b)

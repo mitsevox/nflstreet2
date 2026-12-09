@@ -2848,4 +2848,7 @@ int InGameLegendUnlockMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
     default:return 0;
     }return 1;
 }
+// The Gamebreaker meter fraction that earns each of its two levels.
+const float gGamebreakerLevel1Frac = 0.5f;
+const float gGamebreakerLevel2Frac = 1.0f;
 }
