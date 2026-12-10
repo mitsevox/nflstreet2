@@ -73,7 +73,11 @@ def objdiff_report(data):
                 unit_measures[f"complete_{kind}"] = "0"
                 unit_measures[f"complete_{kind}_percent"] = 0
         metadata = {"auto_generated": source is None, "complete": complete, "confirmed": confirmed}
-        if source:
+        if source == progress.source_build.LINKER_ENTRY:
+            # The labeled linker pseudo-entry (output-section padding, owner ruling of 2026-12-08,
+            # PR #1640): its verified bytes count as complete, but it is no source file or unit.
+            metadata = {"auto_generated": True, "complete": complete, "confirmed": False, "linker": True}
+        elif source:
             metadata["source_path"] = source
         functions = [{"name": child["name"], "size": str(child["size"]),
                       "fuzzy_match_percent": function_percent(child),
@@ -96,8 +100,8 @@ def objdiff_report(data):
             unit["functions"] = functions
         units.append(unit)
     totals = measures(data["files"])
-    totals["total_units"] = len(units)
-    totals["complete_units"] = sum(u["metadata"]["complete"] for u in units)
+    totals["total_units"] = sum(not u["metadata"].get("linker") for u in units)
+    totals["complete_units"] = sum(u["metadata"]["complete"] for u in units if not u["metadata"].get("linker"))
     for kind in ("code", "data"):
         complete = sum(int(u["measures"][f"complete_{kind}"]) for u in units)
         size = int(totals[f"total_{kind}"])

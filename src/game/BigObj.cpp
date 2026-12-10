@@ -29,6 +29,8 @@ void ReplayRegisterChannel(void (*pSave)(BitStream_t *pStream),
                                BitStream_t *pStream3, float t),
                  int size, const char *pName);
 void BallModelSetLinkedObj(ObjModel_t *pBlock, BigObjInst *pLinked);
+BigObjInst *BallModelGetLinkedObj(ObjModel_t *pBlock);
+float MathSin(int angle);
 void BigObjAnimWritePose(AnimPose_t *pPose, BitStream_t *pStream, unsigned int count);
 void BigObjAnimReplayBlend(BigObj_t *pObject, BigObjInst *pLinked, BitStream_t *pStream0, BitStream_t *pStream1,
                  BitStream_t *pStream2, BitStream_t *pStream3, float t);
@@ -88,6 +90,26 @@ static unsigned short _BigObj_uLinkedStart;
 static void *_BigObj_pModelFile;
 
 extern "C" {
+/* Sets the ball model's factor at +652 (1.0f after BallModelInit) from a 0..1 fraction of a
+   quarter turn: the square of the sine of t * 90 degrees (0x400000 angle units). Nothing calls
+   it; the linker discards it and only its literal remains. */
+void BallModelSetFactor(ObjModel_t *pBlock, float t)
+{
+    int angle = (int)(t * 4194304.0f);
+
+    pBlock->mUnknown652 = MathSin(angle) * MathSin(angle);
+}
+
+void BallModelSetLinkedObj(ObjModel_t *pBlock, BigObjInst *pLinked)
+{
+    pBlock->mpUnknown676 = pLinked;
+}
+
+BigObjInst *BallModelGetLinkedObj(ObjModel_t *pBlock)
+{
+    return pBlock->mpUnknown676;
+}
+
 int BigObjDefaultUpdate(BigObj_t *pObject)
 {
     return 0;

@@ -120,6 +120,19 @@ class TargetAndManifest(Fixture):
         with self.assertRaisesRegex(ValueError, "wrapper options"):
             self.load(manifest)
 
+    def test_neighbour_rows_load_and_may_not_overlap_another_range(self):
+        # Owner ruling of 2026-12-09: a row after the unit's own .rodata is credited to the unit.
+        manifest = copy.deepcopy(self.manifest)
+        manifest["units"][0]["neighbour_rows"] = [{"start": "0x8000400C", "end": "0x80004010", "evidence": "row"}]
+        units, _, _ = self.load(manifest)
+        self.assertEqual(units[0]["neighbour_rows"], [(0x8000400C, 0x80004010, ".rodata")])
+        other = copy.deepcopy(self.manifest["units"][0])
+        other["source"] = "src/other.c"
+        other["sections"] = [{"section": ".data", "placement": ".data2", "start": "0x8000400C", "end": "0x80004014"}]
+        manifest["units"].append(other)
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            self.load(manifest)
+
     def test_ranges_must_fit_and_not_overlap(self):
         manifest = copy.deepcopy(self.manifest)
         manifest["units"][0]["sections"][0]["end"] = "0x80003148"
@@ -2780,13 +2793,47 @@ class LinkerPadding(unittest.TestCase):
         self.setUp()
         unit = self.follows_unit(0x3014, 0x3018)
         self.assertEqual(sb.padding_extents(self.sections, [unit], [(0x3010, 0x3016)]), {})
-        # Code that ends before another unit's code is never credited as padding.
+        # A gap before another unit's code compiled at the 4-byte instruction alignment is never
+        # padding (that code needs none).
         self.setUp()
         unit = self.follows_unit(0x3014, 0x3018)
         unit["sections"] = unit["sections"][:1]
         other = self.unit("d.c", [{"section": ".text", "placement": ".text", "kind": "code", "start": 0x3018,
-                                   "end": 0x3020, "align": 8}])
+                                   "end": 0x3020, "align": 4}])
         self.assertEqual(sb.padding_extents(self.sections, [unit, other]), {})
+
+    def test_padding_before_code_aligned_above_4_is_padding_of_that_code_unit(self):
+        # Hand-written assembly whose code section starts with `.align 4` (16 bytes): the linker pads
+        # from the end of the code before it to that boundary.
+        unit = self.follows_unit(0x3014, 0x3018)
+        unit["sections"] = unit["sections"][:1]
+        other = self.unit("d.s", [{"section": ".text", "placement": ".text", "kind": "code", "start": 0x3020,
+                                   "end": 0x3030, "align": 16}])
+        self.assertEqual(sb.padding_extents(self.sections, [unit, other]), {("d.s", 0x3020): (0x3014, 0x3020, 16)})
+        self.assertEqual(sb.fill_extents(self.sections, [unit, other]), {})
+
+    def test_other_gaps_before_code_aligned_above_4_are_not_padding(self):
+        contents = bytearray(0x40)
+        contents[0x16] = 1
+        for code_end, start, align, data, known in (
+                (0x3010, 0x3020, 16, bytes(0x40), ()),            # a whole step: an unplaced object
+                (0x3014, 0x3018, 4, bytes(0x40), ()),             # instruction alignment
+                (0x3014, 0x3018, 8, bytes(0x40), ((0x3014, 0x3018),)),  # a recorded data object
+                (0x3014, 0x3020, 16, bytes(contents), ())):      # non-zero bytes
+            with self.subTest(code_end=code_end, align=align, known=known):
+                self.setUp()
+                unit = self.follows_unit(code_end, 0x3018, contents=data)
+                unit["sections"] = unit["sections"][:1]
+                other = self.unit("d.s", [{"section": ".text", "placement": ".text", "kind": "code",
+                                           "start": start, "end": 0x3030, "align": align}])
+                self.assertEqual(sb.padding_extents(self.sections, [unit, other], known), {})
+        # Nothing placed before the code.
+        self.setUp()
+        self.sections.append({"name": ".text", "kind": "code", "start": 0x3000, "end": 0x3040,
+                              "contents": bytes(0x40)})
+        other = self.unit("d.s", [{"section": ".text", "placement": ".text", "kind": "code", "start": 0x3010,
+                                   "end": 0x3030, "align": 16}])
+        self.assertEqual(sb.padding_extents(self.sections, [other]), {})
 
     def test_measure_reports_padding_before_data_that_follows_its_code_as_code(self):
         unit = {"source": "src/c.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
@@ -2886,6 +2933,80 @@ class StoragePadding(unittest.TestCase):
         self.assertEqual(report["totals"]["data"], {"linked": 15, "matched": 15})
 
 
+class NeighbourRows(unittest.TestCase):
+    """A row between two linked files is credited to the file before it (owner ruling of 2026-12-09,
+    PR #1656, option (a)), labeled by an exact evidence data row."""
+
+    setUp = LinkerPadding.setUp
+
+    placed = [{"section": ".data", "placement": ".data", "kind": "data", "follows": None,
+               "start": 0x1000, "end": 0x1040},
+              {"section": ".bss", "placement": ".bss", "kind": "bss", "follows": None,
+               "start": 0x2000, "end": 0x2010}]
+
+    def row(self, start, end, evidence="evidence.tsv data row"):
+        return {"start": f"0x{start:08X}", "end": f"0x{end:08X}", "evidence": evidence}
+
+    def test_rows_after_the_units_own_data_ranges(self):
+        # Non-zero target bytes (0x1040-0x1044 holds 1, 2, 3, 4) are credited as well as zero storage.
+        rows = [self.row(0x1040, 0x1048), self.row(0x2010, 0x2094)]
+        self.assertEqual(sb.neighbour_rows(rows, self.placed, self.sections, "a.c"),
+                         [(0x1040, 0x1048, ".data"), (0x2010, 0x2094, ".bss")])
+        self.assertIsNone(sb.neighbour_rows(None, self.placed, self.sections, "a.c"))
+
+    def test_rows_must_follow_the_unit_and_carry_evidence(self):
+        cases = (
+            ([], "must list"),
+            ([{"start": "0x00001040", "end": "0x00001048"}], "exactly start, end and evidence"),
+            ([self.row(0x1040, 0x1048, " ")], "exactly start, end and evidence"),
+            ([dict(self.row(0x1040, 0x1048), symbol="x")], "exactly start, end and evidence"),
+            # Not where one of the unit's own ranges ends: a gap, or another section's end.
+            ([self.row(0x1044, 0x1048)], "does not start where"),
+            ([self.row(0x2008, 0x2018)], "does not start where"),
+            # Across two sections, or in none.
+            ([self.row(0x1040, 0x2004)], "not inside one data section"),
+            ([self.row(0x3000, 0x3004)], "not inside one data section"),
+            ([self.row(0x2010, 0x2014), self.row(0x1040, 0x1044)], "address order"),
+        )
+        for rows, message in cases:
+            with self.subTest(rows=rows):
+                with self.assertRaisesRegex(ValueError, message):
+                    sb.neighbour_rows(rows, self.placed, self.sections, "a.c")
+        # Code ranges and data that follows the unit's code do not make a file before a row.
+        placed = [dict(self.placed[0], follows=".text")]
+        with self.assertRaisesRegex(ValueError, "does not start where"):
+            sb.neighbour_rows([self.row(0x1040, 0x1048)], placed, self.sections, "a.c")
+
+    def test_rows_need_an_exact_evidence_data_row(self):
+        unit = {"source": "a.c", "neighbour_rows": [(0x1040, 0x1048, ".data")]}
+        sb.check_neighbour_rows([unit], {(0x1040, 0x1048)})
+        for data in (set(), {(0x1040, 0x1044)}, {(0x1000, 0x1048)}):
+            with self.subTest(data=data), self.assertRaisesRegex(ValueError, "exact edges"):
+                sb.check_neighbour_rows([unit], data)
+
+    def test_measure_reports_neighbour_rows_as_linked_data(self):
+        unit = {"source": "src/a.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
+                "compiler": "ngcc", "dependencies": {}, "folded": {},
+                "neighbour_rows": [(0x2010, 0x2094, ".bss")],
+                "sections": [{"section": ".bss", "placement": ".bss", "kind": "bss", "follows": None,
+                              "start": 0x2000, "end": 0x2010, "align": 4, "compiled": 0x10}]}
+        with patch.object(sb, "compiled_functions", return_value=[]), \
+                patch.object(sb, "padding_known", return_value=[]):
+            report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", b"", True, {}, {"src/a.c": None})
+            self.assertEqual(report["units"][0]["neighbour_extents"], [
+                {"after": ".bss", "placement": ".bss", "kind": "data", "start": "0x00002010", "end": "0x00002094",
+                 "linked": 0x84, "matched": 0x84, "status": "matched"}])
+            self.assertEqual(report["totals"]["data"], {"linked": 0x94, "matched": 0x94})
+            # Not matched unless the complete executable is identical.
+            report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", b"", False, {}, {"src/a.c": None})
+            self.assertEqual(report["units"][0]["neighbour_extents"][0]["status"], "unverified")
+            self.assertEqual(report["totals"]["data"], {"linked": 0x94, "matched": 0})
+            # A row may not take bytes another rule already credits (here a fill extent).
+            with patch.object(sb, "fill_extents", return_value={("src/b.c", 0x2098): (0x2090, 0x2098)}), \
+                    self.assertRaisesRegex(ValueError, "overlaps a padding or fill extent"):
+                sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", b"", True, {}, {"src/a.c": None})
+
+
 class AlignmentFill(unittest.TestCase):
     """Zero fill that ends at the 8-byte boundary where a 4-aligned data range starts is reported
     for that range's unit (fill_extents), apart from linker padding."""
@@ -2962,6 +3083,206 @@ class AlignmentFill(unittest.TestCase):
         self.assertEqual(measured["padding_extents"], [])
         self.assertEqual(report["totals"]["data"], {"linked": 12, "matched": 12})
 
+
+class OutputSectionPadding(unittest.TestCase):
+    """Output-section padding the manifest lists under `linker` is credited to the labeled linker
+    pseudo-entry, to no source file (owner ruling of 2026-12-08, PR #1640)."""
+
+    setUp = LinkerPadding.setUp
+    unit = LinkerPadding.unit
+
+    def config(self, *extents):
+        return {"evidence": "ruling", "padding": [{"start": f"0x{start:08X}", "end": f"0x{end:08X}",
+                                                   "evidence": "row"} for start, end in extents]}
+
+    def test_listed_zero_gaps_ending_on_32_byte_boundaries_are_credited(self):
+        self.sections.append({"name": ".text", "kind": "code", "start": 0x3000, "end": 0x3040,
+                              "contents": bytes(0x40)})
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4}])]
+        self.assertEqual(sb.linker_extents(self.sections, units, self.config((0x1004, 0x1020), (0x2010, 0x2020),
+                                                                             (0x3034, 0x3040))),
+                         [(0x1004, 0x1020, ".data", "data"), (0x2010, 0x2020, ".bss", "data"),
+                          (0x3034, 0x3040, ".text", "code")])
+        self.assertEqual(sb.linker_extents(self.sections, units, None), [])
+
+    def test_other_listed_gaps_are_rejected(self):
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4}])]
+        for extents, message in (
+                (((0x1004, 0x1010),), "not output-section padding"),    # does not end on 32 bytes
+                (((0x1003, 0x1020),), "overlaps"),                      # holds part of a unit's range
+                (((0x1020, 0x1060),), "not output-section padding"),    # a whole 32-byte step or more
+                (((0x1030, 0x1060),), "not output-section padding"),    # 0x30 bytes
+                (((0x1024, 0x1040),), None),                            # fine (zero, 28 bytes, ends 0x1040)
+        ):
+            with self.subTest(extents=extents):
+                if message is None:
+                    self.assertEqual(len(sb.linker_extents(self.sections, units, self.config(*extents))), 1)
+                    continue
+                with self.assertRaisesRegex(ValueError, message):
+                    sb.linker_extents(self.sections, units, self.config(*extents))
+        with self.assertRaisesRegex(ValueError, "non-zero"):
+            sb.linker_extents(self.sections, units, self.config((0x1042, 0x1060)))
+        # Short, zero and ending on 32 bytes, but crossing from one target section into the next.
+        sections = [{"name": ".a", "kind": "data", "start": 0x1000, "end": 0x1110, "contents": bytes(0x110)},
+                    {"name": ".b", "kind": "data", "start": 0x1110, "end": 0x1200, "contents": bytes(0xF0)}]
+        with self.assertRaisesRegex(ValueError, "inside one target section"):
+            sb.linker_extents(sections, [], self.config((0x110C, 0x1120)))
+        self.assertEqual(sb.linker_extents(sections, [], self.config((0x1114, 0x1120))),
+                         [(0x1114, 0x1120, ".b", "data")])
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            sb.linker_extents(self.sections, units, self.config((0x1004, 0x1020)), [(0x1010, 0x1014)])
+        # Padding or fill already credited to a unit is never credited twice.
+        padded = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                     "align": 4}]),
+                  self.unit("b.c", [{"section": ".data", "placement": ".data", "start": 0x1020, "end": 0x1024,
+                                     "align": 32}])]
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            sb.linker_extents(self.sections, padded, self.config((0x1004, 0x1020)))
+
+    def test_the_manifest_entry_has_a_fixed_shape(self):
+        for config in ([], {"padding": []}, {"evidence": "", "padding": []}, {"evidence": "x", "padding": {}},
+                       {"evidence": "x", "padding": [{"start": "0x00001000", "end": "0x00001004"}]},
+                       {"evidence": "x", "padding": [{"start": "0x00001000", "end": "0x00001004", "evidence": "r",
+                                                      "unit": "a.c"}]},
+                       {"evidence": "x", "padding": [{"start": "0x00002000", "end": "0x00002004", "evidence": "r"},
+                                                     {"start": "0x00001000", "end": "0x00001004", "evidence": "r"}]},
+                       {"evidence": "x", "padding": [{"start": "0x00001000", "end": "0x00001008", "evidence": "r"},
+                                                     {"start": "0x00001004", "end": "0x0000100C", "evidence": "r"}]},
+                       {"evidence": "x", "padding": [], "units": []}):
+            with self.subTest(config=config):
+                with self.assertRaises(ValueError):
+                    sb.check_linker_config(config)
+        self.assertEqual(sb.check_linker_config({"evidence": "x", "padding": [
+            {"start": "0x00001000", "end": "0x00001004", "evidence": "r"}]}), [(0x1000, 0x1004)])
+
+    def framing_sections(self):
+        # .t code ends with zero padding to 0x3020; .d holds a list header -1, an entry, a list end 0,
+        # zero fill to 0x3040, the next header -1, an entry and a list end 0.
+        data = bytearray(0x40)
+        data[0x00:0x04] = b"\xff\xff\xff\xff"
+        data[0x04:0x08] = b"\x80\0\0\x10"
+        data[0x20:0x24] = b"\xff\xff\xff\xff"
+        data[0x24:0x28] = b"\x80\0\0\x20"
+        return [{"name": ".t", "kind": "code", "start": 0x3000, "end": 0x3020, "contents": bytes(0x20)},
+                {"name": ".d", "kind": "data", "start": 0x3020, "end": 0x3060, "contents": bytes(data)}]
+
+    def framing_config(self, padding, framing):
+        config = self.config(*padding)
+        config["framing"] = self.config(*framing)["padding"]
+        return config
+
+    def framing_sections_with(self, address, word):
+        sections = self.framing_sections()
+        data = bytearray(sections[1]["contents"])
+        data[address - 0x3020:address - 0x3020 + 4] = word
+        sections[1] = dict(sections[1], contents=bytes(data))
+        return sections
+
+    def test_framing_words_need_their_value_for_their_position(self):
+        # Next to listed padding, a word is credited only as 0xFFFFFFFF right after it (a list header)
+        # or 0 right before it (a list end).
+        padding = [(0x3010, 0x3020), (0x302C, 0x3040)]
+        for address, word in ((0x3020, b"\0\0\0\0"),              # 0 in the header position
+                              (0x3020, b"\x80\0\0\x10"),          # an entry in the header position
+                              (0x3028, b"\xff\xff\xff\xff"),      # -1 in the list-end position
+                              (0x3028, b"\x80\0\0\x10")):         # an entry in the list-end position
+            with self.subTest(address=hex(address), word=word.hex()):
+                with self.assertRaisesRegex(ValueError, "not a list header"):
+                    sb.linker_extents(self.framing_sections_with(address, word), [],
+                                      self.framing_config(padding, [(address, address + 4)]))
+        # A list word next only to another list word, not to listed padding, is not credited.
+        sections = self.framing_sections_with(0x3024, b"\0\0\0\0")
+        with self.assertRaisesRegex(ValueError, "0x00003024-0x00003028 is not a list header"):
+            sb.linker_extents(sections, [], self.framing_config(padding, [(0x3020, 0x3024), (0x3024, 0x3028),
+                                                                          (0x3028, 0x302C)]))
+        self.assertEqual(len(sb.linker_extents(sections, [], self.framing_config(
+            padding, [(0x3020, 0x3024), (0x3028, 0x302C)]))), 4)
+
+    def test_list_framing_words_next_to_listed_padding_are_credited(self):
+        sections = self.framing_sections()
+        units = [self.unit("a.c", [{"section": ".ctors", "placement": ".d", "start": 0x3024, "end": 0x3028,
+                                    "align": 4}]),
+                 self.unit("b.c", [{"section": ".dtors", "placement": ".d", "start": 0x3044, "end": 0x3048,
+                                    "align": 4}])]
+        config = self.framing_config([(0x3010, 0x3020), (0x302C, 0x3040), (0x304C, 0x3060)],
+                                     [(0x3020, 0x3024), (0x3028, 0x302C), (0x3040, 0x3044), (0x3048, 0x304C)])
+        self.assertEqual(sb.check_linker_config(config), [
+            (0x3010, 0x3020), (0x3020, 0x3024), (0x3028, 0x302C), (0x302C, 0x3040), (0x3040, 0x3044),
+            (0x3048, 0x304C), (0x304C, 0x3060)])
+        self.assertEqual(sb.linker_extents(sections, units, config), [
+            (0x3010, 0x3020, ".t", "code"), (0x3020, 0x3024, ".d", "data"), (0x3028, 0x302C, ".d", "data"),
+            (0x302C, 0x3040, ".d", "data"), (0x3040, 0x3044, ".d", "data"), (0x3048, 0x304C, ".d", "data"),
+            (0x304C, 0x3060, ".d", "data")])
+
+    def test_other_framing_words_are_rejected(self):
+        sections = self.framing_sections()
+        units = [self.unit("a.c", [{"section": ".ctors", "placement": ".d", "start": 0x3024, "end": 0x3028,
+                                    "align": 4}])]
+        padding = [(0x3010, 0x3020), (0x302C, 0x3040)]
+        for listed, framing, message in (
+                (padding, [(0x3020, 0x3024)], None),                       # header right after listed padding
+                (padding, [(0x3028, 0x302C)], None),                       # list end right before listed padding
+                (padding[1:], [(0x3020, 0x3024)], "not a list header"),    # a header, no listed padding before it
+                (padding[:1], [(0x3028, 0x302C)], "not a list header"),    # a list end, no listed padding after it
+                (padding, [(0x3040, 0x3044)], None),                       # header after the fill 0x302C-0x3040
+                (padding, [(0x3030, 0x3034)], "overlap"),                  # inside listed padding
+                (padding, [(0x3024, 0x3028)], "not a list header"),        # an entry, not -1 or 0
+                (padding, [(0x301C, 0x3020)], "overlap"),                  # in code, inside listed padding
+                (padding, [(0x3020, 0x3028)], "4-byte word"),              # two words
+                (padding, [(0x3022, 0x3026)], "4-byte word"),              # unaligned
+        ):
+            with self.subTest(listed=listed, framing=framing):
+                config = self.framing_config(listed, framing)
+                if message is None:
+                    self.assertEqual(len(sb.linker_extents(sections, units, config)), len(listed) + 1)
+                    continue
+                with self.assertRaisesRegex(ValueError, message):
+                    sb.linker_extents(sections, units, config)
+        # A zero word in code before listed padding is no list end: framing lies in initialized data.
+        code = [{"name": ".t", "kind": "code", "start": 0x3000, "end": 0x3040, "contents": bytes(0x40)}]
+        with self.assertRaisesRegex(ValueError, "not a list header"):
+            sb.linker_extents(code, [], self.framing_config([(0x3030, 0x3040)], [(0x302C, 0x3030)]))
+        # A framing word a data row holds, or a unit's range, is never credited.
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            sb.linker_extents(sections, units, self.framing_config(padding, [(0x3020, 0x3024)]), [(0x3020, 0x3024)])
+        header = [self.unit("h.c", [{"section": ".ctors", "placement": ".d", "start": 0x3020, "end": 0x3024,
+                                     "align": 4}])]
+        with self.assertRaisesRegex(ValueError, "overlaps"):
+            sb.linker_extents(sections, header, self.framing_config(padding, [(0x3020, 0x3024)]))
+
+    def test_the_manifest_lists_exactly_the_gaps_of_the_ruling_and_the_flagged_items(self):
+        # Owner ruling of 2026-12-08 (PR #1640) lists seven gaps, credited whole (0x80289B58 and
+        # 0x80289C6C with their list words, under `framing`). Under the same principle, pending the
+        # owner's confirmation: 0x80024B10 (between Boot.cpp and ChallengeGoals.cpp), 0x803064A6
+        # (after .data), 0x803EE4AC (after .sdata2) and the constructor-list header word 0x80289A20.
+        manifest = json.loads((sb.ROOT / "config/GN7E69-rev0/units.json").read_text())
+        self.assertEqual(sb.check_linker_config(manifest.get("linker")), [
+            (0x8000348C, 0x800034A0), (0x80024B10, 0x80024B20), (0x80289A04, 0x80289A20), (0x80289A20, 0x80289A24),
+            (0x80289B58, 0x80289B5C), (0x80289B5C, 0x80289B60), (0x80289B60, 0x80289B64), (0x80289C6C, 0x80289C70),
+            (0x80289C70, 0x80289C80), (0x802CC678, 0x802CC680), (0x803064A6, 0x803064C0), (0x803EA28C, 0x803EA2A0),
+            (0x803EC5C2, 0x803EC5E0), (0x803EE4AC, 0x803EE4C0)])
+        self.assertEqual(sb.linker_rows(manifest["linker"], "framing"), [
+            (0x80289A20, 0x80289A24), (0x80289B58, 0x80289B5C), (0x80289B60, 0x80289B64), (0x80289C6C, 0x80289C70)])
+
+    def test_measure_reports_linker_extents_in_the_totals(self):
+        unit = {"source": "src/a.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
+                "compiler": "ngcc", "dependencies": {}, "folded": {},
+                "sections": [{"section": ".data", "placement": ".data", "kind": "data", "follows": None,
+                              "start": 0x1000, "end": 0x1004, "align": 4, "compiled": 4}]}
+        manifest = json.dumps({"linker": self.config((0x1004, 0x1020))}).encode()
+        for identical, status, matched in ((True, "matched", 0x1C), (False, "unverified", 0)):
+            with self.subTest(identical=identical), \
+                    patch.object(sb, "compiled_functions", return_value=[]), \
+                    patch.object(sb, "padding_known", return_value=[]):
+                report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], manifest, bytes(0x100), identical,
+                                    {}, {"src/a.c": None})
+                self.assertEqual(report["linker_extents"], [
+                    {"placement": ".data", "kind": "data", "start": "0x00001004", "end": "0x00001020",
+                     "linked": 0x1C, "matched": matched, "status": status}])
+                self.assertEqual(report["totals"]["data"]["linked"], 4 + 0x1C)
+                self.assertNotIn(sb.LINKER_ENTRY, [u["source"] for u in report["units"]])
 
 if __name__ == "__main__":
     unittest.main()

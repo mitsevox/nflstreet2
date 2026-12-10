@@ -547,13 +547,9 @@
       "address": "0x80289A20",
       "evidence": "evidence.tsv external and name rows at 0x80289A20: the 0xFFFFFFFF-headed .ctors list that libgcc2_main.c's __do_global_ctors walks; the linker-built section keeps its original bytes."
     },
-    "gPlyrContactTackleAngle": {
-      "address": "0x803ED6B4",
-      "evidence": "evidence.tsv data and name rows for 0x803ED6B4 (gPlyrContactTackleAngle): Base tackle angle in degrees: PlyrContact.cpp passes it times 1.5 or 2 as the angle argument of PlyrContactTryTackleAnim, which converts degrees to 24-bit angle units (x 46603.378), and its query uses it times 4 the same way. Original bytes stay linked; the source references it through an extern."
-    },
-    "gPlyrContactTackleDist": {
-      "address": "0x803ED6BC",
-      "evidence": "evidence.tsv data and name rows for 0x803ED6BC (gPlyrContactTackleDist): Base tackle distance: PlyrContact.cpp passes it times 1.5, 2 or the tackle range scale as the distance argument of PlyrContactTryTackleAnim (query +44) and times 4 as its own query distance, beside gPlyrContactTackleAngle. Original bytes stay linked; the source references it through an extern."
+    "__DTOR_LIST__": {
+      "address": "0x80289B60",
+      "evidence": "evidence.tsv external and name rows at 0x80289B60: the 0xFFFFFFFF-headed .dtors list whose first entry libgcc2_main.c's discarded __do_global_dtors starts from (its static p = __DTOR_LIST__ + 1); the linker-built section keeps its original bytes."
     },
     "gPlayerBodyTypePflt": {
       "address": "0x80293968",
@@ -563,6 +559,83 @@
       "address": "0x803EB4C8",
       "evidence": "evidence.tsv data and name rows for 0x803EB4C8 (_PlayerDbText_iFitChars): Character count PlayerDbTextFitText pads a fitted text to, and whose x 6 gives its pixel width (75 characters). Original bytes stay linked; the source references it through an extern."
     }
+  },
+  "linker": {
+    "evidence": "Owner ruling of 2026-12-08 (PR #1640): the output-section padding the SN link script and DOL converter leave (each non-empty output section starts on a 32-byte boundary) is credited to this labeled pseudo-entry, checked against the full-image SHA-1, and to no source file. The ruling lists seven gaps, credited whole: among them 0x802CC678-0x802CC680 inside .data, whose 32-byte boundary's cause is not shown, and the gaps 0x80289B58-0x80289B64 and 0x80289C6C-0x80289C80, which hold list words besides their fill. Under the same principle, pending the owner's confirmation: 0x803064A6-0x803064C0 and 0x803EE4AC-0x803EE4C0 (the same padding after .data and after .sdata2, not in the ruling's list), 0x80024B10-0x80024B20 (zero bytes between src/game/Boot.cpp and src/game/ChallengeGoals.cpp, a linker row since PR #1590; no producer found) and the constructor/destructor list words the link writes outside every input section (`framing`: the headers 0x80289A20 and 0x80289B60 and the list ends 0x80289B58 and 0x80289C6C).",
+    "padding": [
+      {
+        "start": "0x8000348C",
+        "end": "0x800034A0",
+        "evidence": "evidence.tsv linker row 0x8000348C-0x800034A0"
+      },
+      {
+        "start": "0x80024B10",
+        "end": "0x80024B20",
+        "evidence": "evidence.tsv linker row 0x80024B10-0x80024B20"
+      },
+      {
+        "start": "0x80289A04",
+        "end": "0x80289A20",
+        "evidence": "evidence.tsv linker row 0x80289A04-0x80289A20"
+      },
+      {
+        "start": "0x80289B5C",
+        "end": "0x80289B60",
+        "evidence": "evidence.tsv linker row 0x80289B58-0x80289B64"
+      },
+      {
+        "start": "0x80289C70",
+        "end": "0x80289C80",
+        "evidence": "evidence.tsv linker row 0x80289C6C-0x80289C80"
+      },
+      {
+        "start": "0x802CC678",
+        "end": "0x802CC680",
+        "evidence": "evidence.tsv linker row 0x802CC678-0x802CC680"
+      },
+      {
+        "start": "0x803064A6",
+        "end": "0x803064C0",
+        "evidence": "evidence.tsv linker row 0x803064A6-0x803064C0"
+      },
+      {
+        "start": "0x803EA28C",
+        "end": "0x803EA2A0",
+        "evidence": "evidence.tsv linker row 0x803EA28C-0x803EA2A0"
+      },
+      {
+        "start": "0x803EC5C2",
+        "end": "0x803EC5E0",
+        "evidence": "evidence.tsv linker row 0x803EC5C2-0x803EC5E0"
+      },
+      {
+        "start": "0x803EE4AC",
+        "end": "0x803EE4C0",
+        "evidence": "evidence.tsv linker row 0x803EE4AC-0x803EE4C0"
+      }
+    ],
+    "framing": [
+      {
+        "start": "0x80289A20",
+        "end": "0x80289A24",
+        "evidence": "evidence.tsv linker row 0x80289A20-0x80289A24"
+      },
+      {
+        "start": "0x80289B58",
+        "end": "0x80289B5C",
+        "evidence": "evidence.tsv linker row 0x80289B58-0x80289B64"
+      },
+      {
+        "start": "0x80289B60",
+        "end": "0x80289B64",
+        "evidence": "evidence.tsv linker row 0x80289B58-0x80289B64"
+      },
+      {
+        "start": "0x80289C6C",
+        "end": "0x80289C70",
+        "evidence": "evidence.tsv linker row 0x80289C6C-0x80289C80"
+      }
+    ]
   },
   "units": [
     {
@@ -1175,6 +1248,13 @@
           "placement": ".data3",
           "start": "0x802AFFA8",
           "end": "0x802B0050"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802B0050",
+          "end": "0x802B0054",
+          "evidence": "evidence.tsv data row 0x802B0050-0x802B0054 (rcmp_mad_codec.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -6552,6 +6632,13 @@
           "start": "0x803EB500",
           "end": "0x803EB50C"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803EB50C",
+          "end": "0x803EB518",
+          "evidence": "evidence.tsv data row 0x803EB50C-0x803EB518 (DebugWindow.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -6576,6 +6663,13 @@
           "placement": ".sbss",
           "start": "0x803EC870",
           "end": "0x803EC878"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803EC878",
+          "end": "0x803EC87C",
+          "evidence": "evidence.tsv data row 0x803EC878-0x803EC87C (MemSnapshot.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -6703,6 +6797,13 @@
           "start": "0x803EA630",
           "end": "0x803EA634"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802D5030",
+          "end": "0x802D5034",
+          "evidence": "evidence.tsv data row 0x802D5030-0x802D5034 (UserString.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -6747,6 +6848,13 @@
           "start": "0x803EB4C0",
           "end": "0x803EB4C4"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803EB4C4",
+          "end": "0x803EB500",
+          "evidence": "evidence.tsv data row 0x803EB4C4-0x803EB500 (GameModeType.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -6771,6 +6879,13 @@
           "placement": ".sbss",
           "start": "0x803ECB40",
           "end": "0x803ECB50"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803ECB50",
+          "end": "0x803ECB54",
+          "evidence": "evidence.tsv data row 0x803ECB50-0x803ECB54 (TeamPrompt.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -6924,6 +7039,13 @@
           "placement": ".data2",
           "start": "0x80289C60",
           "end": "0x80289C64"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803EBAD0",
+          "end": "0x803EBAD8",
+          "evidence": "evidence.tsv data row 0x803EBAD0-0x803EBAD8 (FEPlyrModels.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -7213,6 +7335,13 @@
           "start": "0x803EB518",
           "end": "0x803EB524"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803EB524",
+          "end": "0x803EB52C",
+          "evidence": "evidence.tsv data row 0x803EB524-0x803EB52C (ColorPick.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -7398,7 +7527,14 @@
           "_vt.10FchrCursor": "0x802938C0"
         },
         "evidence": "evidence.tsv source-form rows PlayerDb FchrCursor destructor and CreatePlayerMenu FchrCursor linkage: under -fno-weak the implicit FchrCursor destructor and vtable are local to this file and to src/game/CreatePlayerMenu.cpp, and the target keeps only this file's copies, the destructor 0x80083454 and the vtable 0x802938C0, for both files' references; CreatePlayerMenu.cpp's folded map resolves to them through __folded_<name>."
-      }
+      },
+      "neighbour_rows": [
+        {
+          "start": "0x80293968",
+          "end": "0x80293978",
+          "evidence": "evidence.tsv data row 0x80293968-0x80293978 (gPlayerBodyTypePflt); owner ruling of 2026-12-09 on PR #1656"
+        }
+      ]
     },
     {
       "source": "src/game/CollTypes.cpp",
@@ -8441,6 +8577,13 @@
           "placement": ".sbss",
           "start": "0x803EC84C",
           "end": "0x803EC850"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803EC850",
+          "end": "0x803EC854",
+          "evidence": "evidence.tsv data row 0x803EC850-0x803EC854 (SpchIGSystem.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -10127,7 +10270,14 @@
           "start": "0x803EC7D0",
           "end": "0x803EC7E8"
         }
-      ]
+      ],
+      "kept_locals": {
+        "symbols": {
+          "_._11PhysicsTime": "0x80051D60",
+          "_vt.11PhysicsTime": "0x8028DD58"
+        },
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: include/engine/phystime.h has no #pragma interface, so under -fno-weak the inline PhysicsTime destructor and vtable are local to each file that needs them (this file, src/engine/phystime.cpp and src/engine/physworld.cpp); the target keeps this file's destructor 0x80051D60 and vtable 0x8028DD58 for all three files' references, and the other two files' folded maps resolve to them through __folded_<name>."
+      }
     },
     {
       "source": "src/game/CollideSegment.cpp",
@@ -10296,6 +10446,13 @@
           "placement": ".bss",
           "start": "0x8030BCA8",
           "end": "0x8030BCE0"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x8030BCE0",
+          "end": "0x8030BD74",
+          "evidence": "evidence.tsv data row 0x8030BCE0-0x8030BD74 (FormationLineup.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -10478,6 +10635,13 @@
           "placement": ".sbss",
           "start": "0x803ECA18",
           "end": "0x803ECA24"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802A0558",
+          "end": "0x802A0568",
+          "evidence": "evidence.tsv data row 0x802A0558-0x802A0568 (ScreenTint.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -11021,6 +11185,18 @@
           "start": "0x803ECC18",
           "end": "0x803ECC1C"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802AE764",
+          "end": "0x802AE780",
+          "evidence": "evidence.tsv data row 0x802AE764-0x802AE780 (SimpShadow.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        },
+        {
+          "start": "0x803666A0",
+          "end": "0x80366780",
+          "evidence": "evidence.tsv data row 0x803666A0-0x80366780 (SimpShadow.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -11232,7 +11408,7 @@
     {
       "source": "src/game/BigObjBirdFence.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80051E14-0x8005272C (src/game/BigObjBirdFence.cpp) and its data row.",
+      "evidence": "evidence.tsv unit row 0x80051E14-0x8005272C (src/game/BigObjBirdFence.cpp), its data rows 0x8028DD70-0x8028DDA0 and 0x8028DDA0-0x8028DDB0 and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
@@ -11244,9 +11420,21 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x8028DD70",
-          "end": "0x8028DDA0"
+          "end": "0x8028DDB0"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "BigObjBirdUpdate",
+          "BigObjFenceSwing",
+          "BigObjFenceUpdate",
+          "BigObjGetNameNumber"
+        ],
+        "discarded": [
+          "BigObjFenceLinkRows"
+        ],
+        "evidence": "evidence.tsv linker row BigObjBirdFence.cpp discarded BigObjFenceLinkRows."
+      }
     },
     {
       "source": "src/game/BigObjPath.cpp",
@@ -11811,7 +11999,7 @@
     {
       "source": "src/game/RouteRun.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80130494-0x8013141C (src/game/RouteRun.cpp) and its data rows.",
+      "evidence": "evidence.tsv unit row 0x80130494-0x8013141C (src/game/RouteRun.cpp), its data rows 0x8029FB20-0x8029FBA8, 0x8029FBA8-0x8029FBB0 and 0x803EB128-0x803EB13C and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
@@ -11823,7 +12011,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x8029FB20",
-          "end": "0x8029FBA8"
+          "end": "0x8029FBB0"
         },
         {
           "section": ".sdata",
@@ -11831,7 +12019,24 @@
           "start": "0x803EB128",
           "end": "0x803EB13C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "RouteRunAvoidDefenders",
+          "RouteRunSidestepDefender",
+          "RouteRunAvoidWalls",
+          "RouteRunPostTurn",
+          "RouteRunIsOpen",
+          "RouteRunCanSprint",
+          "RouteRunEnter",
+          "RouteRunUpdate",
+          "RouteRunExit"
+        ],
+        "discarded": [
+          "RouteRunCheckPass"
+        ],
+        "evidence": "evidence.tsv linker row RouteRun.cpp discarded RouteRunCheckPass."
+      }
     },
     {
       "source": "src/dolphin/dvd/dvdlow.c",
@@ -12600,6 +12805,13 @@
           "start": "0x803EC844",
           "end": "0x803EC848"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803EC848",
+          "end": "0x803EC84C",
+          "evidence": "evidence.tsv data row 0x803EC848-0x803EC84C (SndgIGSystem.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -12794,6 +13006,13 @@
           "start": "0x803ED5E8",
           "end": "0x803ED5EC"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803D4760",
+          "end": "0x803D4780",
+          "evidence": "evidence.tsv data row 0x803D4760-0x803D4780 (GBA.c neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -12912,7 +13131,7 @@
     {
       "source": "src/game/GamePhase.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8008E978-0x800CF84C (src/game/GamePhase.cpp), its function rows, its data rows (.rodata 0x80296038, .sbss 0x803EC900, .bss 0x8030C070) and the linker rows of the discarded functions; the whole file linked: every function exact (its last holdout CatchAnimSearch exact in waves r18 to r20, lanes r18cs, r18cs2, r19x2, r19ca3 and r20ca, linked under the owner ruling of 2026-12-08, its source-form rows 0x8009817C-0x80098EAC; linked with holdouts from 2026-11-19 until then); link_roots keep the registered global functions (the two destructors _._12PreSnapPhase and _._7DefPred stay through their vtables) and name the discarded file-static functions, whose code the linker removed and whose constant pools stay.",
+      "evidence": "evidence.tsv unit row 0x8008E978-0x800CF84C (src/game/GamePhase.cpp), its function rows, its data rows (.rodata 0x80296038, .sbss 0x803EC900, .bss 0x8030C070, .sdata2 0x803ED6AC-0x803ED6C0) and the linker rows of the discarded functions; the whole file linked: every function exact (its last holdout CatchAnimSearch exact in waves r18 to r20, lanes r18cs, r18cs2, r19x2, r19ca3 and r20ca, linked under the owner ruling of 2026-12-08, its source-form rows 0x8009817C-0x80098EAC; linked with holdouts from 2026-11-19 until then); link_roots keep the registered global functions (the two destructors _._12PreSnapPhase and _._7DefPred stay through their vtables) and name the discarded file-static functions, whose code the linker removed and whose constant pools stay.",
       "sections": [
         {
           "section": ".text",
@@ -12949,6 +13168,12 @@
           "placement": ".sbss",
           "start": "0x803EC900",
           "end": "0x803EC99C"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803ED6AC",
+          "end": "0x803ED6C0"
         },
         {
           "section": ".ctors",
@@ -13212,6 +13437,13 @@
           "start": "0x802A6400",
           "end": "0x802A6AB8"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802A6AB8",
+          "end": "0x802A6ABC",
+          "evidence": "evidence.tsv data row 0x802A6AB8-0x802A6ABC (PlayerStatColumns.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -13414,7 +13646,14 @@
           "UISImageObjAction"
         ],
         "evidence": "evidence.tsv linker row 0x802AE7A8-0x802AE808: no GameCube code or data refers to any of the file's storage; its constant pools, texture matrix and small statics remain."
-      }
+      },
+      "neighbour_rows": [
+        {
+          "start": "0x802AE808",
+          "end": "0x802AE810",
+          "evidence": "evidence.tsv data row 0x802AE808-0x802AE810 (UISImageObj.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
+      ]
     },
     {
       "source": "src/game/BmFont.cpp",
@@ -14335,14 +14574,27 @@
       ]
     },
     {
-      "source": "src/engine/dma.c",
+      "source": "src/engine/dmamem.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x803EBBF8-0x803EBC00 (src/engine/dma.c) and its data and name rows: the code-less file of the DMA module's two .sdata objects (#1528 rulings 1 and 3).",
+      "evidence": "evidence.tsv unit row 0x803EBBF8-0x803EBBFC (src/engine/dmamem.c) and its data and name rows: the code-less file of the DMA memory module, its .sdata _DmaMem_pMemPools (#1528 rulings 1 and 3).",
       "sections": [
         {
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBBF8",
+          "end": "0x803EBBFC"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/dma.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x803EBBFC-0x803EBC00 (src/engine/dma.c) and its data and name rows: the code-less file of the DMA module, its .sdata _Dma_ModuleActive (#1528 rulings 1 and 3).",
+      "sections": [
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBBFC",
           "end": "0x803EBC00"
         }
       ]
@@ -14681,6 +14933,13 @@
           "placement": ".data3",
           "start": "0x802B0F50",
           "end": "0x802B1050"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802B1050",
+          "end": "0x802B1058",
+          "evidence": "evidence.tsv data row 0x802B1050-0x802B1058 (maddeca.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -15050,6 +15309,13 @@
           "placement": ".sbss",
           "start": "0x803ECFAC",
           "end": "0x803ECFBC"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803EBEA0",
+          "end": "0x803EBEA8",
+          "evidence": "evidence.tsv data row 0x803EBEA0-0x803EBEA8 (task.c neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -16629,6 +16895,13 @@
           "start": "0x803EBED0",
           "end": "0x803EBEDC"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802B1BE8",
+          "end": "0x802B1BF8",
+          "evidence": "evidence.tsv data row 0x802B1BE8-0x802B1BF8 (tmgeometry.c neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -16711,14 +16984,14 @@
           "__11PhysicsTimef",
           "GetWholeSeconds__C11PhysicsTime"
         ],
-        "evidence": "evidence.tsv linker row phystime.cpp discarded functions and global folds."
+        "evidence": "evidence.tsv linker row phystime.cpp discarded functions."
       },
       "folded": {
         "symbols": {
           "_._11PhysicsTime": "0x80051D60",
           "_vt.11PhysicsTime": "0x8028DD58"
         },
-        "evidence": "evidence.tsv linker row phystime.cpp discarded functions and global folds."
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: the inline destructor and vtable this file emits locally fold into src/game/DynObj.cpp's kept copies 0x80051D60 and 0x8028DD58 (its kept_locals); this file's vtable copy 0x802B1648 stays unreferenced in place."
       }
     },
     {
@@ -17196,7 +17469,14 @@
           "end": "0x802F4880"
         }
       ],
-      "evidence": "evidence.tsv provisional whole-file unit row 0x801C06E8-0x801C0E04, eleven function/name rows, 32-byte literal allocation and exact 16-byte accessed manager prefix. No retained code or excluded original ranges; the following zero word remains unassigned."
+      "evidence": "evidence.tsv provisional whole-file unit row 0x801C06E8-0x801C0E04, eleven function/name rows, 32-byte literal allocation and exact 16-byte accessed manager prefix. No retained code or excluded original ranges; the following zero word remains unassigned.",
+      "neighbour_rows": [
+        {
+          "start": "0x802F4880",
+          "end": "0x802F4884",
+          "evidence": "evidence.tsv data row 0x802F4880-0x802F4884 (animTexLib.c neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
+      ]
     },
     {
       "source": "src/engine/t3db_mem.c",
@@ -17734,6 +18014,13 @@
           "start": "0x803EC9A4",
           "end": "0x803EC9E0"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803ED6C8",
+          "end": "0x803ED6CC",
+          "evidence": "evidence.tsv data row 0x803ED6C8-0x803ED6CC (StyleTracker.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -17977,7 +18264,14 @@
           "_PlayBufferTrimRight__FPcc"
         ],
         "evidence": "evidence.tsv linker row PlayBuffer.cpp discarded functions"
-      }
+      },
+      "neighbour_rows": [
+        {
+          "start": "0x803EB6C8",
+          "end": "0x803EB6D0",
+          "evidence": "evidence.tsv data row 0x803EB6C8-0x803EB6D0 (PlayBuffer.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
+      ]
     },
     {
       "source": "src/game/MemCardUI.cpp",
@@ -18516,13 +18810,13 @@
     {
       "source": "src/game/BallModel.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8003F66C-0x800400CC (src/game/BallModel.cpp), its data row 0x8028D358-0x8028D388 and its compiler and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x8003F66C-0x800400BC (src/game/BallModel.cpp), its data row 0x8028D358-0x8028D388 and its compiler and source-form rows.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8003F66C",
-          "end": "0x800400CC"
+          "end": "0x800400BC"
         },
         {
           "section": ".rodata",
@@ -18769,6 +19063,13 @@
           "placement": ".sbss",
           "start": "0x803ECBB0",
           "end": "0x803ECBBC"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803ECBBC",
+          "end": "0x803ECBE0",
+          "evidence": "evidence.tsv data row 0x803ECBBC-0x803ECBE0 (ScreenTransition.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -19037,18 +19338,18 @@
     {
       "source": "src/game/BigObj.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800400CC-0x80041210 (src/game/BigObj.cpp) and its .rodata, .sdata and .sbss rows.",
+      "evidence": "evidence.tsv unit row 0x800400BC-0x80041210 (src/game/BigObj.cpp), its .rodata, .sdata and .sbss rows and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x800400CC",
+          "start": "0x800400BC",
           "end": "0x80041210"
         },
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x8028D38C",
+          "start": "0x8028D388",
           "end": "0x8028D400"
         },
         {
@@ -19063,7 +19364,46 @@
           "start": "0x803EC784",
           "end": "0x803EC790"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "BallModelSetLinkedObj",
+          "BallModelGetLinkedObj",
+          "BigObjDefaultUpdate",
+          "BigObjLinkGroup",
+          "BigObjSave",
+          "BigObjGetItemSkeleton",
+          "BigObjLoad",
+          "BigObjGetSaveSize",
+          "BigObjSetupBigObjects",
+          "BigObjRegisterPool",
+          "BigObjShutdownObjects",
+          "BigObjReleasePool",
+          "BigObjNotifyTypes",
+          "BigObjItemInit",
+          "BigObjItemRelease",
+          "BigObjItemUpdate",
+          "BigObjCreate",
+          "BigObjSyncFromInst",
+          "BigObjCreateAnimBall",
+          "BigObjGet",
+          "BigObjAddAllObjects",
+          "BigObjGetCount",
+          "BigObjFindNearest",
+          "BigObjFindNearestOfType",
+          "BigObjHasSkeleton",
+          "BigObjGetSkeleton",
+          "BigObjRegisterSave",
+          "BigObjFindByKey",
+          "BigObjFindLinkedByGroup",
+          "BigObjClearFlag",
+          "BigObjSetFlag"
+        ],
+        "discarded": [
+          "BallModelSetFactor"
+        ],
+        "evidence": "evidence.tsv linker row BigObj.cpp discarded BallModelSetFactor."
+      }
     },
     {
       "source": "src/game/SndgMusic.cpp",
@@ -19404,6 +19744,13 @@
           "placement": ".data4",
           "start": "0x802E9A04",
           "end": "0x802E9ADC"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802A54D8",
+          "end": "0x802A54DC",
+          "evidence": "evidence.tsv data row 0x802A54D8-0x802A54DC (PenaltyRules.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -20254,6 +20601,13 @@
           "start": "0x80362BB0",
           "end": "0x80362F64"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803EB62C",
+          "end": "0x803EB638",
+          "evidence": "evidence.tsv data row 0x803EB62C-0x803EB638 (GameText.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -20370,6 +20724,12 @@
           "placement": ".data4",
           "start": "0x802F9548",
           "end": "0x802F9948"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBE98",
+          "end": "0x803EBE9C"
         }
       ]
     },
@@ -20476,6 +20836,13 @@
           "placement": ".data5",
           "start": "0x803EBD44",
           "end": "0x803EBD4C"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802AFF68",
+          "end": "0x802AFF78",
+          "evidence": "evidence.tsv data row 0x802AFF68-0x802AFF78 (moviercmp.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -20645,7 +21012,7 @@
     {
       "source": "src/engine/libgcc2_main.c",
       "profile": "engine_cpp_nosda",
-      "evidence": "evidence.tsv unit row 0x8025E148-0x8025E80C (src/engine/libgcc2_main.c), its compiler, function, name and data rows; every function exact, split from the former cu_8025E148.c and linked with its .sdata2 __clz_tab copy 0x803ED9C4-0x803EDAC4 and the __main flag .bss 0x803A6A08-0x803A6A0C, and its .data _exit_dummy_ref and _exit_dummy_decl 0x802FF4A0-0x802FF4A8 (data rows; the word before them, __do_global_dtors' p, keeps its original bytes under rule 8, data row 0x802FF49C).",
+      "evidence": "evidence.tsv unit row 0x8025E148-0x8025E80C (src/engine/libgcc2_main.c), its compiler, function, name and data rows; every function exact, split from the former cu_8025E148.c and linked with its .sdata2 __clz_tab copy 0x803ED9C4-0x803EDAC4 and the __main flag .bss 0x803A6A08-0x803A6A0C, and its .data 0x802FF49C-0x802FF4A8: __do_global_dtors' list cursor p, _exit_dummy_ref and _exit_dummy_decl (data rows); link_roots keep the five coded functions and name the discarded __do_global_dtors (linker row 0x802FF49C-0x802FF4A0).",
       "sections": [
         {
           "section": ".text",
@@ -20656,7 +21023,7 @@
         {
           "section": ".data",
           "placement": ".data4",
-          "start": "0x802FF4A0",
+          "start": "0x802FF49C",
           "end": "0x802FF4A8"
         },
         {
@@ -20671,7 +21038,20 @@
           "start": "0x803A6A08",
           "end": "0x803A6A0C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "__do_global_ctors",
+          "__main",
+          "__ashldi3",
+          "__ashrdi3",
+          "__divdi3"
+        ],
+        "discarded": [
+          "__do_global_dtors"
+        ],
+        "evidence": "evidence.tsv linker row 0x802FF49C-0x802FF4A0: the target keeps the five listed functions (main calls __main, which calls __do_global_ctors; the compiler calls the 64-bit helpers); GCC 2.95.3 libgcc2.c's __do_global_dtors has no code and no caller here or in NASCAR 2005, while its static list cursor p stays as the first word of this file's .data."
+      }
     },
     {
       "source": "src/engine/libgcc2_fixsfdi.c",
@@ -20831,7 +21211,7 @@
     {
       "source": "src/engine/vector.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x80226F9C-0x802270A4 (src/engine/vector.c), its compiler, function, name and data rows; every function exact, promoted from comparison-only together with its .sdata byte 0x803EBF88.",
+      "evidence": "evidence.tsv unit row 0x80226F9C-0x802270A4 (src/engine/vector.c), its compiler, function, name and data rows (.rodata 0x802B2068-0x802B2074, .sdata 0x803EBF88) and the linker row vector.c discarded Vec3WrapAngles; every function exact, promoted from comparison-only together with its .sdata byte 0x803EBF88.",
       "sections": [
         {
           "section": ".text",
@@ -20840,12 +21220,29 @@
           "end": "0x802270A4"
         },
         {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B2068",
+          "end": "0x802B2074"
+        },
+        {
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBF88",
           "end": "0x803EBF8C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "VecInit",
+          "VecShutdown",
+          "Vec3GetAngle"
+        ],
+        "discarded": [
+          "Vec3WrapAngles"
+        ],
+        "evidence": "evidence.tsv linker row vector.c discarded Vec3WrapAngles."
+      }
     },
     {
       "source": "src/game/PlyrMoveTurn.cpp",
@@ -21509,7 +21906,7 @@
     {
       "source": "src/engine/string.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801C2EB4-0x801C333C (src/engine/string.c), its compiler, function and name rows; all fourteen functions exact, promoted from comparison-only. Its .sdata 0x803EBBD0-0x803EBBD4 is the static of the unlinked strtok (data and linker rows).",
+      "evidence": "evidence.tsv unit row 0x801C2EB4-0x801C333C (src/engine/string.c), its compiler, function and name rows; all fourteen functions exact, promoted from comparison-only. Its .sdata 0x803EBBD0-0x803EBBD4 is the static holder of strtok, which SN's linker discards (data and linker rows).",
       "link_roots": {
         "symbols": ["strcpy", "strncpy", "strcat", "strncat", "strcmp", "strncmp", "strchr", "strrchr", "strstr", "strlen", "stricmp", "strnicmp", "strnzcpy", "strupr"],
         "discarded": ["strtok"],
@@ -21590,7 +21987,7 @@
     {
       "source": "src/engine/physworld.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv linker row 0x801E8E04-0x801E92D0 for the native contribution from src/engine/physworld.cpp (unit row 0x801E8E04-0x801E9538, all eleven functions and the vtable 0x802B1660); PhysicsWorld::Step 0x801E92D0 joined in the d2 wave (source-form row on include/engine/phystime.h).",
+      "evidence": "evidence.tsv linker row 0x801E8E04-0x801E92D0 for the native contribution from src/engine/physworld.cpp (unit row 0x801E8E04-0x801E9538, all eleven functions, the vtable 0x802B1660 and the PhysicsTime vtable copy 0x802B1678, data row 0x802B1660-0x802B1690); PhysicsWorld::Step 0x801E92D0 joined in the d2 wave.",
       "sections": [
         {
           "section": ".text",
@@ -21602,9 +21999,32 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802B1660",
-          "end": "0x802B1678"
+          "end": "0x802B1690"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "__12PhysicsWorldiiP15CollisionSystemP14BodyController",
+          "AddGroup__12PhysicsWorldP9BodyGroup",
+          "RemoveGroup__12PhysicsWorldP9BodyGroup",
+          "OnGroupBodyAdded__12PhysicsWorldP9BodyGroupP9RigidBody",
+          "OnGroupBodyRemoved__12PhysicsWorldP9BodyGroupP9RigidBody",
+          "NotifyBodyAdded__12PhysicsWorldP9RigidBody",
+          "NotifyBodyRemoved__12PhysicsWorldP9RigidBody",
+          "AddConstraint__12PhysicsWorldP10Constraint",
+          "RemoveConstraint__12PhysicsWorldP10Constraint",
+          "Step__12PhysicsWorldP11PhysicsTimeT1"
+        ],
+        "discarded": [],
+        "evidence": "evidence.tsv linker row PhysicsTime local copies."
+      },
+      "folded": {
+        "symbols": {
+          "_._11PhysicsTime": "0x80051D60",
+          "_vt.11PhysicsTime": "0x8028DD58"
+        },
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: the inline destructor and vtable this file emits locally (PhysicsWorld::Step inlines the destructor of its two local times) fold into src/game/DynObj.cpp's kept copies 0x80051D60 and 0x8028DD58 (its kept_locals); this file's vtable copy 0x802B1678 stays unreferenced in place after _vt.12PhysicsWorld, and its destructor copy has no code in the target."
+      }
     },
     {
       "source": "src/engine/animmot.c",
@@ -21653,7 +22073,7 @@
     {
       "source": "src/engine/llvector.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv whole-file unit row 0x802270A4-0x80227F14 and linker row 0x802270A4-0x80227F14, the .rodata rows at 0x802B2078-0x802B20C0, and the function, name and source-form rows.",
+      "evidence": "evidence.tsv whole-file unit row 0x802270A4-0x80227F14 and linker row 0x802270A4-0x80227F14, the .rodata row 0x802B2074-0x802B20C4, the linker row llvector.c discarded functions, and the function, name and source-form rows.",
       "sections": [
         {
           "section": ".text",
@@ -21664,10 +22084,65 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802B2078",
-          "end": "0x802B20C0"
+          "start": "0x802B2074",
+          "end": "0x802B20C4"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "Vec2Magnitude",
+          "Vec3Magnitude",
+          "Vec2MagnitudeSqr",
+          "Vec3MagnitudeSqr",
+          "Vec2InvMagnitude",
+          "Vec3InvMagnitude",
+          "Vec2Normalize",
+          "Vec3Normalize",
+          "Vec2Scale",
+          "Vec3Scale",
+          "Vec2ScaleLength",
+          "Vec3ScaleLength",
+          "Vec2ScaleAcc",
+          "Vec3ScaleAcc",
+          "Vec2Rotate",
+          "Vec3RotateXYZ",
+          "Vec3RotateZYX",
+          "Vec2FromAngle",
+          "Vec2Equal",
+          "Vec3Equal",
+          "Vec2Add",
+          "Vec3Add",
+          "Vec2Sub",
+          "Vec3Sub",
+          "Vec2DotProduct",
+          "Vec3DotProduct",
+          "Vec3CosAngle",
+          "Vec3CrossProduct",
+          "Vec2Distance",
+          "Vec3Distance",
+          "Vec2DistanceSqr",
+          "Vec3DistanceSqr",
+          "Vec2Lerp",
+          "Vec3Lerp",
+          "Vec3ClosestPointOnSegment",
+          "Vec3DistanceSqrToSegment",
+          "Vec3Mat33Mul",
+          "Vec3Mat34Mul",
+          "Vec3Mat44Mul",
+          "Vec4Mat44Mul"
+        ],
+        "discarded": [
+          "Vec2CosAngle",
+          "Vec4CosAngle",
+          "Vec3LerpAngle",
+          "Vec2ParabolaVertex",
+          "Vec2ParabolaMinimum",
+          "Vec3DistanceSqrToSegment3",
+          "Vec3SegmentDistanceSqr",
+          "Vec3Mat44MulArray"
+        ],
+        "evidence": "evidence.tsv linker row llvector.c discarded functions."
+      }
     },
     {
       "source": "src/engine/lzm.c",
@@ -22287,7 +22762,55 @@
     {
       "source": "src/engine/csis.cpp",
       "profile": "engine_cpp_nosda_nosr",
-      "evidence": "evidence.tsv unit row 0x801B8C18-0x801B9D00 (src/engine/csis.cpp), its compiler row (engine_cpp_nosda_nosr), function, name, type and source-form rows, the .data rows 0x802F4838 and 0x802F483C, the .bss data rows 0x8037E820, 0x8037E824 and 0x8037E828 and the .ctors data row 0x80289B44-0x80289B48; all 42 functions exact and all of the file's storage defined.",
+      "evidence": "evidence.tsv unit row 0x801B8C18-0x801B9D00 (src/engine/csis.cpp), its compiler row (engine_cpp_nosda_nosr), function, name, type and source-form rows, the .data rows 0x802F4838 and 0x802F483C, the .rodata data and linker rows 0x802AED94-0x802AED98 (the \"%s\" of the discarded DefaultPrintHandler), the .bss data rows 0x8037E820, 0x8037E824 and 0x8037E828 and the .ctors data row 0x80289B44-0x80289B48; all 42 functions exact and all of the file's storage defined.",
+      "link_roots": {
+        "symbols": [
+          "Set__Q24Csis14FunctionHandlePCQ24Csis11InterfaceId",
+          "Lock__Q24Csis6System",
+          "SetFast__Q24Csis14FunctionHandlePCQ24Csis11InterfaceId",
+          "Unlock__Q24Csis6System",
+          "Valid__Q24Csis14FunctionHandle",
+          "__Q24Csis11ClassHandle",
+          "Set__Q24Csis11ClassHandlePCQ24Csis11InterfaceId",
+          "SetFast__Q24Csis11ClassHandlePCQ24Csis11InterfaceId",
+          "Valid__Q24Csis11ClassHandle",
+          "SetFast__Q24Csis20GlobalVariableHandlePCQ24Csis11InterfaceId",
+          "Valid__Q24Csis20GlobalVariableHandle",
+          "SendParameters__Q24Csis9ClassDataPQ24Csis9Parameter",
+          "SetAllocator__Q24Csis6SystemP9Allocator",
+          "GetAllocator__Q24Csis6SystemPP9Allocator",
+          "Init__Q24Csis6System",
+          "Restore__Q24Csis6System",
+          "Subscribe__Q24Csis6SystemPv",
+          "Unsubscribe__Q24Csis6SystemPv",
+          "CallFast__Q24Csis8FunctionPQ24Csis14FunctionHandlePv",
+          "Subscribe__Q24Csis8FunctionPQ24Csis14FunctionHandlePQ24Csis14FunctionClient",
+          "SubscribeFast__Q24Csis8FunctionPQ24Csis14FunctionHandlePQ24Csis14FunctionClient",
+          "UnsubscribeFast__Q24Csis8FunctionPQ24Csis14FunctionHandlePQ24Csis14FunctionClient",
+          "CreateInstance__Q24Csis5ClassPQ24Csis11ClassHandlePvPPQ24Csis5Class",
+          "CreateInstanceFast__Q24Csis5ClassPQ24Csis11ClassHandlePvPPQ24Csis5Class",
+          "Release__Q24Csis5Class",
+          "ReleaseFast__Q24Csis5Class",
+          "GetRefCount__Q24Csis5ClassPi",
+          "AddRef__Q24Csis5Class",
+          "DecRef__Q24Csis5Class",
+          "SetMemberData__Q24Csis5ClassPv",
+          "SetMemberDataFast__Q24Csis5ClassPv",
+          "SubscribeConstructorFast__Q24Csis5ClassPQ24Csis11ClassHandlePQ24Csis22ClassConstructorClient",
+          "UnsubscribeConstructorFast__Q24Csis5ClassPQ24Csis11ClassHandlePQ24Csis22ClassConstructorClient",
+          "SubscribeDestructorFast__Q24Csis5ClassPQ24Csis21ClassDestructorClient",
+          "UnsubscribeDestructorFast__Q24Csis5ClassPQ24Csis21ClassDestructorClient",
+          "SubscribeMemberDataFast__Q24Csis5ClassPQ24Csis14FunctionClient",
+          "UnsubscribeMemberDataFast__Q24Csis5ClassPQ24Csis14FunctionClient",
+          "SetFast__Q24Csis14GlobalVariablePQ24Csis20GlobalVariableHandlePv",
+          "SubscribeFast__Q24Csis14GlobalVariablePQ24Csis20GlobalVariableHandlePQ24Csis14FunctionClient",
+          "UnsubscribeFast__Q24Csis14GlobalVariablePQ24Csis20GlobalVariableHandlePQ24Csis14FunctionClient"
+        ],
+        "discarded": [
+          "DefaultPrintHandler__4CsisPCc"
+        ],
+        "evidence": "evidence.tsv linker row 0x802AED94-0x802AED98: Csis::DefaultPrintHandler has no code in the target and no caller; SN's linker drops it and keeps its \"%s\" as this file's .rodata."
+      },
       "sections": [
         {
           "section": ".text",
@@ -22300,6 +22823,12 @@
           "placement": ".data4",
           "start": "0x802F4838",
           "end": "0x802F4840"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AED94",
+          "end": "0x802AED98"
         },
         {
           "section": ".bss",
@@ -23274,6 +23803,13 @@
           "start": "0x803A7714",
           "end": "0x803A7730"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803A7730",
+          "end": "0x803A7734",
+          "evidence": "evidence.tsv data row 0x803A7730-0x803A7734 (ssysinit.c neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -23974,7 +24510,7 @@
     {
       "source": "src/engine/llmatrix.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801D03D0-0x801D134C (src/engine/llmatrix.c), its compiler, function, name, data and source-form rows; all 38 functions exact (MatMulMatrices4x4 through a labeled fake-match form), promoted from comparison-only, with the .rodata 0x802AF5F8-0x802AF624, the .sdata word _Mat_pCurStack 0x803EBCC0 and the .bss _LLMatrix_SlotArray 0x803847C0-0x80384BC0.",
+      "evidence": "evidence.tsv unit row 0x801D03D0-0x801D134C (src/engine/llmatrix.c), its compiler, function, name, data and source-form rows; all 38 functions exact (MatMulMatrices4x4 through a labeled fake-match form), promoted from comparison-only, with the .rodata 0x802AF5F8-0x802AF628 (its last word the pool of the discarded MatRemoveScale, linker row llmatrix.c discarded MatRemoveScale), the .sdata word _Mat_pCurStack 0x803EBCC0 and the .bss _LLMatrix_SlotArray 0x803847C0-0x80384BC0.",
       "sections": [
         {
           "section": ".text",
@@ -23986,7 +24522,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802AF5F8",
-          "end": "0x802AF624"
+          "end": "0x802AF628"
         },
         {
           "section": ".sdata",
@@ -24000,7 +24536,53 @@
           "start": "0x803847C0",
           "end": "0x80384BC0"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "MatMakeUnitMatrix",
+          "MatCopyMatrix",
+          "MatGetCurMatrixPtr",
+          "MatSetStack",
+          "MatResetStack",
+          "MatPush",
+          "MatPushUnit",
+          "MatPop",
+          "MatMakeUnit",
+          "MatMulMatrices",
+          "MatMulMatrices4x4",
+          "MatCat",
+          "MatCat4x4",
+          "MatLoad",
+          "MatLLInit",
+          "MatRotAxis",
+          "MatRotQuat",
+          "MatRotX",
+          "MatRotY",
+          "MatRotZ",
+          "MatRotZYX",
+          "MatSetAxes",
+          "MatTranslate",
+          "MatScale",
+          "MatScaleCol",
+          "MatScalePos",
+          "MatTranspose",
+          "MatInvertRigid",
+          "MatStore",
+          "MatGetPos",
+          "MatGetRotFromMatrixZYX",
+          "MatGetRotFromMatrixYZX",
+          "MatGetRotByOrder",
+          "MatSetSlot",
+          "MatGetSlot",
+          "MatLoadSlot",
+          "MatStoreSlot",
+          "MatCatSlot"
+        ],
+        "discarded": [
+          "MatRemoveScale"
+        ],
+        "evidence": "evidence.tsv linker row llmatrix.c discarded MatRemoveScale."
+      }
     },
     {
       "source": "src/engine/tmrendergeom.c",
@@ -24018,6 +24600,13 @@
           "placement": ".data3",
           "start": "0x802B1BFC",
           "end": "0x802B1C00"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802B1C00",
+          "end": "0x802B1C10",
+          "evidence": "evidence.tsv data row 0x802B1C00-0x802B1C10 (tmrendergeom.c neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -24415,6 +25004,13 @@
           "symbol": "_jbStatus",
           "start": "0x803ED680",
           "end": "0x803ED681"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802C29A0",
+          "end": "0x802C29E0",
+          "evidence": "evidence.tsv data row 0x802C29A0-0x802C29E0 (gflink.c neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -25367,6 +25963,13 @@
           "start": "0x803A8D40",
           "end": "0x803B4E20"
         }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802C1E18",
+          "end": "0x802C1E1C",
+          "evidence": "evidence.tsv data row 0x802C1E18-0x802C1E1C (snddrv.c neighbour row); owner ruling of 2026-12-09 on PR #1656"
+        }
       ]
     },
     {
@@ -25699,7 +26302,7 @@
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBE70",
-          "end": "0x803EBE9C"
+          "end": "0x803EBE98"
         }
       ],
       "storage": [
@@ -25874,6 +26477,13 @@
           "placement": ".sbss",
           "start": "0x803ECAEC",
           "end": "0x803ECAF0"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x802E988C",
+          "end": "0x802E989C",
+          "evidence": "evidence.tsv data row 0x802E988C-0x802E989C (PlyrStars.cpp neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },
@@ -26992,124 +27602,10 @@
           "end": "0x801AC6B0"
         },
         {
-          "section": ".data.snInMonitor",
+          "section": ".data",
           "placement": ".data4",
           "start": "0x802C2A50",
-          "end": "0x802C2A54"
-        },
-        {
-          "section": ".data.SN_ISI",
-          "placement": ".data4",
-          "start": "0x802C2A58",
-          "end": "0x802C2A5C"
-        },
-        {
-          "section": ".data.SN_DSI",
-          "placement": ".data4",
-          "start": "0x802C2A5C",
-          "end": "0x802C2A60"
-        },
-        {
-          "section": ".data.SN_ALIGNMENT",
-          "placement": ".data4",
-          "start": "0x802C2A60",
-          "end": "0x802C2A64"
-        },
-        {
-          "section": ".data.SN_BUFFERED_TTY",
-          "placement": ".data4",
-          "start": "0x802C2A64",
-          "end": "0x802C2A68"
-        },
-        {
-          "section": ".data.SN_FPE",
-          "placement": ".data4",
-          "start": "0x802C2A68",
-          "end": "0x802C2A6C"
-        },
-        {
-          "section": ".data.bConnected",
-          "placement": ".data4",
-          "start": "0x802C2A6C",
-          "end": "0x802C2A70"
-        },
-        {
-          "section": ".data.snCommAmcExi2",
-          "placement": ".data4",
-          "start": "0x802C2A70",
-          "end": "0x802C2A8C"
-        },
-        {
-          "section": ".data.snCommDB",
-          "placement": ".data4",
-          "start": "0x802C2A8C",
-          "end": "0x802C2AA8"
-        },
-        {
-          "section": ".data.snCommProView",
-          "placement": ".data4",
-          "start": "0x802C2AA8",
-          "end": "0x802C2AC4"
-        },
-        {
-          "section": ".data.snPPCHaltSignature",
-          "placement": ".data4",
-          "start": "0x802C2AC4",
-          "end": "0x802C2ADC"
-        },
-        {
-          "section": ".data.snCommandHandlers",
-          "placement": ".data4",
-          "start": "0x802C2AE0",
-          "end": "0x802C2B30"
-        },
-        {
-          "section": ".data.snStoppedPacket",
-          "placement": ".data4",
-          "start": "0x802C2B30",
-          "end": "0x802C2B38"
-        },
-        {
-          "section": ".data.snIntModeMessage",
-          "placement": ".data4",
-          "start": "0x802C2B38",
-          "end": "0x802C2B4B"
-        },
-        {
-          "section": ".data.snCmdReadError",
-          "placement": ".data4",
-          "start": "0x802C2B4C",
-          "end": "0x802C2B64"
-        },
-        {
-          "section": ".data.snBadCommand",
-          "placement": ".data4",
-          "start": "0x802C2B65",
-          "end": "0x802C2B7A"
-        },
-        {
-          "section": ".data.snWaitMessage",
-          "placement": ".data4",
-          "start": "0x802C2B7B",
-          "end": "0x802C2B84"
-        },
-        {
-          "section": ".data.snPauseMessage",
-          "placement": ".data4",
-          "start": "0x802C2B85",
-          "end": "0x802C2B9B"
-        },
-        {
-          "section": ".data.snPatchVectorError",
-          "placement": ".data4",
-          "start": "0x802C2B9C",
-          "end": "0x802C2BC1"
-        },
-        {
-          "section": ".data.snCommsErrorMessage",
-          "placement": ".data4",
-          "start": "0x802C2BC2",
-          "end": "0x802C2BCF"
+          "end": "0x802C2BD0"
         },
         {
           "section": ".data.snDebugStack",
@@ -27136,7 +27632,7 @@
           "end": "0x802CC440"
         }
       ],
-      "evidence": "evidence.tsv ppcdown.c unit, assembly, compiler and source-form rows: the complete 0x2070-byte native text with all 47 assembly function symbols at their existing extents, and 24 native data objects (the .data objects 0x802C2A50-0x802C2BCF and the zero-initialized monitor stack, state block, OS vector copy and drive-inquiry buffer 0x802C2BE0-0x802CC440), each with its data and name rows. Zero words 0x802C2A54, 0x802C2ADC and 0x802CC40C-0x802CC420 and the string padding bytes stay unassigned. Both file edges keep their provisional grades."
+      "evidence": "evidence.tsv ppcdown.c unit, assembly, compiler and source-form rows: the complete 0x2070-byte native text with all 47 assembly function symbols at their existing extents, and 24 native data objects (the .data objects 0x802C2A50-0x802C2BCF and the zero-initialized monitor stack, state block, OS vector copy and drive-inquiry buffer 0x802C2BE0-0x802CC440), each with its data and name rows. The 20 initialized objects 0x802C2A50-0x802C2BD0 are one .data section of the 0x180 bytes the FIFA Soccer 2005 map records for ppcdown.o .data, its alignment fill (0x802C2A54, 0x802C2ADC) and the zero byte after each string included (source-form row ppcdown.c full native ownership). The zero words 0x802CC40C-0x802CC420 belong to no object: the linker's padding before the 32-byte-aligned snDriveInfo. Both file edges keep their provisional grades."
     },
     {
       "source": "src/engine/fileserver.c",
@@ -27149,49 +27645,13 @@
           "end": "0x801ACA00"
         },
         {
-          "section": ".data.snFSRequestCodes",
+          "section": ".data",
           "placement": ".data4",
           "start": "0x802CC440",
-          "end": "0x802CC45C"
-        },
-        {
-          "section": ".data.snFSCommandHandlers",
-          "placement": ".data4",
-          "start": "0x802CC45C",
-          "end": "0x802CC4AC"
-        },
-        {
-          "section": ".data.snFSRequestPacket",
-          "placement": ".data4",
-          "start": "0x802CC4C0",
-          "end": "0x802CC4D8"
-        },
-        {
-          "section": ".data.snFSErrorFlag",
-          "placement": ".data4",
-          "start": "0x802CC4D8",
-          "end": "0x802CC4DC"
-        },
-        {
-          "section": ".data.snFSReadError",
-          "placement": ".data4",
-          "start": "0x802CC4DC",
-          "end": "0x802CC4F7"
-        },
-        {
-          "section": ".data.snFSBadCommand",
-          "placement": ".data4",
-          "start": "0x802CC4F8",
-          "end": "0x802CC510"
-        },
-        {
-          "section": ".data.snFSUnavailableMessage",
-          "placement": ".data4",
-          "start": "0x802CC511",
-          "end": "0x802CC547"
+          "end": "0x802CC560"
         }
       ],
-      "evidence": "evidence.tsv fileserver.c unit/assembly/source-form rows: complete848-byte native text,15native function symbols with unchanged extents, twelve trailing return words retained in the full text, and seven native data objects totaling241bytes. Both file edges and existing veneer function edges retain provisional/open grades. No derived object or boundary alteration."
+      "evidence": "evidence.tsv fileserver.c unit/assembly/source-form rows: complete848-byte native text,15native function symbols with unchanged extents, twelve trailing return words retained in the full text, and seven native data objects totaling241bytes, which with their zero fill form one 0x120-byte .data section, the size and alignment (0x20) the FIFA Soccer 2005 map records for fileserver.o .data. Both file edges and existing veneer function edges retain provisional/open grades. No derived object or boundary alteration."
     },
     {
       "source": "src/engine/llsystem.c",
@@ -27954,6 +28414,13 @@
           "placement": ".sbss",
           "start": "0x803ED00C",
           "end": "0x803ED010"
+        }
+      ],
+      "neighbour_rows": [
+        {
+          "start": "0x803ED010",
+          "end": "0x803ED014",
+          "evidence": "evidence.tsv data row 0x803ED010-0x803ED014 (uigrender.c neighbour row); owner ruling of 2026-12-09 on PR #1656"
         }
       ]
     },

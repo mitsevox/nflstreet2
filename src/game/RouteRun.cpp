@@ -15,6 +15,7 @@
 #include "game/Vec3Magnitude.h"
 #include "game/SyncRandGetRange.h"
 #include "game/AnimStCalls.h"
+#include "game/AssignBallRelease.h"
 
 #define MIN(a, b) ((a) <= (b) ? (a) : (b))
 #define MAX(a, b) ((a) >= (b) ? (a) : (b))
@@ -48,6 +49,7 @@ int PlyrRunLegEnter(PlyrInfo_t *p);
 int PlyrRunLegUpdate(PlyrInfo_t *p);
 int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
 int PlyrChaseBallTryStart(PlyrInfo_t *p);
+int BallStateGet(Ball_t *pBall, int *pOut);
 PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
 PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
 int ScrmGetDefenseTeam(void);
@@ -423,4 +425,47 @@ extern "C" int RouteRunExit(PlyrInfo_t *p)
     PlyrTrackRelease(p, &p->mUnknown16, 8);
     PlyrRunLegSaveRemaining(p);
     return 1;
+}
+
+/* Pass check for a route runner: when the current pass is in flight to this player, queue the
+   catch message (23) unless the player is already set to keep running the route (a queued
+   message 19) and neither the coverage roll nor a falling ball calls for the catch; a player
+   the pass is not meant for may chase the ball instead. Nothing calls it; the linker discards
+   it and only its literal pool remains. */
+extern "C" int RouteRunCheckPass(PlyrInfo_t *p, Ball_t *pBall)
+{
+    AssignBallRelease_t *pRecord = AssignPlayInfoGetBallRelease(BallGetIndex(pBall));
+    unsigned char result = 0;
+
+    if (BallStateGet(pBall, 0) != 4) {
+        return result;
+    }
+    if (p == BallGetTarget(pBall)) {
+        if (pRecord->mUnknown1D == 7 || pRecord->mUnknown1D == 1) {
+            if (PlyrStateQueueFind(0, p->mpState, 19, 1) == 0xFFFF) {
+                result = 1;
+            } else {
+                if (p->mpState->mId != 20 && PlyrStateQueueFind(0, p->mpState, 20, 0xFFFF) == 0xFFFF
+                    && SyncRandGetRange(0, 255) < p->mRatings[3]) {
+                    result = 1;
+                }
+                if (pBall->mState.mUnknown54.mZ < 0.0f) {
+                    result = 1;
+                }
+            }
+        } else {
+            result = 1;
+        }
+        if (result) {
+            PlyrStateMsg_t message;
+
+            memset(&message, 0, 4);
+            message.mId = 23;
+            message.mUnknown1[0] = BallGetIndex(pBall);
+            PlyrStateQueueSet(0, p->mpState, &message, p);
+        }
+    } else if (PlyrChaseBallTryStart(p)) {
+        return 1;
+    }
+    return result;
 }

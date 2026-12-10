@@ -202,9 +202,10 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
         raise ValueError("Unit manifest must use schema 1 for target GN7E69-rev0")
     if manifest.get("compiler") != compiler_version:
         raise ValueError("Unit manifest compiler differs from the pinned compiler")
-    allowed = {"schema", "target", "compiler", "include_dirs", "profiles", "externals", "units"}
+    allowed = {"schema", "target", "compiler", "include_dirs", "profiles", "externals", "units", "linker"}
     if set(manifest) - allowed:
         raise ValueError(f"Unknown manifest fields: {sorted(set(manifest) - allowed)}")
+    check_linker_config(manifest.get("linker"))
     for directory in manifest.get("include_dirs", []):
         repository_path(directory)
     profiles = manifest.get("profiles", {})
@@ -252,7 +253,7 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
     by_name = {section["name"]: section for section in sections}
     units, ranges, sources, followed, asset_files = [], [], set(), [], set()
     for unit in manifest.get("units", []):
-        if set(unit) - {"link_roots", "folded", "storage", "kept_locals", "holdouts", "assets"} \
+        if set(unit) - {"link_roots", "folded", "storage", "kept_locals", "holdouts", "assets", "neighbour_rows"} \
                 != {"source", "profile", "evidence", "sections"} \
                 or not unit["evidence"].strip():
             raise ValueError("Each unit needs exactly source, profile, evidence and sections; "
@@ -328,6 +329,9 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
         storage = storage_symbols(unit.get("storage"), sections, unit["source"])
         for name, (start, end) in (storage or {}).items():
             ranges.append((start, end, f"{unit['source']} storage {name}"))
+        neighbour = neighbour_rows(unit.get("neighbour_rows"), placed, sections, unit["source"])
+        for start, end, _ in neighbour or ():
+            ranges.append((start, end, f"{unit['source']} neighbour row 0x{start:08X}"))
         holdouts = None
         if "holdouts" in unit:
             if comparisons is None:
@@ -370,7 +374,7 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
                       "include_dirs": profiles[unit["profile"]].get("include_dirs", []),
                       "source_root": root, "compile_path": compile_path, "link_roots": roots,
                       "folded": folded, "storage": storage, "kept_locals": kept, "holdouts": holdouts,
-                      "assets": assets})
+                      "assets": assets, "neighbour_rows": neighbour})
     ranges.sort()
     for left, right in zip(ranges, ranges[1:]):
         if right[0] < left[1]:
@@ -529,6 +533,54 @@ def storage_symbols(storage, sections, source):
             raise ValueError(f"{source}: storage {name} 0x{start:08X}-0x{end:08X} is not inside one data section")
         result[name] = (start, end)
     return result
+
+
+def neighbour_rows(rows, placed, sections, source):
+    """Validate a unit's neighbour rows; return [(start, end, section)] in address order, or None.
+
+    Owner ruling of 2026-12-09 (PR #1656, option (a)): the last data rows that lie between two
+    linked files and that no file's compiled object places are credited to the file BEFORE each
+    row, in the same way as the linker padding of the 2026-12-03 ruling, and each row is labeled
+    with an evidence `data` row that records the evidence for that neighbour (check_neighbour_rows).
+    `neighbour_rows` lists {"start", "end", "evidence"} rows. Each extent lies in one initialized or
+    uninitialized data section and starts exactly where one of the unit's own configured data ranges
+    in that section ends (`section` is that range's compiled section name), so the unit is the file
+    before it; load_manifest checks that it overlaps no configured range, storage extent or holdout,
+    and measure() that it overlaps no padding or fill extent. plan() places the target's own bytes
+    there as an original piece, as for any unclaimed gap, so the credit rests on the identical
+    complete executable; nothing in the unit's compiled object is claimed to produce them."""
+    if rows is None:
+        return None
+    if not isinstance(rows, list) or not rows:
+        raise ValueError(f"{source}: neighbour_rows must list the rows credited to the file before them")
+    result = []
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {"start", "end", "evidence"} \
+                or not isinstance(row["evidence"], str) or not row["evidence"].strip():
+            raise ValueError(f"{source}: neighbour rows need exactly start, end and evidence")
+        start, end = address(row["start"]), address(row["end"])
+        holder = [s for s in sections if s["kind"] != "code" and s["start"] <= start < end <= s["end"]]
+        if len(holder) != 1:
+            raise ValueError(f"{source}: neighbour row 0x{start:08X}-0x{end:08X} is not inside one data section")
+        before = [entry for entry in placed if entry["placement"] == holder[0]["name"]
+                  and entry["kind"] != "code" and entry["follows"] is None and entry["end"] == start]
+        if len(before) != 1:
+            raise ValueError(f"{source}: neighbour row 0x{start:08X}-0x{end:08X} does not start where one of "
+                             f"the unit's own data ranges in {holder[0]['name']} ends")
+        result.append((start, end, before[0]["section"]))
+    if [row[:2] for row in result] != sorted(row[:2] for row in result):
+        raise ValueError(f"{source}: neighbour rows must be in address order")
+    return result
+
+
+def check_neighbour_rows(units, data):
+    """Each neighbour row (neighbour_rows) must equal an evidence data row with exact edges: its label
+    and the evidence for the neighbour it is credited to (owner ruling of 2026-12-09)."""
+    for unit in units:
+        for start, end, _ in unit.get("neighbour_rows") or ():
+            if (start, end) not in data:
+                raise ValueError(f"{unit['source']}: neighbour row 0x{start:08X}-0x{end:08X} does not equal "
+                                 "an evidence data row with exact edges")
 
 
 def storage_reference(start):
@@ -2185,6 +2237,7 @@ def build(original, manifest_path, report_path, cache=None):
                         for entry in unit["sections"] if entry["follows"] is not None],
                        function_extents(ROOT), data_extents(ROOT))
     check_storage(units, data_extents(ROOT), sections)
+    check_neighbour_rows(units, data_extents(ROOT))
     check_assets(units, data_extents(ROOT))
     write_assets(units, sections)
     if BUILD.exists():
@@ -2521,7 +2574,13 @@ def padding_extents(sections, units, known=()):
     bytes of the section it lies in (owner ruling of 2026-12-03; every such gap in this target is
     also a zero gap under 8 bytes ending at 8-aligned .rodata, which fits the wording of the
     2026-12-05 ruling, although fill_extents covers only data that does not follow its code).
-    Padding between two units' code is never credited here."""
+
+    A unit's code range is padded the same way when its own compiled code section is aligned above
+    the 4-byte instruction size (hand-written assembly that starts with `.align 4`, as SN's libsn
+    ppcdown.o): the gap from the object before it to the range's first boundary of that alignment is
+    the linker padding of the unit's own alignment, credited to the unit as code bytes (owner ruling
+    of 2026-12-03). Code compiled at alignment 4 after code ending on a 4-byte boundary leaves no
+    such gap, so a gap before it is never padding and keeps its original bytes."""
     objects = []
     for unit in units:
         objects += [(entry["start"], entry["end"], entry["placement"]) for entry in unit["sections"]]
@@ -2540,9 +2599,11 @@ def padding_extents(sections, units, known=()):
                 # that code to the data's compiled alignment (plan() places no piece there).
                 code = followed_code(unit["sections"], entry)
                 before = code["end"] if code is not None and code["end"] <= entry["start"] else None
-            elif entry["kind"] == "code":
+            elif entry["kind"] == "code" and entry.get("align", 1) <= 4:
+                # Code at the instruction alignment: the linker inserts no padding before it.
                 continue
             else:
+                # Data, or code whose own compiled section is aligned above 4 bytes.
                 before = max((end for start, end, placement in objects
                               if placement == entry["placement"] and end <= entry["start"]), default=None)
             align = entry.get("align", 1)
@@ -2659,11 +2720,120 @@ def storage_padding_extents(sections, units, known=()):
     return found
 
 
+# The label of the pseudo-entry that holds the output-section padding (linker_extents); it is no
+# source file.
+LINKER_ENTRY = "linker"
+# The SN link script starts every non-empty output section on a 32-byte boundary (linker_extents).
+OUTPUT_SECTION_ALIGNMENT = 32
+# The constructor- and destructor-list framing words the link writes (linker_extents): the list
+# header -1 and the list end 0.
+FRAMING_HEADER, FRAMING_END = b"\xff\xff\xff\xff", b"\0\0\0\0"
+
+
+def linker_rows(config, key):
+    """The manifest `linker` entry's `key` list as [(start, end)], each row checked for its shape."""
+    extents = []
+    for row in config.get(key, []):
+        if not isinstance(row, dict) or set(row) != {"start", "end", "evidence"} \
+                or not isinstance(row["evidence"], str) or not row["evidence"]:
+            raise ValueError(f"Each linker {key} extent needs exactly start, end and evidence")
+        extents.append((address(row["start"]), address(row["end"])))
+    if extents != sorted(extents):
+        raise ValueError(f"Linker {key} extents must be in address order")
+    return extents
+
+
+def check_linker_config(config):
+    """Validate the manifest's `linker` entry: {"evidence": ..., "padding": [{"start", "end", "evidence"}],
+    optionally "framing": [...] of the same shape}; return every (start, end) in address order."""
+    if config is None:
+        return []
+    if not isinstance(config, dict) or set(config) - {"framing"} != {"evidence", "padding"} \
+            or not isinstance(config["evidence"], str) or not config["evidence"] \
+            or not isinstance(config["padding"], list) or not isinstance(config.get("framing", []), list):
+        raise ValueError("Manifest linker entry needs exactly `evidence`, a `padding` list and an optional "
+                         "`framing` list")
+    framing = linker_rows(config, "framing")
+    if any(end - start != 4 or start % 4 for start, end in framing):
+        raise ValueError("Each linker framing extent is one aligned 4-byte word")
+    extents = sorted(linker_rows(config, "padding") + framing)
+    if any(b[0] < a[1] for a, b in zip(extents, extents[1:])):
+        raise ValueError("Linker padding and framing extents must not overlap")
+    return extents
+
+
+def linker_extents(sections, units, config, known=()):
+    """Output-section padding and list framing credited to the labeled `linker` pseudo-entry:
+    [(start, end, placement, kind)].
+
+    The SN link script starts each non-empty output section on a 32-byte boundary, and the DOL
+    converter pads a DOL section to 32 bytes; the zero bytes this leaves after the last object of
+    an output section belong to no compiled unit. The owner ruling of 2026-12-08 (PR #1640) credits
+    the seven gaps it lists to this labeled pseudo-entry, checked against the full-image SHA-1, and
+    to no source file (one of them, 0x802CC678-0x802CC680, lies inside the .data output section at a
+    32-byte boundary whose cause is not shown; it is credited because the ruling lists it). Under
+    the same principle, pending the owner's confirmation, the manifest also lists 0x803064A6 and
+    0x803EE4AC (the padding after .data and after .sdata2) and 0x80024B10 (between Boot.cpp and
+    ChallengeGoals.cpp, no producer found). Each `padding` extent must lie in one target section, be shorter than 32 bytes and end
+    on a 32-byte boundary; its target bytes must be zero (an uninitialized section is zero by
+    definition). Each `framing` extent is one constructor- or destructor-list word the link writes
+    outside every input section: a header -1 that starts where a listed padding extent ends, or a
+    list end 0 that ends where a listed padding extent starts, in an initialized data section.
+    No extent may overlap any unit's range, storage extent, holdout pool, padding or fill extent,
+    or a bounded evidence.tsv `data` row. plan() keeps the bytes as original pieces, so the credit
+    rests on the identical complete executable."""
+    taken = [(entry["start"], entry["end"]) for unit in units for entry in unit["sections"]]
+    for unit in units:
+        taken += list((unit.get("storage") or {}).values())
+        taken += [(row["pool"]["start"], row["pool"]["end"]) for row in unit.get("holdouts") or () if "pool" in row]
+    taken += [(start, end) for start, end, _ in padding_extents(sections, units, known).values()]
+    taken += list(fill_extents(sections, units, known).values())
+    found = []
+    extents = check_linker_config(config)
+    framing = set(linker_rows(config, "framing")) if config else set()
+    padded = [extent for extent in extents if extent not in framing]
+    for start, end in extents:
+        holder = [s for s in sections if s["start"] <= start < end <= s["end"]]
+        if (start, end) in framing:
+            section = holder[0] if len(holder) == 1 else None
+            word = section["contents"][start - section["start"]:end - section["start"]] \
+                if section and section["kind"] == "data" else None
+            if not (word == FRAMING_HEADER and any(right == start for _, right in padded)
+                    or word == FRAMING_END and any(left == end for left, _ in padded)):
+                raise ValueError(f"Linker framing 0x{start:08X}-0x{end:08X} is not a list header after "
+                                 f"or a list end before listed padding")
+            if any(left < end and start < right for left, right in taken + list(known)):
+                raise ValueError(f"Linker framing 0x{start:08X}-0x{end:08X} overlaps a unit's extent or a data row")
+            found.append((start, end, section["name"], "data"))
+            continue
+        if len(holder) != 1 or not 0 < end - start < OUTPUT_SECTION_ALIGNMENT or end % OUTPUT_SECTION_ALIGNMENT:
+            raise ValueError(f"Linker padding 0x{start:08X}-0x{end:08X} is not output-section padding "
+                             f"inside one target section")
+        section = holder[0]
+        if section["kind"] != "bss" and any(section["contents"][start - section["start"]:end - section["start"]]):
+            raise ValueError(f"Linker padding 0x{start:08X}-0x{end:08X} holds non-zero target bytes")
+        if any(left < end and start < right for left, right in taken + list(known)):
+            raise ValueError(f"Linker padding 0x{start:08X}-0x{end:08X} overlaps a unit's extent or a data row")
+        found.append((start, end, section["name"], "code" if section["kind"] == "code" else "data"))
+    return found
+
+
 def measure(target, sections, units, manifest_bytes, result, identical, resolved, objects):
     totals = {kind: {"linked": 0, "matched": 0} for kind in ("code", "data")}
     padding = padding_extents(sections, units, padding_known(ROOT))
     fill = fill_extents(sections, units, padding_known(ROOT))
     stored_padding = storage_padding_extents(sections, units, padding_known(ROOT))
+    # Output-section padding credited to the labeled linker pseudo-entry (owner ruling of
+    # 2026-12-08, PR #1640); matched only when the complete executable is identical.
+    linker = [{"placement": placement, "kind": kind, "start": f"0x{start:08X}", "end": f"0x{end:08X}",
+               "linked": end - start, "matched": end - start if identical else 0,
+               "status": "matched" if identical else "unverified"}
+              for start, end, placement, kind in linker_extents(sections, units,
+                                                                json.loads(manifest_bytes).get("linker") if manifest_bytes else None,
+                                                                padding_known(ROOT))]
+    for extent in linker:
+        totals[extent["kind"]]["linked"] += extent["linked"]
+        totals[extent["kind"]]["matched"] += extent["matched"]
     measured = []
     lock = json.loads((ROOT / "tools/compiler-tools.json").read_text())
     compilers, profile_compilers = {}, {}
@@ -2756,6 +2926,23 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                                   "start": f"0x{pad_start:08X}", "end": f"0x{pad_end:08X}", "align": align,
                                   "linked": size, "matched": size if identical else 0,
                                   "status": "matched" if identical else "unverified"})
+        # Rows between two linked files credited to the file before them (neighbour_rows, owner ruling
+        # of 2026-12-09): linked data of the unit, kept as the target's bytes; the executable is verified.
+        credited = [(start, end) for start, end, _ in padding.values()] + list(fill.values()) \
+            + [(start, end) for start, end, _ in stored_padding.values()]
+        neighboured = []
+        for start, end, before in unit.get("neighbour_rows") or ():
+            if any(left < end and start < right for left, right in credited):
+                raise ValueError(f"{unit['source']}: neighbour row 0x{start:08X}-0x{end:08X} overlaps a padding "
+                                 "or fill extent")
+            section = next(s for s in sections if s["kind"] != "code" and s["start"] <= start < end <= s["end"])
+            size = end - start
+            totals["data"]["linked"] += size
+            totals["data"]["matched"] += size if identical else 0
+            neighboured.append({"after": before, "placement": section["name"], "kind": "data",
+                                "start": f"0x{start:08X}", "end": f"0x{end:08X}",
+                                "linked": size, "matched": size if identical else 0,
+                                "status": "matched" if identical else "unverified"})
         measured.append({"source": unit["source"], "compile_path": unit["compile_path"],
                          "source_sha256": sha256(unit["path"]),
                          "profile": unit["profile"], "flags": unit["flags"],
@@ -2792,6 +2979,7 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                          "padding_extents": padded,
                          "fill_extents": filled,
                          "storage_padding_extents": stored_padded,
+                         "neighbour_extents": neighboured,
                          "assets": [{"symbol": row["symbol"], "start": f"0x{row['start']:08X}",
                                      "end": f"0x{row['end']:08X}", "file": row["file"]}
                                     for row in unit["assets"]] if unit.get("assets") else None,
@@ -2805,7 +2993,7 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
             "tools": {path: sha256(ROOT / path) if (ROOT / path).is_file() else None
                       for path in TRUSTED_TOOLS},
             "externals": {name: f"0x{value:08X}" for name, value in sorted(resolved.items())},
-            "units": measured, "totals": totals}
+            "units": measured, "linker_extents": linker, "totals": totals}
 
 
 def main():
