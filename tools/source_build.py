@@ -2722,8 +2722,9 @@ def linker_extents(sections, units, config, known=()):
     32-byte boundary whose cause is not shown; it is credited because the ruling lists it). Under
     the same principle the manifest also lists 0x803EE4AC (the padding after .sdata2) and
     0x80024B10 (between Boot.cpp and ChallengeGoals.cpp, no producer found); they are not in the
-    ruling's list, and the owner merged them with #1652 without a separate ruling. Each `padding` extent must lie in one target section, be shorter than 32 bytes and end
-    on a 32-byte boundary; its target bytes must be zero (an uninitialized section is zero by
+    ruling's list, and the owner merged them with #1652 without a separate ruling. Each
+    `padding` extent must lie in one target section, be shorter than 32 bytes and end on a
+    32-byte boundary; its target bytes must be zero (an uninitialized section is zero by
     definition). Each `framing` extent is one constructor- or destructor-list word the link writes
     outside every input section: a header -1 that starts where a listed padding extent ends, or a
     list end 0 that ends where a listed padding extent starts, in an initialized data section.

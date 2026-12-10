@@ -9039,7 +9039,7 @@
     {
       "source": "src/game/MiniGames.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80148424-0x801564DC (src/game/MiniGames.cpp), its function extents, the data row 0x802A0568-0x802A3078 (.rodata) and the file's .data, .sdata, .bss, .sbss and .ctors/.dtors placements; the whole file linked: every function exact (its last holdout OnUpdate__27MiniGameJumpBallDuringPlayCf exact in wave r18, lane r18x1, its source-form row 0x80150AC4-0x80150DFC; linked with holdouts from 2026-11-26 until then); link_roots keep the registered functions and name the discarded constructors; the Record_8005CE10 destructor and vtable copies folded into src/game/InGameScreens.cpp's kept copies and the three unreferenced implicit constructors discarded (owner ruling of 2026-11-26, PR #1459; linker rows MiniGames Record_8005CE10 fold and MiniGames discarded constructors).",
+      "evidence": "evidence.tsv unit row 0x80148424-0x801564DC (src/game/MiniGames.cpp), its function extents, the data row 0x802A0568-0x802A3078 (.rodata) and the file's .data, .sdata, .bss, .sbss and .ctors/.dtors placements; the whole file linked: every function exact (its last holdout OnUpdate__27MiniGameJumpBallDuringPlayCf exact in wave r18, lane r18x1, its source-form row 0x80150AC4-0x80150DFC; linked with holdouts from 2026-11-26 until then); link_roots keep the registered functions and name the discarded constructors; the Record_8005CE10 destructor and vtable copies folded into src/game/InGameScreens.cpp's kept copies and the three unreferenced implicit constructors discarded (owner ruling of 2026-11-26, PR #1459; linker rows MiniGames QuickStrikeScoreRecord fold and MiniGames discarded constructors).",
       "sections": [
         {
           "section": ".text",
@@ -9104,7 +9104,7 @@
           "_._22QuickStrikeScoreRecord": "0x8005D580",
           "_vt.22QuickStrikeScoreRecord": "0x8028EAD0"
         },
-        "evidence": "evidence.tsv linker row MiniGames Record_8005CE10 fold: under -fno-weak the inline Record_8005CE10 destructor and vtable are local to this file and to src/game/InGameScreens.cpp; the target keeps InGameScreens.cpp's destructor 0x8005D580 and vtable 0x8028EAD0 for both files' references, has no destructor in this file, and keeps this file's vtable copy 0x802A3060 unreferenced."
+        "evidence": "evidence.tsv linker row MiniGames QuickStrikeScoreRecord fold: under -fno-weak the inline Record_8005CE10 destructor and vtable are local to this file and to src/game/InGameScreens.cpp; the target keeps InGameScreens.cpp's destructor 0x8005D580 and vtable 0x8028EAD0 for both files' references, has no destructor in this file, and keeps this file's vtable copy 0x802A3060 unreferenced."
       }
     },
     {
@@ -25528,7 +25528,7 @@
           "_._22QuickStrikeScoreRecord": "0x8005D580",
           "_vt.22QuickStrikeScoreRecord": "0x8028EAD0"
         },
-        "evidence": "evidence.tsv linker row MiniGames Record_8005CE10 fold: the target keeps this file's Record_8005CE10 destructor 0x8005D580 and vtable 0x8028EAD0 for its own references and for src/game/MiniGames.cpp's (its vtable copy 0x802A3060 holds 0x8005D580 at 0x802A306C; 0x80156400 stores 0x8028EAD0 at 0x80156454); MiniGames.cpp's folded map resolves to them through __folded_<name>."
+        "evidence": "evidence.tsv linker row MiniGames QuickStrikeScoreRecord fold: the target keeps this file's Record_8005CE10 destructor 0x8005D580 and vtable 0x8028EAD0 for its own references and for src/game/MiniGames.cpp's (its vtable copy 0x802A3060 holds 0x8005D580 at 0x802A306C; 0x80156400 stores 0x8028EAD0 at 0x80156454); MiniGames.cpp's folded map resolves to them through __folded_<name>."
       }
     },
     {
