@@ -46,6 +46,9 @@ int FormationLineupSwapUser(int formation, int team, int first, int second)
 
 extern const char _FormationLineup_szSelectUserQuery[] = "use 'EMAG' select 'ZBQF' into \x85 and 'ZBRF' into \x85 and 'FRWF' into \x85 and 'BRWF' into \x85 and 'LLOF' into \x85 and 'CLOF' into \x85 and 'RLOF' into \x85 and 'LLDF' into \x85 and 'RLDF' into \x85 and 'FBLF' into \x85 and 'BBLF' into \x85 and 'LBDF' into \x85 and 'CBDF' into \x85 and 'RBDF' into \x85 from 'ULMF' where 'DIGT' = \x82 and 'NMRF' = \x85\n";
 
+/* Compiled-out assert of the release build (the condition is not evaluated). */
+#define LINEUP_ASSERT(e) do { } while (0)
+
 /* Continue fetching after a failed swap, without attempting further swaps. */
 int FormationLineupSwapAllUser(int a, int team, int first, int second)
 {
@@ -73,7 +76,7 @@ int FormationLineupSwapAllUser(int a, int team, int first, int second)
             // FAKEMATCH: compiled-out assert on the failed fetch (empty do-while, then a never-read status test
             // into the clamp variable): the fail path evaluates status == 0 in its own block, so gcse PRE moves
             // the loop-test compare to the end of the && join (evidence.tsv source-form row).
-            do { } while (0);
+            LINEUP_ASSERT(status > 0);
             if (status > 0) t = 0;
         }
     }

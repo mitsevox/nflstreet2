@@ -232,7 +232,9 @@ int FEPlyrPoseTransitionCallback(AnimFileStateAnimList_t *pTable, unsigned short
     case 0:
         AnimFileGetStateAnimList(((FEPlyrPoseFileView_t *)pRecord->mUnknown796)->mAnimFileId, 214, pTable);
         AnimStSetStateFlags(pRecord->mUnknown792, event, 1);
-        if (_FEPlyrPose_aStackTops[index] != -1) {
+        if (_FEPlyrPose_aStackTops[index] == -1) {
+            choice = FEPlyrSelectPoseAnimation(pRecord, pTable, _FEPlyrPose_aCurrentPoses[index], 2);
+        } else {
             choice = FEPlyrSelectPoseAnimation(pRecord, pTable, _FEPlyrPose_aTransitions[index][_FEPlyrPose_aStackTops[index]].mValue,
                                 _FEPlyrPose_aTransitions[index][_FEPlyrPose_aStackTops[index]].mType);
             while (choice == -1) {
@@ -245,9 +247,9 @@ int FEPlyrPoseTransitionCallback(AnimFileStateAnimList_t *pTable, unsigned short
                 choice = FEPlyrSelectPoseAnimation(pRecord, pTable, _FEPlyrPose_aTransitions[index][_FEPlyrPose_aStackTops[index]].mValue,
                                     _FEPlyrPose_aTransitions[index][_FEPlyrPose_aStackTops[index]].mType);
             }
-        }
-        if (_FEPlyrPose_aStackTops[index] == -1) {
-            choice = FEPlyrSelectPoseAnimation(pRecord, pTable, _FEPlyrPose_aCurrentPoses[index], 2);
+            if (_FEPlyrPose_aStackTops[index] == -1) {
+                choice = FEPlyrSelectPoseAnimation(pRecord, pTable, _FEPlyrPose_aCurrentPoses[index], 2);
+            }
         }
         if (choice >= 0) {
             AnimChanStartAnim(a, b, pTable->mEntries[choice].mUnknown0,
@@ -269,10 +271,6 @@ int FEPlyrPoseTransitionCallback(AnimFileStateAnimList_t *pTable, unsigned short
             if (_FEPlyrPose_bIdleTimerStarted != 0) {
                 _FEPlyrPose_bIdleTimerStarted = 0;
             }
-            // FAKEMATCH: never-read clamp of the negated state-list pointer; it adds one reference and extends the
-            // pointer's live range so global-alloc ranks it between the hoisted list bases as in the target
-            // (evidence.tsv source-form row of FEPlyrPoseTransitionCallback).
-            { int t = -(int)pTable; if (t > 0) t = 0; }
             if (_FEPlyrPose_aPendingFlags[index] != 0) {
                 _FEPlyrPose_aPendingFlags[index] = 0;
                 _FEPlyrPose_aStackTops[index] = -1;

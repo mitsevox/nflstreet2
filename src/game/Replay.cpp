@@ -31,8 +31,6 @@
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
-/* Compiled-out assert of the release build. */
-#define REPLAY_ASSERT(e) do { } while (0)
 
 /* Camera description set up by ReplayCamInitDesc (12 bytes cleared, +4 filled by
    PlyrRefSetPlayer, +8 set to 1) and consumed by ReplayEnterPlayback, ReplayCamStart and
@@ -1224,9 +1222,10 @@ extern "C" int ReplaySeek(Replay_t *p, int value)
 
 extern "C" int ReplayIsHalted(Replay_t *p)
 {
-    // FAKEMATCH: compiled-out entry assert; its empty do-while keeps the +0xD94 load ahead of +0xD90
-    REPLAY_ASSERT(p != 0);
-    return ((p->mUnknownD94 >> 8) & 1) | (((p->mUnknownD94 >> 9) & 1) | (p->mUnknownD90 == 2));
+    int mode = p->mUnknownD90;
+    unsigned int flags = p->mUnknownD94;
+
+    return ((flags >> 8) & 1) | (((flags >> 9) & 1) | (mode == 2));
 }
 
 extern "C" void ReplaySetEndHere(Replay_t *p)

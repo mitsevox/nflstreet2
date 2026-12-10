@@ -594,15 +594,16 @@ extern "C" void CarrierRunAvoidPlayer(PlyrInfo_t *p, OptionRunControl_t *control
         }
     }
     control->mUnknown44 = angle;
+    // The slowdown factor is 0.0 (as in the NFL Street 2 Xbox build), so with -ffast-math the speed update
+    // folds to the unchanged speed and only the MathSin call remains.
+    float slow = distance * 0.0f;
     angle = MathAngleDiff(motion->mUnknown32, direction);
     if (angle > 0x400000) {
         angle = 0x400000;
     }
-    MathSin(angle);
-    float minSpeed = 0.72f;
-    float speed = control->mUnknown40;
-    if (angle != 0) angle++; // FAKEMATCH: dead increment (angle is not read again) keeps a block boundary so the threshold and speed get the target's f13/f0
-    if (speed < minSpeed
+    float speed = control->mUnknown40 - (slow - MathSin(angle) * slow) * control->mUnknown40;
+    control->mUnknown40 = speed;
+    if (speed < 0.72f
         || (MathAngleDiff(direction, motion->mFacing) <= 0xE38E2
             && ((other->mId >> 8) & 0xFF) == p->mIdBytes[2] && other->mId == p->mUnknown560.mUnknown44)) {
         control->mUnknown52 = 0;

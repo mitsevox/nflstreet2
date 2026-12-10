@@ -1115,7 +1115,7 @@ int MemCAsyncPoll(int *pResult)
             case CARD_RESULT_LIMIT:
                 result = -99;
                 break;
-            case CARD_RESULT_NAMETOOLONG: // FAKEMATCH: own copy of the -99 body so -12 and -11 stay separate case nodes (target jump tree)
+            case CARD_RESULT_NAMETOOLONG: // FAKEMATCH: own -99 body; the target's case tree has separate -12 and -11 nodes (evidence.tsv)
                 result = -99;
                 break;
             case CARD_RESULT_ENCODING:

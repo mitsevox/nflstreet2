@@ -134,6 +134,7 @@ int PlayerLocoGetSecondaryCategory(PlyrInfo_t *p, PlyrInfo_t *pOther, int team, 
             case 2: case 3: result = 4; break;
             case 4: result = 5; break;
             case 7: result = 5; break;
+            // FAKEMATCH: case 1 on the default arm leaves no compare; it only roots the case tree at 2..3
             case 1:
             default: result = 3; break;
             }

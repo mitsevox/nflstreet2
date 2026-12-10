@@ -349,12 +349,11 @@ Int32 UISSprintf(char *pDst, Uint32 Size, const char *pFormat, Int32 a, Int32 *p
     Int32 Case;
     char Pad;
     char c;
-    Int32 Length;
 
     pStart = pDst;
+    pEnd = pDst + Size;
     bLeft = 0;
-    pEnd = pStart + Size;
-    if (pStart == NULL || Size == 0 || pFormat == NULL) {
+    if (pDst == NULL || Size == 0 || pFormat == NULL) {
         return -1;
     }
     if ((c = *pFormat++) != 0 && pDst < pEnd) {
@@ -430,12 +429,8 @@ Int32 UISSprintf(char *pDst, Uint32 Size, const char *pFormat, Int32 a, Int32 *p
         }
         } while ((c = *pFormat++) != 0 && pDst < pEnd);
     }
-    *pDst = 0;
-    Length = pDst - pStart;
-    // FAKEMATCH: dead clear of pStart; its later last use makes cse keep pStart, not pDst, as the start
-    // pointer's canonical register (the target's NULL test, end pointer and first loop test use it)
-    pStart = NULL;
-    return Length;
+    *pDst++ = 0;
+    return pDst - (pStart + 1);
 }
 
 void UISStringFormat(void *p, UIGTextBuffer_t *pDst, UIGTextBuffer_t *pFormat, Int32 a, Int32 *pArgs)

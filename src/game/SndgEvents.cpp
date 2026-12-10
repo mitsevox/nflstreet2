@@ -940,9 +940,7 @@ int SndgEventGetSurfaceSfx(int value)
     switch (value) {
     case 2:
     case 3:
-        // FAKEMATCH: compiled-out assert in form; its loop notes let jump optimization move the
-        // left half of the compare tree after the right half, as the target lays it out
-        do { } while (0);
+        result = 42;
         break;
     case 4:
     case 6:
