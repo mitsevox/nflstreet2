@@ -1,8 +1,6 @@
 #ifndef ENGINE_PHYSTIME_H
 #define ENGINE_PHYSTIME_H
 
-#pragma interface
-
 /* Simulation time of the rigid-body physics: whole seconds and a fraction. */
 class PhysicsTime {
 public:

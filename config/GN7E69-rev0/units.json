@@ -10191,7 +10191,14 @@
           "start": "0x803EC7D0",
           "end": "0x803EC7E8"
         }
-      ]
+      ],
+      "kept_locals": {
+        "symbols": {
+          "_._11PhysicsTime": "0x80051D60",
+          "_vt.11PhysicsTime": "0x8028DD58"
+        },
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: include/engine/phystime.h has no #pragma interface, so under -fno-weak the inline PhysicsTime destructor and vtable are local to each file that needs them (this file, src/engine/phystime.cpp and src/engine/physworld.cpp); the target keeps this file's destructor 0x80051D60 and vtable 0x8028DD58 for all three files' references, and the other two files' folded maps resolve to them through __folded_<name>."
+      }
     },
     {
       "source": "src/game/CollideSegment.cpp",
@@ -11296,7 +11303,7 @@
     {
       "source": "src/game/BigObjBirdFence.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80051E14-0x8005272C (src/game/BigObjBirdFence.cpp) and its data row.",
+      "evidence": "evidence.tsv unit row 0x80051E14-0x8005272C (src/game/BigObjBirdFence.cpp), its data rows 0x8028DD70-0x8028DDA0 and 0x8028DDA0-0x8028DDB0 and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
@@ -11308,9 +11315,21 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x8028DD70",
-          "end": "0x8028DDA0"
+          "end": "0x8028DDB0"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "BigObjBirdUpdate",
+          "BigObjFenceSwing",
+          "BigObjFenceUpdate",
+          "BigObjGetNameNumber"
+        ],
+        "discarded": [
+          "BigObjFenceLinkRows"
+        ],
+        "evidence": "evidence.tsv linker row BigObjBirdFence.cpp discarded BigObjFenceLinkRows."
+      }
     },
     {
       "source": "src/game/BigObjPath.cpp",
@@ -11875,7 +11894,7 @@
     {
       "source": "src/game/RouteRun.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80130494-0x8013141C (src/game/RouteRun.cpp) and its data rows.",
+      "evidence": "evidence.tsv unit row 0x80130494-0x8013141C (src/game/RouteRun.cpp), its data rows 0x8029FB20-0x8029FBA8, 0x8029FBA8-0x8029FBB0 and 0x803EB128-0x803EB13C and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
@@ -11887,7 +11906,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x8029FB20",
-          "end": "0x8029FBA8"
+          "end": "0x8029FBB0"
         },
         {
           "section": ".sdata",
@@ -11895,7 +11914,24 @@
           "start": "0x803EB128",
           "end": "0x803EB13C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "RouteRunAvoidDefenders",
+          "RouteRunSidestepDefender",
+          "RouteRunAvoidWalls",
+          "RouteRunPostTurn",
+          "RouteRunIsOpen",
+          "RouteRunCanSprint",
+          "RouteRunEnter",
+          "RouteRunUpdate",
+          "RouteRunExit"
+        ],
+        "discarded": [
+          "RouteRunCheckPass"
+        ],
+        "evidence": "evidence.tsv linker row RouteRun.cpp discarded RouteRunCheckPass."
+      }
     },
     {
       "source": "src/dolphin/dvd/dvdlow.c",
@@ -16781,14 +16817,14 @@
           "__11PhysicsTimef",
           "GetWholeSeconds__C11PhysicsTime"
         ],
-        "evidence": "evidence.tsv linker row phystime.cpp discarded functions and global folds."
+        "evidence": "evidence.tsv linker row phystime.cpp discarded functions."
       },
       "folded": {
         "symbols": {
           "_._11PhysicsTime": "0x80051D60",
           "_vt.11PhysicsTime": "0x8028DD58"
         },
-        "evidence": "evidence.tsv linker row phystime.cpp discarded functions and global folds."
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: the inline destructor and vtable this file emits locally fold into src/game/DynObj.cpp's kept copies 0x80051D60 and 0x8028DD58 (its kept_locals); this file's vtable copy 0x802B1648 stays unreferenced in place."
       }
     },
     {
@@ -18586,13 +18622,13 @@
     {
       "source": "src/game/BallModel.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8003F66C-0x800400CC (src/game/BallModel.cpp), its data row 0x8028D358-0x8028D388 and its compiler and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x8003F66C-0x800400BC (src/game/BallModel.cpp), its data row 0x8028D358-0x8028D388 and its compiler and source-form rows.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8003F66C",
-          "end": "0x800400CC"
+          "end": "0x800400BC"
         },
         {
           "section": ".rodata",
@@ -19107,18 +19143,18 @@
     {
       "source": "src/game/BigObj.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800400CC-0x80041210 (src/game/BigObj.cpp) and its .rodata, .sdata and .sbss rows.",
+      "evidence": "evidence.tsv unit row 0x800400BC-0x80041210 (src/game/BigObj.cpp), its .rodata, .sdata and .sbss rows and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x800400CC",
+          "start": "0x800400BC",
           "end": "0x80041210"
         },
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x8028D38C",
+          "start": "0x8028D388",
           "end": "0x8028D400"
         },
         {
@@ -19133,7 +19169,46 @@
           "start": "0x803EC784",
           "end": "0x803EC790"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "BallModelSetLinkedObj",
+          "BallModelGetLinkedObj",
+          "BigObjDefaultUpdate",
+          "BigObjLinkGroup",
+          "BigObjSave",
+          "BigObjGetItemSkeleton",
+          "BigObjLoad",
+          "BigObjGetSaveSize",
+          "BigObjSetupBigObjects",
+          "BigObjRegisterPool",
+          "BigObjShutdownObjects",
+          "BigObjReleasePool",
+          "BigObjNotifyTypes",
+          "BigObjItemInit",
+          "BigObjItemRelease",
+          "BigObjItemUpdate",
+          "BigObjCreate",
+          "BigObjSyncFromInst",
+          "BigObjCreateAnimBall",
+          "BigObjGet",
+          "BigObjAddAllObjects",
+          "BigObjGetCount",
+          "BigObjFindNearest",
+          "BigObjFindNearestOfType",
+          "BigObjHasSkeleton",
+          "BigObjGetSkeleton",
+          "BigObjRegisterSave",
+          "BigObjFindByKey",
+          "BigObjFindLinkedByGroup",
+          "BigObjClearFlag",
+          "BigObjSetFlag"
+        ],
+        "discarded": [
+          "BallModelSetFactor"
+        ],
+        "evidence": "evidence.tsv linker row BigObj.cpp discarded BallModelSetFactor."
+      }
     },
     {
       "source": "src/game/SndgMusic.cpp",
@@ -21660,7 +21735,7 @@
     {
       "source": "src/engine/physworld.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv linker row 0x801E8E04-0x801E92D0 for the native contribution from src/engine/physworld.cpp (unit row 0x801E8E04-0x801E9538, all eleven functions and the vtable 0x802B1660); PhysicsWorld::Step 0x801E92D0 joined in the d2 wave (source-form row on include/engine/phystime.h).",
+      "evidence": "evidence.tsv linker row 0x801E8E04-0x801E92D0 for the native contribution from src/engine/physworld.cpp (unit row 0x801E8E04-0x801E9538, all eleven functions, the vtable 0x802B1660 and the PhysicsTime vtable copy 0x802B1678, data row 0x802B1660-0x802B1690); PhysicsWorld::Step 0x801E92D0 joined in the d2 wave.",
       "sections": [
         {
           "section": ".text",
@@ -21672,9 +21747,32 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802B1660",
-          "end": "0x802B1678"
+          "end": "0x802B1690"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "__12PhysicsWorldiiP15CollisionSystemP14BodyController",
+          "AddGroup__12PhysicsWorldP9BodyGroup",
+          "RemoveGroup__12PhysicsWorldP9BodyGroup",
+          "OnGroupBodyAdded__12PhysicsWorldP9BodyGroupP9RigidBody",
+          "OnGroupBodyRemoved__12PhysicsWorldP9BodyGroupP9RigidBody",
+          "NotifyBodyAdded__12PhysicsWorldP9RigidBody",
+          "NotifyBodyRemoved__12PhysicsWorldP9RigidBody",
+          "AddConstraint__12PhysicsWorldP10Constraint",
+          "RemoveConstraint__12PhysicsWorldP10Constraint",
+          "Step__12PhysicsWorldP11PhysicsTimeT1"
+        ],
+        "discarded": [],
+        "evidence": "evidence.tsv linker row PhysicsTime local copies."
+      },
+      "folded": {
+        "symbols": {
+          "_._11PhysicsTime": "0x80051D60",
+          "_vt.11PhysicsTime": "0x8028DD58"
+        },
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: the inline destructor and vtable this file emits locally (PhysicsWorld::Step inlines the destructor of its two local times) fold into src/game/DynObj.cpp's kept copies 0x80051D60 and 0x8028DD58 (its kept_locals); this file's vtable copy 0x802B1678 stays unreferenced in place after _vt.12PhysicsWorld, and its destructor copy has no code in the target."
+      }
     },
     {
       "source": "src/engine/animmot.c",
