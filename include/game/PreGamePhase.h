@@ -11,7 +11,7 @@ public:
     virtual void Shutdown();
     virtual void OnEnter(float dt);
     virtual void OnUpdate(float dt);
-    virtual void OnExit();
+    virtual void OnExit(float dt);
     virtual void ShowIntroScreen();
     virtual void HideIntroScreen();
     virtual void UpdateIntroStart(float dt);
