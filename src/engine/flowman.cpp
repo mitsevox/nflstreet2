@@ -176,14 +176,13 @@ int FlowManagerC::StopModuleList(ModuleDependency *pDeps)
     int result = 1;
     int i;
     ModuleDependency *pNext;
+    FlowModuleC *pNode;
 
     for (i = 0; pDeps[i].mpTarget != 0; i++) {
         pNext = ((FlowModuleC *)pDeps[i].mpTarget)->GetDependencyList();
-        // FAKEMATCH: the dead status increment adds a block boundary that keeps
-        // the index update after the recursive call, as in the target.
-        {
-            int status = StopModule((FlowModuleC *)pDeps[i].mpTarget);
-            if (status != 0) status++;
+        pNode = (FlowModuleC *)pDeps[i].mpTarget;
+        if (StopModule(pNode) == 0) {
+            result = 0;
         }
         result = StopModuleList(pNext);
     }

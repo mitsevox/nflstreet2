@@ -965,12 +965,10 @@ int MemInitHeap(MemHeapDesc_t *pParams)
     pBlock->mState = 2;
     pBlock->mpTail = (void **)(pEnd - 0x14);
     *(void ***)(pEnd - 0x14) = &pBlock->mpTail;
-    if (_SplitBlock(pBlock, 16, 0, sizeof(MemHeap_t)) == 0) {
+    pBlock = _SplitBlock(pBlock, 16, 0, sizeof(MemHeap_t));
+    if (pBlock == 0) {
         return 0x10006;
     }
-    // FAKEMATCH: dead clear of pBlock ends its equivalence with pStart, so the record address is formed from
-    // pStart (lha 0(r30), stwx through r30) as in the target
-    pBlock = 0;
     pHeap = (MemHeap_t *)(pStart + ((MemBlock_t *)pStart)->mOffset);
     pBlock = (MemBlock_t *)pHeap - 1;
     pBlock->mState = 2;
