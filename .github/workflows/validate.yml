@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
-  # The private build image, by digest (mitsevox/nflstreet2-build's image workflow prints it). The target job runs in it (through the plan job's
+  # The private build image, by digest (the private build repository's image workflow prints it). The target job runs in it (through the plan job's
   # `image` output, because a container image cannot read env), and tools/measuring_tools.py
   # reads this variable to record it as provenance.
   BUILD_IMAGE: ghcr.io/mitsevox/nflstreet2-build@sha256:2b506e071fd65979ec80b9e49052a8bcbc842853a8eb79ed80e35bc6a4f936cf
