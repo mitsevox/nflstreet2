@@ -73,7 +73,10 @@ struct ObjModel_t {
     Vec3_t mUnknown124;
     Quat_t mUnknown136;
     unsigned char mUnknown152;
-    char mUnknown153[507];
+    char mUnknown153[499];
+    /* Ball models: BallModelInit sets 1.0f, BallModelSetFactor a squared sine. */
+    float mUnknown652;
+    char mUnknown656[4];
     LevelSurface_t *mUnknown660;
     char mUnknown664[12];
     BigObjInst *mpUnknown676;

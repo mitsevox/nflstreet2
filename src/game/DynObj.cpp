@@ -2,7 +2,6 @@
    variants and replay poses, anim and swap-part events, particle emitters, behaviours, hit
    reactions), the dynamic objects drawn with their models and skeletons, and the field's
    rigid-body physics (players, ball and props as bodies of one physics world). */
-#pragma implementation "phystime.h"
 #include "engine/physconstraint.h"
 #include "engine/TibNew.h"
 #include "engine/physcollection.h"

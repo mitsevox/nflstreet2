@@ -551,14 +551,6 @@
       "address": "0x80289B60",
       "evidence": "evidence.tsv external and name rows at 0x80289B60: the 0xFFFFFFFF-headed .dtors list whose first entry libgcc2_main.c's discarded __do_global_dtors starts from (its static p = __DTOR_LIST__ + 1); the linker-built section keeps its original bytes."
     },
-    "gPlyrContactTackleAngle": {
-      "address": "0x803ED6B4",
-      "evidence": "evidence.tsv data and name rows for 0x803ED6B4 (gPlyrContactTackleAngle): Base tackle angle in degrees: PlyrContact.cpp passes it times 1.5 or 2 as the angle argument of PlyrContactTryTackleAnim, which converts degrees to 24-bit angle units (x 46603.378), and its query uses it times 4 the same way. Original bytes stay linked; the source references it through an extern."
-    },
-    "gPlyrContactTackleDist": {
-      "address": "0x803ED6BC",
-      "evidence": "evidence.tsv data and name rows for 0x803ED6BC (gPlyrContactTackleDist): Base tackle distance: PlyrContact.cpp passes it times 1.5, 2 or the tackle range scale as the distance argument of PlyrContactTryTackleAnim (query +44) and times 4 as its own query distance, beside gPlyrContactTackleAngle. Original bytes stay linked; the source references it through an extern."
-    },
     "gPlayerBodyTypePflt": {
       "address": "0x80293968",
       "evidence": "evidence.tsv data and name rows for 0x80293968 (gPlayerBodyTypePflt): Table from a player body type (the PYBT column, record +0x118) to the value written to the PFLT column (record +0x11C): PlayerDbSetPybt and PlayerRecordFixup look the companion value up here; both are in PlayerDb.cpp. Original bytes stay linked; the source references it through an extern."
@@ -10208,7 +10200,14 @@
           "start": "0x803EC7D0",
           "end": "0x803EC7E8"
         }
-      ]
+      ],
+      "kept_locals": {
+        "symbols": {
+          "_._11PhysicsTime": "0x80051D60",
+          "_vt.11PhysicsTime": "0x8028DD58"
+        },
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: include/engine/phystime.h has no #pragma interface, so under -fno-weak the inline PhysicsTime destructor and vtable are local to each file that needs them (this file, src/engine/phystime.cpp and src/engine/physworld.cpp); the target keeps this file's destructor 0x80051D60 and vtable 0x8028DD58 for all three files' references, and the other two files' folded maps resolve to them through __folded_<name>."
+      }
     },
     {
       "source": "src/game/CollideSegment.cpp",
@@ -11313,7 +11312,7 @@
     {
       "source": "src/game/BigObjBirdFence.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80051E14-0x8005272C (src/game/BigObjBirdFence.cpp) and its data row.",
+      "evidence": "evidence.tsv unit row 0x80051E14-0x8005272C (src/game/BigObjBirdFence.cpp), its data rows 0x8028DD70-0x8028DDA0 and 0x8028DDA0-0x8028DDB0 and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
@@ -11325,9 +11324,21 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x8028DD70",
-          "end": "0x8028DDA0"
+          "end": "0x8028DDB0"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "BigObjBirdUpdate",
+          "BigObjFenceSwing",
+          "BigObjFenceUpdate",
+          "BigObjGetNameNumber"
+        ],
+        "discarded": [
+          "BigObjFenceLinkRows"
+        ],
+        "evidence": "evidence.tsv linker row BigObjBirdFence.cpp discarded BigObjFenceLinkRows."
+      }
     },
     {
       "source": "src/game/BigObjPath.cpp",
@@ -11892,7 +11903,7 @@
     {
       "source": "src/game/RouteRun.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80130494-0x8013141C (src/game/RouteRun.cpp) and its data rows.",
+      "evidence": "evidence.tsv unit row 0x80130494-0x8013141C (src/game/RouteRun.cpp), its data rows 0x8029FB20-0x8029FBA8, 0x8029FBA8-0x8029FBB0 and 0x803EB128-0x803EB13C and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
@@ -11904,7 +11915,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x8029FB20",
-          "end": "0x8029FBA8"
+          "end": "0x8029FBB0"
         },
         {
           "section": ".sdata",
@@ -11912,7 +11923,24 @@
           "start": "0x803EB128",
           "end": "0x803EB13C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "RouteRunAvoidDefenders",
+          "RouteRunSidestepDefender",
+          "RouteRunAvoidWalls",
+          "RouteRunPostTurn",
+          "RouteRunIsOpen",
+          "RouteRunCanSprint",
+          "RouteRunEnter",
+          "RouteRunUpdate",
+          "RouteRunExit"
+        ],
+        "discarded": [
+          "RouteRunCheckPass"
+        ],
+        "evidence": "evidence.tsv linker row RouteRun.cpp discarded RouteRunCheckPass."
+      }
     },
     {
       "source": "src/dolphin/dvd/dvdlow.c",
@@ -12993,7 +13021,7 @@
     {
       "source": "src/game/GamePhase.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8008E978-0x800CF84C (src/game/GamePhase.cpp), its function rows, its data rows (.rodata 0x80296038, .sbss 0x803EC900, .bss 0x8030C070) and the linker rows of the discarded functions; the whole file linked: every function exact (its last holdout CatchAnimSearch exact in waves r18 to r20, lanes r18cs, r18cs2, r19x2, r19ca3 and r20ca, linked under the owner ruling of 2026-12-08, its source-form rows 0x8009817C-0x80098EAC; linked with holdouts from 2026-11-19 until then); link_roots keep the registered global functions (the two destructors _._12PreSnapPhase and _._7DefPred stay through their vtables) and name the discarded file-static functions, whose code the linker removed and whose constant pools stay.",
+      "evidence": "evidence.tsv unit row 0x8008E978-0x800CF84C (src/game/GamePhase.cpp), its function rows, its data rows (.rodata 0x80296038, .sbss 0x803EC900, .bss 0x8030C070, .sdata2 0x803ED6AC-0x803ED6C0) and the linker rows of the discarded functions; the whole file linked: every function exact (its last holdout CatchAnimSearch exact in waves r18 to r20, lanes r18cs, r18cs2, r19x2, r19ca3 and r20ca, linked under the owner ruling of 2026-12-08, its source-form rows 0x8009817C-0x80098EAC; linked with holdouts from 2026-11-19 until then); link_roots keep the registered global functions (the two destructors _._12PreSnapPhase and _._7DefPred stay through their vtables) and name the discarded file-static functions, whose code the linker removed and whose constant pools stay.",
       "sections": [
         {
           "section": ".text",
@@ -13030,6 +13058,12 @@
           "placement": ".sbss",
           "start": "0x803EC900",
           "end": "0x803EC99C"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803ED6AC",
+          "end": "0x803ED6C0"
         },
         {
           "section": ".ctors",
@@ -16792,14 +16826,14 @@
           "__11PhysicsTimef",
           "GetWholeSeconds__C11PhysicsTime"
         ],
-        "evidence": "evidence.tsv linker row phystime.cpp discarded functions and global folds."
+        "evidence": "evidence.tsv linker row phystime.cpp discarded functions."
       },
       "folded": {
         "symbols": {
           "_._11PhysicsTime": "0x80051D60",
           "_vt.11PhysicsTime": "0x8028DD58"
         },
-        "evidence": "evidence.tsv linker row phystime.cpp discarded functions and global folds."
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: the inline destructor and vtable this file emits locally fold into src/game/DynObj.cpp's kept copies 0x80051D60 and 0x8028DD58 (its kept_locals); this file's vtable copy 0x802B1648 stays unreferenced in place."
       }
     },
     {
@@ -18597,13 +18631,13 @@
     {
       "source": "src/game/BallModel.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8003F66C-0x800400CC (src/game/BallModel.cpp), its data row 0x8028D358-0x8028D388 and its compiler and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x8003F66C-0x800400BC (src/game/BallModel.cpp), its data row 0x8028D358-0x8028D388 and its compiler and source-form rows.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8003F66C",
-          "end": "0x800400CC"
+          "end": "0x800400BC"
         },
         {
           "section": ".rodata",
@@ -19118,18 +19152,18 @@
     {
       "source": "src/game/BigObj.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800400CC-0x80041210 (src/game/BigObj.cpp) and its .rodata, .sdata and .sbss rows.",
+      "evidence": "evidence.tsv unit row 0x800400BC-0x80041210 (src/game/BigObj.cpp), its .rodata, .sdata and .sbss rows and the linker row of its discarded function.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x800400CC",
+          "start": "0x800400BC",
           "end": "0x80041210"
         },
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x8028D38C",
+          "start": "0x8028D388",
           "end": "0x8028D400"
         },
         {
@@ -19144,7 +19178,46 @@
           "start": "0x803EC784",
           "end": "0x803EC790"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "BallModelSetLinkedObj",
+          "BallModelGetLinkedObj",
+          "BigObjDefaultUpdate",
+          "BigObjLinkGroup",
+          "BigObjSave",
+          "BigObjGetItemSkeleton",
+          "BigObjLoad",
+          "BigObjGetSaveSize",
+          "BigObjSetupBigObjects",
+          "BigObjRegisterPool",
+          "BigObjShutdownObjects",
+          "BigObjReleasePool",
+          "BigObjNotifyTypes",
+          "BigObjItemInit",
+          "BigObjItemRelease",
+          "BigObjItemUpdate",
+          "BigObjCreate",
+          "BigObjSyncFromInst",
+          "BigObjCreateAnimBall",
+          "BigObjGet",
+          "BigObjAddAllObjects",
+          "BigObjGetCount",
+          "BigObjFindNearest",
+          "BigObjFindNearestOfType",
+          "BigObjHasSkeleton",
+          "BigObjGetSkeleton",
+          "BigObjRegisterSave",
+          "BigObjFindByKey",
+          "BigObjFindLinkedByGroup",
+          "BigObjClearFlag",
+          "BigObjSetFlag"
+        ],
+        "discarded": [
+          "BallModelSetFactor"
+        ],
+        "evidence": "evidence.tsv linker row BigObj.cpp discarded BallModelSetFactor."
+      }
     },
     {
       "source": "src/game/SndgMusic.cpp",
@@ -20925,7 +20998,7 @@
     {
       "source": "src/engine/vector.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x80226F9C-0x802270A4 (src/engine/vector.c), its compiler, function, name and data rows; every function exact, promoted from comparison-only together with its .sdata byte 0x803EBF88.",
+      "evidence": "evidence.tsv unit row 0x80226F9C-0x802270A4 (src/engine/vector.c), its compiler, function, name and data rows (.rodata 0x802B2068-0x802B2074, .sdata 0x803EBF88) and the linker row vector.c discarded Vec3WrapAngles; every function exact, promoted from comparison-only together with its .sdata byte 0x803EBF88.",
       "sections": [
         {
           "section": ".text",
@@ -20934,12 +21007,29 @@
           "end": "0x802270A4"
         },
         {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B2068",
+          "end": "0x802B2074"
+        },
+        {
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBF88",
           "end": "0x803EBF8C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "VecInit",
+          "VecShutdown",
+          "Vec3GetAngle"
+        ],
+        "discarded": [
+          "Vec3WrapAngles"
+        ],
+        "evidence": "evidence.tsv linker row vector.c discarded Vec3WrapAngles."
+      }
     },
     {
       "source": "src/game/PlyrMoveTurn.cpp",
@@ -21684,7 +21774,7 @@
     {
       "source": "src/engine/physworld.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv linker row 0x801E8E04-0x801E92D0 for the native contribution from src/engine/physworld.cpp (unit row 0x801E8E04-0x801E9538, all eleven functions and the vtable 0x802B1660); PhysicsWorld::Step 0x801E92D0 joined in the d2 wave (source-form row on include/engine/phystime.h).",
+      "evidence": "evidence.tsv linker row 0x801E8E04-0x801E92D0 for the native contribution from src/engine/physworld.cpp (unit row 0x801E8E04-0x801E9538, all eleven functions, the vtable 0x802B1660 and the PhysicsTime vtable copy 0x802B1678, data row 0x802B1660-0x802B1690); PhysicsWorld::Step 0x801E92D0 joined in the d2 wave.",
       "sections": [
         {
           "section": ".text",
@@ -21696,9 +21786,32 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802B1660",
-          "end": "0x802B1678"
+          "end": "0x802B1690"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "__12PhysicsWorldiiP15CollisionSystemP14BodyController",
+          "AddGroup__12PhysicsWorldP9BodyGroup",
+          "RemoveGroup__12PhysicsWorldP9BodyGroup",
+          "OnGroupBodyAdded__12PhysicsWorldP9BodyGroupP9RigidBody",
+          "OnGroupBodyRemoved__12PhysicsWorldP9BodyGroupP9RigidBody",
+          "NotifyBodyAdded__12PhysicsWorldP9RigidBody",
+          "NotifyBodyRemoved__12PhysicsWorldP9RigidBody",
+          "AddConstraint__12PhysicsWorldP10Constraint",
+          "RemoveConstraint__12PhysicsWorldP10Constraint",
+          "Step__12PhysicsWorldP11PhysicsTimeT1"
+        ],
+        "discarded": [],
+        "evidence": "evidence.tsv linker row PhysicsTime local copies."
+      },
+      "folded": {
+        "symbols": {
+          "_._11PhysicsTime": "0x80051D60",
+          "_vt.11PhysicsTime": "0x8028DD58"
+        },
+        "evidence": "evidence.tsv linker row PhysicsTime local copies: the inline destructor and vtable this file emits locally (PhysicsWorld::Step inlines the destructor of its two local times) fold into src/game/DynObj.cpp's kept copies 0x80051D60 and 0x8028DD58 (its kept_locals); this file's vtable copy 0x802B1678 stays unreferenced in place after _vt.12PhysicsWorld, and its destructor copy has no code in the target."
+      }
     },
     {
       "source": "src/engine/animmot.c",
@@ -21747,7 +21860,7 @@
     {
       "source": "src/engine/llvector.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv whole-file unit row 0x802270A4-0x80227F14 and linker row 0x802270A4-0x80227F14, the .rodata rows at 0x802B2078-0x802B20C0, and the function, name and source-form rows.",
+      "evidence": "evidence.tsv whole-file unit row 0x802270A4-0x80227F14 and linker row 0x802270A4-0x80227F14, the .rodata row 0x802B2074-0x802B20C4, the linker row llvector.c discarded functions, and the function, name and source-form rows.",
       "sections": [
         {
           "section": ".text",
@@ -21758,10 +21871,65 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802B2078",
-          "end": "0x802B20C0"
+          "start": "0x802B2074",
+          "end": "0x802B20C4"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "Vec2Magnitude",
+          "Vec3Magnitude",
+          "Vec2MagnitudeSqr",
+          "Vec3MagnitudeSqr",
+          "Vec2InvMagnitude",
+          "Vec3InvMagnitude",
+          "Vec2Normalize",
+          "Vec3Normalize",
+          "Vec2Scale",
+          "Vec3Scale",
+          "Vec2ScaleLength",
+          "Vec3ScaleLength",
+          "Vec2ScaleAcc",
+          "Vec3ScaleAcc",
+          "Vec2Rotate",
+          "Vec3RotateXYZ",
+          "Vec3RotateZYX",
+          "Vec2FromAngle",
+          "Vec2Equal",
+          "Vec3Equal",
+          "Vec2Add",
+          "Vec3Add",
+          "Vec2Sub",
+          "Vec3Sub",
+          "Vec2DotProduct",
+          "Vec3DotProduct",
+          "Vec3CosAngle",
+          "Vec3CrossProduct",
+          "Vec2Distance",
+          "Vec3Distance",
+          "Vec2DistanceSqr",
+          "Vec3DistanceSqr",
+          "Vec2Lerp",
+          "Vec3Lerp",
+          "Vec3ClosestPointOnSegment",
+          "Vec3DistanceSqrToSegment",
+          "Vec3Mat33Mul",
+          "Vec3Mat34Mul",
+          "Vec3Mat44Mul",
+          "Vec4Mat44Mul"
+        ],
+        "discarded": [
+          "Vec2CosAngle",
+          "Vec4CosAngle",
+          "Vec3LerpAngle",
+          "Vec2ParabolaVertex",
+          "Vec2ParabolaMinimum",
+          "Vec3DistanceSqrToSegment3",
+          "Vec3SegmentDistanceSqr",
+          "Vec3Mat44MulArray"
+        ],
+        "evidence": "evidence.tsv linker row llvector.c discarded functions."
+      }
     },
     {
       "source": "src/engine/lzm.c",
@@ -24068,7 +24236,7 @@
     {
       "source": "src/engine/llmatrix.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801D03D0-0x801D134C (src/engine/llmatrix.c), its compiler, function, name, data and source-form rows; all 38 functions exact (MatMulMatrices4x4 through a labeled fake-match form), promoted from comparison-only, with the .rodata 0x802AF5F8-0x802AF624, the .sdata word _Mat_pCurStack 0x803EBCC0 and the .bss _LLMatrix_SlotArray 0x803847C0-0x80384BC0.",
+      "evidence": "evidence.tsv unit row 0x801D03D0-0x801D134C (src/engine/llmatrix.c), its compiler, function, name, data and source-form rows; all 38 functions exact (MatMulMatrices4x4 through a labeled fake-match form), promoted from comparison-only, with the .rodata 0x802AF5F8-0x802AF628 (its last word the pool of the discarded MatRemoveScale, linker row llmatrix.c discarded MatRemoveScale), the .sdata word _Mat_pCurStack 0x803EBCC0 and the .bss _LLMatrix_SlotArray 0x803847C0-0x80384BC0.",
       "sections": [
         {
           "section": ".text",
@@ -24080,7 +24248,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802AF5F8",
-          "end": "0x802AF624"
+          "end": "0x802AF628"
         },
         {
           "section": ".sdata",
@@ -24094,7 +24262,53 @@
           "start": "0x803847C0",
           "end": "0x80384BC0"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "MatMakeUnitMatrix",
+          "MatCopyMatrix",
+          "MatGetCurMatrixPtr",
+          "MatSetStack",
+          "MatResetStack",
+          "MatPush",
+          "MatPushUnit",
+          "MatPop",
+          "MatMakeUnit",
+          "MatMulMatrices",
+          "MatMulMatrices4x4",
+          "MatCat",
+          "MatCat4x4",
+          "MatLoad",
+          "MatLLInit",
+          "MatRotAxis",
+          "MatRotQuat",
+          "MatRotX",
+          "MatRotY",
+          "MatRotZ",
+          "MatRotZYX",
+          "MatSetAxes",
+          "MatTranslate",
+          "MatScale",
+          "MatScaleCol",
+          "MatScalePos",
+          "MatTranspose",
+          "MatInvertRigid",
+          "MatStore",
+          "MatGetPos",
+          "MatGetRotFromMatrixZYX",
+          "MatGetRotFromMatrixYZX",
+          "MatGetRotByOrder",
+          "MatSetSlot",
+          "MatGetSlot",
+          "MatLoadSlot",
+          "MatStoreSlot",
+          "MatCatSlot"
+        ],
+        "discarded": [
+          "MatRemoveScale"
+        ],
+        "evidence": "evidence.tsv linker row llmatrix.c discarded MatRemoveScale."
+      }
     },
     {
       "source": "src/engine/tmrendergeom.c",
