@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import progress
+import source_build
 
 
 class ProgressBase(unittest.TestCase):
@@ -382,6 +383,129 @@ class SourceReportTests(ProgressBase):
                 size = int(bad["end"], 16) - int(bad["start"], 16)
                 self.write_follows_padding(dict(bad, linked=size, matched=size))
                 with self.assertRaisesRegex(ValueError, "invalid padding extent"):
+                    progress.report(self.binary, "a" * 40, self.report_path)
+
+    def write_code_padding(self, pad):
+        """A unit whose 8-aligned .text starts at 0x80003108 in .init, with padding `pad` before it."""
+        self.write_source()
+        configured = [{"section": ".text", "placement": ".init", "start": "0x80003108", "end": "0x80003110"},
+                      {"section": ".bss", "placement": ".bss", "start": "0x80005008", "end": "0x8000500C"}]
+        manifest_path = self.root / "config/GN7E69-rev0/units.json"
+        manifest = json.loads(manifest_path.read_text())
+        manifest["units"][0]["sections"] = configured
+        manifest_path.write_text(json.dumps(manifest))
+        self.source_report["manifest_sha256"] = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+        unit = self.source_report["units"][0]
+        unit["functions"] = [{"symbol": "fn_80003108", "address": "0x80003108", "size": 8}]
+        unit["sections"] = [dict(configured[0], kind="code", linked=8, matched=8, status="matched"),
+                            dict(configured[1], kind="data", linked=4, matched=4, status="matched")]
+        unit["padding_extents"] = [pad]
+        size = int(pad["end"], 16) - int(pad["start"], 16)
+        self.source_report["totals"]["code"] = {"linked": 8 + size, "matched": 8 + size}
+        self.save()
+
+    def test_padding_before_code_aligned_above_4_counts_as_code_of_its_unit(self):
+        # The linker pads to the alignment of a unit's own hand-aligned code section (owner ruling
+        # of 2026-12-03); the padding is code of that unit.
+        pad = {"before": ".text", "placement": ".init", "kind": "code", "start": "0x80003104",
+               "end": "0x80003108", "align": 8, "linked": 4, "matched": 4, "status": "matched"}
+        self.write_code_padding(pad)
+        data = progress.report(self.binary, "a" * 40, self.report_path)
+        self.assertEqual(data["measures"]["code"], {"total": 16, "linked": 12, "matched": 12})
+
+    def test_padding_before_code_must_be_code_at_an_alignment_above_4(self):
+        pad = {"before": ".text", "placement": ".init", "kind": "code", "start": "0x80003104",
+               "end": "0x80003108", "align": 8, "linked": 4, "matched": 4, "status": "matched"}
+        # {"align": 4} with a 2-byte pad passes every other check (end % 4 == 0, 0 < 2 < 4): only the
+        # rule that code padding needs an alignment above 4 rejects it.
+        for change in ({"kind": "data"}, {"align": 4, "start": "0x80003106"}, {"align": 16}, {"before": ".rodata"},
+                       {"start": "0x80003100", "end": "0x80003108"}):
+            with self.subTest(change=change):
+                bad = dict(pad, **change)
+                size = int(bad["end"], 16) - int(bad["start"], 16)
+                self.write_code_padding(dict(bad, linked=size, matched=size))
+                with self.assertRaisesRegex(ValueError, "invalid padding extent"):
+                    progress.report(self.binary, "a" * 40, self.report_path)
+
+    def write_linker(self, configured, reported, framing=()):
+        """Give the manifest a `linker` entry with `configured` padding and `framing` extents and the
+        report `reported` ones."""
+        manifest_path = self.root / "config/GN7E69-rev0/units.json"
+        manifest = json.loads(manifest_path.read_text())
+        manifest["linker"] = {"evidence": "ruling", "padding": [
+            {"start": start, "end": end, "evidence": "row"} for start, end in configured]}
+        if framing:
+            manifest["linker"]["framing"] = [{"start": start, "end": end, "evidence": "row"} for start, end in framing]
+        manifest_path.write_text(json.dumps(manifest))
+        self.source_report["manifest_sha256"] = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+        self.source_report["linker_extents"] = reported
+        for extent in reported:
+            size = int(extent["end"], 16) - int(extent["start"], 16)
+            self.source_report["totals"][extent["kind"]]["linked"] += size
+            self.source_report["totals"][extent["kind"]]["matched"] += size
+        self.save()
+
+    def linker_extent(self, start, end, kind, **change):
+        size = int(end, 16) - int(start, 16)
+        return dict({"placement": ".init" if kind == "code" else ".data", "kind": kind, "start": start, "end": end,
+                     "linked": size, "matched": size, "status": "matched"}, **change)
+
+    def test_linker_padding_counts_as_the_linker_entry_not_a_file(self):
+        # Owner ruling of 2026-12-08 (PR #1640): output-section padding is credited to a labeled
+        # linker pseudo-entry, checked against the full-image SHA-1, and to no source file.
+        import decomp_report
+        self.write_source()
+        extents = [("0x8000310C", "0x80003110"), ("0x80004104", "0x80004110")]
+        self.write_linker(extents, [self.linker_extent(*extents[0], "code"), self.linker_extent(*extents[1], "data")])
+        data = progress.report(self.binary, "a" * 40, self.report_path)
+        self.assertEqual(data["measures"]["code"], {"total": 16, "linked": 12, "matched": 12})
+        self.assertEqual(data["measures"]["data"], {"total": 48, "linked": 16, "matched": 16})
+        linker = [item for item in data["files"] if item["name"] == source_build.LINKER_ENTRY]
+        self.assertEqual(sorted((item["kind"], item["linked"]) for item in linker), [("code", 4), ("data", 12)])
+        self.assertEqual(data["file_counts"]["total"], 1)
+        report = decomp_report.objdiff_report(data)
+        # The pseudo-entry counts no unit: src/unit.c is the one complete unit, beside the unmapped buckets.
+        units = [u for u in report["units"] if not u["metadata"].get("linker")]
+        self.assertEqual(len(units), len(report["units"]) - 1)
+        self.assertEqual((report["measures"]["total_units"], report["measures"]["complete_units"]), (len(units), 1))
+        self.assertEqual(report["measures"]["complete_code"], "12")
+        entry = next(u for u in report["units"] if u["name"] == source_build.LINKER_ENTRY)
+        self.assertEqual(entry["metadata"], {"auto_generated": True, "complete": True, "confirmed": False,
+                                             "linker": True})
+
+    def test_linker_framing_words_count_with_the_padding_in_address_order(self):
+        # List words the link writes (`framing`) are credited to the same pseudo-entry; the report
+        # must list exactly the manifest's padding and framing extents, in address order.
+        padding, framing = [("0x80004108", "0x80004110")], [("0x80004104", "0x80004108")]
+        extents = [self.linker_extent(*framing[0], "data"), self.linker_extent(*padding[0], "data")]
+        self.write_source()
+        self.write_linker(padding, extents, framing)
+        data = progress.report(self.binary, "a" * 40, self.report_path)
+        self.assertEqual(data["measures"]["data"]["linked"], 4 + 12)
+        for reported in (extents[1:], extents[::-1]):
+            with self.subTest(reported=reported):
+                self.write_source()
+                self.write_linker(padding, reported, framing)
+                with self.assertRaisesRegex(ValueError, "linker padding"):
+                    progress.report(self.binary, "a" * 40, self.report_path)
+
+    def test_linker_padding_must_be_the_manifest_extents_and_verified(self):
+        configured = [("0x8000310C", "0x80003110")]
+        for reported in ([], [self.linker_extent("0x8000310C", "0x80003110", "code", status="unverified", matched=0)],
+                         [self.linker_extent("0x8000310E", "0x80003110", "code")],
+                         [self.linker_extent("0x8000310C", "0x80003110", "code", linked=8, matched=8)],
+                         [self.linker_extent("0x8000310C", "0x80003110", "rodata")]):
+            with self.subTest(reported=reported):
+                self.write_source()
+                totals = json.loads(json.dumps(self.source_report["totals"]))
+                self.write_linker(configured, [])
+                self.source_report["linker_extents"] = reported
+                self.source_report["totals"] = totals
+                if reported and reported[0]["kind"] in totals:
+                    totals[reported[0]["kind"]]["linked"] += reported[0]["linked"]
+                    totals[reported[0]["kind"]]["matched"] += reported[0]["matched"]
+                self.save()
+                with self.assertRaisesRegex(ValueError, "linker padding"):
                     progress.report(self.binary, "a" * 40, self.report_path)
 
     def test_read_only_data_after_code_counts_in_its_code_section_without_functions(self):
