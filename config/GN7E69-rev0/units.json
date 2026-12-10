@@ -547,14 +547,6 @@
       "address": "0x80289A20",
       "evidence": "evidence.tsv external and name rows at 0x80289A20: the 0xFFFFFFFF-headed .ctors list that libgcc2_main.c's __do_global_ctors walks; the linker-built section keeps its original bytes."
     },
-    "gPlyrContactTackleAngle": {
-      "address": "0x803ED6B4",
-      "evidence": "evidence.tsv data and name rows for 0x803ED6B4 (gPlyrContactTackleAngle): Base tackle angle in degrees: PlyrContact.cpp passes it times 1.5 or 2 as the angle argument of PlyrContactTryTackleAnim, which converts degrees to 24-bit angle units (x 46603.378), and its query uses it times 4 the same way. Original bytes stay linked; the source references it through an extern."
-    },
-    "gPlyrContactTackleDist": {
-      "address": "0x803ED6BC",
-      "evidence": "evidence.tsv data and name rows for 0x803ED6BC (gPlyrContactTackleDist): Base tackle distance: PlyrContact.cpp passes it times 1.5, 2 or the tackle range scale as the distance argument of PlyrContactTryTackleAnim (query +44) and times 4 as its own query distance, beside gPlyrContactTackleAngle. Original bytes stay linked; the source references it through an extern."
-    },
     "gPlayerBodyTypePflt": {
       "address": "0x80293968",
       "evidence": "evidence.tsv data and name rows for 0x80293968 (gPlayerBodyTypePflt): Table from a player body type (the PYBT column, record +0x118) to the value written to the PFLT column (record +0x11C): PlayerDbSetPybt and PlayerRecordFixup look the companion value up here; both are in PlayerDb.cpp. Original bytes stay linked; the source references it through an extern."
@@ -12912,7 +12904,7 @@
     {
       "source": "src/game/GamePhase.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8008E978-0x800CF84C (src/game/GamePhase.cpp), its function rows, its data rows (.rodata 0x80296038, .sbss 0x803EC900, .bss 0x8030C070) and the linker rows of the discarded functions; the whole file linked: every function exact (its last holdout CatchAnimSearch exact in waves r18 to r20, lanes r18cs, r18cs2, r19x2, r19ca3 and r20ca, linked under the owner ruling of 2026-12-08, its source-form rows 0x8009817C-0x80098EAC; linked with holdouts from 2026-11-19 until then); link_roots keep the registered global functions (the two destructors _._12PreSnapPhase and _._7DefPred stay through their vtables) and name the discarded file-static functions, whose code the linker removed and whose constant pools stay.",
+      "evidence": "evidence.tsv unit row 0x8008E978-0x800CF84C (src/game/GamePhase.cpp), its function rows, its data rows (.rodata 0x80296038, .sbss 0x803EC900, .bss 0x8030C070, .sdata2 0x803ED6AC-0x803ED6C0) and the linker rows of the discarded functions; the whole file linked: every function exact (its last holdout CatchAnimSearch exact in waves r18 to r20, lanes r18cs, r18cs2, r19x2, r19ca3 and r20ca, linked under the owner ruling of 2026-12-08, its source-form rows 0x8009817C-0x80098EAC; linked with holdouts from 2026-11-19 until then); link_roots keep the registered global functions (the two destructors _._12PreSnapPhase and _._7DefPred stay through their vtables) and name the discarded file-static functions, whose code the linker removed and whose constant pools stay.",
       "sections": [
         {
           "section": ".text",
@@ -12949,6 +12941,12 @@
           "placement": ".sbss",
           "start": "0x803EC900",
           "end": "0x803EC99C"
+        },
+        {
+          "section": ".sdata2",
+          "placement": ".data6",
+          "start": "0x803ED6AC",
+          "end": "0x803ED6C0"
         },
         {
           "section": ".ctors",
