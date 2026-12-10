@@ -3168,14 +3168,14 @@ class OutputSectionPadding(unittest.TestCase):
     def test_the_manifest_lists_exactly_the_gaps_of_the_ruling_and_the_flagged_items(self):
         # Owner ruling of 2026-12-08 (PR #1640) lists seven gaps, credited whole (0x80289B58 and
         # 0x80289C6C with their list words, under `framing`). Under the same principle, pending the
-        # owner's confirmation: 0x80024B10 (between Boot.cpp and ChallengeGoals.cpp), 0x803EE4AC
-        # (after .sdata2) and the constructor-list header word 0x80289A20.
+        # owner's confirmation: 0x80024B10 (between Boot.cpp and ChallengeGoals.cpp), 0x803064A6
+        # (after .data), 0x803EE4AC (after .sdata2) and the constructor-list header word 0x80289A20.
         manifest = json.loads((sb.ROOT / "config/GN7E69-rev0/units.json").read_text())
         self.assertEqual(sb.check_linker_config(manifest.get("linker")), [
             (0x8000348C, 0x800034A0), (0x80024B10, 0x80024B20), (0x80289A04, 0x80289A20), (0x80289A20, 0x80289A24),
             (0x80289B58, 0x80289B5C), (0x80289B5C, 0x80289B60), (0x80289B60, 0x80289B64), (0x80289C6C, 0x80289C70),
-            (0x80289C70, 0x80289C80), (0x802CC678, 0x802CC680), (0x803EA28C, 0x803EA2A0), (0x803EC5C2, 0x803EC5E0),
-            (0x803EE4AC, 0x803EE4C0)])
+            (0x80289C70, 0x80289C80), (0x802CC678, 0x802CC680), (0x803064A6, 0x803064C0), (0x803EA28C, 0x803EA2A0),
+            (0x803EC5C2, 0x803EC5E0), (0x803EE4AC, 0x803EE4C0)])
         self.assertEqual(sb.linker_rows(manifest["linker"], "framing"), [
             (0x80289A20, 0x80289A24), (0x80289B58, 0x80289B5C), (0x80289B60, 0x80289B64), (0x80289C6C, 0x80289C70)])
 
