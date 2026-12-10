@@ -5,9 +5,6 @@
 #include "engine/dslist.h"
 #include "engine/MemAlloc.h"
 
-/* Release-build form of the library assertion check: compiles to an empty statement. */
-#define RES_ASSERT(e) do { } while (0)
-
 typedef struct ResRequest_t {
     ResDoneCallback_t pCallback;
     void *pUser;
@@ -2303,21 +2300,20 @@ int ResIsOpen(char *pName)
 
 int ResIsMemoryBacked(ResFile_t *pRes)
 {
+    ResFile_t *pFile;
     ResFile_t *pFound;
     int err;
     int result;
 
     err = 0;
     result = 0;
+    pFile = pRes;
     if (_Res_bModuleActive == 0) {
         err = 0xF0002;
     } else {
-        _ResFindByName(pRes->pName, &pFound);
-        if (pFound != 0 && pFound == pRes) {
-            /* FAKEMATCH: compiled-out assert on the load type; its empty do-while keeps the
-               state read through pFound (lhz 0x58(r9) at 0x801F1070) instead of pRes. */
-            RES_ASSERT(pFound->mState <= 3);
-            result = pFound->mState == 2 || pFound->mState == 3;
+        _ResFindByName(pFile->pName, &pFound);
+        if (pFound != 0 && pFound == pFile) {
+            result = pFile->mState == 2 || pFile->mState == 3;
         } else {
             err = 0xF0005;
         }
