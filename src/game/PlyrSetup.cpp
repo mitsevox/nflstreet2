@@ -67,17 +67,8 @@ static inline short _RatingMin(short a, short b)
     return a > b ? b : a;
 }
 
-static inline short _RatingClamp(short value)
-{
-    short clamped;
-
-    if (value > 0) {
-        clamped = _RatingMin(value, 255);
-    } else {
-        clamped = 1;
-    }
-    return clamped;
-}
+/* Compiled-out assert of the release build (the condition is not evaluated). */
+#define PLYRSETUP_ASSERT(e) do { } while (0)
 
 extern "C" void PlyrAdjustRatings(short *pRatings, int team, int index, float *pOut)
 {
@@ -88,10 +79,17 @@ extern "C" void PlyrAdjustRatings(short *pRatings, int team, int index, float *p
     PlayerLookGetBonuses(team, id, bonuses);
     for (unsigned int i = 0; i <= 9; i++) {
         short value = pRatings[i];
+
         short clamped;
 
         value += (short)bonuses[i];
-        clamped = _RatingClamp(value);
+        if (value > 0) {
+            clamped = _RatingMin(value, 255);
+            // FAKEMATCH: compiled-out assert; its empty do-while keeps the clamp's moves inside this arm (no early cr7 compare)
+            PLYRSETUP_ASSERT(clamped <= 255);
+        } else {
+            clamped = 1;
+        }
         value = TutorialScaleCpuRating(team, i, clamped);
         value = MiniGameAdjustRating(team, i, value);
         value = GameSkillAdjustRating(team, i, value);
