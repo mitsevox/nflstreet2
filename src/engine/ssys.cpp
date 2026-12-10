@@ -88,6 +88,36 @@ int System::SetMaxBanks(int count)
     return 0;
 }
 
+/* The library's service period, given and returned as a rate: the options hold 1000 / rate (a
+   negative value is passed through unchanged). No code of this build calls the pair: SN's linker
+   discarded both and their constants start the file's .rodata (0x802B79C8-0x802B79D8). The bodies
+   follow the NFL Street 2 Xbox prototype, which keeps them right before CapOutputMode; the names
+   are descriptive. */
+int System::SetServiceRate(float rate)
+{
+    SNDSYSOPTS opts;
+
+    if (rate >= 0.0f) {
+        rate = 1000.0f / rate;
+    }
+    _SndSysGetOpts(&opts);
+    opts.mParams.m14 = rate;
+    _SndSysSetOpts(&opts);
+    return 0;
+}
+
+int System::GetServiceRate(float *pRate)
+{
+    SNDSYSOPTS opts;
+
+    _SndSysGetOpts(&opts);
+    *pRate = opts.mParams.m14;
+    if (*pRate >= 0.0f) {
+        *pRate = 1000.0f / *pRate;
+    }
+    return 0;
+}
+
 int System::CapOutputMode(OutputMode mode, bool *capable)
 {
     SNDSYSOPTS opts;
@@ -111,6 +141,45 @@ int System::CapOutputMode(OutputMode mode, bool *capable)
         break;
     }
     return 0;
+}
+
+/* Names an output mode (0 mono ... 8 Dolby Pro Logic II) for a menu; -5 for any other mode. No code of
+   this build calls it: SN's linker discarded it and its nine names remain in the file's .rodata
+   (0x802B79D8-0x802B7A38). The Xbox prototype keeps it right after CapOutputMode (0x28F290); the
+   debug build of Madden NFL 2005 gives its name in the assert text of its default case,
+   "Snd::System::GetOutputModeName - MODE NOT RECOGNIZED." */
+int System::GetOutputModeName(OutputMode mode, const char **ppName)
+{
+    switch (mode) {
+    case 0:
+        *ppName = "Mono";
+        return 0;
+    case 1:
+        *ppName = "Stereo";
+        return 0;
+    case 2:
+        *ppName = "4.0";
+        return 0;
+    case 3:
+        *ppName = "5.1";
+        return 0;
+    case 4:
+        *ppName = "DTS 4.0";
+        return 0;
+    case 5:
+        *ppName = "DTS 5.1";
+        return 0;
+    case 6:
+        *ppName = "Dolby Digital 5.1";
+        return 0;
+    case 7:
+        *ppName = "Dolby ProLogic";
+        return 0;
+    case 8:
+        *ppName = "Dolby ProLogic II";
+        return 0;
+    }
+    return -5;
 }
 
 int System::SetOutputMode(OutputMode mode)
@@ -158,6 +227,37 @@ int System::SetVoices(Device device, int count)
     if (sndgs.m168 == 0) {
         _SndSysSetOpts(&opts);
     }
+    return 0;
+}
+
+/* A per-device share kept in the options as a whole percentage (0.0 to 1.0 given, 0 to 100 stored);
+   only the main device has one. No code of this build calls the pair: SN's linker discarded both
+   and their constants follow the output-mode names in the file's .rodata (0x802B7A38-0x802B7A4C).
+   The bodies follow the Xbox prototype (0x28F700, 0x28F760) and the debug build of Madden NFL 2005
+   (0x759150, 0x759200), where seven functions that only return -5 come after them; the names are
+   descriptive (no build keeps symbols or text for them). */
+int System::SetCpuShare(Device device, float share)
+{
+    SNDSYSOPTS opts;
+
+    _SndSysGetOpts(&opts);
+    if (device != DEVICE_MAIN) {
+        return -5;
+    }
+    opts.mParams.m1C = (unsigned char)(share * 100.0f);
+    _SndSysSetOpts(&opts);
+    return 0;
+}
+
+int System::GetCpuShare(Device device, float *pShare)
+{
+    SNDSYSOPTS opts;
+
+    _SndSysGetOpts(&opts);
+    if (device != DEVICE_MAIN) {
+        return -5;
+    }
+    *pShare = opts.mParams.m1C * 0.01f;
     return 0;
 }
 
@@ -237,6 +337,39 @@ int Memory::SetHeap(Device device, void *heap, int size)
     return 0;
 }
 
+/* The share of the main heap the library may fill, given as 0.0 to 1.0 and kept in the options as
+   a whole percentage (SNDSYSI_init's default is 90). No code of this build calls the pair: SN's
+   linker discarded both and their constants end the file's .rodata (0x802B7A4C-0x802B7A68). The
+   bodies follow the debug build of Madden NFL 2005 (0x759920, 0x759A20, between Memory::SetHeap
+   and Profile::SetFunctionProfiler as here), whose assert text names the setter
+   ("Snd::Memory::SetHeapThreshold - THRESHOLD RANGE IS 0.0 TO 1.0."); the getter's name is
+   descriptive. */
+int Memory::SetHeapThreshold(Device device, float threshold)
+{
+    SNDSYSOPTS opts;
+
+    if (device != DEVICE_MAIN) {
+        return -5;
+    }
+    _SndSysGetOpts(&opts);
+    opts.mParams.m27 = (unsigned char)(threshold * 100.0f);
+    _SndSysSetOpts(&opts);
+    return 0;
+}
+
+int Memory::GetHeapThreshold(Device device, float *pThreshold)
+{
+    SNDSYSOPTS opts;
+
+    *pThreshold = 0.0f;
+    if (device != DEVICE_MAIN) {
+        return -5;
+    }
+    _SndSysGetOpts(&opts);
+    *pThreshold = opts.mParams.m27 * 0.01f;
+    return 0;
+}
+
 int Profile::SetFunctionProfiler(void (*enter)(const char *name), void (*exit)(const char *name))
 {
     SNDSYSOPTS opts;
@@ -248,39 +381,4 @@ int Profile::SetFunctionProfiler(void (*enter)(const char *name), void (*exit)(c
     return 0;
 }
 
-}
-
-/* Names an output mode (0 mono ... 8 Dolby Pro Logic II) for a menu; -5 for any other mode. */
-int SndSystemGetOutputModeName(int mode, const char **ppName)
-{
-    switch (mode) {
-    case 0:
-        *ppName = "Mono";
-        return 0;
-    case 1:
-        *ppName = "Stereo";
-        return 0;
-    case 2:
-        *ppName = "4.0";
-        return 0;
-    case 3:
-        *ppName = "5.1";
-        return 0;
-    case 4:
-        *ppName = "DTS 4.0";
-        return 0;
-    case 5:
-        *ppName = "DTS 5.1";
-        return 0;
-    case 6:
-        *ppName = "Dolby Digital 5.1";
-        return 0;
-    case 7:
-        *ppName = "Dolby ProLogic";
-        return 0;
-    case 8:
-        *ppName = "Dolby ProLogic II";
-        return 0;
-    }
-    return -5;
 }

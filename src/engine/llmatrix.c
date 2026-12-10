@@ -456,6 +456,36 @@ void MatGetRotFromMatrixYZX(int *pAngles, float *pMatrix)
     pAngles[2] = MathArcTan2(sz, cz);
 }
 
+/* Not called in this build; the linker discards it and keeps its 1.0 at 0x802AF624. Splits the scale
+   off the current matrix: each of the three basis rows is normalized and its length stored in pScale. */
+void MatRemoveScale(float *pScale)
+{
+    float m[16];
+    float len;
+    float inv;
+
+    MatStore(m);
+    len = sqrtf(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
+    inv = 1.0f / len;
+    m[0] *= inv;
+    m[1] *= inv;
+    m[2] *= inv;
+    pScale[0] = len;
+    len = sqrtf(m[4] * m[4] + m[5] * m[5] + m[6] * m[6]);
+    inv = 1.0f / len;
+    m[4] *= inv;
+    m[5] *= inv;
+    m[6] *= inv;
+    pScale[1] = len;
+    len = sqrtf(m[8] * m[8] + m[9] * m[9] + m[10] * m[10]);
+    inv = 1.0f / len;
+    m[8] *= inv;
+    m[9] *= inv;
+    m[10] *= inv;
+    pScale[2] = len;
+    MatLoad(m);
+}
+
 void MatGetRotByOrder(int *pAngles, unsigned int order)
 {
     float *p = MatGetCurMatrixPtr();
