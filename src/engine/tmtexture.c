@@ -6,7 +6,7 @@
 #include <dolphin/os/OSCache.h>
 #include "engine/tmlib.h"
 
-unsigned int _TMTexture_NullData[64];
+unsigned int _TMTexture_NullData[64] __attribute__((aligned(32)));
 
 void TMTextureSetFilter(TMTexture_t *pTexture, int minFilter, int magFilter, float lodBias, unsigned char bBiasClamp, unsigned char bEdgeLod, int maxAniso)
 {

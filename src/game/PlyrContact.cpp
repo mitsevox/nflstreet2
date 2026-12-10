@@ -1,6 +1,10 @@
 // PlyrContact.cpp: player contact: hits, tackles, reactions, wall hits and breaking
 // tackles, plus the game-info team getters.
 
+// The distance and the angle in degrees a ball carrier's break-tackle attempt is tried within.
+const float gPlyrContactBreakTackleDist = 0.45f;
+const float gPlyrContactBreakTackleAngle = 9.0f;
+
 
 extern "C" int PlyrContactCanSpecialHit(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
@@ -1149,11 +1153,13 @@ extern "C" void PlyrContactUpdateDefender(PlyrInfo_t *p)
             if (!result) {
                 result = PlyrContactTryWallBreak(pOther, p, 0);
                 if (!result) {
-                    result = PlyrContactTryBreakTackle(pOther, p, kindB, 0.45f, 0x66666, chance);
+                    result = PlyrContactTryBreakTackle(pOther, p, kindB, gPlyrContactBreakTackleDist,
+                                                       (int)(gPlyrContactBreakTackleAngle * 46603.378f), chance);
                     if (!result && kindB == 93 && (p->mpState->mId == 12 || p->mpState->mId == 94)
                         && PlyrContactIsShallowPath(1, p)) {
                         PlyrContactGetAnimIds(pOther, 31, &kindA, &kindB, &kindC);
-                        result = PlyrContactTryBreakTackle(pOther, p, kindB, 0.45f, 0x66666, chance);
+                        result = PlyrContactTryBreakTackle(pOther, p, kindB, gPlyrContactBreakTackleDist,
+                                                       (int)(gPlyrContactBreakTackleAngle * 46603.378f), chance);
                         PlyrContactGetAnimIds(pOther, key, &kindA, &kindB, &kindC);
                     }
                 }
