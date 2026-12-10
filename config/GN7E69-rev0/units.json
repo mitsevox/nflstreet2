@@ -20976,7 +20976,7 @@
     {
       "source": "src/engine/vector.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x80226F9C-0x802270A4 (src/engine/vector.c), its compiler, function, name and data rows; every function exact, promoted from comparison-only together with its .sdata byte 0x803EBF88.",
+      "evidence": "evidence.tsv unit row 0x80226F9C-0x802270A4 (src/engine/vector.c), its compiler, function, name and data rows (.rodata 0x802B2068-0x802B2074, .sdata 0x803EBF88) and the linker row vector.c discarded Vec3WrapAngles; every function exact, promoted from comparison-only together with its .sdata byte 0x803EBF88.",
       "sections": [
         {
           "section": ".text",
@@ -20985,12 +20985,29 @@
           "end": "0x802270A4"
         },
         {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B2068",
+          "end": "0x802B2074"
+        },
+        {
           "section": ".sdata",
           "placement": ".data5",
           "start": "0x803EBF88",
           "end": "0x803EBF8C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "VecInit",
+          "VecShutdown",
+          "Vec3GetAngle"
+        ],
+        "discarded": [
+          "Vec3WrapAngles"
+        ],
+        "evidence": "evidence.tsv linker row vector.c discarded Vec3WrapAngles."
+      }
     },
     {
       "source": "src/game/PlyrMoveTurn.cpp",
@@ -21821,7 +21838,7 @@
     {
       "source": "src/engine/llvector.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv whole-file unit row 0x802270A4-0x80227F14 and linker row 0x802270A4-0x80227F14, the .rodata rows at 0x802B2078-0x802B20C0, and the function, name and source-form rows.",
+      "evidence": "evidence.tsv whole-file unit row 0x802270A4-0x80227F14 and linker row 0x802270A4-0x80227F14, the .rodata row 0x802B2074-0x802B20C4, the linker row llvector.c discarded functions, and the function, name and source-form rows.",
       "sections": [
         {
           "section": ".text",
@@ -21832,10 +21849,65 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802B2078",
-          "end": "0x802B20C0"
+          "start": "0x802B2074",
+          "end": "0x802B20C4"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "Vec2Magnitude",
+          "Vec3Magnitude",
+          "Vec2MagnitudeSqr",
+          "Vec3MagnitudeSqr",
+          "Vec2InvMagnitude",
+          "Vec3InvMagnitude",
+          "Vec2Normalize",
+          "Vec3Normalize",
+          "Vec2Scale",
+          "Vec3Scale",
+          "Vec2ScaleLength",
+          "Vec3ScaleLength",
+          "Vec2ScaleAcc",
+          "Vec3ScaleAcc",
+          "Vec2Rotate",
+          "Vec3RotateXYZ",
+          "Vec3RotateZYX",
+          "Vec2FromAngle",
+          "Vec2Equal",
+          "Vec3Equal",
+          "Vec2Add",
+          "Vec3Add",
+          "Vec2Sub",
+          "Vec3Sub",
+          "Vec2DotProduct",
+          "Vec3DotProduct",
+          "Vec3CosAngle",
+          "Vec3CrossProduct",
+          "Vec2Distance",
+          "Vec3Distance",
+          "Vec2DistanceSqr",
+          "Vec3DistanceSqr",
+          "Vec2Lerp",
+          "Vec3Lerp",
+          "Vec3ClosestPointOnSegment",
+          "Vec3DistanceSqrToSegment",
+          "Vec3Mat33Mul",
+          "Vec3Mat34Mul",
+          "Vec3Mat44Mul",
+          "Vec4Mat44Mul"
+        ],
+        "discarded": [
+          "Vec2CosAngle",
+          "Vec4CosAngle",
+          "Vec3LerpAngle",
+          "Vec2ParabolaVertex",
+          "Vec2ParabolaMinimum",
+          "Vec3DistanceSqrToSegment3",
+          "Vec3SegmentDistanceSqr",
+          "Vec3Mat44MulArray"
+        ],
+        "evidence": "evidence.tsv linker row llvector.c discarded functions."
+      }
     },
     {
       "source": "src/engine/lzm.c",
@@ -24142,7 +24214,7 @@
     {
       "source": "src/engine/llmatrix.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801D03D0-0x801D134C (src/engine/llmatrix.c), its compiler, function, name, data and source-form rows; all 38 functions exact (MatMulMatrices4x4 through a labeled fake-match form), promoted from comparison-only, with the .rodata 0x802AF5F8-0x802AF624, the .sdata word _Mat_pCurStack 0x803EBCC0 and the .bss _LLMatrix_SlotArray 0x803847C0-0x80384BC0.",
+      "evidence": "evidence.tsv unit row 0x801D03D0-0x801D134C (src/engine/llmatrix.c), its compiler, function, name, data and source-form rows; all 38 functions exact (MatMulMatrices4x4 through a labeled fake-match form), promoted from comparison-only, with the .rodata 0x802AF5F8-0x802AF628 (its last word the pool of the discarded MatRemoveScale, linker row llmatrix.c discarded MatRemoveScale), the .sdata word _Mat_pCurStack 0x803EBCC0 and the .bss _LLMatrix_SlotArray 0x803847C0-0x80384BC0.",
       "sections": [
         {
           "section": ".text",
@@ -24154,7 +24226,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802AF5F8",
-          "end": "0x802AF624"
+          "end": "0x802AF628"
         },
         {
           "section": ".sdata",
@@ -24168,7 +24240,53 @@
           "start": "0x803847C0",
           "end": "0x80384BC0"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "MatMakeUnitMatrix",
+          "MatCopyMatrix",
+          "MatGetCurMatrixPtr",
+          "MatSetStack",
+          "MatResetStack",
+          "MatPush",
+          "MatPushUnit",
+          "MatPop",
+          "MatMakeUnit",
+          "MatMulMatrices",
+          "MatMulMatrices4x4",
+          "MatCat",
+          "MatCat4x4",
+          "MatLoad",
+          "MatLLInit",
+          "MatRotAxis",
+          "MatRotQuat",
+          "MatRotX",
+          "MatRotY",
+          "MatRotZ",
+          "MatRotZYX",
+          "MatSetAxes",
+          "MatTranslate",
+          "MatScale",
+          "MatScaleCol",
+          "MatScalePos",
+          "MatTranspose",
+          "MatInvertRigid",
+          "MatStore",
+          "MatGetPos",
+          "MatGetRotFromMatrixZYX",
+          "MatGetRotFromMatrixYZX",
+          "MatGetRotByOrder",
+          "MatSetSlot",
+          "MatGetSlot",
+          "MatLoadSlot",
+          "MatStoreSlot",
+          "MatCatSlot"
+        ],
+        "discarded": [
+          "MatRemoveScale"
+        ],
+        "evidence": "evidence.tsv linker row llmatrix.c discarded MatRemoveScale."
+      }
     },
     {
       "source": "src/engine/tmrendergeom.c",
