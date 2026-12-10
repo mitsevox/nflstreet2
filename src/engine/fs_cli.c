@@ -21,7 +21,7 @@ typedef struct CdInfo_t {
 } CdInfo_t;
 
 CdInfo_t Cdinfo;
-unsigned char _CDVDAlignedBuffer[0x8000];
+unsigned char _CDVDAlignedBuffer[0x8000] __attribute__((aligned(64)));
 extern int File_uMemFlags;
 
 static OSThread _CdReadCompleteThread;

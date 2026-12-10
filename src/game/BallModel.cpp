@@ -412,13 +412,3 @@ extern "C" void BallModelReplayPlayback(ObjModel_t *pBlock, BitStream_t *pStream
         pBlock->mUnknown20 &= ~2;
     }
 }
-
-extern "C" void BallModelSetLinkedObj(ObjModel_t *pBlock, BigObjInst *pLinked)
-{
-    pBlock->mpUnknown676 = pLinked;
-}
-
-extern "C" BigObjInst *BallModelGetLinkedObj(ObjModel_t *pBlock)
-{
-    return pBlock->mpUnknown676;
-}

@@ -2728,8 +2728,8 @@ struct TimedSlot_t {
     unsigned char mUnknownC1[3];
 };
 
-/* Allocated through SyncStateRegister under the id 'pstp' (fn_800B95B4, 360
-   bytes). Only the accessed fields are named. */
+/* Allocated through SyncStateRegister under the id 'pstp' (PostPlayPhase::InitState,
+   360 bytes). Only the accessed fields are named. */
 struct PostPlayState_t {
     StepSeq_t mSequence;
     ScrmPlayResult_t mUnknown104;
@@ -5258,11 +5258,11 @@ extern float _PlyrContact_fDiveReachScale;
 }
 
 extern "C" {
-extern float gPlyrContactTackleAngle;
-}
-
-extern "C" {
-extern float gPlyrContactTackleDist;
+extern const float gPlyrContactBreakTackleDist;
+extern const float gPlyrContactBreakTackleAngle;
+extern const float gPlyrContactTackleAngle;
+extern const float gPlyrContactTackleWideAngle;
+extern const float gPlyrContactTackleDist;
 }
 
 extern "C" {
@@ -8538,6 +8538,9 @@ float _PlyrContact_fWallQueryAngle = 15.0f;
 float _PlyrContact_fWallQueryValue = 0.6f;
 float _PlyrContact_fWallSidelineMargin = 5.0f;
 float _PlyrContact_fBallApproachAngle = 45.0f;
+const float gPlyrContactTackleAngle = 6.0f;
+const float gPlyrContactTackleWideAngle = 30.0f;
+const float gPlyrContactTackleDist = 0.2f;
 float _PlyrContact_fTackleRangeScale = 1.0f;
 float _PlyrContact_fDiveSpeedScale = 1.0f;
 float _PlyrContact_fDiveReachScale = 1.0f;
