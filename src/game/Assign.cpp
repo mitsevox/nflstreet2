@@ -52,9 +52,6 @@
 #include "game/PlyrContactRecord.h"
 #include "game/MiniGameC.h"
 
-/* Compiled-out assert of the release build. */
-#define ASSIGN_ASSERT(e) do { } while (0)
-
 /* Views of the block at player +336. Only the accessed fields
    are declared. */
 struct PlyrAlignMatchupView_t {
@@ -6782,15 +6779,13 @@ extern "C" void AssignSteerLateralToTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, Fi
         FieldPoint_t origin = ScrmGetBallSpot();
         Vec3_t ball;
         FieldPoint_t delta;
-        int side;
+        unsigned char side;
         int flag;
-        // FAKEMATCH: a zero held in a local makes the then-arm an EQ compare against a non-constant operand, so expand emits beq <true>; b <false> as the target does (see evidence.tsv).
-        int zero = 0;
 
         BallGetPosition(BallGetCurrent(), &ball);
         Vec2Sub(&delta, pTarget, &p->mMotion.mPos);
         side = (p->mpState->mUnknown2 ^ 1) & 1;
-        if (pTarget->mX > ball.mX ? side == zero : side != 0) {
+        if ((pTarget->mX > ball.mX) ^ side) {
             flag = 1;
         } else {
             flag = 0;
@@ -6862,16 +6857,13 @@ extern "C" void AssignSteerDepthWithMargin(PlyrInfo_t *p, PlyrInfo_t *pOther, Fi
 extern "C" void AssignSteerLateralByGap(PlyrInfo_t *p, PlyrInfo_t *pOther, float *pX, float *pOut) {
     if (p && pOther && pOut) {
         Vec3_t pos;
-        int side;
+        unsigned char side;
         int flag;
         float distance;
 
-        // FAKEMATCH: a zero held in a local makes the then-arm an EQ compare against a non-constant operand, so expand emits beq <true>; b <false> as the target does (see evidence.tsv).
-        int zero = 0;
-
         BallGetPosition(BallGetCurrent(), &pos);
         side = (p->mpState->mUnknown2 ^ 1) & 1;
-        if (*pX > pos.mX ? side == zero : side != 0) {
+        if ((*pX > pos.mX) ^ side) {
             flag = 1;
         } else {
             flag = 0;
@@ -8321,12 +8313,11 @@ extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
                             if (pMate != p) {
                                 int blocking = 0;
                                 int role = pMate->mUnknown2914;
-                                // FAKEMATCH: 17 through a local. fold() turns role >= 17 into role > 16 (cmpwi 16, gt
-                                // bit); the target compares 17 and builds >= with cror eq|gt at 0x800FA868.
-                                int lo = 17;
 
                                 if (role <= 18) {
-                                    blocking = role >= lo;
+                                    if (role >= 17) {
+                                        blocking = 1;
+                                    }
                                 }
 
                                 if (blocking) {
@@ -10401,7 +10392,6 @@ int PlyrGotoPointUpdate(PlyrInfo_t *p)
                 }
             } else {
                 float limit = p->mIdBytes[2] == ScrmGetOffenseTeam() ? 8.0f : 2.0f;
-                float rate;
 
                 s->mUnknown4 = s->mUnknown16;
                 p->mFlags &= ~4;
@@ -10409,17 +10399,16 @@ int PlyrGotoPointUpdate(PlyrInfo_t *p)
                     || fabsf(ScrmGetTeamSetupSpot(p->mIdBytes[2]).mY - p->mMotion.mPos.mY) > limit) {
                     s->mUnknown2 = 1;
                     p->mUnknown512.mUnknown14 = 6;
-                    rate = 1.0f;
+                    p->mUnknown512.mUnknown4 = s->mUnknown16;
+                    p->mUnknown512.mUnknown8 = s->mUnknown16;
+                    p->mUnknown512.mUnknown0 = 1.0f;
                 } else {
                     s->mUnknown2 = 2;
                     p->mUnknown512.mUnknown14 = 7;
-                    rate = 1.5f;
+                    p->mUnknown512.mUnknown4 = s->mUnknown16;
+                    p->mUnknown512.mUnknown8 = s->mUnknown16;
+                    p->mUnknown512.mUnknown0 = 1.5f;
                 }
-                p->mUnknown512.mUnknown4 = s->mUnknown16;
-                p->mUnknown512.mUnknown8 = s->mUnknown16;
-                p->mUnknown512.mUnknown0 = rate;
-                // FAKEMATCH: compiled-out assert; its empty loop keeps sched1 from issuing the 6 ahead of the +516/+520 copies
-                ASSIGN_ASSERT(s != 0);
                 s->mUnknown3Byte = 6;
                 break;
             }

@@ -2720,9 +2720,9 @@ def linker_extents(sections, units, config, known=()):
     the seven gaps it lists to this labeled pseudo-entry, checked against the full-image SHA-1, and
     to no source file (one of them, 0x802CC678-0x802CC680, lies inside the .data output section at a
     32-byte boundary whose cause is not shown; it is credited because the ruling lists it). Under
-    the same principle, pending the owner's confirmation, the manifest also lists 0x803EE4AC (the
-    padding after .sdata2) and 0x80024B10 (between Boot.cpp and ChallengeGoals.cpp, no producer
-    found). Each `padding` extent must lie in one target section, be shorter than 32 bytes and end
+    the same principle the manifest also lists 0x803EE4AC (the padding after .sdata2) and
+    0x80024B10 (between Boot.cpp and ChallengeGoals.cpp, no producer found); they are not in the
+    ruling's list, and the owner merged them with #1652 without a separate ruling. Each `padding` extent must lie in one target section, be shorter than 32 bytes and end
     on a 32-byte boundary; its target bytes must be zero (an uninitialized section is zero by
     definition). Each `framing` extent is one constructor- or destructor-list word the link writes
     outside every input section: a header -1 that starts where a listed padding extent ends, or a
