@@ -693,7 +693,8 @@ static inline void PlyrObjsCopyHeadIds(PlayerHeadIds_t *pDest, const PlayerHeadI
 }
 
 int PlyrObjsCreatePlayers(int owner, int mode) {
-  // FAKEMATCH: dead initializer; result is set from SysGetLastError before any read
+  // FAKEMATCH: dead initializer, target-proven: result's register is zeroed at entry (li r18,0 at 0x8003D398),
+  // serves the zero stores, then takes SysGetLastError (mr r18,r3 at 0x8003D3E4)
   int result = 0;
   PlayerCursor object;
   ResTrackPause();
@@ -899,7 +900,8 @@ int PlyrObjsCreate(int count, int owner, int mode) {
   return result;
 }
 int PlyrObjsDestroy(int owner) {
-  // FAKEMATCH: dead initializer; result is set from ObjDelType(27) before any read
+  // FAKEMATCH: dead initializer, target-proven: result's register is zeroed at entry (li r30,0 at 0x8003DCE0),
+  // serves the zero stores, then takes ObjDelType(27) (mr r30,r3 at 0x8003DE28)
   int result = 0;
   if (_PlyrObjs_pHandleA) {
     ObjRemoveFromList(owner, _PlyrObjs_pHandleA);

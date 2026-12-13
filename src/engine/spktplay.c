@@ -104,12 +104,12 @@ int SNDPKTPLAY_start(int index, SndPacketFormat_t *info, SndPacketAttr_t *params
     int i;
 
     SNDI_checkplayopts(opts);
+    // FAKEMATCH: cursor set to 0 again after the option check, as the NFL Street 2 Xbox build stores 0 to it before and after this call (0x2970E4, 0x297115)
+    cursor = 0;
     stream = sndpps.mPlayers[index];
     count = info->m2;
     header.m3 = info->m2;
     header.m18 = params->m8;
-    // FAKEMATCH: duplicate store of the initialized cursor, kept for the scheduler (without it 99.26%, 1108 vs 1112 bytes)
-    cursor = 0;
     // FAKEMATCH: format copy before the queue resets and the channel-record store order below were found
     // by search (the scheduler then gives the target load and store order)
     stream->mFormat = *info;

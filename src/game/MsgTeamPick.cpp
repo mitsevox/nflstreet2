@@ -965,6 +965,7 @@ void MsgTeamPickSaveTeam(int *pTeam, int *pIds, const char *pName)
         TDbCompilePerformOp(0, "use 'TATS' insert into \x8c.'YALP' * select * from \x8c\n", 0x54415453, handle);
         TDbTblDestroy(0x54415453, handle);
         /* The same copy for the player's depth chart rows ('THCD'), switched off. */
+        // FAKEMATCH: block that never runs; it only emits the two unreferenced 'THCD' query strings into .rodata
         if (0) {
             TDbTblFindUnusedId(0x54415453, &handle);
             TDbCompilePerformOp(0, "use 'TATS' select into \x8c * from 'THCD' where ('DIGP' = \x82)\n", handle, oldIds[i]);

@@ -50,18 +50,12 @@ static int _DSListTraverseSplayTreeLeft(SplayTree_t *pTree, SplayNode_t *pNode, 
 
 SplayNode_t *_DSListGetSplayPrev(SplayTree_t *pTree, SplayNode_t *pNode)
 {
-    SplayNode_t *pChild = pNode->mpLeft;
-    SplayNode_t *pNil = pTree->mpNil;
+    unsigned char bAtNil;
 
-    // FAKEMATCH: dead increment of pTree (unused afterwards). flow deletes it, but the branch
-    // stays a block boundary through register allocation, so the child load keeps its own
-    // register (r0) and is copied to the result (r3) after the sentinel load, as in the target.
-    if (pChild != 0) {
-        pTree++;
-    }
-    pNode = pChild;
-    if (pNode != pNil) {
-        while (pNode->mpRight != pNil) {
+    bAtNil = pNode->mpLeft == pTree->mpNil;
+    pNode = pNode->mpLeft;
+    if (!bAtNil) {
+        while (pNode->mpRight != pTree->mpNil) {
             pNode = pNode->mpRight;
         }
     }
@@ -70,18 +64,12 @@ SplayNode_t *_DSListGetSplayPrev(SplayTree_t *pTree, SplayNode_t *pNode)
 
 SplayNode_t *_DSListGetSplayNext(SplayTree_t *pTree, SplayNode_t *pNode)
 {
-    SplayNode_t *pChild = pNode->mpRight;
-    SplayNode_t *pNil = pTree->mpNil;
+    unsigned char bAtNil;
 
-    // FAKEMATCH: dead increment of pTree (unused afterwards). flow deletes it, but the branch
-    // stays a block boundary through register allocation, so the child load keeps its own
-    // register (r0) and is copied to the result (r3) after the sentinel load, as in the target.
-    if (pChild != 0) {
-        pTree++;
-    }
-    pNode = pChild;
-    if (pNode != pNil) {
-        while (pNode->mpLeft != pNil) {
+    bAtNil = pNode->mpRight == pTree->mpNil;
+    pNode = pNode->mpRight;
+    if (!bAtNil) {
+        while (pNode->mpLeft != pTree->mpNil) {
             pNode = pNode->mpLeft;
         }
     }
@@ -167,20 +155,20 @@ static SplayNode_t *_DSListAddSplayNode(SplayTree_t *pTree, SplayNode_t *pNode, 
     SplayNode_t *pResult = pNode;
     SplayNode_t *pRoot;
     void *pItem;
+    void *pRootItem;
     int cmp;
 
     pItem = SPLAY_ITEM(pNode);
     pRoot = pTree->mpRoot;
     if (pTree->mBase.mCompare && pRoot) {
-        // FAKEMATCH: the list-type table through a local for the second node-size read only;
-        // it keeps the table address in a saved register across the splay call, as the target does.
-        DSListType_t *pTypes = DSList_Interface;
+        pRootItem = SPLAY_ITEM(pRoot);
         if (pRoot == pTree->mpNil) {
             pNode->mpLeft = pNode->mpRight = pRoot;
             pTree->mpFirst = pTree->mpLast = pTree->mpRoot = pNode;
         } else {
             pTree->mpRoot = _DSListSplay(pNode, pTree);
-            cmp = -pTree->mBase.mCompare(pTree->mpRoot ? (char *)pTree->mpRoot + pTypes[2].mNodeSize : 0, pItem);
+            pRootItem = SPLAY_ITEM(pTree->mpRoot);
+            cmp = -pTree->mBase.mCompare(pRootItem, pItem);
             if (cmp < 0) {
                 pNode->mpLeft = pTree->mpRoot->mpLeft;
                 pNode->mpRight = pTree->mpRoot;
@@ -189,9 +177,7 @@ static SplayNode_t *_DSListAddSplayNode(SplayTree_t *pTree, SplayNode_t *pNode, 
                 for (pRoot = pNode; pRoot->mpLeft != pTree->mpNil; pRoot = pRoot->mpLeft) {
                 }
                 pTree->mpFirst = pRoot;
-            } else if (cmp > 0 || mode != 1 || cmp != 0) {
-                // FAKEMATCH: cmp != 0 is redundant here (cmp >= 0 and not > 0); it gives the target's
-                // cmpwi cr7 mode test followed by a beq on the compare result.
+            } else if (cmp > 0 || !(mode == 1 && cmp == 0)) {
                 pNode->mpRight = pTree->mpRoot->mpRight;
                 pNode->mpLeft = pTree->mpRoot;
                 pTree->mpRoot->mpRight = pTree->mpNil;

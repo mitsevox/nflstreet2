@@ -328,17 +328,9 @@ GXFifoObj* GXInit(void* base, u32 size)
 
     for (i = GX_VTXFMT0; i < GX_MAX_VTXFMT; i++)
     {
-        s32 regAddr;
-
         SET_REG_FIELD(0, __GXData->vatA[i], 1, 30, 1);
         SET_REG_FIELD(0, __GXData->vatB[i], 1, 31, 1);
-        do
-        {
-            GX_WRITE_U8(GX_LOAD_CP_REG);
-            GX_WRITE_U8(i | 0x80);
-            GX_WRITE_U32(__GXData->vatB[i]);
-        } while (0);
-        regAddr = i - 12;
+        GX_WRITE_SOME_REG4(GX_LOAD_CP_REG, i | 0x80, __GXData->vatB[i], i - 12);
     }
     {
         u32 reg1 = 0;

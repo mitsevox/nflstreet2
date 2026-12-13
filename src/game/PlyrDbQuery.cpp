@@ -1,9 +1,5 @@
 // PlyrDbQuery.cpp: player database queries for a team's roster and depth chart.
 
-
-// FAKEMATCH: release form of an assert macro (empty loop, condition discarded).
-#define GAMESETUP_ASSERT(e) do { } while (0)
-
 extern "C" unsigned short PlyrFindIdIndex(unsigned short *p, int value)
 {
     unsigned short i = 0;
@@ -61,10 +57,9 @@ extern "C" void PlyrDbLoadTeamRecords(QueryCursor cursor, int team, unsigned sho
     unsigned short id;
 
     for (;;) {
-        // FAKEMATCH: compiled-out assert on the row count; its empty loop keeps the fetch test at the loop top
-        GAMESETUP_ASSERT(i <= 7);
         if (TDbCompilePerformOp(0, "fetch from \x8a 'DIGP' into \x81\n", &cursor, &id) != 0) {
-            break;
+            GamebreakerBoostRatings(team);
+            return;
         }
         if (i <= 6) {
             unsigned short index = PlyrFindIdIndex(pValues, id);
@@ -77,7 +72,6 @@ extern "C" void PlyrDbLoadTeamRecords(QueryCursor cursor, int team, unsigned sho
             i++;
         }
     }
-    GamebreakerBoostRatings(team);
 }
 
 // FAKEMATCH: reconstructed unused AGLP query helpers. The target keeps their three query strings

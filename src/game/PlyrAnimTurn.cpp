@@ -329,9 +329,11 @@ extern "C" int PlyrAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short
             scale = _PlyrAnim_fTurnSpeedScale;
         }
         if (TurboTrySpend(p, 3, 1)) {
-            unsigned char st = pState->mUnknown5;
-            if (st != 0) phase++; // FAKEMATCH: dead increment (phase is not read after the switch) keeps a block boundary after the state load, so the selection's li 10 stays after the compare and phase wins r31
-            scale *= PlayerGetActionScale(st == 3 ? 11 : 10, p);
+            if (pState->mUnknown5 == 3) {
+                scale *= PlayerGetActionScale(11, p);
+            } else {
+                scale *= PlayerGetActionScale(10, p);
+            }
         }
         pBlock->mUnknown8 = scale;
         for (int i = 0; i != 11; i++) {

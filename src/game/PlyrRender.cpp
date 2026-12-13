@@ -971,8 +971,9 @@ void PlyrRenderBindParts(PlyrObj_t *pPlayer, PlyrRenderSlot_t *pSlot)
     for (i = 0; i < 2; i++) {
         int part;
         int key;
+        int left = (i == 0);
 
-        if (i == 0) {
+        if (left) {
             part = 2;
             key = 12;
         } else {
@@ -980,8 +981,6 @@ void PlyrRenderBindParts(PlyrObj_t *pPlayer, PlyrRenderSlot_t *pSlot)
             key = 13;
         }
         if (pPlayer->mUnknown116[i].mUnknown0 == 1 && pSlot->mUnknown8 == 0) {
-            // FAKEMATCH: compiled-out assert on the hand model; its second use of i * 4 lets loop.c keep a separate index
-            FX_ASSERT(pSlot->mpUnknown36[i] != 0);
             ModelPacketSetModel(&pPlayer->mUnknown1164[part], pSlot->mpUnknown36[i]);
             ModelPacketSetClusterObj(&pPlayer->mUnknown1164[part], &pPlayer->mUnknown4136[i]);
             ModelSwapSetState(&pPlayer->mUnknown1164[part].mUnknown20, key, 0);

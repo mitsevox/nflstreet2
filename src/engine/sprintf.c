@@ -240,7 +240,7 @@ static char *_WriteString(const char *pString, char *pOut, char *pEnd, int width
 int vsnprintf(char *pBuffer, int size, const char *pFormat, va_list args)
 {
     char *pStart = pBuffer;
-    char *pEnd = pStart + (size - 1);
+    char *pEnd = pBuffer + (size - 1);
     char c;
     int leftAlign;
     int width;
@@ -248,9 +248,8 @@ int vsnprintf(char *pBuffer, int size, const char *pFormat, va_list args)
     int alt;
     int caseOffset;
     char pad;
-    int length;
 
-    if (pStart == NULL || size == 0 || pFormat == NULL) {
+    if (pBuffer == NULL || size == 0 || pFormat == NULL) {
         return -1;
     }
     c = *pFormat++;
@@ -346,12 +345,8 @@ int vsnprintf(char *pBuffer, int size, const char *pFormat, va_list args)
         }
         c = *pFormat++;
     }
-    *pBuffer = 0;
-    length = pBuffer - pStart;
-    // FAKEMATCH: dead clear of pStart; its later last use makes cse keep pStart, not pBuffer, as the start
-    // pointer's canonical register (the target's NULL test, end pointer and first loop test use it)
-    pStart = NULL;
-    return length;
+    *pBuffer++ = 0;
+    return pBuffer - (pStart + 1);
 }
 
 int snprintf(char *pBuffer, int size, const char *pFormat, ...)

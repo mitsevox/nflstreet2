@@ -67,6 +67,9 @@ static inline short _RatingMin(short a, short b)
     return a > b ? b : a;
 }
 
+/* Compiled-out assert of the release build (the condition is not evaluated). */
+#define PLYRSETUP_ASSERT(e) do { } while (0)
+
 extern "C" void PlyrAdjustRatings(short *pRatings, int team, int index, float *pOut)
 {
     unsigned short id = *(unsigned short *)((char *)pOut + 8);
@@ -83,7 +86,7 @@ extern "C" void PlyrAdjustRatings(short *pRatings, int team, int index, float *p
         if (value > 0) {
             clamped = _RatingMin(value, 255);
             // FAKEMATCH: compiled-out assert; its empty do-while keeps the clamp's moves inside this arm (no early cr7 compare)
-            do { } while (0);
+            PLYRSETUP_ASSERT(clamped <= 255);
         } else {
             clamped = 1;
         }

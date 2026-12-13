@@ -532,10 +532,10 @@ int DbUserGetDb(int key);
 
 int DbMttsInsertSlot(int a)
 {
-    // FAKEMATCH: the last variadic 0 comes from a local so its constant is loaded first.
-    int zero = 0;
+    int err = 0; // FAKEMATCH: dead initialiser (the file's usual err = 0); its li r10,0 survives at 0x8022A434 as the last argument
 
-    return TDbCompilePerformOp(0, _DbMtts_szInsertSlotQuery, a, 1023, 1023, 31, -1, 3, 15, 7, -1, zero);
+    err = TDbCompilePerformOp(0, _DbMtts_szInsertSlotQuery, a, 1023, 1023, 31, -1, 3, 15, 7, -1, 0);
+    return err;
 }
 
 int DbMttsResetSlots(unsigned int count)

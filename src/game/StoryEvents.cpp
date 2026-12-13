@@ -379,7 +379,8 @@ int StoryEventsSetupFinalTeam(void)
     int list[14];
     QueryResult result;
     int digp = 0;
-    // FAKEMATCH: dead initializer; count is set from the query result before its use
+    // FAKEMATCH: target-proven dead initializer: count's register r29 holds this zero from 0x8005DC3C (after the digp
+    // store, across MemFill) for the cursor stores until the count is loaded at 0x8005DC98; set again before its use.
     unsigned int count = 0;
     unsigned int i;
 
@@ -730,7 +731,8 @@ void StoryEventsCompleteEvent(void)
     }
     StoryAddCompletedEvent(_StoryEvents_State.mIndex, _StoryEvents_pEvent->mNets);
     int total = 0;
-    // FAKEMATCH: dead initializer; base is set again before its use
+    // FAKEMATCH: target-proven dead initializer: the target keeps base in r31, which holds this zero from 0x8005E814
+    // (li r31,0) for the 0x803EA5E0 stores until base is loaded at 0x8005E910; base is set again before its use.
     int base = 0;
     StoryEventsAwardExpPoints(&total);
     total += _StoryEvents_pEvent->mPdwr;

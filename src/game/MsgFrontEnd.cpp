@@ -2124,13 +2124,11 @@ void MsgTeamSelectAutoPickOne(int team, int *pIndex)
     int id = 0;
     int key;
     MsgTeamSelectEntry_t *pSlot;
-    unsigned int picked;
-    unsigned int keyed;
+    unsigned int picked = 1;
+    unsigned int keyed = 0;
 
-    // FAKEMATCH: dead keyed = 0 ahead of the loop (the loop resets it); key = 0 then reuses its zero register
-    keyed = 0;
     key = 0;
-    do {
+    while (picked > keyed) {
         MsgTeamSelectEntry_t *pOpen = 0;
         int count;
         int i;
@@ -2160,7 +2158,7 @@ void MsgTeamSelectAutoPickOne(int team, int *pIndex)
         if (pOpen) {
             pOpen->mKey = AutoDepthGetBestSlot(0, keys, pOpen->mId);
         }
-    } while (picked > keyed);
+    }
     if (picked < _MsgTeamSelect_iTeamSize) {
         AutoDepthSelect(0, ids, keys, &id, &key);
         pSlot = MsgTeamSelectFindEntry(team, id, pIndex);
