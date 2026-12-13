@@ -35,9 +35,12 @@ def linked_extents(unit):
     ranges starts (source_build.fill_extents, owner ruling of 2026-12-05) is listed the same way, and
     so is the linker's alignment padding before one of its COMMON storage extents
     (source_build.storage_padding_extents, which carries the `symbol` it precedes; owner ruling of
-    2026-12-03)."""
+    2026-12-03). Last come the rows between two linked files credited to the file before them
+    (source_build.neighbour_rows, owner ruling of 2026-12-09), which carry the compiled section they
+    follow (`after`)."""
     return unit["sections"] + list(unit.get("storage_extents", [])) + list(unit.get("padding_extents", [])) \
-        + list(unit.get("fill_extents", [])) + list(unit.get("storage_padding_extents", []))
+        + list(unit.get("fill_extents", [])) + list(unit.get("storage_padding_extents", [])) \
+        + list(unit.get("neighbour_extents", []))
 
 
 def measured_units(source_report):
@@ -133,6 +136,20 @@ def source_ranges(target, source_report):
             if symbols.get(pad.get("symbol")) != (end, pad.get("placement")) or pad.get("kind") != "data" \
                     or not isinstance(align, int) or align <= 1 or end % align or not 0 < end - start < align:
                 raise ValueError(f"Source unit {unit['source']} has an invalid storage padding extent")
+        # Neighbour extents (source_build.neighbour_rows) are exactly the manifest's neighbour rows, and
+        # each is data that starts where one of the unit's own configured data ranges ends (the file
+        # before it, owner ruling of 2026-12-09).
+        ends = {(s["placement"], int(s["end"], 16)): s for s in configured_unit["sections"]}
+        kinds_by_end = {(s["placement"], int(s["end"], 16)): s.get("kind") for s in unit["sections"]}
+        neighboured = [(int(s["start"], 16), int(s["end"], 16)) for s in unit.get("neighbour_extents", [])]
+        if neighboured != [(int(row["start"], 16), int(row["end"], 16))
+                           for row in configured_unit.get("neighbour_rows") or []]:
+            raise ValueError(f"Source unit {unit['source']} neighbour rows differ from the unit manifest")
+        for row in unit.get("neighbour_extents", []):
+            ranged = ends.get((row["placement"], int(row["start"], 16)))
+            if ranged is None or ranged["section"] != row.get("after") or ranged.get("follows") is not None \
+                    or row.get("kind") != "data" or kinds_by_end.get((row["placement"], int(row["start"], 16))) != "data":
+                raise ValueError(f"Source unit {unit['source']} has an invalid neighbour extent")
         for path, expected in [(unit["source"], unit["source_sha256"])] + sorted(unit["dependencies"].items()):
             if not (ROOT / path).is_file() or digest(ROOT / path) != expected:
                 raise ValueError(f"Measured source-build report is stale for {path}")

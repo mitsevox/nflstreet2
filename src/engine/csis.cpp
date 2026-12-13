@@ -6,6 +6,7 @@
 
 #include "engine/csis.h"
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 
 namespace Csis {
@@ -15,6 +16,15 @@ static unsigned short gUniqueKeyId = 0;
 SystemList gSystems;
 Allocator *gpAllocator;
 OSMutex gMutexHandle;
+
+/* The library's default print handler: prints a message as is. Nothing in this build calls it and SN's
+   linker discards it; its "%s" remains as this file's .rodata. The debug Madden NFL 2005 Xbox build's
+   csis.cpp has it (0x798990, which also breaks into the debugger) as the initial value of the print hook
+   its abort report calls; this build has neither the hook nor the report. */
+void DefaultPrintHandler(const char *pMessage)
+{
+    printf("%s", pMessage);
+}
 
 int FunctionHandle::Set(const InterfaceId *id)
 {

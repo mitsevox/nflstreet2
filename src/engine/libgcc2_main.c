@@ -1,9 +1,11 @@
 /* GCC runtime (libgcc2.c), first run of archive members 0x8025E148-0x8025E80C: the static-
    constructor walk and __main, which the game's main calls first, then the 64-bit left and
    arithmetic right shifts and the signed 64-bit division the compiler calls for long long
-   arithmetic, and the two link-time dummy words of L__main and L_exit. Each routine was its
-   own libgcc2 object (L__main, L_ashldi3, L_ashrdi3, L_divdi3, L_exit); this file keeps the
-   consecutive ones that share no .rodata. __fixsfdi (libgcc2_fixsfdi.c) follows. */
+   arithmetic, and the two link-time dummy words of L__main and L_exit. L__main's destructor
+   walk __do_global_dtors is here too: nothing calls it, so the linker drops its code and only
+   its list cursor stays in .data. Each routine was its own libgcc2 object (L__main, L_ashldi3,
+   L_ashrdi3, L_divdi3, L_exit); this file keeps the consecutive ones that share no .rodata.
+   __fixsfdi (libgcc2_fixsfdi.c) follows. */
 
 /* From GCC 2.95.3 libgcc2.c:
    Copyright (C) 1989, 92-98, 1999 Free Software Foundation, Inc.
@@ -37,6 +39,20 @@ Boston, MA 02111-1307, USA.  */
 typedef void (*func_ptr) (void);
 
 extern func_ptr __CTOR_LIST__[];
+extern func_ptr __DTOR_LIST__[];
+
+/* Run all the global destructors on exit from the program.  */
+
+void
+__do_global_dtors (void)
+{
+  static func_ptr *p = __DTOR_LIST__ + 1;
+  while (*p)
+    {
+      p++;
+      (*(p-1)) ();
+    }
+}
 
 void
 __do_global_ctors (void)

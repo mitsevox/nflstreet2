@@ -1,5 +1,5 @@
-/* C string library: copy, append, compare (also without case), search, length, bounded copy that
-   always terminates, in-place upper-casing, and a tokenizer the game does not link. */
+/* C string library: copy, append, compare (also without case), search, length, tokenizing (not linked
+   in this game), bounded copy that always terminates, and in-place upper-casing. */
 
 #include <string.h>
 #include "engine/ctype.h"
@@ -148,6 +148,51 @@ size_t strlen(const char *pString)
     return p - pString - 1;
 }
 
+/* Discarded by the GameCube linker (no caller); written from the debug Madden NFL 2005 Xbox build's
+   string.c (\Proj\Ll_api\Source\Common\c\string.c), whose strtok keeps the position after the
+   last token in the static holder. */
+char *strtok(char *pString, const char *pDelimiters)
+{
+    static char *holder = 0;
+    const char *pDelim;
+    char *pToken;
+
+    if (pString != 0) {
+        holder = pString;
+    } else {
+        pString = holder;
+        if (pString == 0) {
+            return 0;
+        }
+    }
+    while (*pString) {
+        for (pDelim = pDelimiters; *pDelim; pDelim++) {
+            if (*pString == *pDelim) {
+                break;
+            }
+        }
+        if (*pDelim == 0) {
+            break;
+        }
+        pString++;
+    }
+    if (*pString == 0) {
+        return 0;
+    }
+    pToken = pString;
+    for (; *pString; pString++) {
+        for (pDelim = pDelimiters; *pDelim; pDelim++) {
+            if (*pString == *pDelim) {
+                *pString = 0;
+                holder = pString + 1;
+                return pToken;
+            }
+        }
+    }
+    holder = 0;
+    return pToken;
+}
+
 int stricmp(const char *pString1, const char *pString2)
 {
     char c1;
@@ -224,22 +269,4 @@ char *strupr(char *pString)
         }
     }
     return pString;
-}
-
-/* The klibc splitter strtok is written with; this game has no such function. */
-char *strsep(char **ppString, const char *pDelims);
-
-/* Returns the next token of a string cut at any of the characters in pDelims: pass the string on
- * the first call and NULL afterwards; holder keeps the place between calls. Nothing calls it and
- * the linker drops it; the game keeps only holder (see evidence.tsv). Body: the klibc one. */
-// FAKEMATCH: stands for the linker-discarded function that owned the static holder (NASCAR 2005 holder.66); identified by the
-// variable name only, body from klibc. It links no byte; it only places holder in .sdata (evidence.tsv source-form row).
-char *strtok(char *pString, const char *pDelims)
-{
-    static char *holder = NULL;
-
-    if (pString) {
-        holder = pString;
-    }
-    return strsep(&holder, pDelims);
 }
