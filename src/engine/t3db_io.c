@@ -18,6 +18,10 @@ extern int _TDbTblDestroy(TDbTable_t *pTable);
 extern int _TDbQryDeleteRow(int dbId, TDbQData_t *pStmt, TDbResult_t *pResult);
 int _TDbIOReadExprNode(TDbExpr_t *pExpr, TDbIOStream_t *pStream, int release);
 
+/* The version of the database file format: _TDbIOLoadDatabase accepts only files whose identity word carries it,
+   _TDbIOSaveDatabase writes it (both use the value directly). */
+int _tDbGlobalFileVersion = 8;
+
 unsigned int crc32_table[256] = { 0 };
 
 extern int _TDbTblRowGrow(TDbTable_t *pTable, int count);
