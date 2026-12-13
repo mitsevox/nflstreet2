@@ -547,6 +547,10 @@
       "address": "0x80289A20",
       "evidence": "evidence.tsv external and name rows at 0x80289A20: the 0xFFFFFFFF-headed .ctors list that libgcc2_main.c's __do_global_ctors walks; the linker-built section keeps its original bytes."
     },
+    "__DTOR_LIST__": {
+      "address": "0x80289B60",
+      "evidence": "evidence.tsv external and name rows at 0x80289B60: the 0xFFFFFFFF-headed .dtors list whose first entry libgcc2_main.c's discarded __do_global_dtors starts from (its static p = __DTOR_LIST__ + 1); the linker-built section keeps its original bytes."
+    },
     "gPlayerBodyTypePflt": {
       "address": "0x80293968",
       "evidence": "evidence.tsv data and name rows for 0x80293968 (gPlayerBodyTypePflt): Table from a player body type (the PYBT column, record +0x118) to the value written to the PFLT column (record +0x11C): PlayerDbSetPybt and PlayerRecordFixup look the companion value up here; both are in PlayerDb.cpp. Original bytes stay linked; the source references it through an extern."
@@ -557,7 +561,7 @@
     }
   },
   "linker": {
-    "evidence": "Owner ruling of 2026-12-08 (PR #1640): the output-section padding the SN link script and DOL converter leave (each non-empty output section starts on a 32-byte boundary) is credited to this labeled pseudo-entry, checked against the full-image SHA-1, and to no source file. The ruling lists seven gaps, credited whole: among them 0x802CC678-0x802CC680 inside .data, whose 32-byte boundary's cause is not shown, and the gaps 0x80289B58-0x80289B64 and 0x80289C6C-0x80289C80, which hold list words besides their fill. Under the same principle, pending the owner's confirmation: 0x803EE4AC-0x803EE4C0 (the same padding after .sdata2, not in the ruling's list), 0x80024B10-0x80024B20 (zero bytes between src/game/Boot.cpp and src/game/ChallengeGoals.cpp, a linker row since PR #1590; no producer found) and the constructor/destructor list words the link writes outside every input section (`framing`: the headers 0x80289A20 and 0x80289B60 and the list ends 0x80289B58 and 0x80289C6C).",
+    "evidence": "Owner ruling of 2026-12-08 (PR #1640): the output-section padding the SN link script and DOL converter leave (each non-empty output section starts on a 32-byte boundary) is credited to this labeled pseudo-entry, checked against the full-image SHA-1, and to no source file. The ruling lists seven gaps, credited whole: among them 0x802CC678-0x802CC680 inside .data, whose 32-byte boundary's cause is not shown, and the gaps 0x80289B58-0x80289B64 and 0x80289C6C-0x80289C80, which hold list words besides their fill. Under the same principle, pending the owner's confirmation: 0x803064A6-0x803064C0 and 0x803EE4AC-0x803EE4C0 (the same padding after .data and after .sdata2, not in the ruling's list), 0x80024B10-0x80024B20 (zero bytes between src/game/Boot.cpp and src/game/ChallengeGoals.cpp, a linker row since PR #1590; no producer found) and the constructor/destructor list words the link writes outside every input section (`framing`: the headers 0x80289A20 and 0x80289B60 and the list ends 0x80289B58 and 0x80289C6C).",
     "padding": [
       {
         "start": "0x8000348C",
@@ -588,6 +592,11 @@
         "start": "0x802CC678",
         "end": "0x802CC680",
         "evidence": "evidence.tsv linker row 0x802CC678-0x802CC680"
+      },
+      {
+        "start": "0x803064A6",
+        "end": "0x803064C0",
+        "evidence": "evidence.tsv linker row 0x803064A6-0x803064C0"
       },
       {
         "start": "0x803EA28C",
@@ -20790,7 +20799,7 @@
     {
       "source": "src/engine/libgcc2_main.c",
       "profile": "engine_cpp_nosda",
-      "evidence": "evidence.tsv unit row 0x8025E148-0x8025E80C (src/engine/libgcc2_main.c), its compiler, function, name and data rows; every function exact, split from the former cu_8025E148.c and linked with its .sdata2 __clz_tab copy 0x803ED9C4-0x803EDAC4 and the __main flag .bss 0x803A6A08-0x803A6A0C, and its .data _exit_dummy_ref and _exit_dummy_decl 0x802FF4A0-0x802FF4A8 (data rows; the word before them, __do_global_dtors' p, keeps its original bytes under rule 8, data row 0x802FF49C).",
+      "evidence": "evidence.tsv unit row 0x8025E148-0x8025E80C (src/engine/libgcc2_main.c), its compiler, function, name and data rows; every function exact, split from the former cu_8025E148.c and linked with its .sdata2 __clz_tab copy 0x803ED9C4-0x803EDAC4 and the __main flag .bss 0x803A6A08-0x803A6A0C, and its .data 0x802FF49C-0x802FF4A8: __do_global_dtors' list cursor p, _exit_dummy_ref and _exit_dummy_decl (data rows); link_roots keep the five coded functions and name the discarded __do_global_dtors (linker row 0x802FF49C-0x802FF4A0).",
       "sections": [
         {
           "section": ".text",
@@ -20801,7 +20810,7 @@
         {
           "section": ".data",
           "placement": ".data4",
-          "start": "0x802FF4A0",
+          "start": "0x802FF49C",
           "end": "0x802FF4A8"
         },
         {
@@ -20816,7 +20825,20 @@
           "start": "0x803A6A08",
           "end": "0x803A6A0C"
         }
-      ]
+      ],
+      "link_roots": {
+        "symbols": [
+          "__do_global_ctors",
+          "__main",
+          "__ashldi3",
+          "__ashrdi3",
+          "__divdi3"
+        ],
+        "discarded": [
+          "__do_global_dtors"
+        ],
+        "evidence": "evidence.tsv linker row 0x802FF49C-0x802FF4A0: the target keeps the five listed functions (main calls __main, which calls __do_global_ctors; the compiler calls the 64-bit helpers); GCC 2.95.3 libgcc2.c's __do_global_dtors has no code and no caller here or in NASCAR 2005, while its static list cursor p stays as the first word of this file's .data."
+      }
     },
     {
       "source": "src/engine/libgcc2_fixsfdi.c",
