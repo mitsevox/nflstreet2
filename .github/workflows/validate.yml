@@ -160,6 +160,16 @@ jobs:
           unit-prefix: ''
           app-client-id: ${{ vars.DATA_APP_CLIENT_ID }}
           app-private-key: ${{ secrets.DATA_APP_PRIVATE_KEY }}
+      # Keep the existing GN7E69 history on OpenDecomp. Only rev 0 uses this ID.
+      - name: Upload the OpenDecomp report
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          github.repository == 'mitsevox/nflstreet2' && matrix.target == 'GN7E69-rev0'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: GN7E69_report
+          path: build/${{ matrix.target }}/report.json
+          if-no-files-found: error
 
   complete:
     name: Validate targets
